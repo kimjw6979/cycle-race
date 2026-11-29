@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사이클 아웃런 — 실내자전거 지역 코스 레이싱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #0b1120; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    header {
+      width: 100%; max-width: 960px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .course-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700;
+      cursor: pointer; font-size: 13px; transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .course-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .course-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
+    .ble-btn { background: #0ea5e9; color: #082f49; }
+    .reset-btn { background: #10b981; color: #022c22; }
+
+    .stage-wrap {
+      position: relative; width: 100%; max-width: 960px; padding: 0 12px;
+    }
+    canvas {
+      width: 100%; height: auto; aspect-ratio: 16 / 9;
+      background: #0f172a; border-radius: 14px; display: block;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .hud-overlay {
+      position: absolute; top: 14px; left: 26px; right: 26px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px;
+    }
+    .hud-card {
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px;
+      padding: 8px 14px; display: flex; gap: 18px; align-items: baseline;
+    }
+    .metric span { font-size: 11px; color: #94a3b8; display: block; }
+    .metric strong { font-size: 22px; color: #38bdf8; }
+    .grade-badge {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #f59e0b;
+      color: #fde68a; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+      text-align: right;
+    }
+
+    .sim-bar {
+      width: 100%; max-width: 960px; margin: 12px auto 24px; padding: 12px 16px;
+      background: #1e293b; border-radius: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px;
+    }
+    .sim-group { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { width: 150px; accent-color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="course-tabs" id="courseTabs"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="ble-btn" id="bleBtn">📡 케이던스 센서 연결</button>
+      <button class="reset-btn" id="resetBtn">🔄 다시 출발</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <div class="hud-overlay">
+      <div class="hud-card">
+        <div class="metric"><span>케이던스</span><strong id="rpmVal">0</strong> RPM</div>
+        <div class="metric"><span>속도</span><strong id="spdVal">0.0</strong> km/h</div>
+        <div class="metric"><span>주행 거리</span><strong id="distVal">0</strong> / <span id="goalVal" style="display:inline">1800</span>m</div>
+        <div class="metric"><span>경과 시간</span><strong id="timeVal">00:00</strong></div>
+      </div>
+      <div class="grade-badge" id="guideBadge">평지 주행 · 경사 0.0%</div>
+    </div>
+  </div>
+
+  <div class="sim-bar">
+    <div class="sim-group">
+      <strong>🧪 실내 테스트:</strong>
+      <label>RPM <input type="range" id="rpmSlider" min="0" max="130" value="0" /></label>
+      <span id="sliderLabel">0 RPM</span>
+      <span style="color:#94a3b8;">(또는 스페이스바 연타)</span>
+    </div>
+    <div class="sim-group">
+      <strong>⚙️ 가상 기어:</strong>
+      <button id="gearDown" style="background:#334155;color:#fff;">-</button>
+      <strong id="gearVal" style="min-width:34px;text-align:center;">4단</strong>
+      <button id="gearUp" style="background:#334155;color:#fff;">+</button>
+      <span id="bleStatus" style="color:#94a3b8; margin-left:6px;">센서 미연결</span>
+    </div>
+  </div>
+
+  <script src="./courses.js"></script>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    // 아웃런 3D 카메라 상수
+    const SEG_LEN = window.COURSE_UTILS.SEG_LEN;
+    const M_TO_WORLD = window.COURSE_UTILS.M_TO_WORLD;
+    const ROAD_W = 2000;
+    const CAM_H = 1000;
+    const CAM_D = 0.84;
+    const DRAW_DIST = 85;
+
+    // 상태 변수
+    let currentCourse = null;
+    let segments = [];
+    let playerDist = 0;       // 미터
+    let elapsedSec = 0;
+    let finished = false;
+    let targetRpm = 0;
+    let currentRpm = 0;
+    let gear = 4;             // 1~8단
+    let pedalPhase = 0;
+    let skyOffset = 0;
+    let lastBleSignal = 0;
+    let bleConnected = false;
+
+    // BLE 파싱용
+    let prevCrankRevs = null;
+    let prevCrankTime = null;
+
+    // 코스 탭 렌더링 및 선택
+    function initCourseTabs() {
+      const wrap = document.getElementById('courseTabs');
+      wrap.innerHTML = '';
+      window.COURSES.forEach((course, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'course-btn' + (idx === 0 ? ' active' : '');
+        btn.textContent = `${course.name} (${(course.distanceM / 1000).toFixed(1)}km)`;
+        btn.onclick = () => selectCourse(course.id);
+        btn.dataset.id = course.id;
+        wrap.appendChild(btn);
+      });
+      selectCourse(window.COURSES[0].id);
+    }
+
+    function selectCourse(courseId) {
+      currentCourse = window.COURSES.find(c => c.id === courseId);
+      segments = window.COURSE_UTILS.buildSegments(currentCourse.distanceM, currentCourse.sections, 5);
+      document.querySelectorAll('.course-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.id === courseId);
+      });
+      resetRace();
+    }
+
+    function resetRace() {
+      playerDist = 0;
+      elapsedSec = 0;
+      finished = false;
+      skyOffset = 0;
+      document.getElementById('goalVal').textContent = currentCourse.distanceM;
+    }
+
+    // BLE 케이던스 센서 연결 (CSC 0x1816 / 0x2A5B)
+    document.getElementById('bleBtn').addEventListener('click', async () => {
+      if (!navigator.bluetooth) {
+        alert('이 브라우저는 Web Bluetooth를 지원하지 않습니다. PC/안드로이드 Chrome 또는 Edge를 사용해 주세요.');
+        return;
+      }
+      try {
+        document.getElementById('bleStatus').textContent = '센서 검색 중...';
+        const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x1816] }] });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(0x1816);
+        const char = await service.getCharacteristic(0x2A5B);
+        await char.startNotifications();
+        char.addEventListener('characteristicvaluechanged', onCscData);
+        bleConnected = true;
+        document.getElementById('bleStatus').textContent = `연결됨 (${device.name || 'CSC'})`;
+      } catch (e) {
+        document.getElementById('bleStatus').textContent = '연결 취소/실패';
+      }
+    });
+
+    function onCscData(event) {
+      const data = event.target.value;
+      const flags = data.getUint8(0);
+      const hasWheel = (flags & 0x01) !== 0;
+      const hasCrank = (flags & 0x02) !== 0;
+      if (!hasCrank) return;
+
+      const offset = 1 + (hasWheel ? 6 : 0);
+      if (data.byteLength < offset + 4) return;
+
+      const revs = data.getUint16(offset, true);
+      const time = data.getUint16(offset + 2, true);
+      if (prevCrankRevs !== null) {
+        const dRev = (revs - prevCrankRevs) & 0xFFFF;
+        const dTime = (time - prevCrankTime) & 0xFFFF;
+        if (dRev > 0 && dTime > 0) {
+          const rpm = (dRev / (dTime / 1024)) * 60;
+          if (rpm < 220) {
+            targetRpm = rpm;
+            lastBleSignal = performance.now();
+          }
+        }
+      }
+      prevCrankRevs = revs;
+      prevCrankTime = time;
+    }
+
+    // 테스트 컨트롤 (슬라이더 + 스페이스바 + 기어)
+    const rpmSlider = document.getElementById('rpmSlider');
+    rpmSlider.addEventListener('input', () => {
+      targetRpm = Number(rpmSlider.value);
+      document.getElementById('sliderLabel').textContent = `${targetRpm} RPM`;
+      lastBleSignal = performance.now();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        targetRpm = Math.min(130, targetRpm + 16);
+        rpmSlider.value = Math.round(targetRpm);
+        document.getElementById('sliderLabel').textContent = `${Math.round(targetRpm)} RPM`;
+        lastBleSignal = performance.now();
+      }
+    });
+
+    document.getElementById('gearDown').onclick = () => { gear = Math.max(1, gear - 1); document.getElementById('gearVal').textContent = `${gear}단`; };
+    document.getElementById('gearUp').onclick = () => { gear = Math.min(8, gear + 1); document.getElementById('gearVal').textContent = `${gear}단`; };
+    document.getElementById('resetBtn').onclick = resetRace;
+
+    // 3D 원근 투영
+    function project(p, camX, camY, camZ) {
+      const tz = p.world.z - camZ;
+      if (tz <= 10) return false;
+      const scale = CAM_D / tz;
+      p.screen.scale = scale;
+      p.screen.x = (W / 2) + (scale * (p.world.x - camX) * (W / 2));
+      p.screen.y = (H / 2) - (scale * (p.world.y - camY) * (H / 2));
+      p.screen.w = scale * ROAD_W * (W / 2);
+      return true;
+    }
+
+    function drawPoly(x1, y1, w1, x2, y2, w2, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x1 - w1, y1);
+      ctx.lineTo(x1 + w1, y1);
+      ctx.lineTo(x2 + w2, y2);
+      ctx.lineTo(x2 - w2, y2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 배경 하늘 + 지역 랜드마크 실루엣
+    function drawBackground(theme, progress) {
+      const grad = ctx.createLinearGradient(0, 0, 0, H * 0.56);
+      grad.addColorStop(0, theme.skyTop);
+      grad.addColorStop(1, theme.skyBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const horizonY = H * 0.52;
+      ctx.save();
+
+      if (theme.horizonType === 'namsan') {
+        // 원경 산맥
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        for (let x = 0; x <= W; x += 120) {
+          const peak = Math.sin((x + skyOffset * 0.5) * 0.008) * 35 + 45;
+          ctx.lineTo(x, horizonY - peak);
+        }
+        ctx.lineTo(W, horizonY);
+        ctx.fill();
+
+        // N서울타워 (결승선에 가까워질수록 커짐)
+        const towerScale = 0.6 + progress * 1.1;
+        const tx = W * 0.52 - (skyOffset * 0.25) % 240;
+        const ty = horizonY - 20;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(tx - 4 * towerScale, ty - 95 * towerScale, 8 * towerScale, 95 * towerScale);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(tx - 16 * towerScale, ty - 75 * towerScale, 32 * towerScale, 14 * towerScale);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(tx, ty - 102 * towerScale, 4 * towerScale, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (theme.horizonType === 'hangang') {
+        // 별빛 + 서울 야경 빌딩숲
+        ctx.fillStyle = '#0f172a';
+        for (let i = 0; i < 16; i++) {
+          const bx = ((i * 85 - skyOffset * 0.4) % (W + 120) + W + 120) % (W + 120) - 60;
+          const bh = 55 + (i * 37) % 85;
+          ctx.fillRect(bx, horizonY - bh, 48, bh);
+          ctx.fillStyle = '#fde047';
+          for (let wy = horizonY - bh + 8; wy < horizonY - 10; wy += 14) {
+            ctx.fillRect(bx + 8, wy, 6, 6);
+            ctx.fillRect(bx + 26, wy, 6, 6);
+          }
+          ctx.fillStyle = '#0f172a';
+        }
+        // 롯데타워 실루엣
+        const lx = W * 0.65 - (skyOffset * 0.15) % 180;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(lx - 18, horizonY);
+        ctx.lineTo(lx - 4, horizonY - 160);
+        ctx.lineTo(lx + 4, horizonY - 160);
+        ctx.lineTo(lx + 18, horizonY);
+        ctx.fill();
+      } else if (theme.horizonType === 'jeju') {
+        // 태양 & 한라산 능선
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(W * 0.78, 95, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.quadraticCurveTo(W * 0.35, horizonY - 95, W * 0.7, horizonY);
+        ctx.lineTo(W, horizonY);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 도로변 테마 오브젝트 (벚꽃 / 가로등 / 풍력발전기)
+    function drawRoadsideProp(type, x, y, scale) {
+      const size = scale * 900 * (W / 2);
+      if (size < 6 || size > 320) return;
+
+      if (type === 'cherry') {
+        ctx.fillStyle = '#5c4033';
+        ctx.fillRect(x - size * 0.08, y - size * 0.6, size * 0.16, size * 0.6);
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.arc(x, y - size * 0.75, size * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fecdd3';
+        ctx.beginPath();
+        ctx.arc(x - size * 0.15, y - size * 0.82, size * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'lamp') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x - size * 0.04, y - size * 0.95, size * 0.08, size * 0.95);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(x, y - size * 0.98, size * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'turbine') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x - size * 0.04, y - size * 1.1, size * 0.08, size * 1.1);
+        const angle = performance.now() * 0.0025;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.5, size * 0.045);
+        for (let k = 0; k < 3; k++) {
+          const a = angle + (k * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(x, y - size * 1.1);
+          ctx.lineTo(x + Math.cos(a) * size * 0.45, y - size * 1.1 + Math.sin(a) * size * 0.45);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 플레이어 사이클리스트 (커브 기울기 + 페달링 애니메이션)
+    function drawCyclist(curveLean) {
+      const cx = W / 2;
+      const cy = H - 72;
+      const bounce = Math.sin(pedalPhase * 2) * (currentRpm > 5 ? 3 : 0);
+
+      ctx.save();
+      ctx.translate(cx, cy + bounce);
+      ctx.rotate(curveLean * 0.06);
+
+      // 그림자
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 34, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 뒷바퀴
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-7, -6, 14, 50);
+      ctx.strokeStyle = currentCourse.theme.accent;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-5, -2, 10, 42);
+
+      // 다리 페달링 좌/우
+      const leftLegY = Math.sin(pedalPhase) * 10;
+      const rightLegY = Math.sin(pedalPhase + Math.PI) * 10;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-12, 4); ctx.lineTo(-14, 24 + leftLegY);
+      ctx.moveTo(12, 4);  ctx.lineTo(14, 24 + rightLegY);
+      ctx.stroke();
+
+      // 라이더 상체 (저지)
+      ctx.fillStyle = currentCourse.theme.accent;
+      ctx.beginPath();
+      ctx.roundRect(-20, -40, 40, 44, 12);
+      ctx.fill();
+
+      // 헬멧
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(0, -52, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-10, -56, 20, 6);
+
+      ctx.restore();
+    }
+
+    // 하단 미니 고도 프로필
+    function drawMiniProfile() {
+      const px = 20, py = H - 46, pw = 240, ph = 32;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(px, py, pw, ph);
+
+      let maxY = 1, minY = 0;
+      for (const s of segments) {
+        if (s.p2.world.y > maxY) maxY = s.p2.world.y;
+        if (s.p2.world.y < minY) minY = s.p2.world.y;
+      }
+      const range = Math.max(100, maxY - minY);
+
+      ctx.beginPath();
+      ctx.moveTo(px, py + ph);
+      segments.forEach((s, i) => {
+        const sx = px + (i / segments.length) * pw;
+        const sy = py + ph - ((s.p2.world.y - minY) / range) * (ph - 6) - 2;
+        ctx.lineTo(sx, sy);
+      });
+      ctx.lineTo(px + pw, py + ph);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.fill();
+
+      // 현재 위치 핀
+      const curX = px + Math.min(1, playerDist / currentCourse.distanceM) * pw;
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(curX - 2, py, 4, ph);
+    }
+
+    // 메인 루프
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // BLE 연결 시 2.5초 무신호면 감속 (슬라이더 조작 없을 때)
+      if (bleConnected && now - lastBleSignal > 2500) targetRpm = 0;
+      currentRpm += (targetRpm - currentRpm) * Math.min(1, dt * 4.5);
+
+      const playerZ = playerDist * M_TO_WORLD;
+      const baseIdx = Math.min(segments.length - 1, Math.floor(playerZ / SEG_LEN));
+      const baseSeg = segments[baseIdx];
+      const grade = baseSeg ? baseSeg.grade : 0;
+
+      // 경사도 + 기어 반영 속도 계산
+      const gearFactor = 0.28 + gear * 0.055;
+      const gradeFactor = Math.max(0.32, 1 - grade * 0.055);
+      const speedKmh = currentRpm * gearFactor * gradeFactor;
+      const speedMs = speedKmh / 3.6;
+
+      if (!finished && currentRpm > 0.5) {
+        elapsedSec += dt;
+        playerDist += speedMs * dt;
+        pedalPhase += (currentRpm / 60) * Math.PI * 2 * dt;
+        skyOffset += (baseSeg.curve || 0) * speedMs * dt * 2.2;
+
+        if (playerDist >= currentCourse.distanceM) {
+          playerDist = currentCourse.distanceM;
+          finished = true;
+        }
+      }
+
+      render(baseIdx, grade);
+      updateHud(speedKmh, grade, baseSeg);
+      requestAnimationFrame(loop);
+    }
+
+    function render(baseIdx, grade) {
+      const theme = currentCourse.theme;
+      const progress = Math.min(1, playerDist / currentCourse.distanceM);
+      drawBackground(theme, progress);
+
+      const playerZ = playerDist * M_TO_WORLD;
+      const basePercent = (playerZ % SEG_LEN) / SEG_LEN;
+      const baseSeg = segments[baseIdx];
+      const playerY = baseSeg.p1.world.y + (baseSeg.p2.world.y - baseSeg.p1.world.y) * basePercent;
+      const camZ = playerZ - 260;
+
+      let x = 0;
+      let dx = -(baseSeg.curve * basePercent);
+      let maxY = H;
+      const visible = [];
+
+      // 1단계: 앞 -> 뒤로 투영 및 언덕 클리핑
+      for (let n = 0; n < DRAW_DIST; n++) {
+        const idx = baseIdx + n;
+        if (idx >= segments.length) break;
+        const seg = segments[idx];
+
+        const ok1 = project(seg.p1, -x, playerY + CAM_H, camZ);
+        const ok2 = project(seg.p2, -x - dx, playerY + CAM_H, camZ);
+
+        x += dx;
+        dx += seg.curve;
+
+        if (!ok1 || !ok2) continue;
+        if (seg.p1.screen.y <= seg.p2.screen.y || seg.p2.screen.y >= maxY) continue;
+
+        seg.clip = maxY;
+        visible.push(seg);
+        maxY = seg.p2.screen.y;
+      }
+
+      // 2단계: 뒤 -> 앞으로 그리기 (도로, 갓길, 중앙선, 오브젝트)
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const seg = visible[i];
+        const p1 = seg.p1.screen;
+        const p2 = seg.p2.screen;
+        const isDark = Math.floor(seg.index / 2) % 2 === 0;
+        const isFinish = seg.index >= segments.length - 3;
+
+        // 지면 (잔디/바다)
+        ctx.fillStyle = isDark ? theme.grassDark : theme.grassLight;
+        ctx.fillRect(0, p2.y, W, Math.max(0, Math.min(p1.y, seg.clip) - p2.y) + 1);
+
+        // 연석(럼블 스트립)
+        drawPoly(p1.x, p1.y, p1.w * 1.14, p2.x, p2.y, p2.w * 1.14, isDark ? theme.rumbleDark : theme.rumbleLight);
+
+        // 아스팔트 도로
+        const roadColor = isFinish ? (isDark ? '#ffffff' : '#0f172a') : (isDark ? theme.roadDark : theme.roadLight);
+        drawPoly(p1.x, p1.y, p1.w, p2.x, p2.y, p2.w, roadColor);
+
+        // 중앙 점선
+        if (!isDark && !isFinish) {
+          drawPoly(p1.x, p1.y, p1.w * 0.035, p2.x, p2.y, p2.w * 0.035, '#fde047');
+        }
+
+        // 도로변 랜드마크 오브젝트
+        if (seg.prop && p1.y <= seg.clip) {
+          if (seg.prop === 'both' || seg.index % 2 === 0) {
+            drawRoadsideProp(theme.propType, p1.x - p1.w * 1.45, p1.y, p1.scale);
+          }
+          if (seg.prop === 'both' || seg.index % 2 === 1) {
+            drawRoadsideProp(theme.propType, p1.x + p1.w * 1.45, p1.y, p1.scale);
+          }
+        }
+      }
+
+      drawCyclist(baseSeg.curve || 0);
+      drawMiniProfile();
+
+      // 완주 배너
+      if (finished) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.fillRect(W / 2 - 210, H / 2 - 65, 420, 120);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(W / 2 - 210, H / 2 - 65, 420, 120);
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🏆 ${currentCourse.name} 완주!`, W / 2, H / 2 - 12);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`기록: ${formatTime(elapsedSec)}`, W / 2, H / 2 + 28);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateHud(speedKmh, grade, seg) {
+      document.getElementById('rpmVal').textContent = Math.round(currentRpm);
+      document.getElementById('spdVal').textContent = speedKmh.toFixed(1);
+      document.getElementById('distVal').textContent = Math.floor(playerDist);
+      document.getElementById('timeVal').textContent = formatTime(elapsedSec);
+
+      let guide = `${seg.label || '주행 중'} · 경사 ${grade.toFixed(1)}%`;
+      if (grade >= 8) guide = `🔥 ${seg.label} (${grade}%) · 저항 다이얼 +2단계!`;
+      else if (grade >= 4) guide = `⛰️ ${seg.label} (${grade}%) · 저항 +1단계`;
+      else if (grade <= -2) guide = `💨 ${seg.label} (${grade}%) · 내리막 고속 질주!`;
+      document.getElementById('guideBadge').textContent = guide;
+    }
+
+    initCourseTabs();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
