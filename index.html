@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사이클 아웃런 — 실내자전거 지역 코스 레이싱</title>
+  <title>사이클 아웃런 — 실내자전거 코스 레이싱</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -65,9 +65,10 @@
 <body>
   <header>
     <div class="course-tabs" id="courseTabs"></div>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="ble-btn" id="bleBtn">📡 케이던스 센서 연결</button>
       <button class="reset-btn" id="resetBtn">🔄 다시 출발</button>
+      <button class="course-btn" id="soundBtn">🔊 사운드 ON</button>
     </div>
   </header>
 
@@ -102,6 +103,7 @@
   </div>
 
   <script src="./courses.js"></script>
+  <script src="./effects.js"></script>
   <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -129,9 +131,26 @@
     let lastBleSignal = 0;
     let bleConnected = false;
 
+    // effects.js 연동 상태
+    let lastSectionLabel = '';
+    let overdriveActive = false;
+    let finishPlayed = false;
+
     // BLE 파싱용
     let prevCrankRevs = null;
     let prevCrankTime = null;
+
+    // 브라우저 오디오 잠금 해제 (첫 클릭/키 입력 시)
+    window.addEventListener('pointerdown', () => window.CYCLE_FX?.unlockAudio(), { once: true });
+    window.addEventListener('keydown', () => window.CYCLE_FX?.unlockAudio(), { once: true });
+
+    // 사운드 ON/OFF 버튼
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      if (!window.CYCLE_FX) return;
+      window.CYCLE_FX.unlockAudio();
+      const isMuted = window.CYCLE_FX.toggleMute();
+      e.target.textContent = isMuted ? '🔇 사운드 OFF' : '🔊 사운드 ON';
+    });
 
     // 코스 탭 렌더링 및 선택
     function initCourseTabs() {
@@ -162,6 +181,9 @@
       elapsedSec = 0;
       finished = false;
       skyOffset = 0;
+      lastSectionLabel = '';
+      overdriveActive = false;
+      finishPlayed = false;
       document.getElementById('goalVal').textContent = currentCourse.distanceM;
     }
 
@@ -231,8 +253,20 @@
       }
     });
 
-    document.getElementById('gearDown').onclick = () => { gear = Math.max(1, gear - 1); document.getElementById('gearVal').textContent = `${gear}단`; };
-    document.getElementById('gearUp').onclick = () => { gear = Math.min(8, gear + 1); document.getElementById('gearVal').textContent = `${gear}단`; };
+    document.getElementById('gearDown').onclick = () => {
+      if (gear > 1) {
+        gear--;
+        document.getElementById('gearVal').textContent = `${gear}단`;
+        window.CYCLE_FX?.playGearShift(false);
+      }
+    };
+    document.getElementById('gearUp').onclick = () => {
+      if (gear < 8) {
+        gear++;
+        document.getElementById('gearVal').textContent = `${gear}단`;
+        window.CYCLE_FX?.playGearShift(true);
+      }
+    };
     document.getElementById('resetBtn').onclick = resetRace;
 
     // 3D 원근 투영
@@ -372,21 +406,27 @@
       }
     }
 
-    // 플레이어 사이클리스트 (커브 기울기 + 페달링 애니메이션)
-    function drawCyclist(curveLean) {
+    // 플레이어 사이클리스트 (커브 기울기 + 급경사 댄싱 모션 + 페달링 애니메이션)
+    function drawCyclist(curveLean, grade) {
       const cx = W / 2;
       const cy = H - 72;
+      const motion = window.CYCLE_FX
+        ? window.CYCLE_FX.getRiderMotion(currentRpm, grade, pedalPhase)
+        : { swayX: 0, swayAngle: 0, liftY: 0 };
       const bounce = Math.sin(pedalPhase * 2) * (currentRpm > 5 ? 3 : 0);
 
-      ctx.save();
-      ctx.translate(cx, cy + bounce);
-      ctx.rotate(curveLean * 0.06);
+      // 오라 & 땀방울
+      window.CYCLE_FX?.drawRiderOverlay(ctx, cx, cy, currentRpm, grade, pedalPhase);
 
-      // 그림자
+      // 지면 그림자 (댄싱으로 몸이 올라가도 바닥에 고정)
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
-      ctx.ellipse(0, 44, 34, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + motion.swayX, cy + 44, 34, 9, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx + motion.swayX, cy + bounce + motion.liftY);
+      ctx.rotate(curveLean * 0.06 + motion.swayAngle);
 
       // 뒷바퀴
       ctx.fillStyle = '#0f172a';
@@ -487,12 +527,42 @@
         }
       }
 
-      render(baseIdx, grade);
+      // effects.js 사운드 & 이벤트 트리거
+      window.CYCLE_FX?.updateWind(speedKmh, finished);
+
+      if (!finished && currentRpm > 10) {
+        // 새 구간 진입 시 컷인 배너 + 경고음
+        if (baseSeg.label && baseSeg.label !== lastSectionLabel) {
+          lastSectionLabel = baseSeg.label;
+          const isSteep = grade >= 8;
+          window.CYCLE_FX?.triggerCutIn(
+            baseSeg.label,
+            isSteep ? `경사 ${grade}% · 댄싱 구간 돌입!` : `경사 ${grade.toFixed(1)}%`,
+            isSteep ? '#f43f5e' : currentCourse.theme.accent
+          );
+          window.CYCLE_FX?.playSectionAlert(isSteep);
+        }
+        // 95 RPM 돌파 시 오버드라이브 발동
+        if (currentRpm >= 95 && !overdriveActive) {
+          overdriveActive = true;
+          window.CYCLE_FX?.triggerCutIn('⚡ OVERDRIVE!', '95+ RPM 최고 출력 질주!', '#38bdf8');
+          window.CYCLE_FX?.playOverdrive();
+        } else if (currentRpm < 85) {
+          overdriveActive = false;
+        }
+      }
+
+      if (finished && !finishPlayed) {
+        finishPlayed = true;
+        window.CYCLE_FX?.playFinishFanfare();
+      }
+
+      render(baseIdx, grade, dt, speedKmh);
       updateHud(speedKmh, grade, baseSeg);
       requestAnimationFrame(loop);
     }
 
-    function render(baseIdx, grade) {
+    function render(baseIdx, grade, dt, speedKmh) {
       const theme = currentCourse.theme;
       const progress = Math.min(1, playerDist / currentCourse.distanceM);
       drawBackground(theme, progress);
@@ -563,7 +633,11 @@
         }
       }
 
-      drawCyclist(baseSeg.curve || 0);
+      // effects.js 파티클, 라이더, 집중선, 컷인 렌더링
+      window.CYCLE_FX?.drawParticles(ctx, W, H, theme, dt, speedKmh);
+      drawCyclist(baseSeg.curve || 0, grade);
+      window.CYCLE_FX?.drawSpeedLines(ctx, W, H, currentRpm, speedKmh);
+      window.CYCLE_FX?.drawCutIn(ctx, W, H, dt);
       drawMiniProfile();
 
       // 완주 배너
