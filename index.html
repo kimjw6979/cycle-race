@@ -192,6 +192,174 @@ body{
 .row2 .big{min-width:0;padding:6px 10px}
 .row2 .v{font-size:26px}
 #hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 14px rgba(56,189,248,.85)}
+.zwift-pwr-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.wkg-tag{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:16px;
+  color:#e2e8f0;
+  font-variant-numeric:tabular-nums;
+}
+.zone-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:10.5px;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(148,163,184,.2);
+  color:#cbd5e1;
+  border:1px solid rgba(148,163,184,.4);
+  transition:background .2s,color .2s,border-color .2s;
+}
+#pwrGraph{
+  display:block;
+  width:100%;
+  height:28px;
+  margin-top:5px;
+  border-radius:5px;
+  background:rgba(5,8,20,.65);
+}
+
+/* Center-Top Zwift Route & Lap Progress Pill */
+.hud-center{
+  position:absolute;
+  left:50%;
+  top:12px;
+  transform:translateX(-50%);
+  display:grid;
+  gap:5px;
+  justify-items:center;
+  pointer-events:none;
+  width:min(280px,42%);
+}
+.route-pill{
+  width:100%;
+  background:rgba(11,17,32,.8);
+  border:1px solid rgba(56,189,248,.34);
+  border-radius:11px;
+  padding:6px 11px;
+  backdrop-filter:blur(5px);
+  display:grid;
+  gap:4px;
+}
+.route-pill-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+.route-pill-top .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lap-badge{
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  color:#fff;
+  font-family:var(--display);
+  font-weight:900;
+  font-size:14px;
+  letter-spacing:.04em;
+  padding:1px 7px;
+  border-radius:6px;
+  flex-shrink:0;
+}
+.lap-badge.bell{
+  background:linear-gradient(135deg,#f43f5e,#facc15);
+  color:#0f172a;
+  box-shadow:0 0 12px rgba(250,204,21,.75);
+}
+.route-bar{
+  height:6px;
+  border-radius:999px;
+  background:rgba(148,163,184,.24);
+  overflow:hidden;
+}
+.route-bar-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#2563eb,#38bdf8,#ffd23a);
+  transition:width .15s linear;
+}
+.route-meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:10.5px;
+  color:var(--mute);
+  font-variant-numeric:tabular-nums;
+}
+.seg-banner{
+  background:rgba(15,23,42,.92);
+  border:1px solid #4ade80;
+  color:#bbf7d0;
+  font-size:12px;
+  font-weight:700;
+  padding:4px 12px;
+  border-radius:999px;
+  box-shadow:0 4px 16px rgba(34,197,94,.35);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.seg-banner.kom{
+  border-color:#fb923c;
+  color:#fed7aa;
+  box-shadow:0 4px 16px rgba(249,115,22,.35);
+}
+
+/* Ride On Floating Thumbs-Up */
+#rideOnLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rideon-pop{
+  position:absolute;
+  left:50%;
+  bottom:34%;
+  transform:translate(-50%,0);
+  background:linear-gradient(135deg,#2563eb,#38bdf8);
+  color:#fff;
+  font-weight:700;
+  font-size:14px;
+  padding:5px 13px;
+  border-radius:999px;
+  box-shadow:0 6px 20px rgba(56,189,248,.55);
+  animation:rideOnFloat 1.55s ease-out forwards;
+  white-space:nowrap;
+}
+@keyframes rideOnFloat{
+  0%{opacity:0;transform:translate(-50%,14px) scale(.85)}
+  18%{opacity:1;transform:translate(-50%,-4px) scale(1.06)}
+  100%{opacity:0;transform:translate(-50%,-78px) scale(.95)}
+}
+#rideOnBtn{
+  background:linear-gradient(135deg,#0ea5e9,#2563eb);
+  color:#fff;
+  border:1px solid #7dd3fc;
+  border-radius:12px;
+  padding:0 13px;
+  font:inherit;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:50px;
+  transition:transform .1s,filter .15s;
+}
+#rideOnBtn:active{transform:scale(.94)}
+#board .wkg{
+  font-size:10.5px;
+  color:#7dd3fc;
+  font-weight:700;
+  margin-right:2px;
+}
+.tag.velodrome{
+  background:rgba(245,158,11,.22);
+  color:#fcd34d;
+  border-color:rgba(251,191,36,.55);
+}
 
 .hud-right{
   position:absolute;
@@ -209,7 +377,7 @@ body{
 #board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
 #board li{
   display:grid;
-  grid-template-columns:16px 10px 1fr auto;
+  grid-template-columns:16px 9px 1fr auto auto;
   align-items:center;
   gap:6px;
   font-size:12.5px;
@@ -1049,6 +1217,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   z-index:5;
 }
 
+@media (max-width:680px){
+  .hud-center{width:min(180px,36%);top:8px}
+  .route-pill{padding:4px 8px}
+  .route-meta{display:none}
+}
 @media (max-width:560px){
   .brand{font-size:21px}
   .big .v{font-size:30px}.row2 .v{font-size:20px}.big{min-width:84px;padding:6px 9px}
@@ -1076,6 +1249,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div class="top-right">
       <button type="button" class="ble-badge" id="bleBadge"><span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span></button>
       <button type="button" class="pill-btn on" id="camBtn">🎥 3인칭</button>
+      <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
       <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
       <button type="button" class="pill-btn" id="topHistBtn">📊 기록 <span id="topHistCount">0</span></button>
     </div>
@@ -1087,12 +1261,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div id="tagsLayer" aria-hidden="true"></div>
     <div id="webglErr" hidden></div>
 
+    <div id="rideOnLayer" aria-hidden="true"></div>
+
     <div class="hud-left">
-      <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
-      <div class="row2">
-        <div class="big"><div class="v" id="hRpm">0</div><div class="u">rpm</div></div>
-        <div class="big"><div class="v" id="hWatt">0</div><div class="u">watt</div></div>
+      <div class="big" id="pwrCard">
+        <div class="zwift-pwr-row">
+          <div><span class="v" id="hWatt">0</span><span class="u" style="margin-left:4px">W</span></div>
+          <div style="text-align:right">
+            <div class="wkg-tag" id="hWkg">0.0 W/kg</div>
+            <span class="zone-pill" id="hZone">Z1 회복</span>
+          </div>
+        </div>
+        <canvas id="pwrGraph" aria-label="실시간 파워 존 그래프"></canvas>
       </div>
+      <div class="row2">
+        <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
+        <div class="big"><div class="v" id="hRpm">0</div><div class="u">rpm</div></div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="route-pill">
+        <div class="route-pill-top">
+          <span class="rname" id="rCourseName">남한산성 업힐</span>
+          <span class="lap-badge" id="rLapBadge" hidden>LAP 1/40</span>
+        </div>
+        <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
+        <div class="route-meta"><span id="rProgDist">0.00 / 5.2 km</span><span id="rProgPct">0%</span></div>
+      </div>
+      <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
     </div>
 
     <div class="hud-right">
@@ -1129,6 +1326,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <button type="button" id="tapBtn" hidden>페달 탭</button>
 
     <div class="action-pair">
+      <button type="button" id="rideOnBtn" title="응원 보내기 (단축키 R)">👍 Ride On</button>
       <button type="button" class="ghost" id="pauseBtn">일시정지</button>
       <button type="button" class="quit-btn" id="quitBtn">종료</button>
     </div>
@@ -1145,7 +1343,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">Three.js 3D 로드 사이클링 세계에서 프로 라이더 4명과 레이스를 펼치세요! 남한산성·한강 10km·국토종주 15km는 물론, 20km 이상 장거리 코스(북한강 22km·동해안 그란폰도 28km)와 이어 타기, 내 동네 GPX까지 BLE 케이던스 센서로 달릴 수 있습니다.</p>
+    <p class="lede">즈위프트(Zwift) 스타일의 모던 3D 사이클링 엔진으로 전면 업그레이드! W/kg · 파워존(Z1–Z6) · 스프린트/KOM 홀로그램 아치 · Ride On 응원 기능과 함께, 실내 벨로드롬 트랙 10km(40랩)를 포함한 한국 명소 8종 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
@@ -1155,7 +1353,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Custom GPX -->
     <fieldset>
-      <legend>3D 코스 선택 (한국 명소 7종 · 장거리 20km+ 포함 + 내 동네 GPX)</legend>
+      <legend>3D 코스 선택 (트랙 10km 포함 8종 · 장거리 20km+ + 내 동네 GPX)</legend>
       <div class="choices" id="courseChoices"></div>
 
       <div class="gpx-toggle-row">
@@ -1176,6 +1374,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="bukhan">북한강 호반 · 철교 · 터널</option>
               <option value="eastsea">동해안 절벽 · 등대 (일출→노을)</option>
               <option value="coast">제주 에메랄드 해안</option>
+              <option value="velodrome">실내 벨로드롬 목재 트랙</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -1225,6 +1424,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         </select>
       </label>
       <label class="field">평지 기본 저항 (85 rpm이 편한 단계)<input id="fBase" type="number" min="1" max="100" value="10"></label>
+      <label class="field">체중 (kg · W/kg 계산)<input id="fWeight" type="number" min="35" max="150" value="72"></label>
+      <label class="field">FTP 기준 파워 (W · 파워존 Z1–Z6)<input id="fFtp" type="number" min="80" max="450" value="180"></label>
     </div>
 
     <button class="go" type="submit">3D 레이스 시작</button>
@@ -1234,7 +1435,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <li><b>저항</b>: 자전거 다이얼에 맞춰 조절 (키보드 ↑ ↓) · <b>카메라</b>: 상단 🎥 버튼 또는 C 키 (`3인칭` / `근접` / `1인칭`)</li>
       <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
       <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
-      <li><b>단축키</b>: P 일시정지 · ESC 중도 종료</li>
+      <li><b>즈위프트 HUD</b>: 실시간 <b>W/kg · Z1–Z6 파워존 그래프</b> · SPRINT/KOM 홀로그램 아치 구간 측정 · <b>👍 Ride On (R 키)</b></li>
+      <li><b>단축키</b>: P 일시정지 · C 카메라 · R 응원 · ESC 중도 종료</li>
     </ul>
   </form>
 </section>
@@ -1397,13 +1599,39 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     bukhan:   { label:'장거리 22km', tagClass:'bukhan' },
     eastsea:  { label:'장거리 28km', tagClass:'eastsea' },
     coast:    { label:'제주 해안',   tagClass:'coast' },
-    namsan:   { label:'남산 벚꽃',   tagClass:'mountain' }
+    namsan:   { label:'남산 벚꽃',   tagClass:'mountain' },
+    velodrome:{ label:'트랙 10km',   tagClass:'velodrome' }
   };
 
+  // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
+  function buildVelodromeSegs(laps){
+    const segs = [];
+    for (let i = 0; i < laps; i++){
+      segs.push([60, 0, 0]);        // Home straight
+      segs.push([65, 0, -0.36]);    // Turn 1-2 (Left banked oval)
+      segs.push([60, 0, 0]);        // Back straight
+      segs.push([65, 0, -0.36]);    // Turn 3-4 (Left banked oval)
+    }
+    return segs;
+  }
+
   const BUILTIN_COURSES = {
+    velodrome10: {
+      name:'실내 벨로드롬 트랙', env:'velodrome', longBadge:'트랙 10km',
+      desc:'250m 목재 오벌 40랩 · 뱅크 코너 · 파이널 벨',
+      lapLen:250, totalLaps:40,
+      segments:[
+        { name:'10랩 스프린트', kind:'sprint', start:2250, end:2500 },
+        { name:'20랩 중간 스프린트', kind:'sprint', start:4750, end:5000 },
+        { name:'30랩 어택 스프린트', kind:'sprint', start:7250, end:7500 },
+        { name:'파이널 벨 랩', kind:'sprint', start:9750, end:10000 }
+      ],
+      segs:buildVelodromeSegs(40)
+    },
     namsan: {
       name:'서울 남산 업힐', env:'namsan',
       desc:'벚꽃 와인딩 · N서울타워 정상',
+      segments:[{ name:'남산 깔딱고개 KOM', kind:'kom', start:950, end:1450 }],
       segs:[
         [300, 4.5, 0.12], [350, 6.5, -0.24], [350, 5.0, 0.26], [450, 10.5, -0.28], [350, 7.5, 0.14]
       ]
@@ -1411,6 +1639,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     jeju: {
       name:'제주 환상 해안도로', env:'coast',
       desc:'에메랄드 바다 · 풍력발전기 · 유채꽃',
+      segments:[{ name:'해안 직선 SPRINT', kind:'sprint', start:1600, end:1950 }],
       segs:[
         [750, 1.5, 0.14], [850, 4.2, -0.18], [800, -3.2, 0.20], [850, 5.0, -0.16], [750, 0.5, 0.08]
       ]
@@ -1418,6 +1647,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     namhan: {
       name:'남한산성 업힐', env:'mountain',
       desc:'성곽 와인딩 · 남문 지화문 피니시',
+      segments:[{ name:'남한산성 성곽 KOM', kind:'kom', start:2300, end:3600 }],
       segs:[
         [500, 4.5, 0.08], [600, 7.2, -0.22], [650, 8.8, 0.28], [550, 6.0, -0.18],
         [700, 10.5, 0.30], [600, 11.0, -0.32], [550, 7.5, 0.22], [550, 9.2, -0.24], [500, 6.5, 0.10]
@@ -1426,6 +1656,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     hangang10: {
       name:'한강 순환 코스', env:'hanriver',
       desc:'오후→노을→야경 · 반포·성수·잠실대교',
+      segments:[{ name:'반포 SPRINT', kind:'sprint', start:3200, end:3550 }, { name:'잠실 야경 SPRINT', kind:'sprint', start:7000, end:7350 }],
       bridges:[{ d:2500, name:'반포대교' }, { d:5500, name:'성수대교' }, { d:8200, name:'잠실대교' }],
       segs:[
         [1200, 0.0, 0.05], [1300, 0.6, -0.08], [1400, -0.5, 0.09], [1600, 0.8, -0.07],
@@ -1435,6 +1666,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     cross15: {
       name:'국토종주 챌린지', env:'cross',
       desc:'5·10·15km 빨간 인증센터 스탬프',
+      segments:[{ name:'강변 SPRINT', kind:'sprint', start:4300, end:4700 }, { name:'종주 언덕 KOM', kind:'kom', start:9200, end:9900 }],
       booths:[{ d:5000, name:'5km 인증센터' }, { d:10000, name:'10km 인증센터' }, { d:14980, name:'15km 최종 인증센터' }],
       segs:[
         [1500, 0.5, 0.06], [1200, 3.2, -0.12], [1300, -2.0, 0.10], [1000, 1.0, -0.08],
@@ -1445,6 +1677,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     bukhan22: {
       name:'북한강 자전거길', env:'bukhan', longBadge:'장거리 22km',
       desc:'팔당→양수철교→봉안터널→청평호반',
+      segments:[{ name:'양수 호반 SPRINT', kind:'sprint', start:5600, end:6000 }, { name:'청평 직선 SPRINT', kind:'sprint', start:15200, end:15600 }],
       trussBridges:[{ d:4200, name:'양수철교' }, { d:13800, name:'북한강철교' }],
       tunnels:[{ d:2100, name:'봉안터널' }, { d:8900, name:'능내 폐철도 터널' }, { d:17600, name:'청평호반 터널' }],
       booths:[{ d:11000, name:'11km 북한강 인증센터' }, { d:21980, name:'22km 청평 최종 인증센터' }],
@@ -1458,6 +1691,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     eastsea28: {
       name:'동해안 그란폰도', env:'eastsea', longBadge:'장거리 28km',
       desc:'강릉 경포→주문진→해안 절벽 · 일출→낮→노을',
+      segments:[{ name:'동해 절벽 KOM', kind:'kom', start:6800, end:7700 }, { name:'주문진 해안 SPRINT', kind:'sprint', start:19600, end:20000 }],
       lighthouses:[
         { d:3400, name:'경포 하얀 등대', red:false },
         { d:12800, name:'주문진 빨간 등대', red:true },
@@ -1548,6 +1782,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return prv.cv + (cur.cv - prv.cv) * (0.5 + t * 0.5);
     }
     return cur.cv;
+  }
+
+  function bankAt(c, d){
+    if (c.env !== 'velodrome') return 0;
+    const cv = curveAt(c, d);
+    // Smoothly bank up to ~23 degrees (0.40 rad) in velodrome turns, ~5 deg on straights
+    return 0.08 + Math.min(0.34, Math.abs(cv) * 0.95);
   }
 
   function elevAt(c, d){
@@ -1776,7 +2017,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       setTimeout(() => beep(440, 0.28, 0.11, 'sine'), 130);
     }
 
-    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime };
+        function bellChime(){
+      if (muted || !ensure()) return;
+      beep(1318.5, 0.22, 0.14, 'sine');
+      setTimeout(() => beep(1760, 0.35, 0.14, 'sine'), 120);
+      setTimeout(() => beep(1318.5, 0.30, 0.11, 'sine'), 260);
+    }
+
+    function rideOnChime(){
+      if (muted || !ensure()) return;
+      beep(587.33, 0.09, 0.11, 'triangle');
+      setTimeout(() => beep(880, 0.14, 0.12, 'triangle'), 75);
+    }
+
+    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime, bellChime, rideOnChime };
   })();
 
   /* =========================================================================
@@ -1913,14 +2167,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     8. THREE.JS 3D ENGINE — SLIDING-WINDOW FLOATING-ORIGIN WORLD & HUMAN CYCLISTS
+     8. THREE.JS 3D ENGINE — ZWIFT-STYLE MODERN VISUALS, TEXTURES, SKY DOME & VELODROME
      ========================================================================= */
   const CAM_MODES = ['3인칭', '근접', '1인칭'];
   let camModeIdx = 0;
+  let highQuality = true;
 
   let threeReady = false;
-  let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null;
+  let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
   let roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh, dashMesh;
+  let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
+  let cloudGroup = null, horizonRing = null;
   let riderMeshes = [];
   let propPools = {};
   let landmarkGroup = null;
@@ -1929,19 +2186,225 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let finishArchMesh = null;
   let projVec = null;
 
-  // Sliding window configuration
+  // Procedural Canvas Textures (zero external files, instant load!)
+  let texAsphalt = null, texVelodrome = null, texWater = null, texGrass = null, texRock = null, texShadow = null;
+  let lastRoadEnv = '';
+  let camBankSmooth = 0;
+  let waterAnimOffset = 0;
+
+  // Sliding window configuration (62 slices x 8m = 496m forward visibility)
   const WIN_STEP = 8;
   const WIN_BACK = 24;
   const WIN_SLICES = 62;
-  const ROAD_HALF_W = 4.6;
+  const ROAD_HALF_W = 4.8;
   const CURB_W = 0.45;
-  const TERRAIN_W = 80;
+  const TERRAIN_W = 86;
 
   const spineX = new Float32Array(WIN_SLICES);
   const spineY = new Float32Array(WIN_SLICES);
   const spineZ = new Float32Array(WIN_SLICES);
   const spineYaw = new Float32Array(WIN_SLICES);
+  const spineBank = new Float32Array(WIN_SLICES);
   let spineBaseD = 0;
+
+  /* ---------- Procedural High-Res Canvas Textures ---------- */
+  function makeCanvasTex(w, h, drawFn, repeatX=1, repeatY=1){
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    drawFn(g, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+    if (renderer && renderer.capabilities) t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+
+  function buildProceduralTextures(){
+    // 1. Modern Cycling Asphalt Road with fine grain, wear tracks & crisp bike-lane lines
+    texAsphalt = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#2d3748';
+      g.fillRect(0, 0, w, h);
+      // Subtle tire wear lanes
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0, 'rgba(15,23,42,.22)');
+      gr.addColorStop(0.25, 'rgba(255,255,255,.04)');
+      gr.addColorStop(0.5, 'rgba(15,23,42,.15)');
+      gr.addColorStop(0.75, 'rgba(255,255,255,.04)');
+      gr.addColorStop(1, 'rgba(15,23,42,.22)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Fine aggregate noise
+      for (let i = 0; i < 2400; i++){
+        const x = (i * 73) % w, y = (i * 137) % h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.11)';
+        g.fillRect(x, y, 2, 2);
+      }
+      // Crisp white shoulder lines + subtle Korean blue cycling-lane accent
+      g.fillStyle = '#e2e8f0';
+      g.fillRect(10, 0, 5, h);
+      g.fillRect(w - 15, 0, 5, h);
+      g.fillStyle = 'rgba(56,189,248,.65)';
+      g.fillRect(18, 0, 4, h);
+      g.fillRect(w - 22, 0, 4, h);
+    });
+
+    // 2. Olympic Siberian Pine Wooden Velodrome Track with UCI lines!
+    texVelodrome = makeCanvasTex(512, 256, (g, w, h) => {
+      const planks = 32;
+      const pw = w / planks;
+      for (let i = 0; i < planks; i++){
+        const shade = (i * 17) % 5;
+        const cols = ['#d99b52', '#cf8e45', '#dfb06d', '#c7853e', '#d5974e'];
+        g.fillStyle = cols[shade];
+        g.fillRect(i * pw, 0, pw + 0.5, h);
+        // Subtle plank seam
+        g.fillStyle = 'rgba(92,50,15,.28)';
+        g.fillRect(i * pw, 0, 1.2, h);
+        // Wood grain streaks
+        g.fillStyle = 'rgba(255,236,195,.09)';
+        g.fillRect(i * pw + 3, (i * 41) % h, 2, 90);
+      }
+      // Côte d'Azur (Olympic light-blue inner safety band on left)
+      g.fillStyle = '#0ea5e9';
+      g.fillRect(0, 0, 52, h);
+      // Black Measurement Line (20cm above apron)
+      g.fillStyle = '#0f172a';
+      g.fillRect(68, 0, 7, h);
+      // Red Sprinter's Line
+      g.fillStyle = '#dc2626';
+      g.fillRect(145, 0, 8, h);
+      // Blue Stayer's Line
+      g.fillStyle = '#1d4ed8';
+      g.fillRect(310, 0, 8, h);
+      // Outer balustrade white trim
+      g.fillStyle = '#f8fafc';
+      g.fillRect(w - 12, 0, 12, h);
+    });
+
+    // 3. Shimmering Water Wave Texture
+    texWater = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16){
+        g.fillStyle = 'rgba(255,255,255,.18)';
+        g.fillRect(0, y, w, 4);
+        for (let x = 0; x < w; x += 32){
+          g.fillStyle = (x + y) % 64 === 0 ? 'rgba(220,248,255,.35)' : 'rgba(10,45,80,.12)';
+          g.fillRect(x + ((y * 3) % 20), y + 4, 22, 3);
+        }
+      }
+    }, 3, 1);
+
+    // 4. Organic Grass / Hillside Texture
+    texGrass = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#d4e8d4';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1600; i++){
+        const x = (i * 97) % w, y = (i * 53) % h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.09)';
+        g.fillRect(x, y, 4, 6);
+      }
+    }, 4, 1);
+
+    // 5. Coastal Rock / Stadium Tier Texture
+    texRock = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#cbd5e1';
+      g.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 16){
+        g.fillStyle = x % 32 === 0 ? 'rgba(15,23,42,.22)' : 'rgba(255,255,255,.12)';
+        g.fillRect(x, 0, 8, h);
+      }
+    }, 2, 1);
+
+    // 6. Soft Contact Shadow Radial Disc
+    texShadow = makeCanvasTex(128, 128, (g, w, h) => {
+      const rg = g.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+      rg.addColorStop(0, 'rgba(4,8,18,.78)');
+      rg.addColorStop(0.55, 'rgba(4,8,18,.34)');
+      rg.addColorStop(1, 'rgba(4,8,18,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* ---------- Gradient Sky Dome + Clouds + Horizon Mountains ---------- */
+  function buildSkyAndHorizon(){
+    skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32; skyCanvas.height = 256;
+    skyCtx = skyCanvas.getContext('2d');
+    skyTex = new THREE.CanvasTexture(skyCanvas);
+    skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(450, 20, 14),
+      new THREE.MeshBasicMaterial({ map:skyTex, side:THREE.BackSide, fog:false, depthWrite:false })
+    );
+    scene.add(skyDome);
+
+    // Fluffy Low-Poly Clouds
+    cloudGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:0.82, fog:false });
+    for (let i = 0; i < 14; i++){
+      const cg = new THREE.Group();
+      const ang = (i / 14) * Math.PI * 2;
+      const rad = 180 + (i % 3) * 55;
+      cg.position.set(Math.cos(ang) * rad, 58 + (i % 4) * 14, Math.sin(ang) * rad);
+      const puffs = [
+        [0, 0, 0, 11], [-9, -2, 2, 8], [10, -1, -2, 9], [3, 4, 1, 7]
+      ];
+      for (const [px, py, pz, pr] of puffs){
+        const p = new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), cloudMat);
+        p.position.set(px, py, pz);
+        p.scale.set(1.4, 0.65, 1.0);
+        cg.add(p);
+      }
+      cg.userData.ang = ang;
+      cg.userData.rad = rad;
+      cg.userData.spd = 0.004 + (i % 3) * 0.002;
+      cloudGroup.add(cg);
+    }
+    scene.add(cloudGroup);
+
+    // Distant Mountain & Skyline Horizon Silhouette Ring
+    horizonRing = new THREE.Group();
+    const peakCount = 36;
+    const ridgeMat = new THREE.MeshBasicMaterial({ color:'#1e3a5f', transparent:true, opacity:0.55, fog:false });
+    for (let i = 0; i < peakCount; i++){
+      const ang = (i / peakCount) * Math.PI * 2;
+      const h = 38 + ((i * 29) % 46);
+      const w = 48 + ((i * 17) % 34);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(w, h, 4), ridgeMat);
+      cone.position.set(Math.cos(ang) * 370, h * 0.32 - 14, Math.sin(ang) * 370);
+      cone.rotation.y = ang;
+      horizonRing.add(cone);
+    }
+    horizonRing.userData.mat = ridgeMat;
+    scene.add(horizonRing);
+  }
+
+  function updateSkyPalette(topHex, midHex, botHex, ridgeHex, sunGlow=true){
+    const key = `${topHex}|${midHex}|${botHex}|${sunGlow}`;
+    if (key === lastSkyKey) return;
+    lastSkyKey = key;
+    const g = skyCtx, w = skyCanvas.width, h = skyCanvas.height;
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0.00, topHex);
+    gr.addColorStop(0.42, midHex);
+    gr.addColorStop(0.56, botHex);
+    gr.addColorStop(1.00, botHex);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+    if (sunGlow){
+      const rg = g.createLinearGradient(0, h * 0.36, 0, h * 0.56);
+      rg.addColorStop(0, 'rgba(255,255,255,0)');
+      rg.addColorStop(0.65, 'rgba(255,244,214,.28)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, h * 0.36, w, h * 0.2);
+    }
+    skyTex.needsUpdate = true;
+    if (horizonRing && horizonRing.userData.mat) horizonRing.userData.mat.color.set(ridgeHex);
+  }
 
   function initThree(){
     if (typeof THREE === 'undefined'){
@@ -1953,31 +2416,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     try {
       const canvas = $('view3d');
       renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
       renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color('#0f1c36');
-      scene.fog = new THREE.Fog('#0f1c36', 140, 420);
+      scene.fog = new THREE.Fog('#1e3a5f', 150, 440);
 
-      camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 520);
+      camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 560);
       projVec = new THREE.Vector3();
 
-      hemiLight = new THREE.HemisphereLight('#bae6fd', '#1e293b', 0.9);
+      hemiLight = new THREE.HemisphereLight('#e0f2fe', '#1e293b', 0.95);
       scene.add(hemiLight);
 
-      sunLight = new THREE.DirectionalLight('#fff7ed', 0.95);
-      sunLight.position.set(40, 80, 30);
+      sunLight = new THREE.DirectionalLight('#fffbeb', 1.1);
+      sunLight.position.set(45, 90, 35);
       scene.add(sunLight);
 
-      roadMesh = createRibbonMesh('#2a3448');
-      curbLMesh = createRibbonMesh('#e2e8f0');
-      curbRMesh = createRibbonMesh('#e2e8f0');
-      groundLMesh = createRibbonMesh('#1e3a2f');
-      groundRMesh = createRibbonMesh('#1e3a2f');
+      rimLight = new THREE.DirectionalLight('#38bdf8', 0.38);
+      rimLight.position.set(-40, 28, -50);
+      scene.add(rimLight);
+
+      buildProceduralTextures();
+      buildSkyAndHorizon();
+
+      roadMesh = createRibbonMesh('#ffffff', texAsphalt);
+      curbLMesh = createRibbonMesh('#e2e8f0', null);
+      curbRMesh = createRibbonMesh('#e2e8f0', null);
+      groundLMesh = createRibbonMesh('#1e3a2f', texGrass);
+      groundRMesh = createRibbonMesh('#1e3a2f', texGrass);
       scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
 
-      const dashGeo = new THREE.BoxGeometry(0.18, 0.04, 3.4);
+      const dashGeo = new THREE.BoxGeometry(0.16, 0.035, 3.6);
       const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
       dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, WIN_SLICES);
       dashMesh.frustumCulled = false;
@@ -1985,7 +2457,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
       buildPropPools();
 
-      finishArchMesh = createArch3D('#ffd23a', '#0f172a');
+      finishArchMesh = createArch3D('#ffd23a');
       finishArchMesh.visible = false;
       scene.add(finishArchMesh);
 
@@ -2010,8 +2482,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  function createRibbonMesh(color){
+  function createRibbonMesh(color, mapTex){
     const verts = new Float32Array(WIN_SLICES * 2 * 3);
+    const uvs = new Float32Array(WIN_SLICES * 2 * 2);
     const indices = [];
     for (let i = 0; i < WIN_SLICES - 1; i++){
       const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
@@ -2019,52 +2492,77 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geo.setIndex(indices);
-    const mat = new THREE.MeshLambertMaterial({ color, side:THREE.DoubleSide });
+    const mat = new THREE.MeshLambertMaterial({ color, map:mapTex || null, side:THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     return mesh;
   }
 
-  function updateRibbon(mesh, leftOff, rightOff, yOff){
+  function updateRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=14, useBank=false, uvScroll=0){
     const pos = mesh.geometry.attributes.position.array;
+    const uv = mesh.geometry.attributes.uv.array;
     for (let i = 0; i < WIN_SLICES; i++){
-      const cx = spineX[i], cy = spineY[i] + yOff, cz = spineZ[i];
+      const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
       const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
+      const bank = useBank ? spineBank[i] : 0;
+      const sinB = Math.sin(bank), cosB = Math.cos(bank);
+      const lX = leftOff * cosB, rX = rightOff * cosB;
+      const lY = yLeft + leftOff * sinB, rY = yRight + rightOff * sinB;
       const idx = i * 6;
-      pos[idx]     = cx + cosY * leftOff;
-      pos[idx + 1] = cy;
-      pos[idx + 2] = cz - sinY * leftOff;
-      pos[idx + 3] = cx + cosY * rightOff;
-      pos[idx + 4] = cy;
-      pos[idx + 5] = cz - sinY * rightOff;
+      pos[idx]     = cx + cosY * lX;
+      pos[idx + 1] = cy + lY;
+      pos[idx + 2] = cz - sinY * lX;
+      pos[idx + 3] = cx + cosY * rX;
+      pos[idx + 4] = cy + rY;
+      pos[idx + 5] = cz - sinY * rX;
+
+      const dWorld = spineBaseD + i * WIN_STEP;
+      const vCoord = dWorld / texScale + uvScroll;
+      const uIdx = i * 4;
+      uv[uIdx]     = 0;
+      uv[uIdx + 1] = vCoord;
+      uv[uIdx + 2] = 1;
+      uv[uIdx + 3] = vCoord;
     }
     mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
     mesh.geometry.computeVertexNormals();
   }
 
-  /* ---------- 3D Stylized Low-Poly HUMAN Road Cyclist Builder ---------- */
+  /* ---------- 3D Stylized Low-Poly HUMAN Road Cyclist Builder (Zwift Polish) ---------- */
   function createHumanCyclist3D(kit){
     const root = new THREE.Group();
     const bikeGroup = new THREE.Group();
     root.add(bikeGroup);
 
-    const matFrame = new THREE.MeshLambertMaterial({ color:kit.frame || kit.jersey });
-    const matDark = new THREE.MeshLambertMaterial({ color:'#111827' });
+    // Soft Ground Contact Shadow (eliminates "floating" look)
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.82, 18),
+      new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, depthWrite:false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.scale.set(0.65, 1.45, 1);
+    shadowDisc.position.set(0, 0.03, 0);
+    root.add(shadowDisc);
+
+    const matFrame = new THREE.MeshPhongMaterial({ color:kit.frame || kit.jersey, shininess:75 });
+    const matDark = new THREE.MeshLambertMaterial({ color:'#0f172a' });
     const matMetal = new THREE.MeshLambertMaterial({ color:'#94a3b8' });
-    const matTire = new THREE.MeshLambertMaterial({ color:'#0f172a' });
-    const matRim = new THREE.MeshLambertMaterial({ color:kit.accent || '#38bdf8' });
+    const matTire = new THREE.MeshLambertMaterial({ color:'#090d16' });
+    const matRim = new THREE.MeshPhongMaterial({ color:kit.accent || '#38bdf8', shininess:60 });
 
     function makeWheel(){
       const wg = new THREE.Group();
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 20), matTire);
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 22), matTire);
       tire.rotation.y = Math.PI / 2;
       wg.add(tire);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.014, 6, 18), matRim);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.022, 6, 20), matRim);
       rim.rotation.y = Math.PI / 2;
       wg.add(rim);
       for (let s = 0; s < 4; s++){
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.60, 0.012), matMetal);
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.58, 0.012), matMetal);
         spoke.rotation.x = (s * Math.PI) / 4;
         wg.add(spoke);
       }
@@ -2089,10 +2587,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
     addTube([0, 0.30, 0.08], [0, 0.86, 0.24], 0.022, matFrame);
     addTube([0, 0.84, 0.24], [0, 0.86, -0.40], 0.020, matFrame);
-    addTube([0, 0.30, 0.08], [0, 0.74, -0.42], 0.024, matFrame);
+    addTube([0, 0.30, 0.08], [0, 0.74, -0.42], 0.026, matFrame);
     addTube([0, 0.88, -0.39], [0, 0.34, -0.58], 0.018, matFrame);
     addTube([0, 0.30, 0.08], [0, 0.34, 0.56], 0.015, matFrame);
     addTube([0, 0.82, 0.24], [0, 0.34, 0.56], 0.014, matFrame);
+
+    // Water Bottle on Downtube
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.18, 7), new THREE.MeshLambertMaterial({ color:'#38bdf8' }));
+    bottle.position.set(0, 0.52, -0.14);
+    bottle.rotation.x = 0.72;
+    bikeGroup.add(bottle);
+
+    // Glowing Red Rear LED Taillight
+    const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.03), new THREE.MeshBasicMaterial({ color:'#ff2e4c' }));
+    tailLight.position.set(0, 0.86, 0.29);
+    bikeGroup.add(tailLight);
+
+    // Front White LED Headlight + Subtle Beam Cone (lit at night/tunnel)
+    const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.04), new THREE.MeshBasicMaterial({ color:'#f0f9ff' }));
+    headLight.position.set(0, 0.90, -0.48);
+    bikeGroup.add(headLight);
+
+    const beamGeo = new THREE.ConeGeometry(1.1, 7.5, 10, 1, true);
+    beamGeo.rotateX(Math.PI / 2);
+    const beamMat = new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.14, side:THREE.DoubleSide, depthWrite:false });
+    const headBeam = new THREE.Mesh(beamGeo, beamMat);
+    headBeam.position.set(0, 0.62, -4.2);
+    headBeam.visible = false;
+    bikeGroup.add(headBeam);
 
     const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.28), matDark);
     saddle.position.set(0, 0.94, 0.26);
@@ -2112,12 +2634,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const riderGroup = new THREE.Group();
     bikeGroup.add(riderGroup);
 
-    const matJersey = new THREE.MeshLambertMaterial({ color:kit.jersey });
+    const matJersey = new THREE.MeshPhongMaterial({ color:kit.jersey, shininess:28 });
     const matAccent = new THREE.MeshLambertMaterial({ color:kit.accent || '#38bdf8' });
     const matShorts = new THREE.MeshLambertMaterial({ color:kit.shorts || '#0f172a' });
     const matSkin = new THREE.MeshLambertMaterial({ color:'#e2b48d' });
-    const matHelmet = new THREE.MeshLambertMaterial({ color:kit.helmet || '#f8fafc' });
-    const matVisor = new THREE.MeshLambertMaterial({ color:'#0ea5e9' });
+    const matHelmet = new THREE.MeshPhongMaterial({ color:kit.helmet || '#f8fafc', shininess:85 });
+    const matVisor = new THREE.MeshPhongMaterial({ color:'#0284c7', shininess:100 });
     const matShoe = new THREE.MeshLambertMaterial({ color:'#f8fafc' });
 
     const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.24), matShorts);
@@ -2145,9 +2667,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), matSkin);
     headPivot.add(head);
 
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), matHelmet);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), matHelmet);
     helmet.position.set(0, 0.02, 0.01);
-    helmet.scale.set(0.96, 0.92, 1.22);
+    helmet.scale.set(0.96, 0.92, 1.24);
     headPivot.add(helmet);
 
     const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.06), matVisor);
@@ -2188,15 +2710,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const leftLeg = makeLeg(-1);
     const rightLeg = makeLeg(1);
 
+    // 3D Power Zone / Overdrive Aura Ring
     const auraMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.55, side:THREE.DoubleSide });
-    const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.96, 24), auraMat);
+    const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.70, 0.98, 24), auraMat);
     auraRing.rotation.x = -Math.PI / 2;
     auraRing.position.set(0, 0.06, 0);
     auraRing.visible = false;
     root.add(auraRing);
 
     return {
-      root, bikeGroup, riderGroup, upperBody, auraRing,
+      root, bikeGroup, riderGroup, upperBody, auraRing, headBeam,
       rearWheel, frontWheel, crankPivot, leftLeg, rightLeg
     };
   }
@@ -2220,7 +2743,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function animateCyclist3D(meshObj, r, dt, grade, curveVal){
+  function animateCyclist3D(meshObj, r, dt, grade, curveVal, bankRad, showHeadBeam){
     const speed = r.v || 0;
     const wheelRot = (speed / 0.34) * dt;
     meshObj.rearWheel.rotation.x -= wheelRot;
@@ -2239,8 +2762,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const targetSway = isDancing ? Math.sin(r.phase) * 0.14 : 0;
 
     meshObj.riderGroup.position.y += (targetLift - meshObj.riderGroup.position.y) * Math.min(1, dt * 8);
-    meshObj.bikeGroup.rotation.z += ((targetSway - curveVal * 0.55) - meshObj.bikeGroup.rotation.z) * Math.min(1, dt * 7);
+    // Tilt into banked velodrome turns + road curves
+    const leanTarget = targetSway - curveVal * 0.62 + bankRad * 0.75;
+    meshObj.bikeGroup.rotation.z += (leanTarget - meshObj.bikeGroup.rotation.z) * Math.min(1, dt * 7);
     meshObj.upperBody.rotation.z = -targetSway * 0.6;
+
+    if (meshObj.headBeam) meshObj.headBeam.visible = !!showHeadBeam;
 
     if (meshObj.auraRing){
       const showAura = !!r.me && (r.rpm || 0) >= 95;
@@ -2252,15 +2779,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  /* ---------- 3D Environment Props & Korean Landmarks ---------- */
+  /* ---------- 3D Environment Props, Zwift Hologram Gates & Velodrome Arena ---------- */
   function createTree3D(leafColor, trunkColor='#4a3228'){
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.6, 5), new THREE.MeshLambertMaterial({ color:trunkColor }));
     trunk.position.y = 1.3;
     g.add(trunk);
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.2, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
-    crown.position.y = 4.0;
-    g.add(crown);
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.6, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
+    c1.position.y = 3.5;
+    g.add(c1);
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.8, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
+    c2.position.y = 5.1;
+    g.add(c2);
     return g;
   }
 
@@ -2269,10 +2799,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.5, 5), new THREE.MeshLambertMaterial({ color:'#4a3228' }));
     trunk.position.y = 1.25;
     g.add(trunk);
-    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 0), new THREE.MeshLambertMaterial({ color:'#f472b6' }));
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.8, 0), new THREE.MeshLambertMaterial({ color:'#f472b6' }));
     c1.position.y = 3.5;
     g.add(c1);
-    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), new THREE.MeshLambertMaterial({ color:'#fbcfe8' }));
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), new THREE.MeshLambertMaterial({ color:'#fbcfe8' }));
     c2.position.set(0.8, 4.1, 0.3);
     g.add(c2);
     return g;
@@ -2280,12 +2810,77 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createLamp3D(){
     const g = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.2, 5), new THREE.MeshLambertMaterial({ color:'#64748b' }));
-    pole.position.y = 2.6;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.4, 5), new THREE.MeshLambertMaterial({ color:'#64748b' }));
+    pole.position.y = 2.7;
     g.add(pole);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 6), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
-    head.position.set(0, 5.2, 0);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.09, 0.09), new THREE.MeshLambertMaterial({ color:'#94a3b8' }));
+    arm.position.set(-0.45, 5.3, 0);
+    g.add(arm);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 7, 7), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+    head.position.set(-0.9, 5.25, 0);
     g.add(head);
+    return g;
+  }
+
+  function createGuardrail3D(){
+    const g = new THREE.Group();
+    const steel = new THREE.MeshLambertMaterial({ color:'#cbd5e1' });
+    const refl = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 12), steel);
+    bar.position.y = 0.72;
+    g.add(bar);
+    for (const pz of [-4.5, 0, 4.5]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 0.14), steel);
+      post.position.set(0, 0.45, pz);
+      g.add(post);
+    }
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.45), refl);
+    glow.position.set(0, 0.72, 0);
+    g.add(glow);
+    return g;
+  }
+
+  // Velodrome Overhead Stadium Roof Rib + Arena LED Lights
+  function createArenaArch3D(){
+    const g = new THREE.Group();
+    const trussMat = new THREE.MeshLambertMaterial({ color:'#334155' });
+    const ledMat = new THREE.MeshBasicMaterial({ color:'#f0f9ff' });
+    const accentMat = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.35, 6, 18, Math.PI), trussMat);
+    arch.position.set(1.5, 2.0, 0);
+    g.add(arch);
+
+    for (const ang of [0.35, 0.5, 0.65]){
+      const a = ang * Math.PI;
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 0.8), ledMat);
+      lamp.position.set(1.5 + Math.cos(a) * 13.0, 2.0 + Math.sin(a) * 13.0, 0);
+      lamp.rotation.z = a - Math.PI / 2;
+      g.add(lamp);
+    }
+    // Stadium outer neon ribbon banner
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 26), accentMat);
+    ribbon.position.set(8.2, 3.8, 0);
+    g.add(ribbon);
+    return g;
+  }
+
+  // Zwift-Style Translucent Holographic Sprint / KOM Arch
+  function createHoloGate3D(colHex){
+    const g = new THREE.Group();
+    const pillarMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.82 });
+    const holoMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false });
+    for (const sx of [-5.2, 5.2]){
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 6.2, 0.38), pillarMat);
+      p.position.set(sx, 3.1, 0);
+      g.add(p);
+    }
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.95, 0.35), pillarMat);
+    topBar.position.set(0, 6.1, 0);
+    g.add(topBar);
+    const holoScreen = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 5.6), holoMat);
+    holoScreen.position.set(0, 2.9, 0);
+    g.add(holoScreen);
     return g;
   }
 
@@ -2509,14 +3104,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createArch3D(bannerCol){
     const g = new THREE.Group();
-    const pMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
-    for (const sx of [-5.2, 5.2]){
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 6.4, 6), pMat);
-      p.position.set(sx, 3.2, 0);
+    const pMat = new THREE.MeshLambertMaterial({ color:'#94a3b8' });
+    for (const sx of [-5.4, 5.4]){
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 6.6, 6), pMat);
+      p.position.set(sx, 3.3, 0);
       g.add(p);
     }
-    const top = new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.2, 0.5), new THREE.MeshBasicMaterial({ color:bannerCol }));
-    top.position.set(0, 6.1, 0);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.25, 0.55), new THREE.MeshBasicMaterial({ color:bannerCol }));
+    top.position.set(0, 6.2, 0);
     g.add(top);
     return g;
   }
@@ -2577,6 +3172,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       autumn:          makePool(() => createTree3D('#ea580c'), 16),
       cherry:          makePool(() => createCherryTree3D(), 24),
       lamp:            makePool(() => createLamp3D(), 24),
+      guardrail:       makePool(() => createGuardrail3D(), 20),
+      arenaArch:       makePool(() => createArenaArch3D(), 15),
+      holoSprint:      makePool(() => createHoloGate3D('#22c55e'), 4),
+      holoKom:         makePool(() => createHoloGate3D('#f97316'), 4),
       turbine:         makePool(() => createTurbine3D(), 12),
       canola:          makePool(() => createCanolaCluster3D(), 24),
       wall:            makePool(() => createFortressWallBlock(), 26),
@@ -2609,7 +3208,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       x: spineX[idx] + (spineX[idx + 1] - spineX[idx]) * frac,
       y: spineY[idx] + (spineY[idx + 1] - spineY[idx]) * frac,
       z: spineZ[idx] + (spineZ[idx + 1] - spineZ[idx]) * frac,
-      yaw: spineYaw[idx] + (spineYaw[idx + 1] - spineYaw[idx]) * frac
+      yaw: spineYaw[idx] + (spineYaw[idx + 1] - spineYaw[idx]) * frac,
+      bank: spineBank[idx] + (spineBank[idx + 1] - spineBank[idx]) * frac
     };
   }
 
@@ -2619,77 +3219,162 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const course = S.course;
     const env = course.env || 'mountain';
     const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
+    const isVelodrome = env === 'velodrome';
+    waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    // 1. Dynamic Sky & Lighting per Environment
-    if (env === 'hanriver'){
-      const cDay = new THREE.Color('#38bdf8');
-      const cSun = new THREE.Color('#fb923c');
-      const cNight = new THREE.Color('#090f24');
-      const sky = new THREE.Color();
-      if (progress < 0.5) sky.lerpColors(cDay, cSun, progress * 2);
-      else sky.lerpColors(cSun, cNight, (progress - 0.5) * 2);
-      scene.background.copy(sky);
-      scene.fog.color.copy(sky);
-      sunLight.intensity = Math.max(0.35, 1.05 - progress * 0.65);
-      groundLMesh.material.color.set('#0284c7');
-      groundRMesh.material.color.set('#14532d');
+    // Switch road/ground textures only when env changes
+    if (lastRoadEnv !== env){
+      lastRoadEnv = env;
+      roadMesh.material.map = isVelodrome ? texVelodrome : texAsphalt;
+      roadMesh.material.color.set('#ffffff');
+      roadMesh.material.needsUpdate = true;
+
+      const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea');
+      groundLMesh.material.map = isVelodrome ? null : (waterLeft ? texWater : texGrass);
+      groundRMesh.material.map = (isVelodrome || env === 'eastsea') ? texRock : texGrass;
+      groundLMesh.material.needsUpdate = true;
+      groundRMesh.material.needsUpdate = true;
+    }
+
+    // 1. Dynamic Gradient Sky Dome, Fog, Lighting & Sculpted Terrain Profile
+    let showHeadBeam = false;
+    let gLInY = -0.1, gLOutY = -0.1, gRInY = -0.1, gROutY = -0.1;
+    let lUvScroll = 0;
+
+    if (isVelodrome){
+      updateSkyPalette('#0a1024', '#162547', '#1e3a5f', '#0f172a', false);
+      scene.fog.color.set('#14203b');
+      sunLight.intensity = 1.15;
+      hemiLight.intensity = 1.05;
+      groundLMesh.material.color.set('#0c4a6e'); // Olympic blue infield
+      groundRMesh.material.color.set('#334155'); // Tiered stadium seating
+      curbLMesh.material.color.set('#38bdf8');
+      curbRMesh.material.color.set('#f8fafc');
+      gLInY = -0.35; gLOutY = -0.35;
+      gRInY = 1.4; gROutY = 16.0; // Steep indoor stadium bowl!
+    } else if (env === 'hanriver'){
+      const cDayTop = new THREE.Color('#0284c7'), cSunTop = new THREE.Color('#4c1d95'), cNgtTop = new THREE.Color('#020617');
+      const cDayBot = new THREE.Color('#bae6fd'), cSunBot = new THREE.Color('#fb923c'), cNgtBot = new THREE.Color('#172554');
+      const tCol = new THREE.Color(), bCol = new THREE.Color();
+      if (progress < 0.5){
+        tCol.lerpColors(cDayTop, cSunTop, progress * 2);
+        bCol.lerpColors(cDayBot, cSunBot, progress * 2);
+      } else {
+        tCol.lerpColors(cSunTop, cNgtTop, (progress - 0.5) * 2);
+        bCol.lerpColors(cSunBot, cNgtBot, (progress - 0.5) * 2);
+      }
+      const mCol = tCol.clone().lerp(bCol, 0.5);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f172a' : '#1e3a5f', progress < 0.72);
+      scene.fog.color.copy(bCol);
+      sunLight.intensity = Math.max(0.4, 1.12 - progress * 0.68);
+      hemiLight.intensity = Math.max(0.55, 0.95 - progress * 0.35);
+      showHeadBeam = progress > 0.62;
+      groundLMesh.material.color.set(progress > 0.65 ? '#082f49' : '#0284c7');
+      groundRMesh.material.color.set('#166534');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#38bdf8');
+      gLInY = -1.3; gLOutY = -1.4;
+      gRInY = 0.0; gROutY = 4.5;
+      lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
-      scene.background.set('#38bdf8');
-      scene.fog.color.set('#7dd3fc');
-      sunLight.intensity = 1.1;
+      updateSkyPalette('#0284c7', '#38bdf8', '#e0f2fe', '#0f766e', true);
+      scene.fog.color.set('#bae6fd');
+      sunLight.intensity = 1.18;
+      hemiLight.intensity = 1.0;
       groundLMesh.material.color.set('#0d9488');
       groundRMesh.material.color.set('#4d7c0f');
       curbLMesh.material.color.set('#facc15');
       curbRMesh.material.color.set('#facc15');
+      gLInY = -1.5; gLOutY = -1.6;
+      gRInY = 0.1; gROutY = 9.0;
+      lUvScroll = waterAnimOffset;
     } else if (env === 'namsan'){
-      scene.background.set('#312e81');
-      scene.fog.color.set('#fb923c');
-      sunLight.intensity = 0.95;
-      groundLMesh.material.color.set('#1e3a2f');
-      groundRMesh.material.color.set('#1e3a2f');
+      updateSkyPalette('#312e81', '#be185d', '#fdba74', '#1e1b4b', true);
+      scene.fog.color.set('#f59e0b');
+      sunLight.intensity = 1.02;
+      hemiLight.intensity = 0.88;
+      groundLMesh.material.color.set('#166534');
+      groundRMesh.material.color.set('#14532d');
       curbLMesh.material.color.set('#f43f5e');
       curbRMesh.material.color.set('#f43f5e');
+      gLInY = -0.2; gLOutY = -7.5;
+      gRInY = 0.2; gROutY = 18.0;
     } else if (env === 'cross'){
-      scene.background.set('#1e3a5f');
-      scene.fog.color.set('#3b82f6');
-      sunLight.intensity = 1.0;
+      updateSkyPalette('#0369a1', '#38bdf8', '#dbeafe', '#1e3a5f', true);
+      scene.fog.color.set('#93c5fd');
+      sunLight.intensity = 1.1;
+      hemiLight.intensity = 0.96;
+      groundLMesh.material.color.set('#0284c7');
+      groundRMesh.material.color.set('#15803d');
+      curbLMesh.material.color.set('#f1f5f9');
+      curbRMesh.material.color.set('#f1f5f9');
+      gLInY = -1.2; gLOutY = -1.3;
+      gRInY = 0.1; gROutY = 7.5;
+      lUvScroll = waterAnimOffset;
+    } else if (env === 'bukhan'){
+      updateSkyPalette('#1d4ed8', '#60a5fa', '#dbeafe', '#1e3a8a', true);
+      scene.fog.color.set('#93c5fd');
+      sunLight.intensity = 1.08;
+      hemiLight.intensity = 0.95;
       groundLMesh.material.color.set('#0369a1');
       groundRMesh.material.color.set('#166534');
-      curbLMesh.material.color.set('#e2e8f0');
-      curbRMesh.material.color.set('#e2e8f0');
-    } else if (env === 'bukhan'){
-      scene.background.set('#1e40af');
-      scene.fog.color.set('#60a5fa');
-      sunLight.intensity = 1.02;
-      groundLMesh.material.color.set('#0284c7');
-      groundRMesh.material.color.set('#14532d');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#e2e8f0');
+      gLInY = -1.4; gLOutY = -1.5;
+      gRInY = 0.3; gROutY = 18.0;
+      lUvScroll = waterAnimOffset;
+      if (course.tunnels){
+        showHeadBeam = course.tunnels.some(tn => Math.abs(me.d - tn.d) < 34);
+      }
     } else if (env === 'eastsea'){
-      const cRise = new THREE.Color('#fb7185');
-      const cDay = new THREE.Color('#38bdf8');
-      const cSunset = new THREE.Color('#f59e0b');
-      const sky = new THREE.Color();
-      if (progress < 0.45) sky.lerpColors(cRise, cDay, progress / 0.45);
-      else sky.lerpColors(cDay, cSunset, (progress - 0.45) / 0.55);
-      scene.background.copy(sky);
-      scene.fog.color.copy(sky);
-      sunLight.intensity = 0.85 + Math.sin(progress * Math.PI) * 0.35;
+      const cRTop = new THREE.Color('#9f1239'), cDTop = new THREE.Color('#0284c7'), cSTop = new THREE.Color('#7c2d12');
+      const cRBot = new THREE.Color('#fda4af'), cDBot = new THREE.Color('#bae6fd'), cSBot = new THREE.Color('#fbbf24');
+      const tCol = new THREE.Color(), bCol = new THREE.Color();
+      if (progress < 0.45){
+        tCol.lerpColors(cRTop, cDTop, progress / 0.45);
+        bCol.lerpColors(cRBot, cDBot, progress / 0.45);
+      } else {
+        tCol.lerpColors(cDTop, cSTop, (progress - 0.45) / 0.55);
+        bCol.lerpColors(cDBot, cSBot, (progress - 0.45) / 0.55);
+      }
+      const mCol = tCol.clone().lerp(bCol, 0.5);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e293b', true);
+      scene.fog.color.copy(bCol);
+      sunLight.intensity = 0.9 + Math.sin(progress * Math.PI) * 0.32;
+      hemiLight.intensity = 0.92;
       groundLMesh.material.color.set('#0369a1');
-      groundRMesh.material.color.set('#334155');
+      groundRMesh.material.color.set('#475569');
       curbLMesh.material.color.set('#ffffff');
       curbRMesh.material.color.set('#fb923c');
+      gLInY = -2.2; gLOutY = -2.4;
+      gRInY = 0.6; gROutY = 22.0;
+      lUvScroll = waterAnimOffset;
     } else {
-      scene.background.set('#1e293b');
-      scene.fog.color.set('#334155');
-      sunLight.intensity = 0.92;
-      groundLMesh.material.color.set('#1e3a2a');
-      groundRMesh.material.color.set('#1e3a2a');
+      // Namhansanseong crisp mountain daylight (Zwift Watopia alpine look)
+      updateSkyPalette('#0369a1', '#38bdf8', '#e0f2fe', '#1e3a5f', true);
+      scene.fog.color.set('#bae6fd');
+      sunLight.intensity = 1.1;
+      hemiLight.intensity = 0.95;
+      groundLMesh.material.color.set('#15803d');
+      groundRMesh.material.color.set('#166534');
       curbLMesh.material.color.set('#f8fafc');
       curbRMesh.material.color.set('#f8fafc');
+      gLInY = -0.3; gLOutY = -8.0;
+      gRInY = 0.3; gROutY = 19.0;
     }
+
+    // Animate clouds & hide outdoor sky decor in indoor Velodrome
+    if (cloudGroup){
+      cloudGroup.visible = !isVelodrome && highQuality;
+      if (cloudGroup.visible){
+        cloudGroup.children.forEach(cg => {
+          cg.userData.ang += cg.userData.spd * dt;
+          cg.position.x = Math.cos(cg.userData.ang) * cg.userData.rad;
+          cg.position.z = Math.sin(cg.userData.ang) * cg.userData.rad;
+        });
+      }
+    }
+    if (horizonRing) horizonRing.visible = !isVelodrome;
 
     // 2. Compute Floating-Origin Spine around player's d
     spineBaseD = me.d - WIN_BACK;
@@ -2700,6 +3385,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     spineY[playerIdx] = 0;
     spineZ[playerIdx] = 0;
     spineYaw[playerIdx] = 0;
+    spineBank[playerIdx] = bankAt(course, me.d);
 
     for (let i = playerIdx + 1; i < WIN_SLICES; i++){
       const dPrev = spineBaseD + (i - 1) * WIN_STEP;
@@ -2710,6 +3396,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       spineX[i] = spineX[i - 1] + Math.sin(yaw) * WIN_STEP;
       spineZ[i] = spineZ[i - 1] - Math.cos(yaw) * WIN_STEP;
       spineY[i] = elevAt(course, Math.max(0, Math.min(course.len, dCur))) - playerElev;
+      spineBank[i] = bankAt(course, dCur);
     }
     for (let i = playerIdx - 1; i >= 0; i--){
       const dCur = spineBaseD + i * WIN_STEP;
@@ -2719,41 +3406,47 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       spineX[i] = spineX[i + 1] - Math.sin(yaw) * WIN_STEP;
       spineZ[i] = spineZ[i + 1] + Math.cos(yaw) * WIN_STEP;
       spineY[i] = elevAt(course, Math.max(0, Math.min(course.len, dCur))) - playerElev;
+      spineBank[i] = bankAt(course, dCur);
     }
 
-    // 3. Update Road, Curbs & Ground Ribbons
-    updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0);
-    updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04);
-    updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04);
-    updateRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, -0.08);
-    updateRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, -0.08);
+    // 3. Update Road, Curbs & Sculpted Ground Ribbons (with smooth scrolling UVs & velodrome banking)
+    updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isVelodrome ? 10 : 12, isVelodrome, 0);
+    updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04, 0.04, 12, isVelodrome, 0);
+    updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04, 0.04, 12, isVelodrome, 0);
+    updateRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, 24, false, lUvScroll);
+    updateRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 24, false, 0);
 
-    // 4. Update Center Dashed Line Instances
-    const dummy = new THREE.Object3D();
-    const firstDash = Math.floor(spineBaseD / 10) * 10;
-    for (let i = 0; i < WIN_SLICES; i++){
-      const dd = firstDash + i * 10;
-      if (dd < spineBaseD || dd > spineBaseD + (WIN_SLICES - 2) * WIN_STEP){
-        dummy.scale.set(0, 0, 0);
-      } else {
-        const sp = sampleSpinePosition(dd);
-        dummy.position.set(sp.x, sp.y + 0.03, sp.z);
-        dummy.rotation.set(0, -sp.yaw, 0);
-        dummy.scale.set(1, 1, 1);
+    // 4. Center Dashed Lines (hidden on wooden Velodrome since UCI lines are baked in!)
+    dashMesh.visible = !isVelodrome;
+    if (!isVelodrome){
+      const dummy = new THREE.Object3D();
+      const firstDash = Math.floor(spineBaseD / 10) * 10;
+      for (let i = 0; i < WIN_SLICES; i++){
+        const dd = firstDash + i * 10;
+        if (dd < spineBaseD || dd > spineBaseD + (WIN_SLICES - 2) * WIN_STEP){
+          dummy.scale.set(0, 0, 0);
+        } else {
+          const sp = sampleSpinePosition(dd);
+          dummy.position.set(sp.x, sp.y + 0.03, sp.z);
+          dummy.rotation.set(0, -sp.yaw, 0);
+          dummy.scale.set(1, 1, 1);
+        }
+        dummy.updateMatrix();
+        dashMesh.setMatrixAt(i, dummy.matrix);
       }
-      dummy.updateMatrix();
-      dashMesh.setMatrixAt(i, dummy.matrix);
+      dashMesh.instanceMatrix.needsUpdate = true;
     }
-    dashMesh.instanceMatrix.needsUpdate = true;
 
-    // 5. Place Roadside Props & Landmarks
+    // 5. Place Roadside Props, Velodrome Arena & Zwift Holographic Segment Arches
     hideAllProps();
     const maxVisibleD = spineBaseD + (WIN_SLICES - 3) * WIN_STEP;
+    const densityMult = highQuality ? 1 : 1.65;
     const placeAlong = (pool, spacing, sideOffset, spinRotor=false) => {
-      const startSlot = Math.max(0, Math.floor(spineBaseD / spacing));
+      const effSpace = Math.round(spacing * densityMult);
+      const startSlot = Math.max(0, Math.floor(spineBaseD / effSpace));
       let used = 0;
       for (let s = startSlot; used < pool.length; s++){
-        const dPos = s * spacing;
+        const dPos = s * effSpace;
         if (dPos > maxVisibleD) break;
         if (dPos < spineBaseD + 4) continue;
         const sp = sampleSpinePosition(dPos);
@@ -2767,21 +3460,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     };
 
-    if (env === 'mountain'){
-      placeAlong(propPools.wall, 15, -6.4);
-      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.5 : -9.8));
-      placeAlong(propPools.autumn, 32, 11.5);
+    if (isVelodrome){
+      placeAlong(propPools.arenaArch, 32, 0);
+    } else if (env === 'mountain'){
+      placeAlong(propPools.wall, 15, -6.5);
+      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.8 : -10.2));
+      placeAlong(propPools.autumn, 32, 12.0);
+      placeAlong(propPools.guardrail, 26, 5.6);
     } else if (env === 'namsan'){
-      placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -7.8 : 7.8));
-      placeAlong(propPools.lamp, 36, s => (s % 2 === 0 ? 6.2 : -6.2));
+      placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -8.0 : 8.0));
+      placeAlong(propPools.lamp, 36, s => (s % 2 === 0 ? 6.4 : -6.4));
       if (course.len - me.d < 1200){
         const sp = sampleSpinePosition(Math.min(maxVisibleD, course.len + 20));
         namsanTowerMesh.visible = true;
         namsanTowerMesh.position.set(sp.x + 12, sp.y + 4, sp.z - 25);
       }
     } else if (env === 'hanriver'){
-      placeAlong(propPools.lamp, 20, 6.2);
-      placeAlong(propPools.pine, 28, 10.5);
+      placeAlong(propPools.lamp, 20, 6.3);
+      placeAlong(propPools.pine, 28, 10.8);
+      placeAlong(propPools.guardrail, 24, -5.5);
       if (course.bridges){
         course.bridges.forEach((br, bi) => {
           if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[bi]){
@@ -2794,8 +3491,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'cross'){
-      placeAlong(propPools.pine, 22, 8.8);
-      placeAlong(propPools.lamp, 34, -6.2);
+      placeAlong(propPools.pine, 22, 9.0);
+      placeAlong(propPools.lamp, 34, -6.3);
       if (course.booths){
         course.booths.forEach((bt, bi) => {
           if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
@@ -2803,15 +3500,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
             const bm = propPools.booth[bi];
             bm.visible = true;
-            bm.position.set(sp.x + cosY * 6.4, sp.y, sp.z - sinY * 6.4);
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
             bm.rotation.set(0, -sp.yaw, 0);
           }
         });
       }
     } else if (env === 'bukhan'){
-      placeAlong(propPools.pine, 20, 9.2);
-      placeAlong(propPools.autumn, 36, 13.5);
-      placeAlong(propPools.lamp, 38, -5.8);
+      placeAlong(propPools.pine, 20, 9.5);
+      placeAlong(propPools.autumn, 36, 13.8);
+      placeAlong(propPools.lamp, 38, -5.9);
+      placeAlong(propPools.guardrail, 28, -5.5);
       if (course.trussBridges){
         course.trussBridges.forEach((tb, ti) => {
           if (tb.d + 26 >= spineBaseD && tb.d - 26 <= maxVisibleD && propPools.trussBridge[ti]){
@@ -2841,14 +3539,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
             const bm = propPools.booth[bi];
             bm.visible = true;
-            bm.position.set(sp.x + cosY * 6.4, sp.y, sp.z - sinY * 6.4);
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
             bm.rotation.set(0, -sp.yaw, 0);
           }
         });
       }
     } else if (env === 'eastsea'){
-      placeAlong(propPools.cliff, 24, 14.5);
-      placeAlong(propPools.pine, 20, 8.8);
+      placeAlong(propPools.cliff, 24, 15.0);
+      placeAlong(propPools.pine, 20, 9.2);
+      placeAlong(propPools.guardrail, 24, -5.5);
       if (course.lighthouses){
         let rIdx = 0, wIdx = 0;
         course.lighthouses.forEach(lh => {
@@ -2858,7 +3557,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             const sp = sampleSpinePosition(lh.d);
             const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
             m.visible = true;
-            m.position.set(sp.x + cosY * -10.5, sp.y - 0.5, sp.z - sinY * -10.5);
+            m.position.set(sp.x + cosY * -10.8, sp.y - 0.5, sp.z - sinY * -10.8);
             m.rotation.set(0, -sp.yaw, 0);
           }
         });
@@ -2870,15 +3569,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             const sp = sampleSpinePosition(ob.d);
             const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
             m.visible = true;
-            m.position.set(sp.x + cosY * -8.2, sp.y, sp.z - sinY * -8.2);
+            m.position.set(sp.x + cosY * -8.5, sp.y, sp.z - sinY * -8.5);
             m.rotation.set(0, -sp.yaw, 0);
           }
         });
       }
     } else if (env === 'coast'){
-      placeAlong(propPools.turbine, 42, -11.0, true);
-      placeAlong(propPools.canola, 18, 6.4);
-      placeAlong(propPools.pine, 30, 10.5);
+      placeAlong(propPools.turbine, 42, -11.5, true);
+      placeAlong(propPools.canola, 18, 6.6);
+      placeAlong(propPools.pine, 30, 10.8);
+    }
+
+    // Place Zwift Holographic SPRINT / KOM Start & End Arches
+    if (course.segments){
+      let spUsed = 0, kmUsed = 0;
+      for (const seg of course.segments){
+        const pool = seg.kind === 'kom' ? propPools.holoKom : propPools.holoSprint;
+        for (const gateD of [seg.start, seg.end]){
+          if (gateD >= spineBaseD && gateD <= maxVisibleD && gateD < course.len - 15){
+            const idx = seg.kind === 'kom' ? kmUsed++ : spUsed++;
+            const m = pool[idx];
+            if (m){
+              const sp = sampleSpinePosition(gateD);
+              m.visible = true;
+              m.position.set(sp.x, sp.y, sp.z);
+              m.rotation.set(0, -sp.yaw, 0);
+            }
+          }
+        }
+      }
     }
 
     // Finish Gate / Arch
@@ -2895,7 +3614,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 6. Position & Animate all 5 Human Cyclists
+    // 6. Position & Animate all 5 Human Cyclists (with bank elevation + smooth lane shifts)
     const curCurve = curveAt(course, me.d);
     S.riders.forEach((r, idx) => {
       const mObj = riderMeshes[idx];
@@ -2907,21 +3626,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.root.visible = !(r.me && camModeIdx === 2);
       const sp = sampleSpinePosition(r.d);
       const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
-      mObj.root.position.set(sp.x + cosY * r.lane, sp.y, sp.z - sinY * r.lane);
+      const bRad = isVelodrome ? sp.bank : 0;
+      const latX = r.lane * Math.cos(bRad);
+      const latY = isVelodrome ? (r.lane * Math.sin(bRad)) : 0;
+      mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
       mObj.root.rotation.set(0, -sp.yaw, 0);
       const rGrade = segAt(course, Math.max(0, r.d)).g;
-      animateCyclist3D(mObj, r, dt, rGrade, curCurve);
+      animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam);
     });
 
-    // 7. Camera Positioning & Speed-Reactive FOV
-    const targetFov = 58 + Math.min(12, Math.max(0, ((me.rpm || 0) - 85) * 0.45));
+    // 7. Dynamic Camera Positioning, Speed FOV & Smooth Curve/Velodrome Banking
+    const targetFov = 58 + Math.min(13, Math.max(0, ((me.rpm || 0) - 82) * 0.45));
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 28);
     if (camModeIdx === 0){
-      camera.position.set(pSp.x, pSp.y + 2.35, pSp.z + 4.4);
+      camera.position.set(pSp.x, pSp.y + 2.38, pSp.z + 4.45);
       camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
     } else if (camModeIdx === 1){
       camera.position.set(pSp.x + 0.55, pSp.y + 1.55, pSp.z + 2.35);
@@ -2929,6 +3651,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else {
       camera.position.set(pSp.x, pSp.y + 1.48, pSp.z - 0.35);
       camera.lookAt(lookSp.x, lookSp.y + 1.25, lookSp.z);
+    }
+
+    // Subtle Zwift-style camera banking in turns
+    const targetCamBank = isVelodrome ? (pSp.bank * 0.38) : (-curCurve * 0.16);
+    camBankSmooth += (targetCamBank - camBankSmooth) * Math.min(1, dt * 4);
+    camera.rotation.z += camBankSmooth;
+
+    if (skyDome) skyDome.position.copy(camera.position);
+    if (horizonRing){
+      horizonRing.position.set(camera.position.x, camera.position.y - 6, camera.position.z);
+      horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.002;
     }
 
     renderer.render(scene, camera);
@@ -2974,7 +3707,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       item.el.hidden = false;
       item.el.style.left = `${sx.toFixed(1)}px`;
       item.el.style.top = `${sy.toFixed(1)}px`;
-      item.el.innerHTML = `${item.r.name}<small>+${Math.round(dz)}m</small>`;
+      const rwkg = ((item.r.P || 0) / 72).toFixed(1);
+      item.el.innerHTML = `${item.r.name}<small>${rwkg}w/kg · +${Math.round(dz)}m</small>`;
     }
   }
 
@@ -3267,8 +4001,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       Math.round(Number(x.avgRpm || 0)),
       Math.round(Number(x.kcal || 0))
     ].map(esc).join(','));
-    const csv = '﻿' + [header.map(esc).join(','), ...rows].join('
-');
+    const csv = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\r\n');
     const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -3452,7 +4185,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
-      base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3)))
+      base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3))),
+      weight: Math.min(150, Math.max(35, Math.round(+$('fWeight').value || 72))),
+      ftp: Math.min(450, Math.max(80, Math.round(+$('fFtp').value || 180)))
     };
   }
 
@@ -3477,6 +4212,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
       if (saved.base) $('fBase').value = saved.base;
+      if (saved.weight) $('fWeight').value = saved.weight;
+      if (saved.ftp) $('fFtp').value = saved.ftp;
       for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode]]){
         const el = document.querySelector(`input[name=${n}][value=${v}]`);
         if (el) el.checked = true;
@@ -3500,7 +4237,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     newRace(c);
   });
 
-  function newRace(c, resumeData=null){
+  function newRace(c, resumeData=null){A
     cfg = c;
     const course = COURSES[c.course] || COURSES.namhan;
     const base = DIFF[c.diff] || 150;
@@ -3510,7 +4247,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const riders = [
       { name:c.name, color:kit.jersey, lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0 },
       ...RIVALS.map((r, i) => ({
-        ...r, me:false, d:Math.min(course.len - 20, startD + 4 + Math.floor(i / 2) * 3), v:0, phase:i * 1.3, fin:null,
+        ...r, baseLane:r.lane, targetLane:r.lane, laneT:4 + Math.random() * 6,
+        me:false, d:Math.min(course.len - 20, startD + 4 + Math.floor(i / 2) * 3), v:0, phase:i * 1.3, fin:null,
         base:base * (0.97 + Math.random() * 0.06), surge:0, surgeT:45 + Math.random() * 50, rpm:85 + Math.random() * 10, P:0
       }))
     ];
@@ -3541,7 +4279,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sumRpm: resumeData ? (Number(resumeData.sumRpm) || 0) : 0,
       sumV: resumeData ? (Number(resumeData.sumV) || 0) : 0,
       resumed: !!resumeData,
-      lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false
+      lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false,
+      pwrLog:[], pwrSampleT:0, activeSeg:null, lastLap:Math.floor(startD / (course.lapLen || 250)) + 1
     };
 
     rebuildRiderMeshes(riders, kit);
@@ -3556,6 +4295,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     else hint.hidden = true;
 
     $('cResMax').textContent = `저항 / ${c.max}`;
+    $('rCourseName').textContent = course.name;
+    $('segBanner').hidden = true;
+    $('rLapBadge').hidden = !course.lapLen;
     updateControls();
     buildBoard();
     updateBleUI();
@@ -3775,6 +4517,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('pauseBtn').onclick = () => togglePause();
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
+  $('rideOnBtn').onclick = () => popRideOn('👍 Ride On! 힘내서 달려요!');
+  $('gfxBtn').onclick = () => {
+    highQuality = !highQuality;
+    $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
+    $('gfxBtn').classList.toggle('on', highQuality);
+    if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+    toast(highQuality ? '✨ 고화질 3D 그래픽 적용' : '⚡ 저사양 경량 모드 적용 (프레임 우선)', 1.8);
+  };
   $('bleBadge').onclick = () => connectBleSensor();
   $('bleSetupConnectBtn').onclick = () => connectBleSensor();
   $('bleRaceBtn').onclick = () => connectBleSensor();
@@ -3794,6 +4544,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
+    if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 Ride On! 힘내서 달려요!'); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
@@ -3817,6 +4568,60 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!text){ el.classList.add('off'); if (S) S.toastT = 0; return; }
     el.textContent = text; el.classList.remove('off');
     if (S) S.toastT = secs;
+  }
+
+  const POWER_ZONES = [
+    { id:'Z1', name:'회복',     maxPct:0.55, color:'#94a3b8', bg:'rgba(148,163,184,.22)' },
+    { id:'Z2', name:'지구력',   maxPct:0.75, color:'#38bdf8', bg:'rgba(56,189,248,.22)' },
+    { id:'Z3', name:'템포',     maxPct:0.90, color:'#4ade80', bg:'rgba(74,222,128,.22)' },
+    { id:'Z4', name:'역치',     maxPct:1.05, color:'#facc15', bg:'rgba(250,204,21,.22)' },
+    { id:'Z5', name:'무산소',   maxPct:1.20, color:'#fb923c', bg:'rgba(251,146,60,.24)' },
+    { id:'Z6', name:'스프린트', maxPct:99,   color:'#f43f5e', bg:'rgba(244,63,94,.26)' }
+  ];
+
+  function getPowerZone(watt, ftp){
+    const ratio = watt / Math.max(80, ftp || 180);
+    for (const z of POWER_ZONES){
+      if (ratio <= z.maxPct) return z;
+    }
+    return POWER_ZONES[5];
+  }
+
+  function popRideOn(label='👍 Ride On! 화이팅!'){
+    const layer = $('rideOnLayer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'rideon-pop';
+    el.textContent = label;
+    el.style.left = `${44 + Math.random() * 12}%`;
+    layer.appendChild(el);
+    SoundFX.rideOnChime();
+    setTimeout(() => el.remove(), 1600);
+  }
+
+  const pwrCanvas = $('pwrGraph'), pwrCtx = pwrCanvas.getContext('2d');
+  function drawPowerGraph(){
+    if (!S || !pwrCanvas) return;
+    const W = pwrCanvas.clientWidth, H = pwrCanvas.clientHeight;
+    if (!W || !H) return;
+    if (pwrCanvas.width !== Math.round(W * dpr) || pwrCanvas.height !== Math.round(H * dpr)){
+      pwrCanvas.width = Math.round(W * dpr);
+      pwrCanvas.height = Math.round(H * dpr);
+    }
+    pwrCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pwrCtx.clearRect(0, 0, W, H);
+    const samples = S.pwrLog || [];
+    const maxBars = 45;
+    const bw = W / maxBars;
+    const maxW = Math.max(260, (cfg.ftp || 180) * 1.45);
+    const startIdx = Math.max(0, samples.length - maxBars);
+    for (let i = startIdx; i < samples.length; i++){
+      const s = samples[i];
+      const barIdx = i - startIdx + (maxBars - Math.min(maxBars, samples.length));
+      const bh = Math.max(2, Math.min(H - 2, (s.w / maxW) * (H - 3)));
+      pwrCtx.fillStyle = s.color;
+      pwrCtx.fillRect(barIdx * bw + 0.5, H - bh, Math.max(1.5, bw - 1), bh);
+    }
   }
 
   function playerPower(bleRpm){
@@ -3881,6 +4686,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const prev = r.d;
       r.d += r.v * dt;
       r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
+      if (!r.me){
+        r.laneT -= dt;
+        if (r.laneT <= 0){
+          r.laneT = 4.5 + Math.random() * 7;
+          // Shift smoothly when near player or overtaking
+          const nearPlayer = Math.abs(r.d - me.d) < 14;
+          if (nearPlayer && Math.abs(r.lane) < 0.7){
+            r.targetLane = r.baseLane >= 0 ? 1.55 : -1.55;
+          } else {
+            r.targetLane = Math.max(-2.2, Math.min(2.2, r.baseLane + (Math.random() - 0.5) * 1.1));
+          }
+        }
+        r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.6);
+      }
       if (prev < S.len && r.d >= S.len){
         r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
         if (!r.me) SoundFX.beep(520, 0.08, 0.05);
@@ -3892,6 +4711,55 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumV += me.v * dt;
     SoundFX.updateWind(me.v * 3.6, true);
 
+    // Sample power for Zwift live mini power-zone graph (every 0.6s)
+    S.pwrSampleT -= dt;
+    if (S.pwrSampleT <= 0){
+      S.pwrSampleT = 0.6;
+      const z = getPowerZone(P, cfg.ftp);
+      S.pwrLog.push({ w:P, color:z.color });
+      if (S.pwrLog.length > 50) S.pwrLog.shift();
+    }
+
+    // Velodrome 40-Lap Counter & Bell Lap Chime
+    if (S.course.lapLen && S.course.totalLaps){
+      const curLap = Math.min(S.course.totalLaps, Math.floor(me.d / S.course.lapLen) + 1);
+      if (curLap > S.lastLap){
+        S.lastLap = curLap;
+        if (curLap === S.course.totalLaps){
+          toast('🔔 파이널 랩! 마지막 250m 전력 스퍼트!', 3.6);
+          SoundFX.bellChime();
+        } else if (curLap % 10 === 0){
+          toast(`🏟️ LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
+          SoundFX.splitChime();
+        }
+      }
+    }
+
+    // Zwift Holographic SPRINT / KOM Live Segment Timing
+    if (S.course.segments){
+      let foundSeg = null;
+      for (const seg of S.course.segments){
+        if (me.d >= seg.start && me.d < seg.end){
+          foundSeg = seg;
+          if (!S.activeSeg || S.activeSeg.name !== seg.name){
+            S.activeSeg = { name:seg.name, kind:seg.kind, startT:S.t, end:seg.end };
+            toast(`${seg.kind === 'kom' ? '⛰️' : '⚡'} ${seg.name} 구간 시작!`, 2.2);
+            SoundFX.beep(seg.kind === 'kom' ? 620 : 840, 0.14, 0.11, 'triangle');
+          }
+          break;
+        }
+      }
+      if (!foundSeg && S.activeSeg){
+        const segDur = S.t - S.activeSeg.startT;
+        if (me.d >= S.activeSeg.end && segDur > 1){
+          toast(`🏁 ${S.activeSeg.name} 통과! 구간 기록 ${fmt(segDur)}`, 3.4);
+          SoundFX.stampChime();
+          popRideOn(`👍 ${S.activeSeg.name} 클리어!`);
+        }
+        S.activeSeg = null;
+      }
+    }
+
     // Overtake alerts
     const order = [...S.riders].sort((a, b) => b.d - a.d);
     const myPos = order.indexOf(me);
@@ -3900,7 +4768,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (r.me) continue;
         const wasAhead = S.lastOrder.get(r);
         const isAhead = r.d > me.d;
-        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); SoundFX.beep(880, 0.1, 0.1); }
+        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); popRideOn(`👍 ${r.name}: Ride On!`); }
         if (!wasAhead && isAhead && S.t > 3 && me.fin === null){ toast(`${r.name}에게 추월당했습니다`, 2.2); SoundFX.beep(220, 0.15, 0.08); }
       }
     }
@@ -4080,7 +4948,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const st = $('stage');
     const W = Math.max(1, st.clientWidth), H = Math.max(1, st.clientHeight);
     if (renderer && camera){
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
       renderer.setSize(W, H, false);
       camera.aspect = W / H;
       camera.updateProjectionMatrix();
@@ -4124,7 +4992,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const ol = $('board'); ol.textContent = '';
     boardEls = S.riders.map(r => {
       const li = document.createElement('li'); if (r.me) li.className = 'me';
-      li.innerHTML = '<span class="pos"></span><span class="dot"></span><span class="nm"></span><span class="gap"></span>';
+      li.innerHTML = '<span class="pos"></span><span class="dot"></span><span class="nm"></span><span class="wkg"></span><span class="gap"></span>';
       li.querySelector('.dot').style.background = r.color;
       li.querySelector('.nm').textContent = r.name;
       ol.appendChild(li);
@@ -4135,20 +5003,63 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let hudT = 0;
   function hud(){
     const me = S.riders[0], g = segAt(S.course, Math.max(0, me.d)).g;
+    const watt = Math.round(me.P || 0);
+    const wkg = (me.P || 0) / Math.max(35, cfg.weight || 72);
+    const zone = getPowerZone(me.P || 0, cfg.ftp || 180);
+
     $('sTime').textContent = fmt(S.t);
     $('sLeft').textContent = `${Math.max(0, (S.len - me.d) / 1000).toFixed(2)} km`;
     $('hSpeed').textContent = (me.v * 3.6).toFixed(1);
     const rpmR = Math.round(me.rpm || 0);
     $('hRpm').textContent = rpmR; $('hRpm').classList.toggle('overdrive', rpmR >= 95);
-    $('hWatt').textContent = Math.round(me.P || 0);
+    $('hWatt').textContent = watt;
+    $('hWatt').style.color = zone.color;
+    $('hWkg').textContent = `${wkg.toFixed(1)} W/kg`;
+    const zEl = $('hZone');
+    zEl.textContent = `${zone.id} ${zone.name}`;
+    zEl.style.color = zone.color;
+    zEl.style.background = zone.bg;
+    zEl.style.borderColor = zone.color;
+    $('pwrCard').style.borderColor = zone.color;
+    drawPowerGraph();
+
+    // Center Zwift Route Progress Pill & Velodrome Lap Counter
+    const pct = Math.min(100, Math.max(0, (me.d / Math.max(1, S.len)) * 100));
+    $('rProgFill').style.width = `${pct.toFixed(1)}%`;
+    $('rProgDist').textContent = `${(Math.min(S.len, me.d) / 1000).toFixed(2)} / ${S.course.km} km`;
+    $('rProgPct').textContent = `${Math.round(pct)}%`;
+    if (S.course.lapLen && S.course.totalLaps){
+      const curLap = Math.min(S.course.totalLaps, Math.floor(me.d / S.course.lapLen) + 1);
+      const lb = $('rLapBadge');
+      lb.hidden = false;
+      lb.textContent = curLap === S.course.totalLaps ? `🔔 FINAL ${curLap}/${S.course.totalLaps}` : `LAP ${curLap}/${S.course.totalLaps}`;
+      lb.classList.toggle('bell', curLap === S.course.totalLaps);
+    } else {
+      $('rLapBadge').hidden = true;
+    }
+
+    // Live Sprint / KOM Segment Banner
+    const sb = $('segBanner');
+    if (S.activeSeg){
+      sb.hidden = false;
+      sb.className = 'seg-banner' + (S.activeSeg.kind === 'kom' ? ' kom' : '');
+      const segT = Math.max(0, S.t - S.activeSeg.startT);
+      const segRem = Math.max(0, Math.round(S.activeSeg.end - me.d));
+      sb.textContent = `${S.activeSeg.kind === 'kom' ? '⛰️' : '⚡'} ${S.activeSeg.name} · ${fmt(segT)} (남은 ${segRem}m)`;
+    } else {
+      sb.hidden = true;
+    }
+
     const ge = $('hGrade'); ge.textContent = `${g > 0 ? '▲ ' : g < 0 ? '▼ ' : ''}${g.toFixed(1)}%`;
     ge.className = 'grade' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
     $('draft').hidden = !S.draft;
     const order = [...boardEls].sort((a, b) => b.r.d - a.r.d);
     order.forEach((o, i) => {
       o.li.style.order = i; o.li.querySelector('.pos').textContent = i + 1;
+      const rwkg = o.r.me ? wkg : ((o.r.P || 0) / 72);
+      o.li.querySelector('.wkg').textContent = `${rwkg.toFixed(1)}`;
       const gp = o.r.d - me.d;
-      o.li.querySelector('.gap').textContent = o.r.me ? `${(me.v * 3.6).toFixed(0)} km/h` : `${gp > 0 ? '+' : ''}${Math.round(gp)} m`;
+      o.li.querySelector('.gap').textContent = o.r.me ? `${(me.v * 3.6).toFixed(0)}k` : `${gp > 0 ? '+' : ''}${Math.round(gp)}m`;
     });
   }
 
