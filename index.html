@@ -2,25 +2,26 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>페달 레이스 (PEDAL RACE) — 실내자전거 동물 캐릭터 레이싱</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>페달 레이스 3D (PEDAL RACE 3D) — 실내자전거 3D 레이싱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<!-- Three.js r128 CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 /* =========================================================================
-   PEDAL RACE — High-Contrast Dark Racing UI + Electric Blue + Gold Highlight
-   Single self-contained HTML5 file ready for GitHub Pages & Android Chrome
+   PEDAL RACE 3D — Dark Navy + Electric Blue High-Contrast Mobile Cycling UI
    ========================================================================= */
 :root{
   --bg:#0b1120;
-  --panel:#151c33;
-  --panel2:#1d2848;
+  --panel:#141c33;
+  --panel2:#1c2848;
   --line:#2b3b68;
   --fg:#f1f5ff;
   --mute:#97a6cc;
   --blue:#2563eb;
   --blue-hi:#38bdf8;
-  --jersey:#ffd23a;   /* Player highlight & victory gold */
+  --jersey:#ffd23a;   /* Player highlight & PB gold */
   --hot:#ff5a4e;
   --cool:#38bdf8;
   --good:#4ade80;
@@ -39,7 +40,6 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 
-/* One-screen responsive racing layout */
 #app{
   height:100%;
   display:flex;
@@ -51,7 +51,7 @@ body{
   padding-right:max(12px,env(safe-area-inset-right,0px));
 }
 
-/* Top Telemetry Header Bar */
+/* Top Telemetry Bar */
 .top{
   display:flex;
   align-items:center;
@@ -70,16 +70,16 @@ body{
 .brand b{color:var(--jersey)}
 .brand em{
   font-style:normal;
-  font-family:var(--body);
-  font-size:10px;
-  font-weight:700;
-  color:var(--blue-hi);
-  background:rgba(56,189,248,.14);
-  border:1px solid rgba(56,189,248,.38);
+  font-family:var(--display);
+  font-size:15px;
+  font-weight:900;
+  color:#051020;
+  background:linear-gradient(135deg,#38bdf8,#60a5fa);
   padding:2px 7px;
-  border-radius:999px;
+  border-radius:6px;
   vertical-align:middle;
   margin-left:5px;
+  letter-spacing:.05em;
 }
 .status{
   display:flex;
@@ -113,7 +113,7 @@ body{
   transition:background .15s,border-color .15s;
 }
 .pill-btn:hover{background:var(--panel2);border-color:var(--blue-hi)}
-.pill-btn.on{border-color:rgba(56,189,248,.58);color:var(--blue-hi);background:rgba(37,99,235,.2)}
+.pill-btn.on{border-color:rgba(56,189,248,.6);color:var(--blue-hi);background:rgba(37,99,235,.22)}
 
 .ble-badge{
   display:inline-flex;
@@ -131,11 +131,11 @@ body{
   cursor:pointer;
 }
 .ble-badge .bdot{width:8px;height:8px;border-radius:50%;background:#64748b}
-.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(37,99,235,.2)}
+.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(37,99,235,.22)}
 .ble-badge.connected .bdot{background:var(--good);box-shadow:0 0 8px var(--good)}
 .ble-badge.searching .bdot{background:var(--jersey)}
 
-/* Full-Stage Road Canvas & Floating HUD */
+/* 3D Stage & Floating HUD */
 .stage{
   position:relative;
   flex:1;
@@ -143,12 +143,31 @@ body{
   border-radius:14px;
   overflow:hidden;
   background:#050814;
-  border:1px solid rgba(56,189,248,.22);
+  border:1px solid rgba(56,189,248,.24);
   touch-action:manipulation;
   user-select:none;
   -webkit-user-select:none;
 }
-#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx2d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* Projected 3D Rival Name Tags */
+#tagsLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rtag{
+  position:absolute;
+  transform:translate(-50%,-100%);
+  background:rgba(11,17,32,.84);
+  border:1px solid var(--blue-hi);
+  color:#f8fafc;
+  font-size:11.5px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+  will-change:transform,left,top;
+}
+.rtag small{color:var(--mute);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
 
 .hud-left{position:absolute;left:12px;top:12px;display:grid;gap:6px;pointer-events:none}
 .big{
@@ -172,13 +191,13 @@ body{
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .row2 .big{min-width:0;padding:6px 10px}
 .row2 .v{font-size:26px}
-#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 14px rgba(56,189,248,.8)}
+#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 14px rgba(56,189,248,.85)}
 
 .hud-right{
   position:absolute;
   right:12px;
   top:12px;
-  width:min(248px,48%);
+  width:min(244px,48%);
   background:rgba(11,17,32,.78);
   border:1px solid rgba(56,189,248,.3);
   border-radius:10px;
@@ -190,9 +209,9 @@ body{
 #board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
 #board li{
   display:grid;
-  grid-template-columns:16px 18px 1fr auto;
+  grid-template-columns:16px 10px 1fr auto;
   align-items:center;
-  gap:5px;
+  gap:6px;
   font-size:12.5px;
   padding:2px 5px;
   border-radius:6px;
@@ -200,7 +219,7 @@ body{
 }
 #board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.45);font-weight:700}
 #board .pos{font-family:var(--display);font-weight:800;font-size:16px}
-#board .ico{font-size:14px;line-height:1;text-align:center}
+#board .dot{width:10px;height:10px;border-radius:50%}
 #board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #board .gap{color:var(--mute);font-size:11.5px}
 
@@ -235,10 +254,11 @@ body{
   pointer-events:none;
 }
 #elev{position:absolute;left:0;right:0;bottom:0;width:100%;height:62px;display:block;pointer-events:none}
+
 #toast{
   position:absolute;
   left:50%;
-  top:17%;
+  top:16%;
   transform:translateX(-50%);
   max-width:88%;
   text-align:center;
@@ -249,7 +269,7 @@ body{
   color:var(--fg);
   padding:8px 16px;
   border-radius:10px;
-  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  box-shadow:0 8px 28px rgba(0,0,0,.55);
   pointer-events:none;
   transition:opacity .28s;
 }
@@ -263,7 +283,7 @@ body{
   font-weight:900;
   font-size:min(34vw,220px);
   color:var(--jersey);
-  text-shadow:0 6px 40px rgba(0,0,0,.72);
+  text-shadow:0 6px 40px rgba(0,0,0,.75);
   pointer-events:none;
 }
 #tapHint{
@@ -284,7 +304,7 @@ body{
   text-overflow:ellipsis;
 }
 
-/* Bottom Touch-Friendly Controls Bar */
+/* Bottom Controls */
 .controls{
   display:flex;
   gap:8px;
@@ -313,7 +333,7 @@ body{
 }
 .ctl button:hover{background:#25355e}
 .ctl button:active{background:var(--blue)}
-.ctl .mid{display:grid;place-items:center;padding:4px 10px;min-width:92px;text-align:center}
+.ctl .mid{display:grid;place-items:center;padding:4px 10px;min-width:90px;text-align:center}
 .ctl .mid .v{font-family:var(--display);font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
 .ctl .mid .u{font-size:10.5px;color:var(--mute)}
 .ctl .mid .rec{font-size:11px;color:var(--blue-hi);font-weight:700}
@@ -325,7 +345,7 @@ body{
   border-radius:12px;
   font-weight:700;
   font-size:16px;
-  padding:0 24px;
+  padding:0 22px;
   min-height:56px;
   cursor:pointer;
   box-shadow:0 4px 18px rgba(37,99,235,.4);
@@ -341,7 +361,7 @@ body{
   font:inherit;
   font-weight:700;
   font-size:13px;
-  padding:0 15px;
+  padding:0 14px;
   min-height:56px;
   cursor:pointer;
   display:inline-flex;
@@ -369,9 +389,9 @@ body{
   color:var(--fg);
   border:1px solid var(--line);
   border-radius:12px;
-  padding:0 16px;
+  padding:0 14px;
   font:inherit;
-  font-size:14px;
+  font-size:13.5px;
   font-weight:700;
   cursor:pointer;
   min-height:50px;
@@ -383,20 +403,19 @@ body{
   color:#fca5a5;
   border:1px solid rgba(248,113,113,.48);
   border-radius:12px;
-  padding:0 16px;
+  padding:0 15px;
   font:inherit;
-  font-size:14px;
+  font-size:13.5px;
   font-weight:700;
   cursor:pointer;
   min-height:50px;
   transition:background .15s,border-color .15s,color .15s;
 }
 .quit-btn:hover{background:rgba(239,68,68,.3);border-color:#f87171;color:#fff}
-.quit-btn:active{transform:scale(.97)}
 
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--blue-hi);outline-offset:2px}
 
-/* Fullscreen Overlays (Setup & Result/Early Summary) */
+/* Overlays (Setup & Result/Summary) */
 .overlay{
   position:fixed;
   inset:0;
@@ -408,7 +427,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within
   padding-left:max(14px,env(safe-area-inset-left,0px));
   padding-right:max(14px,env(safe-area-inset-right,0px));
 }
-.sheet{max-width:800px;margin:0 auto;display:grid;gap:18px}
+.sheet{max-width:820px;margin:0 auto;display:grid;gap:18px}
 .sheet h1{
   font-family:var(--display);
   font-weight:900;
@@ -419,17 +438,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within
 }
 .sheet h1 b{color:var(--jersey)}
 .sheet h1 span{color:var(--blue-hi)}
-.lede{color:var(--mute);margin:0;line-height:1.6;max-width:66ch;font-size:14px}
+.lede{color:var(--mute);margin:0;line-height:1.6;max-width:68ch;font-size:14px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
 legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);margin-bottom:2px;padding:0;text-transform:uppercase}
 
-/* Animal Character Selector Cards */
-.char-grid{
+/* Pro Human Jersey / Kit Selector */
+.kit-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
   gap:8px;
 }
-.char-card{
+.kit-card{
   position:relative;
   display:flex;
   align-items:center;
@@ -437,34 +456,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:12px;
-  padding:8px 10px;
+  padding:9px 11px;
   cursor:pointer;
-  transition:border-color .15s,background .15s,transform .1s;
+  transition:border-color .15s,background .15s;
 }
-.char-card:hover{border-color:#4b6bb3}
-.char-card input{position:absolute;opacity:0;pointer-events:none}
-.char-card:has(input:checked){
+.kit-card:hover{border-color:#4b6bb3}
+.kit-card input{position:absolute;opacity:0;pointer-events:none}
+.kit-card:has(input:checked){
   border-color:var(--jersey);
-  background:linear-gradient(155deg,rgba(37,99,235,.32),rgba(21,28,51,.96));
-  box-shadow:inset 0 0 0 1px var(--jersey),0 0 18px rgba(56,189,248,.22);
+  background:linear-gradient(155deg,rgba(37,99,235,.32),rgba(20,28,51,.96));
+  box-shadow:inset 0 0 0 1px var(--jersey),0 0 16px rgba(56,189,248,.22);
 }
-.char-avatar{
-  width:50px;
-  height:50px;
-  border-radius:11px;
-  background:radial-gradient(circle at 50% 35%,rgba(56,189,248,.22),rgba(11,17,32,.92));
-  border:1px solid rgba(56,189,248,.25);
+.kit-swatch{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  border:2px solid rgba(255,255,255,.22);
   flex-shrink:0;
-  display:block;
+  position:relative;
+  overflow:hidden;
 }
-.char-card:has(input:checked) .char-avatar{border-color:var(--jersey)}
-.char-info{min-width:0;display:grid;gap:2px}
-.char-name{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.char-trait{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.char-card:has(input:checked) .char-name{color:var(--jersey)}
+.kit-swatch .kstripe{
+  position:absolute;
+  left:0;right:0;top:14px;height:8px;
+}
+.kit-info{min-width:0;display:grid;gap:2px}
+.kit-name{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kit-sub{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kit-card:has(input:checked) .kit-name{color:var(--jersey)}
 
-/* Course & Radio Option Cards */
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:9px}
+/* Courses & Radio Options */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:9px}
 .choice{
   position:relative;
   display:grid;
@@ -480,7 +502,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice:has(input:checked){
   border-color:var(--blue-hi);
-  background:linear-gradient(160deg,rgba(37,99,235,.3),rgba(21,28,51,.96));
+  background:linear-gradient(160deg,rgba(37,99,235,.3),rgba(20,28,51,.96));
   box-shadow:inset 0 0 0 1px var(--blue-hi),0 0 18px rgba(37,99,235,.26);
 }
 .choice .top-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -498,327 +520,72 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   border:1px solid rgba(56,189,248,.35);
 }
 .tag.gpx{background:rgba(255,210,58,.16);color:var(--jersey);border-color:rgba(255,210,58,.45)}
-.tag.namsan{background:rgba(244,63,94,.18);color:#fda4af;border-color:rgba(244,63,94,.4)}
-.tag.hangang{background:rgba(56,189,248,.18);color:#7dd3fc;border-color:rgba(56,189,248,.4)}
-.tag.jeju{background:rgba(20,184,166,.2);color:#5eead4;border-color:rgba(20,184,166,.45)}
-.del-gpx-btn{
-  margin-top:6px;
+.tag.mountain{background:rgba(244,63,94,.18);color:#fda4af;border-color:rgba(244,63,94,.4)}
+.tag.hanriver{background:rgba(56,189,248,.18);color:#7dd3fc;border-color:rgba(56,189,248,.4)}
+.tag.cross{background:rgba(74,222,128,.16);color:#86efac;border-color:rgba(74,222,128,.4)}
+.tag.coast{background:rgba(20,184,166,.2);color:#5eead4;border-color:rgba(20,184,166,.45)}
+.tag.bukhan{background:rgba(96,165,250,.2);color:#93c5fd;border-color:rgba(96,165,250,.5)}
+.tag.eastsea{background:rgba(251,146,60,.2);color:#fdba74;border-color:rgba(251,146,60,.5)}
+.tag.long{background:rgba(255,210,58,.18);color:var(--jersey);border-color:rgba(255,210,58,.5)}
+.resume-badge{
+  margin-top:4px;
   display:inline-flex;
   align-items:center;
-  justify-content:center;
   gap:4px;
-  width:100%;
-  background:rgba(239,68,68,.16);
-  color:#fca5a5;
-  border:1px solid rgba(239,68,68,.44);
-  border-radius:8px;
-  padding:5px 8px;
-  font:inherit;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-}
-.del-gpx-btn:hover{background:rgba(239,68,68,.32);color:#fff}
-
-/* GPX Upload Panel */
-.gpx-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.gpx-toggle-btn{
-  background:rgba(37,99,235,.22);
-  color:#93c5fd;
-  border:1px dashed #38bdf8;
-  border-radius:10px;
-  padding:9px 14px;
-  font:inherit;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-}
-.gpx-toggle-btn:hover{background:rgba(37,99,235,.35);color:#fff}
-.gpx-count{font-size:12px;color:var(--mute)}
-.gpx-panel{
-  background:rgba(21,28,51,.96);
-  border:1px solid rgba(56,189,248,.42);
-  border-radius:12px;
-  padding:14px;
-  display:grid;
-  gap:12px;
-}
-.gpx-msg{font-size:12px;color:var(--blue-hi);min-height:16px}
-.gpx-msg.err{color:#fca5a5}
-.gpx-msg.ok{color:var(--good)}
-
-/* BLE Setup Box */
-.ble-setup-box{
-  background:rgba(37,99,235,.15);
-  border:1px solid rgba(56,189,248,.48);
-  border-radius:12px;
-  padding:12px 14px;
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-.ble-setup-info{display:grid;gap:3px;font-size:13px}
-.ble-setup-info strong{color:var(--blue-hi)}
-.ble-setup-info span{font-size:12px;color:var(--mute)}
-.ble-pair-btn{
-  background:linear-gradient(135deg,#2563eb,#0284c7);
-  color:#fff;
-  border:0;
-  border-radius:10px;
-  padding:10px 16px;
-  font:inherit;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-  box-shadow:0 4px 14px rgba(37,99,235,.4);
-}
-.ble-pair-btn:hover{filter:brightness(1.08)}
-
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.field{display:grid;gap:6px;font-size:13px;color:var(--mute)}
-.field input,.field select{
-  width:100%;
-  min-width:0;
-  background:var(--panel);
-  color:var(--fg);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:10px;
-  font:inherit;
-  font-size:14px;
-}
-.field input[type="file"]{padding:8px;font-size:13px;cursor:pointer}
-
-.go{
-  background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
-  color:#fff;
-  border:1px solid #60a5fa;
-  border-radius:12px;
-  font-family:var(--display);
-  font-weight:900;
-  font-size:30px;
-  letter-spacing:.04em;
-  padding:14px;
-  cursor:pointer;
-  box-shadow:0 8px 26px rgba(37,99,235,.44);
-}
-.go:hover{filter:brightness(1.08)}
-.how{font-size:13px;color:var(--mute);line-height:1.7;margin:0;padding-left:18px}
-.how b{color:var(--fg)}
-.pb{font-size:13px;font-weight:700;color:var(--jersey)}
-
-/* Results & Early Exit Summary Overlay */
-.res-header{display:grid;gap:8px}
-.res-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
   width:fit-content;
-  font-size:12px;
-  font-weight:700;
-  padding:4px 12px;
-  border-radius:999px;
-  letter-spacing:.04em;
-}
-.res-pill.finish{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.5);color:var(--jersey)}
-.res-pill.early{background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.55);color:var(--blue-hi)}
-.res-rank{
-  font-family:var(--display);
-  font-weight:900;
-  font-size:clamp(60px,14vw,116px);
-  line-height:.9;
-  color:var(--jersey);
-}
-.res-rank.early-title{
-  font-family:var(--body);
-  font-size:clamp(30px,7vw,48px);
-  line-height:1.15;
-  color:var(--blue-hi);
-  letter-spacing:-.02em;
-}
-.res-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.res-table td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}
-.res-table tr.me td{color:var(--jersey);font-weight:700}
-.res-table tr.me.early-me td{color:var(--blue-hi)}
-.res-table td:last-child,.res-table td:nth-child(3){text-align:right}
-.status-chip{
-  display:inline-block;
   font-size:11px;
   font-weight:700;
-  padding:2px 8px;
-  border-radius:999px;
-  background:rgba(56,189,248,.2);
-  border:1px solid rgba(56,189,248,.48);
   color:#bae6fd;
+  background:rgba(37,99,235,.28);
+  border:1px solid rgba(56,189,248,.55);
+  border-radius:999px;
+  padding:2px 8px;
 }
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.stat .v{font-family:var(--display);font-weight:900;font-size:29px;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue-hi)}
-.stat .u{font-size:12px;color:var(--mute);margin-top:2px}
+
+.del-gpx-btn{
+/* ... existing code ... -->
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns .go{flex:1;min-width:190px;font-size:24px}
-
-/* Custom In-App Dialog Modal (Accidental-touch safe, no alert/confirm) */
-.dialog-backdrop{
-  position:fixed;
-  inset:0;
-  z-index:60;
-  background:rgba(5,8,18,.84);
-  backdrop-filter:blur(6px);
-  display:grid;
-  place-items:center;
-  padding:16px;
-}
-.dialog-box{
-  width:100%;
-  max-width:430px;
-  background:var(--panel);
-  border:1px solid var(--blue-hi);
-  border-radius:16px;
-  padding:22px;
-  display:grid;
-  gap:14px;
-  box-shadow:0 22px 54px rgba(0,0,0,.65);
-}
-.dialog-box h2{margin:0;font-size:19px;color:#fff}
-.dialog-box p{margin:0;font-size:14px;color:var(--mute);line-height:1.65}
-.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.dialog-btn{
-  border-radius:10px;
-  padding:10px 16px;
+.save-resume-btn{
+  flex:1;
+  min-width:210px;
+  background:linear-gradient(135deg,#0284c7,#2563eb);
+  color:#fff;
+  border:1px solid #38bdf8;
+  border-radius:12px;
+  padding:12px 16px;
   font:inherit;
-  font-size:13.5px;
+  font-size:15px;
   font-weight:700;
   cursor:pointer;
-  border:1px solid var(--line);
-  background:var(--panel2);
-  color:var(--fg);
-  min-height:42px;
+  min-height:52px;
+  box-shadow:0 6px 20px rgba(2,132,199,.38);
+  transition:filter .15s,background .15s;
 }
-.dialog-btn:hover{border-color:var(--blue-hi)}
-.dialog-btn.primary{background:var(--blue);border-color:var(--blue-hi);color:#fff}
-.dialog-btn.danger{background:#dc2626;border-color:#f87171;color:#fff}
-
-/* Mobile Portrait & Small Landscape Adjustments */
-@media (max-width:640px){
-  .brand{font-size:21px}
-  .status{font-size:17px;gap:10px}
-  .big .v{font-size:29px}.row2 .v{font-size:20px}.big{min-width:82px;padding:6px 9px}
-  .hud-right{width:47%;padding:6px 8px}
-  #board li{font-size:11.5px;grid-template-columns:13px 16px 1fr auto;gap:4px}
-  .ctl button{width:44px;font-size:24px}.ctl .mid{min-width:74px;padding:4px 7px}
-  .ghost,.quit-btn{padding:0 13px;font-size:13px;min-height:48px}
-  #tapBtn,#bleRaceBtn,#bleNudgeBtn{min-height:48px;font-size:13px;padding:0 13px}
-  .char-grid{grid-template-columns:repeat(2,1fr)}
+.save-resume-btn:hover{filter:brightness(1.08)}
+.save-resume-btn.saved{
+  background:rgba(74,222,128,.18);
+  border-color:rgba(74,222,128,.55);
+  color:#86efac;
+  box-shadow:none;
 }
-@media (max-height:480px) and (orientation:landscape){
-  #app{gap:5px;padding-block:5px}
-  .brand{font-size:20px}
-  .big .v{font-size:26px}.row2 .v{font-size:18px}
-  .ctl button{width:42px;font-size:22px}.ctl .mid .v{font-size:22px}
-  .ghost,.quit-btn,#tapBtn,#bleRaceBtn,#bleNudgeBtn{min-height:42px}
-  #elev{height:48px}
-  .grade,#draft{bottom:54px}
-}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
-</style>
-</head>
-<body>
 
-<div id="app">
-  <!-- Top Bar -->
-  <div class="top">
-    <div class="top-left">
-      <div class="brand">PEDAL <b>RACE</b><em>ANIMAL</em></div>
-      <button type="button" class="ble-badge" id="bleBadge" title="BLE 케이던스 센서 연결 / 상태">
-        <span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span>
-      </button>
-    </div>
-    <div class="top-right">
-      <div class="status">
-        <span><small>시간</small><span id="sTime">0:00.0</span></span>
-        <span><small>남은 거리</small><span id="sLeft">5.00 km</span></span>
-      </div>
-      <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
-    </div>
-  </div>
-
-  <!-- Main Racing Stage Canvas + Floating Telemetry HUD -->
-  <main class="stage" id="stage">
-    <canvas id="view" aria-label="레이스 화면"></canvas>
-
-    <div class="hud-left">
-      <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
-      <div class="row2">
-        <div class="big"><div class="v" id="hRpm">0</div><div class="u">rpm</div></div>
-        <div class="big"><div class="v" id="hWatt">0</div><div class="u">watt</div></div>
-      </div>
-    </div>
-
-    <div class="hud-right">
-      <h3>실시간 순위</h3>
-      <ol id="board"></ol>
-    </div>
-
-    <div class="grade" id="hGrade">0.0%</div>
-    <div id="draft" hidden>드래프팅 · 공기저항 −30%</div>
-    <canvas id="elev" aria-label="코스 고도"></canvas>
-    <div id="toast" class="off"></div>
-    <div id="count" hidden></div>
-    <div id="tapHint" hidden>페달이 한 바퀴 돌 때마다 화면을 탭 (또는 스페이스)</div>
-  </main>
-
-  <!-- Pinned Bottom Controls Bar -->
-  <div class="controls">
-    <div class="ctl" aria-label="저항">
-      <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
-      <div class="mid">
-        <div class="v" id="cRes">10</div>
-        <div class="u" id="cResMax">저항 / 32</div>
-        <div class="rec" id="cRec">권장 10</div>
-      </div>
-      <button type="button" id="resUp" aria-label="저항 올리기">+</button>
-    </div>
-
-    <div class="ctl" id="rpmCtl" aria-label="케이던스">
-      <button type="button" id="rpmDn" aria-label="RPM 낮추기">−</button>
-      <div class="mid"><div class="v" id="cRpm">80</div><div class="u">rpm (콘솔 값)</div></div>
-      <button type="button" id="rpmUp" aria-label="RPM 올리기">+</button>
-    </div>
-
-    <button type="button" id="tapBtn" hidden>페달 탭</button>
-
-    <div class="ble-ctl-wrap" id="bleCtl" hidden>
-      <button type="button" id="bleRaceBtn">📡 BLE 연결</button>
-      <button type="button" id="bleNudgeBtn" title="센서 미연결 시 테스트 페달링">테스트 +RPM</button>
-    </div>
-
-    <div class="action-pair">
-      <button type="button" class="ghost" id="pauseBtn">일시정지</button>
-      <button type="button" class="quit-btn" id="quitBtn" title="레이스 중도 종료 및 운동 요약 (ESC)">종료</button>
-    </div>
-  </div>
-</div>
-
-<!-- =========================================================================
-     SETUP OVERLAY
-     ========================================================================= -->
+/* Custom In-App Confirmation / Info Dialog (No alert/confirm) */
+/* ... existing code ... -->
 <section class="overlay" id="setup">
   <form class="sheet" id="setupForm">
-    <h1>PEDAL <b>RACE</b><br><span>ANIMAL GP</span></h1>
-    <p class="lede">귀여운 스포츠 동물 라이더를 골라 AI 라이벌 4마리와 실내자전거 레이스를 펼치세요! 서울 남산·한강 야경·제주 해안도로부터 내 동네 GPX 코스까지, BLE 케이던스 센서로 생생하게 달릴 수 있습니다.</p>
+    <h1>PEDAL <b>RACE</b> <span>3D</span></h1>
+    <p class="lede">Three.js 3D 로드 사이클링 세계에서 프로 라이더 4명과 레이스를 펼치세요! 남한산성·한강 10km·국토종주 15km는 물론, 20km 이상 장거리 코스(북한강 22km·동해안 그란폰도 28km)와 이어 타기, 내 동네 GPX까지 BLE 케이던스 센서로 달릴 수 있습니다.</p>
 
-    <!-- NEW FEATURE 2: Selectable Animal Characters -->
+    <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
-      <legend>내 라이더 캐릭터 (8종 · AI 라이벌도 다른 동물로 출전)</legend>
-      <div class="char-grid" id="charChoices"></div>
+      <legend>내 라이더 저지 · 킷 선택 (프로 로드 사이클리스트)</legend>
+      <div class="kit-grid" id="kitChoices"></div>
     </fieldset>
 
-    <!-- Courses + Custom GPX Panel -->
+    <!-- Korean Famous Courses + Custom GPX -->
     <fieldset>
-      <legend>코스 선택 (명소 6종 + 내 동네 GPX)</legend>
+      <legend>3D 코스 선택 (한국 명소 7종 · 장거리 20km+ 포함 + 내 동네 GPX)</legend>
       <div class="choices" id="courseChoices"></div>
 
       <div class="gpx-toggle-row">
@@ -831,12 +598,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <label class="field">코스 이름 (비우면 파일명 자동 입력)
             <input type="text" id="gpxName" maxlength="20" placeholder="예: 우리동네 하천길">
           </label>
-          <label class="field">배경 테마 선택
+          <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
-              <option value="namsan">벚꽃 산악</option>
-              <option value="hangang">한강 야경</option>
-              <option value="jeju">제주 해안</option>
-              <option value="night">야간 크리테리움</option>
+              <option value="mountain">산악 성곽 · 숲길</option>
+              <option value="hanriver">한강 순환 (시간대 변화)</option>
+              <option value="cross">국토종주 강변길</option>
+              <option value="bukhan">북한강 호반 · 철교 · 터널</option>
+              <option value="eastsea">동해안 절벽 · 등대 (일출→노을)</option>
+              <option value="coast">제주 에메랄드 해안</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -858,7 +627,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </div>
     </fieldset>
 
-    <!-- Pedal Input Mode -->
+    <!-- Input Mode -->
     <fieldset>
       <legend>페달 입력 방식</legend>
       <div class="choices">
@@ -876,7 +645,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </div>
     </fieldset>
 
-    <!-- Bike & Rider Calibration -->
+    <!-- Rider & Bike Calibration -->
     <div class="fields">
       <label class="field">선수 이름<input id="fName" maxlength="10" value="나"></label>
       <label class="field">내 자전거 저항 단계
@@ -888,14 +657,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <label class="field">평지 기본 저항 (85 rpm이 편한 단계)<input id="fBase" type="number" min="1" max="100" value="10"></label>
     </div>
 
-    <button class="go" type="submit">레이스 시작</button>
+    <button class="go" type="submit">3D 레이스 시작</button>
     <div class="pb" id="pbLine"></div>
 
     <ul class="how">
-      <li><b>저항</b>: 자전거 다이얼에 맞춰 게임 저항 조절 (키보드 ↑ ↓ · 변속음 지원)</li>
-      <li><b>RPM</b>: BLE 센서는 자동 측정, 콘솔 모드는 ← → 로 5씩 조절, 탭/BLE 테스트는 스페이스바</li>
-      <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(집중선·네온 오라), 6.5%+ 오르막 <b>댄싱 모션 &amp; 땀방울</b>, 2–12 m 뒤 <b>드래프팅(−30%)</b></li>
-      <li><b>단축키</b>: P 일시정지 · ESC 중도 종료 (블루투스 연결 유지 + 운동 요약 제공)</li>
+      <li><b>저항</b>: 자전거 다이얼에 맞춰 조절 (키보드 ↑ ↓) · <b>카메라</b>: 상단 🎥 버튼 또는 C 키 (`3인칭` / `근접` / `1인칭`)</li>
+      <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
+      <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
+      <li><b>단축키</b>: P 일시정지 · ESC 중도 종료</li>
     </ul>
   </form>
 </section>
@@ -922,6 +691,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     </div>
 
     <div class="btns">
+      <button type="button" class="save-resume-btn" id="saveResumeBtn" hidden>📍 현재 위치 저장 (이어 타기)</button>
       <button type="button" class="go" id="againBtn">다시 달리기</button>
       <button type="button" class="ghost" id="menuBtn">코스 바꾸기</button>
     </div>
@@ -937,6 +707,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <p id="dialogBody"></p>
     <div class="dialog-actions">
       <button type="button" class="dialog-btn" id="dialogCancel">취소</button>
+      <button type="button" class="dialog-btn" id="dialogAlt" hidden>새로 시작</button>
       <button type="button" class="dialog-btn primary" id="dialogOk">확인</button>
     </div>
   </div>
@@ -947,7 +718,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const $ = id => document.getElementById(id);
 
   /* =========================================================================
-     1. STORAGE & CUSTOM IN-APP DIALOG (Safe replacement for alert/confirm)
+     1. STORAGE & SAFE IN-APP DIALOG
      ========================================================================= */
   const store = {
     get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
@@ -956,149 +727,139 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
 
   let dialogOpen = false;
-  function showDialog({ title, body, okText='확인', cancelText=null, danger=false }){
+  function showDialog({ title, body, okText='확인', cancelText=null, altText=null, danger=false }){
     dialogOpen = true;
     return new Promise(resolve => {
       $('dialogTitle').textContent = title;
       $('dialogBody').textContent = body;
-      const okBtn = $('dialogOk');
-      const cancelBtn = $('dialogCancel');
+      const okBtn = $('dialogOk'), cancelBtn = $('dialogCancel'), altBtn = $('dialogAlt');
       okBtn.textContent = okText;
       okBtn.className = 'dialog-btn ' + (danger ? 'danger' : 'primary');
       cancelBtn.hidden = !cancelText;
       if (cancelText) cancelBtn.textContent = cancelText;
+      altBtn.hidden = !altText;
+      if (altText) altBtn.textContent = altText;
       $('dialogBackdrop').hidden = false;
 
-      const finishDialog = (val) => {
+      const done = val => {
         $('dialogBackdrop').hidden = true;
-        okBtn.onclick = null;
-        cancelBtn.onclick = null;
+        okBtn.onclick = null; cancelBtn.onclick = null; altBtn.onclick = null;
         dialogOpen = false;
         resolve(val);
       };
-      okBtn.onclick = () => finishDialog(true);
-      cancelBtn.onclick = () => finishDialog(false);
+      okBtn.onclick = () => done(altText ? 'ok' : true);
+      altBtn.onclick = () => done('alt');
+      cancelBtn.onclick = () => done(false);
     });
   }
 
   /* =========================================================================
-     2. 8 SELECTABLE SPORTY ANIMAL CHARACTERS
+     2. 6 PRO HUMAN CYCLING KITS & 4 AI HUMAN RIVALS
      ========================================================================= */
-  const CHARACTERS = {
-    shiba: {
-      id:'shiba', name:'질주 시바', short:'시바', trait:'활발한 올라운더', emoji:'🐕',
-      fur:'#e59d43', fur2:'#fff2d6', earIn:'#f6c794',
-      jersey:'#ffd23a', stripe:'#2563eb', rim:'#38bdf8', badgeColor:'#ffd23a'
-    },
-    cat: {
-      id:'cat', name:'치즈 냥이', short:'냥이', trait:'날렵한 코너링', emoji:'🐈',
-      fur:'#f59e0b', fur2:'#fef3c7', earIn:'#fda4af', stripeFur:'#b45309',
-      jersey:'#38bdf8', stripe:'#0f172a', rim:'#fbbf24', badgeColor:'#f59e0b'
-    },
-    rabbit: {
-      id:'rabbit', name:'터보 토끼', short:'토끼', trait:'폭발적 스프린트', emoji:'🐇',
-      fur:'#f8fafc', fur2:'#ffffff', earIn:'#f9a8d4',
-      jersey:'#ec4899', stripe:'#38bdf8', rim:'#f472b6', badgeColor:'#f472b6'
-    },
-    panda: {
-      id:'panda', name:'파워 판다', short:'판다', trait:'탄탄한 파워형', emoji:'🐼',
-      fur:'#f8fafc', fur2:'#111827', earIn:'#111827', headband:'#ef4444',
-      jersey:'#22c55e', stripe:'#ffffff', rim:'#4ade80', badgeColor:'#4ade80'
-    },
-    bear: {
-      id:'bear', name:'허니 불곰', short:'불곰', trait:'강력한 클라이머', emoji:'🐻',
-      fur:'#965a2c', fur2:'#d9a777', earIn:'#b67a48',
-      jersey:'#f97316', stripe:'#fef08a', rim:'#fb923c', badgeColor:'#fb923c'
-    },
-    fox: {
-      id:'fox', name:'스피드 여우', short:'여우', trait:'공격적 어택커', emoji:'🦊',
-      fur:'#ea580c', fur2:'#fff7ed', earIn:'#1f2937',
-      jersey:'#ef4444', stripe:'#fde047', rim:'#f87171', badgeColor:'#ff5a4e'
-    },
-    frog: {
-      id:'frog', name:'점프 개구리', short:'개구리', trait:'리듬감 최강', emoji:'🐸',
-      fur:'#4ade80', fur2:'#bbf7d0', goggles:'#38bdf8',
-      jersey:'#2563eb', stripe:'#fde047', rim:'#a3e635', badgeColor:'#4ade80'
-    },
-    penguin: {
-      id:'penguin', name:'에어로 펭귄', short:'펭귄', trait:'공기역학 에어로', emoji:'🐧',
-      fur:'#1e293b', fur2:'#f8fafc', beak:'#f97316',
-      jersey:'#0ea5e9', stripe:'#facc15', rim:'#38bdf8', badgeColor:'#38bdf8'
-    }
+  const KITS = {
+    yellow:  { id:'yellow',  name:'옐로우 리더',     sub:'챔피언 골드',     jersey:'#ffd23a', accent:'#1e293b', helmet:'#ffd23a', frame:'#ffd23a', shorts:'#0f172a' },
+    blue:    { id:'blue',    name:'로열 블루 에어로', sub:'일렉트릭 블루',   jersey:'#2563eb', accent:'#38bdf8', helmet:'#f8fafc', frame:'#38bdf8', shorts:'#0f172a' },
+    polka:   { id:'polka',   name:'산악왕 폴카닷',   sub:'클라이머 레드닷', jersey:'#f8fafc', accent:'#ef4444', helmet:'#ef4444', frame:'#ef4444', shorts:'#111827' },
+    stealth: { id:'stealth', name:'스텔스 네온',     sub:'카본 시안',       jersey:'#1e293b', accent:'#38bdf8', helmet:'#111827', frame:'#38bdf8', shorts:'#090d16' },
+    emerald: { id:'emerald', name:'에메랄드 스프린터', sub:'그린 포인트',   jersey:'#10b981', accent:'#fef08a', helmet:'#10b981', frame:'#4ade80', shorts:'#0f172a' },
+    red:     { id:'red',     name:'레드 챌린저',     sub:'어택 레드',       jersey:'#ef4444', accent:'#ffffff', helmet:'#f8fafc', frame:'#ff5a4e', shorts:'#111827' }
   };
-  const CHAR_IDS = Object.keys(CHARACTERS);
 
-  // 4 AI Rival tactical styles + preferred animal picks
-  const RIVAL_SLOTS = [
-    { style:'attacker', prefix:'어택',  pref:'fox',    color:'#ff5a4e', lane:-0.78 },
-    { style:'steady',   prefix:'꾸준',  pref:'panda',  color:'#4fd1e8', lane: 0.78 },
-    { style:'climber',  prefix:'산악왕', pref:'bear',   color:'#8be36b', lane:-0.48 },
-    { style:'sprinter', prefix:'스퍼트', pref:'rabbit', color:'#c08cff', lane: 0.48 }
+  const RIVALS = [
+    { name:'번개 민준', style:'attacker', color:'#ff5a4e', accent:'#fde047', helmet:'#ff5a4e', lane:-1.45 },
+    { name:'꾸준 서연', style:'steady',   color:'#38bdf8', accent:'#ffffff', helmet:'#f8fafc', lane: 1.45 },
+    { name:'산악왕 도윤', style:'climber', color:'#4ade80', accent:'#0f172a', helmet:'#4ade80', lane:-0.85 },
+    { name:'막판 하준', style:'sprinter', color:'#c08cff', accent:'#fef08a', helmet:'#f8fafc', lane: 0.85 }
   ];
 
   /* =========================================================================
-     3. THEMES & 6 BUILT-IN + LOCALSTORAGE CUSTOM GPX COURSES
-     Segment format: [lengthM, gradePct, curveFactor]
+     3. KOREAN 3D CYCLING COURSES (7 Built-in incl. 22km & 28km) + GPX
+     Segment format: [lengthM, gradePct, curveRadPer100m]
      ========================================================================= */
-  const THEMES = {
-    namsan: {
-      name:'벚꽃 산악', tagClass:'namsan',
-      skyTop:'#1e1b4b', skyBot:'#fb923c',
-      groundTop:'#243d2c', groundBot:'#1a2d20',
-      roadA:'#3b4559', roadB:'#455066',
-      curbA:'#ffffff', curbB:'#f43f5e',
-      lane:'rgba(254,240,138,.68)', prop:'cherry'
-    },
-    hangang: {
-      name:'한강 야경', tagClass:'hangang',
-      skyTop:'#020617', skyBot:'#172554',
-      groundTop:'#0b2540', groundBot:'#071b31',
-      roadA:'#243247', roadB:'#2c3c54',
-      curbA:'#0f172a', curbB:'#38bdf8',
-      lane:'rgba(56,189,248,.74)', prop:'lamp'
-    },
-    jeju: {
-      name:'제주 해안', tagClass:'jeju',
-      skyTop:'#0284c7', skyBot:'#bae6fd',
-      groundTop:'#0d9488', groundBot:'#0f766e',
-      roadA:'#3f4856', roadB:'#4b5563',
-      curbA:'#ffffff', curbB:'#facc15',
-      lane:'rgba(255,255,255,.72)', prop:'turbine'
-    },
-    night: {
-      name:'야간 크리테리움', tagClass:'',
-      skyTop:'#050714', skyBot:'#1c2859',
-      groundTop:'#0c132b', groundBot:'#141e42',
-      roadA:'#262d47', roadB:'#2d3554',
-      curbA:'#e2e8f0', curbB:'#2563eb',
-      lane:'rgba(56,189,248,.62)', prop:'floodlight'
-    }
+  const ENV_META = {
+    mountain: { label:'산악 성곽',   tagClass:'mountain' },
+    hanriver: { label:'한강 순환',   tagClass:'hanriver' },
+    cross:    { label:'국토종주',    tagClass:'cross' },
+    bukhan:   { label:'장거리 22km', tagClass:'bukhan' },
+    eastsea:  { label:'장거리 28km', tagClass:'eastsea' },
+    coast:    { label:'제주 해안',   tagClass:'coast' },
+    namsan:   { label:'남산 벚꽃',   tagClass:'mountain' }
   };
 
   const BUILTIN_COURSES = {
     namsan: {
-      name:'서울 남산 업힐', theme:'namsan',
-      segs:[[300,4.5,0.9],[350,6.5,-2.3],[350,5.0,2.6],[450,10.5,-3.0],[350,7.5,1.2]]
-    },
-    hangang: {
-      name:'한강 야경 투어', theme:'hangang',
-      segs:[[700,0,0.35],[800,1.2,-1.5],[700,-0.8,1.7],[700,1.5,-1.2],[600,0,0.3]]
+      name:'서울 남산 업힐', env:'namsan',
+      desc:'벚꽃 와인딩 · N서울타워 정상',
+      segs:[
+        [300, 4.5, 0.12], [350, 6.5, -0.24], [350, 5.0, 0.26], [450, 10.5, -0.28], [350, 7.5, 0.14]
+      ]
     },
     jeju: {
-      name:'제주 환상 해안도로', theme:'jeju',
-      segs:[[600,1.5,1.6],[650,4.5,-2.1],[600,-3.5,2.4],[650,5.5,-1.9],[500,0.5,0.8]]
+      name:'제주 환상 해안도로', env:'coast',
+      desc:'에메랄드 바다 · 풍력발전기 · 유채꽃',
+      segs:[
+        [750, 1.5, 0.14], [850, 4.2, -0.18], [800, -3.2, 0.20], [850, 5.0, -0.16], [750, 0.5, 0.08]
+      ]
     },
-    crit: {
-      name:'야간 크리테리움', theme:'night',
-      segs:[[600,0,0.35],[300,2.5,-1.2],[300,-2.5,1.4],[800,0,-0.4]]
+    namhan: {
+      name:'남한산성 업힐', env:'mountain',
+      desc:'성곽 와인딩 · 남문 지화문 피니시',
+      segs:[
+        [500, 4.5, 0.08], [600, 7.2, -0.22], [650, 8.8, 0.28], [550, 6.0, -0.18],
+        [700, 10.5, 0.30], [600, 11.0, -0.32], [550, 7.5, 0.22], [550, 9.2, -0.24], [500, 6.5, 0.10]
+      ]
     },
-    hills: {
-      name:'언덕 순환', theme:'night',
-      segs:[[800,0,0.45],[1000,4.5,-1.5],[500,-3.5,1.8],[700,0,-0.5],[800,6,2.1],[600,-5,-1.7],[600,0,0.4]]
+    hangang10: {
+      name:'한강 순환 코스', env:'hanriver',
+      desc:'오후→노을→야경 · 반포·성수·잠실대교',
+      bridges:[{ d:2500, name:'반포대교' }, { d:5500, name:'성수대교' }, { d:8200, name:'잠실대교' }],
+      segs:[
+        [1200, 0.0, 0.05], [1300, 0.6, -0.08], [1400, -0.5, 0.09], [1600, 0.8, -0.07],
+        [1500, -0.4, 0.08], [1500, 0.5, -0.06], [1500, 0.0, 0.04]
+      ]
     },
-    fondo: {
-      name:'그란폰도', theme:'night',
-      segs:[[1500,0,0.4],[2000,3,-1.3],[1000,7,2.2],[1500,-4,-1.9],[1500,1,1.0],[1000,5,-1.8],[1500,-1,0.5]]
+    cross15: {
+      name:'국토종주 챌린지', env:'cross',
+      desc:'5·10·15km 빨간 인증센터 스탬프',
+      booths:[{ d:5000, name:'5km 인증센터' }, { d:10000, name:'10km 인증센터' }, { d:14980, name:'15km 최종 인증센터' }],
+      segs:[
+        [1500, 0.5, 0.06], [1200, 3.2, -0.12], [1300, -2.0, 0.10], [1000, 1.0, -0.08],
+        [1600, 4.5, 0.16], [1400, -3.0, -0.14], [1500, 0.5, 0.07], [1500, 5.2, -0.18],
+        [1400, -3.5, 0.15], [1300, 2.0, -0.09], [1300, 0.0, 0.04]
+      ]
+    },
+    bukhan22: {
+      name:'북한강 자전거길', env:'bukhan', longBadge:'장거리 22km',
+      desc:'팔당→양수철교→봉안터널→청평호반',
+      trussBridges:[{ d:4200, name:'양수철교' }, { d:13800, name:'북한강철교' }],
+      tunnels:[{ d:2100, name:'봉안터널' }, { d:8900, name:'능내 폐철도 터널' }, { d:17600, name:'청평호반 터널' }],
+      booths:[{ d:11000, name:'11km 북한강 인증센터' }, { d:21980, name:'22km 청평 최종 인증센터' }],
+      segs:[
+        [1800, 0.4, 0.06], [1600, 1.8, -0.11], [1500, -1.2, 0.10], [1700, 2.2, 0.14],
+        [1600, -1.5, -0.12], [1800, 0.8, 0.08], [1500, 3.2, -0.16], [1500, -2.2, 0.15],
+        [1800, 1.2, -0.09], [1600, 2.6, 0.14], [1500, -1.8, -0.12], [1600, 1.5, 0.10],
+        [1500, -0.8, -0.08], [1000, 0.2, 0.04]
+      ]
+    },
+    eastsea28: {
+      name:'동해안 그란폰도', env:'eastsea', longBadge:'장거리 28km',
+      desc:'강릉 경포→주문진→해안 절벽 · 일출→낮→노을',
+      lighthouses:[
+        { d:3400, name:'경포 하얀 등대', red:false },
+        { d:12800, name:'주문진 빨간 등대', red:true },
+        { d:22600, name:'영진 해안 등대', red:false }
+      ],
+      observatories:[
+        { d:7800, name:'동해 절벽 전망대' },
+        { d:18200, name:'해송 파노라마 전망대' },
+        { d:25800, name:'황금 노을 전망대' }
+      ],
+      segs:[
+        [1600, 0.8, 0.08], [1800, 6.2, -0.16], [1700, -4.5, 0.18], [1900, 2.0, -0.10],
+        [1600, 7.8, 0.22], [1800, -5.2, -0.20], [2000, 1.2, 0.09], [1700, 6.8, -0.18],
+        [1600, -4.0, 0.16], [2000, 2.5, -0.11], [1700, 8.5, 0.24], [1900, -5.8, -0.22],
+        [1800, 1.5, 0.10], [1600, 6.5, -0.17], [1700, -4.2, 0.14], [1600, 0.5, 0.05]
+      ]
     }
   };
 
@@ -1106,13 +867,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function compileCourse(c){
     let d = 0, e = 0, up = 0;
-    c.pts = [[0,0]];
+    c.pts = [[0, 0]];
     c.cum = [];
     for (const seg of c.segs){
       const L = Math.max(10, Number(seg[0]) || 50);
       const g = Number(seg[1]) || 0;
       const cv = Number(seg[2]) || 0;
-      c.cum.push({ start:d, end:d+L, len:L, g, cv });
+      c.cum.push({ start:d, end:d + L, len:L, g, cv });
       d += L;
       const de = L * g / 100;
       e += de;
@@ -1131,11 +892,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const [k, v] of Object.entries(BUILTIN_COURSES)){
       COURSES[k] = compileCourse({ ...v, id:k, custom:false, segs:v.segs.map(s => [...s]) });
     }
-    const customs = store.get('pr-custom-courses') || [];
+    const customs = store.get('pr3d-custom-courses') || [];
     if (Array.isArray(customs)){
       for (const cc of customs){
         if (cc && cc.id && Array.isArray(cc.segs) && cc.segs.length){
-          COURSES[cc.id] = compileCourse({ ...cc, custom:true, theme:THEMES[cc.theme] ? cc.theme : 'night' });
+          COURSES[cc.id] = compileCourse({ ...cc, custom:true, env:ENV_META[cc.env] ? cc.env : 'mountain' });
         }
       }
     }
@@ -1153,16 +914,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function curveAt(c, d){
     const clamped = Math.max(0, Math.min(c.len, d));
     const cur = segAt(c, clamped);
-    const blend = 45;
+    const blend = 50;
     if (cur.i < c.cum.length - 1 && cur.end - clamped < blend){
-      const next = c.cum[cur.i + 1];
+      const nxt = c.cum[cur.i + 1];
       const t = 1 - (cur.end - clamped) / blend;
-      return cur.cv + (next.cv - cur.cv) * (t * 0.5);
+      return cur.cv + (nxt.cv - cur.cv) * (t * 0.5);
     }
     if (cur.i > 0 && clamped - cur.start < blend){
-      const prev = c.cum[cur.i - 1];
+      const prv = c.cum[cur.i - 1];
       const t = (clamped - cur.start) / blend;
-      return prev.cv + (cur.cv - prev.cv) * (0.5 + t * 0.5);
+      return prv.cv + (cur.cv - prv.cv) * (0.5 + t * 0.5);
     }
     return cur.cv;
   }
@@ -1179,7 +940,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     4. CLIENT-SIDE GPX PARSER (Haversine + 5-Point Moving Average + Bearing Curve)
+     4. GPX PARSER (Haversine + 5-Point Moving Average + Bearing Curvature)
      ========================================================================= */
   function haversineM(lat1, lon1, lat2, lon2){
     const R = 6371000, r = Math.PI / 180;
@@ -1195,13 +956,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return Math.atan2(y, x);
   }
 
-  function parseGpxToCourse(xmlText, customName, themeKey){
+  function parseGpxToCourse(xmlText, customName, envKey){
     const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-    if (doc.querySelector('parsererror')) throw new Error('유효한 GPX XML 형식이 아닙니다.');
-
+    if (doc.querySelector('parsererror')) throw new Error('유효한 GPX XML 파일이 아닙니다.');
     let nodes = Array.from(doc.getElementsByTagName('trkpt'));
     if (nodes.length < 2) nodes = Array.from(doc.getElementsByTagName('rtept'));
-    if (nodes.length < 2) throw new Error('GPX 파일에 경로 포인트(trkpt/rtept)가 부족합니다.');
+    if (nodes.length < 2) throw new Error('경로 포인트(trkpt/rtept)가 부족합니다.');
 
     const raw = [];
     let totalD = 0;
@@ -1212,7 +972,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const eleNode = pt.getElementsByTagName('ele')[0];
       const ele = eleNode ? parseFloat(eleNode.textContent) : 0;
       const cleanEle = isFinite(ele) ? ele : (raw.length ? raw[raw.length - 1].ele : 0);
-
       if (raw.length > 0){
         const prev = raw[raw.length - 1];
         const step = haversineM(prev.lat, prev.lon, lat, lon);
@@ -1221,33 +980,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       raw.push({ lat, lon, ele:cleanEle, d:totalD });
     }
+    if (raw.length < 2 || totalD < 200) throw new Error('코스 거리가 너무 짧습니다 (최소 200m 이상).');
 
-    if (raw.length < 2 || totalD < 200) throw new Error('코스 거리가 너무 짧습니다 (최소 200m 이상 필요).');
-
-    // 5-point moving average elevation smoothing
-    const halfWin = 2;
+    // 5-point moving average smoothing
     for (let i = 0; i < raw.length; i++){
       let sum = 0, cnt = 0;
-      for (let j = Math.max(0, i - halfWin); j <= Math.min(raw.length - 1, i + halfWin); j++){
-        sum += raw[j].ele;
-        cnt++;
+      for (let j = Math.max(0, i - 2); j <= Math.min(raw.length - 1, i + 2); j++){
+        sum += raw[j].ele; cnt++;
       }
       raw[i].sEle = sum / cnt;
     }
 
-    // Resample into compact segments (60~100m)
-    const targetStep = totalD <= 4000 ? 60 : totalD <= 12000 ? 80 : 100;
+    const targetStep = totalD <= 5000 ? 60 : totalD <= 15000 ? 80 : 100;
     const sampled = [raw[0]];
-    let nextTarget = targetStep;
+    let nextD = targetStep;
     for (let i = 1; i < raw.length; i++){
-      if (raw[i].d >= nextTarget){
-        sampled.push(raw[i]);
-        nextTarget = raw[i].d + targetStep;
-      }
+      if (raw[i].d >= nextD){ sampled.push(raw[i]); nextD = raw[i].d + targetStep; }
     }
-    const lastRaw = raw[raw.length - 1];
-    if (lastRaw.d - sampled[sampled.length - 1].d > 25) sampled.push(lastRaw);
-    if (sampled.length < 2) throw new Error('세그먼트 생성에 실패했습니다.');
+    if (raw[raw.length - 1].d - sampled[sampled.length - 1].d > 25) sampled.push(raw[raw.length - 1]);
 
     const bearings = [];
     for (let i = 0; i < sampled.length - 1; i++){
@@ -1258,30 +1008,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (let i = 0; i < sampled.length - 1; i++){
       const p1 = sampled[i], p2 = sampled[i + 1];
       const len = Math.max(20, Math.round(p2.d - p1.d));
-      const rawGrade = ((p2.sEle - p1.sEle) / len) * 100;
-      const grade = Number(Math.max(-12, Math.min(15, rawGrade)).toFixed(1));
-
-      let dBear = 0;
+      const g = Number(Math.max(-12, Math.min(15, ((p2.sEle - p1.sEle) / len) * 100)).toFixed(1));
+      let dB = 0;
       if (i > 0){
-        dBear = bearings[i] - bearings[i - 1];
-        while (dBear > Math.PI) dBear -= Math.PI * 2;
-        while (dBear < -Math.PI) dBear += Math.PI * 2;
+        dB = bearings[i] - bearings[i - 1];
+        while (dB > Math.PI) dB -= Math.PI * 2;
+        while (dB < -Math.PI) dB += Math.PI * 2;
       }
-      const curve = Number(Math.max(-3.2, Math.min(3.2, dBear * 3.8)).toFixed(2));
-      segs.push([len, grade, curve]);
+      const cv = Number(Math.max(-0.34, Math.min(0.34, dB * 0.42)).toFixed(3));
+      segs.push([len, g, cv]);
     }
 
     return {
       id:'gpx_' + Date.now().toString(36),
       name:customName.slice(0, 20),
-      theme:THEMES[themeKey] ? themeKey : 'namsan',
+      env:ENV_META[envKey] ? envKey : 'mountain',
       custom:true,
       segs
     };
   }
 
   /* =========================================================================
-     5. PHYSICS MODEL (80kg Rider+Bike, Rolling + Aero Drag, -30% Drafting)
+     5. CYCLING PHYSICS (80kg, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
   const DIFF = { easy:110, normal:150, hard:195, pro:250 };
 
@@ -1298,7 +1046,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     6. PROCEDURAL WEB AUDIO ENGINE (Wind, Shift, Overdrive, Fanfare, Early Exit)
+     6. WEB AUDIO PROCEDURAL SOUND ENGINE
      ========================================================================= */
   const SoundFX = (() => {
     let AC = null, windGain = null, windFilter = null, muted = false;
@@ -1316,19 +1064,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const buf = AC.createBuffer(1, len, AC.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-
         const src = AC.createBufferSource();
-        src.buffer = buf;
-        src.loop = true;
-
+        src.buffer = buf; src.loop = true;
         windFilter = AC.createBiquadFilter();
-        windFilter.type = 'bandpass';
-        windFilter.frequency.value = 300;
-        windFilter.Q.value = 1.3;
-
-        windGain = AC.createGain();
-        windGain.gain.value = 0;
-
+        windFilter.type = 'bandpass'; windFilter.frequency.value = 300; windFilter.Q.value = 1.3;
+        windGain = AC.createGain(); windGain.gain.value = 0;
         src.connect(windFilter).connect(windGain).connect(AC.destination);
         src.start();
         return true;
@@ -1348,7 +1088,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         return;
       }
       const ratio = Math.min(1, speedKmh / 58);
-      windGain.gain.setTargetAtTime(ratio * ratio * 0.13, AC.currentTime, 0.12);
+      windGain.gain.setTargetAtTime(ratio * ratio * 0.12, AC.currentTime, 0.12);
       windFilter.frequency.setTargetAtTime(250 + ratio * 1150, AC.currentTime, 0.12);
     }
 
@@ -1356,13 +1096,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (muted || !ensure()) return;
       const now = AC.currentTime;
       const o = AC.createOscillator(), g = AC.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, now);
+      o.type = type; o.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(vol, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       o.connect(g).connect(AC.destination);
-      o.start(now);
-      o.stop(now + dur + 0.01);
+      o.start(now); o.stop(now + dur + 0.01);
     }
 
     function shiftClick(isUp){
@@ -1375,8 +1113,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.gain.setValueAtTime(0.14, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
       o.connect(g).connect(AC.destination);
-      o.start(now);
-      o.stop(now + 0.07);
+      o.start(now); o.stop(now + 0.07);
     }
 
     function overdrive(){
@@ -1385,34 +1122,43 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const o = AC.createOscillator(), g = AC.createGain();
       o.type = 'sawtooth';
       o.frequency.setValueAtTime(220, now);
-      o.frequency.exponentialRampToValueAtTime(880, now + 0.34);
+      o.frequency.exponentialRampToValueAtTime(880, now + 0.32);
       g.gain.setValueAtTime(0.08, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       o.connect(g).connect(AC.destination);
-      o.start(now);
-      o.stop(now + 0.4);
+      o.start(now); o.stop(now + 0.38);
+    }
+
+    function stampChime(){
+      if (muted || !ensure()) return;
+      beep(659.25, 0.12, 0.13, 'triangle');
+      setTimeout(() => beep(880, 0.16, 0.13, 'triangle'), 95);
+      setTimeout(() => beep(1174.66, 0.24, 0.14, 'triangle'), 190);
+    }
+
+    function splitChime(){
+      if (muted || !ensure()) return;
+      beep(783.99, 0.10, 0.12, 'triangle');
+      setTimeout(() => beep(1046.5, 0.20, 0.13, 'triangle'), 100);
     }
 
     function fanfare(isFirst){
       if (muted || !ensure()) return;
       const notes = isFirst ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
-      notes.forEach((f, idx) => {
-        setTimeout(() => beep(f, idx === notes.length - 1 ? 0.5 : 0.16, 0.14, 'triangle'), idx * 110);
-      });
+      notes.forEach((f, i) => setTimeout(() => beep(f, i === notes.length - 1 ? 0.5 : 0.16, 0.14, 'triangle'), i * 110));
     }
 
-    // Soft two-note descending chime for Early Exit Summary
     function earlyExitChime(){
       if (muted || !ensure()) return;
       beep(587.33, 0.18, 0.11, 'sine');
       setTimeout(() => beep(440, 0.28, 0.11, 'sine'), 130);
     }
 
-    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, fanfare, earlyExitChime };
+    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime };
   })();
 
   /* =========================================================================
-     7. WEB BLUETOOTH CADENCE SENSOR (CSC Profile 0x1816 / 0x2A5B)
+     7. WEB BLUETOOTH CADENCE SENSOR (CSC 0x1816 / 0x2A5B)
      ========================================================================= */
   const BLE = {
     connected:false, searching:false, deviceName:'', device:null, char:null,
@@ -1426,12 +1172,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const rBtn = $('bleRaceBtn'), nudgeBtn = $('bleNudgeBtn');
 
     badge.className = 'ble-badge' + (BLE.connected ? ' connected' : BLE.searching ? ' searching' : '');
-
     if (BLE.connected){
       const label = `연결됨 (${BLE.deviceName})`;
       bText.textContent = label;
       sStat.textContent = `센서 상태: ${label} · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
-      sSub.textContent = '페달을 돌리면 위 숫자가 실시간으로 반응합니다. (중도 종료해도 연결 유지)';
+      sSub.textContent = '페달을 돌리면 실시간으로 반응합니다. (중도 종료해도 연결 유지)';
       rBtn.textContent = `📡 ${BLE.deviceName}`;
       rBtn.classList.add('connected');
       nudgeBtn.hidden = true;
@@ -1462,9 +1207,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const offset = 1 + (hasWheel ? 6 : 0);
     if (dv.byteLength < offset + 4) return;
-
     const revs = dv.getUint16(offset, true);
-    const time = dv.getUint16(offset + 2, true); // 1/1024s units
+    const time = dv.getUint16(offset + 2, true);
 
     if (BLE.prevRevs !== null && BLE.prevTime !== null){
       const dRev = (revs - BLE.prevRevs) & 0xFFFF;
@@ -1485,48 +1229,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!navigator.bluetooth){
       await showDialog({
         title:'Web Bluetooth 미지원 브라우저',
-        body:'현재 브라우저는 BLE 케이던스 센서(Web Bluetooth API)를 지원하지 않습니다. 안드로이드 또는 PC Chrome·Edge에서 HTTPS(GitHub Pages)로 접속하시면 바로 연결할 수 있어요. 지금은 콘솔 모드나 테스트 +RPM을 이용해 보세요!'
+        body:'안드로이드 또는 PC Chrome·Edge에서 HTTPS(GitHub Pages)로 접속하면 BLE 케이던스 센서를 바로 연결할 수 있습니다. 지금은 콘솔 모드나 테스트 +RPM을 이용해 보세요!'
       });
       return;
     }
     try {
-      BLE.searching = true;
-      updateBleUI();
-      const device = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [0x1816] }]
-      });
+      BLE.searching = true; updateBleUI();
+      const device = await navigator.bluetooth.requestDevice({ filters:[{ services:[0x1816] }] });
       device.addEventListener('gattserverdisconnected', () => {
-        BLE.connected = false;
-        BLE.targetRpm = 0;
-        BLE.prevRevs = null;
-        BLE.prevTime = null;
+        BLE.connected = false; BLE.targetRpm = 0; BLE.prevRevs = null; BLE.prevTime = null;
         updateBleUI();
         if (S && S.state === 'race') toast('BLE 센서 연결이 끊어졌습니다', 3);
       });
-
       const server = await device.gatt.connect();
       const service = await server.getPrimaryService(0x1816);
       const char = await service.getCharacteristic(0x2A5B);
       await char.startNotifications();
       char.addEventListener('characteristicvaluechanged', onCscChanged);
 
-      BLE.device = device;
-      BLE.char = char;
+      BLE.device = device; BLE.char = char;
       BLE.deviceName = (device.name || 'CSC 센서').slice(0, 14);
-      BLE.connected = true;
-      BLE.searching = false;
-      BLE.prevRevs = null;
-      BLE.prevTime = null;
+      BLE.connected = true; BLE.searching = false;
+      BLE.prevRevs = null; BLE.prevTime = null;
       updateBleUI();
       SoundFX.beep(880, 0.12, 0.12, 'triangle');
       if (S && S.state === 'race') toast(`센서 연결됨 (${BLE.deviceName})`, 2.5);
-    } catch (err) {
-      BLE.searching = false;
-      updateBleUI();
+    } catch(err){
+      BLE.searching = false; updateBleUI();
       if (err && err.name !== 'NotFoundError'){
         await showDialog({
           title:'BLE 센서 연결 안내',
-          body:`센서 연결을 완료하지 못했습니다 (${err.message || '권한 또는 보안 환경 제한'}). 페달을 3~4바퀴 돌려 센서를 깨운 뒤 Chrome에서 다시 시도해 주세요.`
+          body:`센서 연결에 실패했습니다 (${err.message || '권한 또는 보안 환경 제한'}). 페달을 3~4바퀴 돌려 센서를 깨운 뒤 다시 시도해 주세요.`
         });
       }
     }
@@ -1558,538 +1291,1137 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     8. SHARED ANIMAL DRAWING ROUTINES (Mini Avatar Portrait + In-Game Rider)
+     8. THREE.JS 3D ENGINE — SLIDING-WINDOW FLOATING-ORIGIN WORLD & HUMAN CYCLISTS
      ========================================================================= */
-  function drawAnimalPortrait(cctx, size, charId){
-    const ch = CHARACTERS[charId] || CHARACTERS.shiba;
-    const cx = size * 0.5, cy = size * 0.58, r = size * 0.27;
-    cctx.clearRect(0, 0, size, size);
+  const CAM_MODES = ['3인칭', '근접', '1인칭'];
+  let camModeIdx = 0;
 
-    // Sporty jersey shoulders
-    cctx.fillStyle = ch.jersey;
-    cctx.beginPath();
-    cctx.ellipse(cx, size * 0.96, r * 1.25, r * 0.72, 0, Math.PI, Math.PI * 2);
-    cctx.fill();
-    cctx.fillStyle = ch.stripe;
-    cctx.fillRect(cx - r * 0.22, size * 0.78, r * 0.44, size * 0.22);
+  let renderer, scene, camera, hemiLight, sunLight;
+  let roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh, dashMesh;
+  let riderMeshes = [];
+  let propPools = {};
+  let landmarkGroup = null;
+  let namsanTowerMesh = null;
+  let namhanGateMesh = null;
+  let finishArchMesh = null;
 
-    // Ears (drawn behind head for clean silhouette)
-    if (charId === 'rabbit'){
-      for (const s of [-1, 1]){
-        cctx.save();
-        cctx.translate(cx + s * r * 0.46, cy - r * 0.85);
-        cctx.rotate(s * 0.18);
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath(); cctx.ellipse(0, -r * 0.5, r * 0.28, r * 0.76, 0, 0, Math.PI * 2); cctx.fill();
-        cctx.fillStyle = ch.earIn;
-        cctx.beginPath(); cctx.ellipse(0, -r * 0.48, r * 0.14, r * 0.54, 0, 0, Math.PI * 2); cctx.fill();
-        cctx.restore();
-      }
-    } else if (charId === 'shiba' || charId === 'cat' || charId === 'fox'){
-      const earH = charId === 'fox' ? r * 1.1 : r * 0.85;
-      for (const s of [-1, 1]){
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath();
-        cctx.moveTo(cx + s * r * 0.22, cy - r * 0.72);
-        cctx.lineTo(cx + s * r * 0.86, cy - r * 0.45 - earH);
-        cctx.lineTo(cx + s * r * 0.94, cy - r * 0.15);
-        cctx.closePath();
-        cctx.fill();
+  // Sliding window configuration (60 slices x 8m = 480m forward visibility)
+  const WIN_STEP = 8;
+  const WIN_BACK = 24;
+  const WIN_SLICES = 62;
+  const ROAD_HALF_W = 4.6;
+  const CURB_W = 0.45;
+  const TERRAIN_W = 80;
 
-        cctx.fillStyle = ch.earIn;
-        cctx.beginPath();
-        cctx.moveTo(cx + s * r * 0.34, cy - r * 0.64);
-        cctx.lineTo(cx + s * r * 0.76, cy - r * 0.44 - earH * 0.74);
-        cctx.lineTo(cx + s * r * 0.82, cy - r * 0.25);
-        cctx.closePath();
-        cctx.fill();
+  // Spine buffer reused every frame (zero GC overhead)
+  const spineX = new Float32Array(WIN_SLICES);
+  const spineY = new Float32Array(WIN_SLICES);
+  const spineZ = new Float32Array(WIN_SLICES);
+  const spineYaw = new Float32Array(WIN_SLICES);
+  let spineBaseD = 0;
+
+  function initThree(){
+    const canvas = $('view3d');
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color('#0f1c36');
+    scene.fog = new THREE.Fog('#0f1c36', 140, 420);
+
+    camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 520);
+
+    hemiLight = new THREE.HemisphereLight('#bae6fd', '#1e293b', 0.9);
+    scene.add(hemiLight);
+
+    sunLight = new THREE.DirectionalLight('#fff7ed', 0.95);
+    sunLight.position.set(40, 80, 30);
+    scene.add(sunLight);
+
+    // Build dynamic ribbon geometries for sliding-window road
+    roadMesh = createRibbonMesh('#2a3448');
+    curbLMesh = createRibbonMesh('#e2e8f0');
+    curbRMesh = createRibbonMesh('#e2e8f0');
+    groundLMesh = createRibbonMesh('#1e3a2f');
+    groundRMesh = createRibbonMesh('#1e3a2f');
+    scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
+
+    // Center dashed lines (InstancedMesh for 1 draw call)
+    const dashGeo = new THREE.BoxGeometry(0.18, 0.04, 3.4);
+    const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
+    dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, WIN_SLICES);
+    dashMesh.frustumCulled = false;
+    scene.add(dashMesh);
+
+    // Build reusable prop pools
+    buildPropPools();
+
+    // Finish Arch
+    finishArchMesh = createArch3D('#ffd23a', '#0f172a');
+    finishArchMesh.visible = false;
+    scene.add(finishArchMesh);
+
+    // N Seoul Tower (for Namsan)
+    namsanTowerMesh = createNSeoulTower();
+    namsanTowerMesh.visible = false;
+    scene.add(namsanTowerMesh);
+
+    // Namhansanseong Gate (남문 지화문)
+    namhanGateMesh = createKoreanGate();
+    namhanGateMesh.visible = false;
+    scene.add(namhanGateMesh);
+
+    landmarkGroup = new THREE.Group();
+    scene.add(landmarkGroup);
+  }
+
+  function createRibbonMesh(color){
+    const verts = new Float32Array(WIN_SLICES * 2 * 3);
+    const indices = [];
+    for (let i = 0; i < WIN_SLICES - 1; i++){
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setIndex(indices);
+    const mat = new THREE.MeshLambertMaterial({ color, side:THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  function updateRibbon(mesh, leftOff, rightOff, yOff){
+    const pos = mesh.geometry.attributes.position.array;
+    for (let i = 0; i < WIN_SLICES; i++){
+      const cx = spineX[i], cy = spineY[i] + yOff, cz = spineZ[i];
+      const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
+      const idx = i * 6;
+      // Left vertex
+      pos[idx]     = cx + cosY * leftOff;
+      pos[idx + 1] = cy;
+      pos[idx + 2] = cz - sinY * leftOff;
+      // Right vertex
+      pos[idx + 3] = cx + cosY * rightOff;
+      pos[idx + 4] = cy;
+      pos[idx + 5] = cz - sinY * rightOff;
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+  }
+
+  /* ---------- 3D Stylized Low-Poly HUMAN Road Cyclist Builder ---------- */
+  function createHumanCyclist3D(kit){
+    const root = new THREE.Group();
+    const bikeGroup = new THREE.Group();
+    root.add(bikeGroup);
+
+    const matFrame = new THREE.MeshLambertMaterial({ color:kit.frame || kit.jersey });
+    const matDark = new THREE.MeshLambertMaterial({ color:'#111827' });
+    const matMetal = new THREE.MeshLambertMaterial({ color:'#94a3b8' });
+    const matTire = new THREE.MeshLambertMaterial({ color:'#0f172a' });
+    const matRim = new THREE.MeshLambertMaterial({ color:kit.accent || '#38bdf8' });
+
+    // Helper: create spoked wheel
+    function makeWheel(){
+      const wg = new THREE.Group();
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 20), matTire);
+      tire.rotation.y = Math.PI / 2;
+      wg.add(tire);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.014, 6, 18), matRim);
+      rim.rotation.y = Math.PI / 2;
+      wg.add(rim);
+      for (let s = 0; s < 4; s++){
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.60, 0.012), matMetal);
+        spoke.rotation.x = (s * Math.PI) / 4;
+        wg.add(spoke);
       }
-    } else if (charId === 'panda' || charId === 'bear'){
-      for (const s of [-1, 1]){
-        cctx.fillStyle = charId === 'panda' ? ch.fur2 : ch.fur;
-        cctx.beginPath(); cctx.arc(cx + s * r * 0.72, cy - r * 0.72, r * 0.36, 0, Math.PI * 2); cctx.fill();
-        if (charId === 'bear'){
-          cctx.fillStyle = ch.earIn;
-          cctx.beginPath(); cctx.arc(cx + s * r * 0.72, cy - r * 0.72, r * 0.18, 0, Math.PI * 2); cctx.fill();
-        }
-      }
+      return wg;
     }
 
-    // Main Head
-    cctx.fillStyle = ch.fur;
-    cctx.beginPath();
-    cctx.ellipse(cx, cy, r * 1.05, r * 0.94, 0, 0, Math.PI * 2);
-    cctx.fill();
+    const rearWheel = makeWheel();
+    rearWheel.position.set(0, 0.34, 0.56);
+    bikeGroup.add(rearWheel);
 
-    // Character-specific face markings
-    if (charId === 'shiba' || charId === 'fox'){
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath();
-      cctx.ellipse(cx, cy + r * 0.26, r * 0.88, r * 0.56, 0, 0, Math.PI * 2);
-      cctx.fill();
-    } else if (charId === 'cat'){
-      cctx.fillStyle = ch.stripeFur;
-      for (const dx of [-0.28, 0, 0.28]){
-        cctx.fillRect(cx + dx * r - 1.5, cy - r * 0.9, 3, r * 0.34);
-      }
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.24, r * 0.55, r * 0.38, 0, 0, Math.PI * 2); cctx.fill();
-    } else if (charId === 'panda'){
-      cctx.fillStyle = ch.fur2;
-      for (const s of [-1, 1]){
-        cctx.beginPath(); cctx.ellipse(cx + s * r * 0.38, cy + r * 0.02, r * 0.28, r * 0.22, s * 0.25, 0, Math.PI * 2); cctx.fill();
-      }
-      // Red athletic headband
-      cctx.fillStyle = ch.headband;
-      cctx.fillRect(cx - r * 0.96, cy - r * 0.62, r * 1.92, r * 0.26);
-    } else if (charId === 'bear'){
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.24, r * 0.46, r * 0.36, 0, 0, Math.PI * 2); cctx.fill();
-    } else if (charId === 'frog'){
-      // Raised frog eye domes + sporty goggles
-      for (const s of [-1, 1]){
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath(); cctx.arc(cx + s * r * 0.48, cy - r * 0.74, r * 0.38, 0, Math.PI * 2); cctx.fill();
-        cctx.fillStyle = ch.goggles;
-        cctx.beginPath(); cctx.arc(cx + s * r * 0.48, cy - r * 0.74, r * 0.24, 0, Math.PI * 2); cctx.fill();
-        cctx.fillStyle = '#fff';
-        cctx.beginPath(); cctx.arc(cx + s * r * 0.42, cy - r * 0.80, r * 0.08, 0, Math.PI * 2); cctx.fill();
-      }
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.32, r * 0.72, r * 0.38, 0, 0, Math.PI * 2); cctx.fill();
-    } else if (charId === 'penguin'){
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.16, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); cctx.fill();
-      // Aero helmet stripe on top
-      cctx.fillStyle = ch.stripe;
-      cctx.fillRect(cx - r * 0.14, cy - r * 0.94, r * 0.28, r * 0.34);
+    const frontWheel = makeWheel();
+    frontWheel.position.set(0, 0.34, -0.58);
+    bikeGroup.add(frontWheel);
+
+    // Diamond Road Bike Frame
+    const addTube = (p1, p2, r, mat) => {
+      const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
+      const dist = v1.distanceTo(v2);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dist, 6), mat);
+      cyl.position.copy(v1).add(v2).multiplyScalar(0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+      bikeGroup.add(cyl);
+    };
+    // BB (0, 0.30, 0.08), SeatCluster (0, 0.84, 0.24), HeadTubeTop (0, 0.86, -0.40), HeadTubeBot (0, 0.72, -0.44)
+    addTube([0, 0.30, 0.08], [0, 0.86, 0.24], 0.022, matFrame);   // Seat tube
+    addTube([0, 0.84, 0.24], [0, 0.86, -0.40], 0.020, matFrame);  // Top tube
+    addTube([0, 0.30, 0.08], [0, 0.74, -0.42], 0.024, matFrame);  // Down tube
+    addTube([0, 0.88, -0.39], [0, 0.34, -0.58], 0.018, matFrame); // Fork
+    addTube([0, 0.30, 0.08], [0, 0.34, 0.56], 0.015, matFrame);   // Chainstay
+    addTube([0, 0.82, 0.24], [0, 0.34, 0.56], 0.014, matFrame);   // Seatstay
+
+    // Saddle
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.28), matDark);
+    saddle.position.set(0, 0.94, 0.26);
+    bikeGroup.add(saddle);
+
+    // Drop Handlebars
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.44, 6), matDark);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, 0.92, -0.45);
+    bikeGroup.add(bar);
+
+    // Rotating Crank & Pedals
+    const crankPivot = new THREE.Group();
+    crankPivot.position.set(0, 0.30, 0.08);
+    const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.02), matMetal);
+    crankPivot.add(crankArm);
+    bikeGroup.add(crankPivot);
+
+    // --- HUMAN RIDER ---
+    const riderGroup = new THREE.Group();
+    bikeGroup.add(riderGroup);
+
+    const matJersey = new THREE.MeshLambertMaterial({ color:kit.jersey });
+    const matAccent = new THREE.MeshLambertMaterial({ color:kit.accent || '#38bdf8' });
+    const matShorts = new THREE.MeshLambertMaterial({ color:kit.shorts || '#0f172a' });
+    const matSkin = new THREE.MeshLambertMaterial({ color:'#e2b48d' });
+    const matHelmet = new THREE.MeshLambertMaterial({ color:kit.helmet || '#f8fafc' });
+    const matVisor = new THREE.MeshLambertMaterial({ color:'#0ea5e9' });
+    const matShoe = new THREE.MeshLambertMaterial({ color:'#f8fafc' });
+
+    // Pelvis / Shorts
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.24), matShorts);
+    pelvis.position.set(0, 1.02, 0.24);
+    riderGroup.add(pelvis);
+
+    // Upper Body Pivot (for forward lean & climbing sway)
+    const upperBody = new THREE.Group();
+    upperBody.position.set(0, 1.06, 0.22);
+    riderGroup.add(upperBody);
+
+    // Athletic Torso (leaning forward toward handlebars)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.20), matJersey);
+    torso.position.set(0, 0.20, -0.18);
+    torso.rotation.x = -0.82;
+    upperBody.add(torso);
+
+    // Racing stripe across back of jersey
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.10, 0.21), matAccent);
+    stripe.position.set(0, 0.22, -0.19);
+    stripe.rotation.x = -0.82;
+    upperBody.add(stripe);
+
+    // Head + Aero Helmet + Visor
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.44, -0.42);
+    upperBody.add(headPivot);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), matSkin);
+    headPivot.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), matHelmet);
+    helmet.position.set(0, 0.02, 0.01);
+    helmet.scale.set(0.96, 0.92, 1.22); // Aero tail
+    headPivot.add(helmet);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.06), matVisor);
+    visor.position.set(0, 0.00, -0.09);
+    headPivot.add(visor);
+
+    // Arms gripping handlebars
+    for (const side of [-1, 1]){
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.48, 6), matJersey);
+      arm.position.set(side * 0.19, 0.12, -0.47);
+      arm.rotation.x = 0.65;
+      arm.rotation.z = side * -0.12;
+      upperBody.add(arm);
     }
 
-    // Eyes & Nose / Beak
-    if (charId !== 'frog'){
-      cctx.fillStyle = charId === 'panda' ? '#fff' : '#0f172a';
-      for (const s of [-1, 1]){
-        cctx.beginPath(); cctx.arc(cx + s * r * 0.36, cy - r * 0.02, r * 0.12, 0, Math.PI * 2); cctx.fill();
-        if (charId !== 'panda'){
-          cctx.fillStyle = '#fff';
-          cctx.beginPath(); cctx.arc(cx + s * r * 0.32, cy - r * 0.06, r * 0.045, 0, Math.PI * 2); cctx.fill();
-          cctx.fillStyle = '#0f172a';
-        }
-      }
-    }
-    if (charId === 'penguin'){
-      cctx.fillStyle = ch.beak;
-      cctx.beginPath();
-      cctx.moveTo(cx - r * 0.24, cy + r * 0.16);
-      cctx.lineTo(cx + r * 0.24, cy + r * 0.16);
-      cctx.lineTo(cx, cy + r * 0.42);
-      cctx.closePath();
-      cctx.fill();
-    } else if (charId === 'frog'){
-      cctx.strokeStyle = '#14532d';
-      cctx.lineWidth = 2;
-      cctx.beginPath();
-      cctx.arc(cx, cy + r * 0.14, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI);
-      cctx.stroke();
-    } else {
-      cctx.fillStyle = charId === 'rabbit' ? '#f472b6' : '#111827';
-      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.16, r * 0.14, r * 0.10, 0, 0, Math.PI * 2); cctx.fill();
+    // Articulated Legs (Thigh + Calf + Shoe for Left & Right)
+    function makeLeg(side){
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.11, 1.00, 0.22);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.40, 6), matShorts);
+      thigh.position.set(0, -0.20, 0);
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.39, 0);
+      hip.add(knee);
+
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.030, 0.38, 6), matSkin);
+      calf.position.set(0, -0.19, 0);
+      knee.add(calf);
+
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.19), matShoe);
+      shoe.position.set(0, -0.38, -0.04);
+      knee.add(shoe);
+
+      riderGroup.add(hip);
+      return { hip, knee };
     }
 
-    // Cool sports visor for cat
-    if (charId === 'cat'){
-      cctx.fillStyle = 'rgba(56,189,248,.85)';
-      cctx.fillRect(cx - r * 0.72, cy - r * 0.22, r * 1.44, r * 0.22);
+    const leftLeg = makeLeg(-1);
+    const rightLeg = makeLeg(1);
+
+    // 3D Overdrive Neon Aura Ring (activated at 95+ RPM for player)
+    const auraMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.55, side:THREE.DoubleSide });
+    const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.96, 24), auraMat);
+    auraRing.rotation.x = -Math.PI / 2;
+    auraRing.position.set(0, 0.06, 0);
+    auraRing.visible = false;
+    root.add(auraRing);
+
+    return {
+      root, bikeGroup, riderGroup, upperBody, auraRing,
+      rearWheel, frontWheel, crankPivot, leftLeg, rightLeg
+    };
+  }
+
+  function animateCyclist3D(meshObj, r, dt, grade, curveVal){
+    const speed = r.v || 0;
+    const wheelRot = (speed / 0.34) * dt;
+    meshObj.rearWheel.rotation.x -= wheelRot;
+    meshObj.frontWheel.rotation.x -= wheelRot;
+    meshObj.crankPivot.rotation.x = r.phase;
+
+    // Pedaling leg kinematics synced to crank phase
+    const pL = r.phase;
+    const pR = r.phase + Math.PI;
+    meshObj.leftLeg.hip.rotation.x = -0.58 + Math.sin(pL) * 0.44;
+    meshObj.leftLeg.knee.rotation.x = 0.72 - Math.cos(pL) * 0.42;
+    meshObj.rightLeg.hip.rotation.x = -0.58 + Math.sin(pR) * 0.44;
+    meshObj.rightLeg.knee.rotation.x = 0.72 - Math.cos(pR) * 0.42;
+
+    // Out-of-saddle "dancing" climb animation on steep climbs (>= 6.5%)
+    const isDancing = grade >= 6.5 && (r.rpm || 0) > 15;
+    const targetLift = isDancing ? 0.16 + Math.abs(Math.sin(r.phase)) * 0.04 : 0;
+    const targetSway = isDancing ? Math.sin(r.phase) * 0.14 : 0;
+
+    meshObj.riderGroup.position.y += (targetLift - meshObj.riderGroup.position.y) * Math.min(1, dt * 8);
+    meshObj.bikeGroup.rotation.z += ((targetSway - curveVal * 0.55) - meshObj.bikeGroup.rotation.z) * Math.min(1, dt * 7);
+    meshObj.upperBody.rotation.z = -targetSway * 0.6;
+
+    // 95+ RPM Overdrive Neon Aura pulse on player bike
+    if (meshObj.auraRing){
+      const showAura = !!r.me && (r.rpm || 0) >= 95;
+      meshObj.auraRing.visible = showAura;
+      if (showAura){
+        const pulse = 1 + Math.sin(performance.now() * 0.018) * 0.12;
+        meshObj.auraRing.scale.set(pulse, pulse, 1);
+      }
     }
   }
 
-  /**
-   * Modernized Rear-3/4 Road Bike + Animated Animal Rider Renderer
-   */
-  function drawAnimalRider(cctx, x, y, h, r, grade, curveLean){
-    if (h < 3.5) return;
-    const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
-    const isPlayer = !!r.me;
-    const speedKmh = (r.v || 0) * 3.6;
-    const isDancing = isPlayer && grade >= 6.5 && (r.rpm || 0) > 15;
-    const isOverdrive = isPlayer && (r.rpm || 0) >= 95;
+  /* ---------- 3D Environment Props & Korean Landmarks ---------- */
+  function createTree3D(leafColor, trunkColor='#4a3228'){
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.6, 5), new THREE.MeshLambertMaterial({ color:trunkColor }));
+    trunk.position.y = 1.3;
+    g.add(trunk);
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.2, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
+    crown.position.y = 4.0;
+    g.add(crown);
+    return g;
+  }
 
-    const bounce = Math.sin(r.phase * 2) * (r.rpm > 8 ? h * 0.012 : 0);
-    const swayX = isDancing ? Math.sin(r.phase) * h * 0.085 : 0;
-    const liftY = isDancing ? -h * 0.068 + Math.abs(Math.sin(r.phase)) * h * 0.024 : 0;
-    const tilt = (isPlayer ? curveLean * 0.036 : 0) + (isDancing ? Math.sin(r.phase) * 0.12 : 0);
+  function createCherryTree3D(){
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.5, 5), new THREE.MeshLambertMaterial({ color:'#4a3228' }));
+    trunk.position.y = 1.25;
+    g.add(trunk);
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 0), new THREE.MeshLambertMaterial({ color:'#f472b6' }));
+    c1.position.y = 3.5;
+    g.add(c1);
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), new THREE.MeshLambertMaterial({ color:'#fbcfe8' }));
+    c2.position.set(0.8, 4.1, 0.3);
+    g.add(c2);
+    return g;
+  }
 
-    cctx.save();
+  function createLamp3D(){
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.2, 5), new THREE.MeshLambertMaterial({ color:'#64748b' }));
+    pole.position.y = 2.6;
+    g.add(pole);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 6), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+    head.position.set(0, 5.2, 0);
+    g.add(head);
+    return g;
+  }
 
-    // 1. Road-pinned Shadow
-    cctx.fillStyle = 'rgba(0,0,0,.42)';
-    cctx.beginPath();
-    cctx.ellipse(x + swayX * 0.4, y, h * 0.20, h * 0.042, 0, 0, Math.PI * 2);
-    cctx.fill();
-
-    // 2. Player Overdrive Neon Blue Aura (95+ RPM)
-    if (isOverdrive){
-      const pulse = 1 + Math.sin(performance.now() * 0.02) * 0.09;
-      const rg = cctx.createRadialGradient(x + swayX, y - h*0.56 + liftY, h*0.08, x + swayX, y - h*0.56 + liftY, h*0.56*pulse);
-      rg.addColorStop(0, 'rgba(56,189,248,.62)');
-      rg.addColorStop(0.55, 'rgba(37,99,235,.26)');
-      rg.addColorStop(1, 'rgba(56,189,248,0)');
-      cctx.fillStyle = rg;
-      cctx.beginPath();
-      cctx.arc(x + swayX, y - h*0.56 + liftY, h*0.56*pulse, 0, Math.PI*2);
-      cctx.fill();
+  function createTurbine3D(){
+    const g = new THREE.Group();
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.35, 11, 6), new THREE.MeshLambertMaterial({ color:'#f8fafc' }));
+    tower.position.y = 5.5;
+    g.add(tower);
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 11, 0.3);
+    const bladeMat = new THREE.MeshLambertMaterial({ color:'#ffffff' });
+    for (let i = 0; i < 3; i++){
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.6, 0.08), bladeMat);
+      b.position.y = 2.3;
+      const piv = new THREE.Group();
+      piv.rotation.z = (i * Math.PI * 2) / 3;
+      piv.add(b);
+      rotor.add(piv);
     }
+    g.add(rotor);
+    g.userData.rotor = rotor;
+    return g;
+  }
 
-    cctx.translate(x + swayX, y + bounce + liftY);
-    cctx.rotate(tilt);
-
-    // 3. Modern Sleek Carbon Road Bike (Rear Aero Wheel + Spinning Spoke + Frame)
-    const rimColor = isOverdrive ? '#38bdf8' : (isPlayer ? '#ffd23a' : ch.rim);
-    // Tire outer
-    cctx.fillStyle = '#090d18';
-    cctx.beginPath();
-    cctx.ellipse(0, -h * 0.22, h * 0.046, h * 0.22, 0, 0, Math.PI * 2);
-    cctx.fill();
-    // Glowing aero rim stripe
-    cctx.strokeStyle = rimColor;
-    cctx.lineWidth = Math.max(1.2, h * 0.022);
-    cctx.beginPath();
-    cctx.ellipse(0, -h * 0.22, h * 0.028, h * 0.175, 0, 0, Math.PI * 2);
-    cctx.stroke();
-    // Spinning spoke highlight
-    const spokeY = Math.sin(r.phase * 2.2) * h * 0.14;
-    cctx.fillStyle = '#ffffff';
-    cctx.beginPath();
-    cctx.arc(0, -h * 0.22 + spokeY, Math.max(1, h * 0.015), 0, Math.PI * 2);
-    cctx.fill();
-
-    // Seatstays & modern carbon fork
-    cctx.strokeStyle = isPlayer ? '#38bdf8' : '#64748b';
-    cctx.lineWidth = Math.max(1.2, h * 0.02);
-    cctx.beginPath();
-    cctx.moveTo(-h * 0.045, -h * 0.22); cctx.lineTo(0, -h * 0.49);
-    cctx.lineTo(h * 0.045, -h * 0.22);
-    cctx.stroke();
-
-    // Drop Handlebars (visible at sides)
-    cctx.strokeStyle = '#cbd5e1';
-    cctx.lineWidth = Math.max(1.5, h * 0.028);
-    cctx.beginPath();
-    cctx.moveTo(-h * 0.23, -h * 0.61);
-    cctx.lineTo(h * 0.23, -h * 0.61);
-    cctx.stroke();
-    cctx.fillStyle = rimColor;
-    cctx.fillRect(-h * 0.25, -h * 0.625, h * 0.045, h * 0.06);
-    cctx.fillRect(h * 0.205, -h * 0.625, h * 0.045, h * 0.06);
-
-    // 4. Pedaling Animal Legs & Cycling Shoes
-    const ped = Math.sin(r.phase);
-    const hipY = -h * 0.51;
-    const legFur = ch.id === 'panda' ? '#111827' : ch.fur;
-    cctx.lineCap = 'round';
-    cctx.strokeStyle = legFur;
-    cctx.lineWidth = Math.max(1.8, h * 0.065);
-    for (const side of [-1, 1]){
-      const fy = -h * 0.21 + side * ped * h * 0.11;
-      const hx = side * h * 0.075;
-      const kx = side * h * 0.135;
-      const ky = (hipY + fy) * 0.5 - h * 0.03;
-      cctx.beginPath();
-      cctx.moveTo(hx, hipY); cctx.lineTo(kx, ky); cctx.lineTo(side * h * 0.06, fy);
-      cctx.stroke();
-      // Cute sporty cycling shoe
-      cctx.fillStyle = ch.id === 'penguin' ? ch.beak : (isPlayer ? '#ffd23a' : '#f8fafc');
-      cctx.beginPath();
-      cctx.ellipse(side * h * 0.06, fy, h * 0.04, h * 0.024, 0, 0, Math.PI * 2);
-      cctx.fill();
+  function createFortressWallBlock(){
+    const g = new THREE.Group();
+    const mat = new THREE.MeshLambertMaterial({ color:'#78716c' });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 14), mat);
+    base.position.y = 1.1;
+    g.add(base);
+    // Battlements (여장)
+    for (let z = -5.5; z <= 5.5; z += 2.2){
+      const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 1.4), mat);
+      merlon.position.set(0, 2.5, z);
+      g.add(merlon);
     }
+    return g;
+  }
 
-    // Saddle & cycling shorts
-    cctx.fillStyle = '#0f172a';
-    cctx.beginPath();
-    cctx.ellipse(0, hipY, h * 0.125, h * 0.075, 0, 0, Math.PI * 2);
-    cctx.fill();
-
-    // 5. Animated Wagging / Wind-Streaming Animal Tail (behind torso/shorts)
-    const tailWag = Math.sin(r.phase * 1.6 + (r.lane || 0)) * (0.28 + Math.min(0.45, speedKmh / 65));
-    cctx.save();
-    cctx.translate(0, hipY + h * 0.01);
-    cctx.rotate(tailWag);
-    if (ch.id === 'shiba'){
-      // Curled Shiba tail bouncing above saddle
-      cctx.strokeStyle = ch.fur;
-      cctx.lineWidth = Math.max(2, h * 0.065);
-      cctx.lineCap = 'round';
-      cctx.beginPath();
-      cctx.arc(h * 0.02, -h * 0.07, h * 0.075, 0.2 * Math.PI, 1.45 * Math.PI);
-      cctx.stroke();
-      cctx.strokeStyle = ch.fur2;
-      cctx.lineWidth = Math.max(1.2, h * 0.028);
-      cctx.beginPath();
-      cctx.arc(h * 0.02, -h * 0.07, h * 0.055, 0.4 * Math.PI, 1.3 * Math.PI);
-      cctx.stroke();
-    } else if (ch.id === 'cat'){
-      // Long swishing orange tabby tail
-      cctx.strokeStyle = ch.fur;
-      cctx.lineWidth = Math.max(1.8, h * 0.045);
-      cctx.lineCap = 'round';
-      cctx.beginPath();
-      cctx.moveTo(0, 0);
-      cctx.quadraticCurveTo(h * 0.12, -h * 0.08, h * 0.06, -h * 0.22);
-      cctx.stroke();
-    } else if (ch.id === 'rabbit'){
-      // Fluffy round bunny pom-pom tail
-      cctx.fillStyle = '#ffffff';
-      cctx.beginPath(); cctx.arc(0, -h * 0.02, h * 0.065, 0, Math.PI * 2); cctx.fill();
-    } else if (ch.id === 'fox'){
-      // Big fluffy orange tail with white tip streaming in the wind
-      cctx.fillStyle = ch.fur;
-      cctx.beginPath();
-      cctx.ellipse(0, h * 0.05, h * 0.075, h * 0.145, 0, 0, Math.PI * 2);
-      cctx.fill();
-      cctx.fillStyle = '#ffffff';
-      cctx.beginPath();
-      cctx.ellipse(0, h * 0.15, h * 0.052, h * 0.055, 0, 0, Math.PI * 2);
-      cctx.fill();
-    } else if (ch.id === 'panda' || ch.id === 'bear'){
-      cctx.fillStyle = ch.id === 'panda' ? '#111827' : ch.fur;
-      cctx.beginPath(); cctx.arc(0, -h * 0.01, h * 0.052, 0, Math.PI * 2); cctx.fill();
-    } else if (ch.id === 'penguin'){
-      cctx.fillStyle = ch.fur;
-      cctx.beginPath();
-      cctx.moveTo(-h * 0.05, 0); cctx.lineTo(h * 0.05, 0); cctx.lineTo(0, h * 0.09);
-      cctx.closePath(); cctx.fill();
+  function createBridge3D(){
+    const g = new THREE.Group();
+    const deckMat = new THREE.MeshLambertMaterial({ color:'#334155' });
+    const pylonMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(28, 1.4, 7), deckMat);
+    deck.position.y = 7.2;
+    g.add(deck);
+    for (const sx of [-7.5, 7.5]){
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 13, 2.2), pylonMat);
+      pylon.position.set(sx, 6.5, 0);
+      g.add(pylon);
     }
-    cctx.restore();
+    const neon = new THREE.Mesh(new THREE.BoxGeometry(26, 0.25, 7.2), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+    neon.position.y = 6.5;
+    g.add(neon);
+    return g;
+  }
 
-    // 6. Sporty Cycling Jersey Torso (Player gets gold championship stripe)
-    const jerseyCol = isPlayer ? ch.jersey : r.color;
-    cctx.fillStyle = jerseyCol;
-    cctx.beginPath();
-    cctx.moveTo(-h * 0.125, hipY - h * 0.02);
-    cctx.quadraticCurveTo(-h * 0.19, -h * 0.78, -h * 0.135, -h * 0.83);
-    cctx.lineTo(h * 0.135, -h * 0.83);
-    cctx.quadraticCurveTo(h * 0.19, -h * 0.78, h * 0.125, hipY - h * 0.02);
-    cctx.closePath();
-    cctx.fill();
+  function createRedBooth3D(){
+    const g = new THREE.Group();
+    const redMat = new THREE.MeshLambertMaterial({ color:'#dc2626' });
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#bae6fd' });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.0, 1.5), redMat);
+    body.position.y = 1.5;
+    g.add(body);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 1.56), glassMat);
+    win.position.y = 1.8;
+    g.add(win);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 1.75), redMat);
+    roof.position.y = 3.15;
+    g.add(roof);
+    return g;
+  }
 
-    // Racing stripe & back pockets
-    cctx.fillStyle = isPlayer ? '#2563eb' : ch.stripe;
-    cctx.fillRect(-h * 0.14, -h * 0.69, h * 0.28, h * 0.055);
-    cctx.fillStyle = 'rgba(0,0,0,.22)';
-    cctx.fillRect(-h * 0.11, -h * 0.59, h * 0.22, h * 0.05);
+  // Bukhangang 3D Steel Truss Railway Bridge (양수철교 · 북한강철교)
+  function createTrussBridge3D(){
+    const g = new THREE.Group();
+    const steelMat = new THREE.MeshLambertMaterial({ color:'#b91c1c' });
+    const crossMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const spanLen = 48;
+    const halfW = 5.4;
+    const trussH = 6.2;
 
-    // Arms / Flippers reaching to handlebars
-    cctx.strokeStyle = ch.id === 'penguin' ? ch.fur : (ch.id === 'panda' ? '#111827' : jerseyCol);
-    cctx.lineWidth = Math.max(1.8, h * (ch.id === 'penguin' ? 0.072 : 0.056));
-    cctx.lineCap = 'round';
-    for (const side of [-1, 1]){
-      const flap = ch.id === 'penguin' ? Math.sin(r.phase * 2) * h * 0.025 : 0;
-      cctx.beginPath();
-      cctx.moveTo(side * h * 0.13, -h * 0.79);
-      cctx.lineTo(side * h * 0.22, -h * 0.62 + flap);
-      cctx.stroke();
-    }
-
-    // 7. Cute Animal Head (Rear-3/4 View) + Speed-Reactive Ears
-    const headY = -h * 0.90;
-    const headR = h * 0.115;
-    const windBack = Math.min(1, speedKmh / 48);
-    const earBounce = Math.sin(r.phase * 2) * 0.12;
-
-    // Ears behind/top of head
-    if (ch.id === 'rabbit'){
-      // Long wind-swept bunny ears streaming back faster with speed!
-      for (const side of [-1, 1]){
-        cctx.save();
-        cctx.translate(side * headR * 0.45, headY - headR * 0.72);
-        cctx.rotate(side * (0.28 + windBack * 0.55) + earBounce * side);
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath(); cctx.ellipse(0, -headR * 0.78, headR * 0.30, headR * 0.92, 0, 0, Math.PI * 2); cctx.fill();
-        cctx.fillStyle = ch.earIn;
-        cctx.beginPath(); cctx.ellipse(0, -headR * 0.74, headR * 0.13, headR * 0.58, 0, 0, Math.PI * 2); cctx.fill();
-        cctx.restore();
-      }
-    } else if (ch.id === 'shiba' || ch.id === 'cat' || ch.id === 'fox'){
-      const eH = ch.id === 'fox' ? headR * 1.15 : headR * 0.88;
-      for (const side of [-1, 1]){
-        cctx.save();
-        cctx.translate(side * headR * 0.55, headY - headR * 0.55);
-        cctx.rotate(side * (0.14 + windBack * 0.18) + earBounce);
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath();
-        cctx.moveTo(-headR * 0.34, headR * 0.18);
-        cctx.lineTo(side * headR * 0.18, -eH);
-        cctx.lineTo(headR * 0.34, headR * 0.22);
-        cctx.closePath();
-        cctx.fill();
-        if (ch.id === 'fox'){
-          cctx.fillStyle = '#1f2937';
-          cctx.beginPath();
-          cctx.moveTo(-headR * 0.14, -eH * 0.45);
-          cctx.lineTo(side * headR * 0.18, -eH);
-          cctx.lineTo(headR * 0.16, -eH * 0.42);
-          cctx.closePath();
-          cctx.fill();
+    // Longitudinal top & bottom chords on left and right sides
+    for (const sx of [-halfW, halfW]){
+      const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, spanLen), steelMat);
+      topChord.position.set(sx, trussH, 0);
+      g.add(topChord);
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, spanLen), steelMat);
+      botChord.position.set(sx, 0.25, 0);
+      g.add(botChord);
+      // Vertical posts & diagonal truss struts
+      for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, trussH, 0.26), steelMat);
+        post.position.set(sx, trussH / 2, z);
+        g.add(post);
+        if (z < spanLen / 2){
+          const diag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 9.2, 0.18), steelMat);
+          diag.position.set(sx, trussH / 2, z + 4);
+          diag.rotation.x = ((z / 8) % 2 === 0 ? 0.88 : -0.88);
+          g.add(diag);
         }
-        cctx.restore();
       }
-    } else if (ch.id === 'panda' || ch.id === 'bear'){
-      for (const side of [-1, 1]){
-        cctx.fillStyle = ch.id === 'panda' ? '#111827' : ch.fur;
-        cctx.beginPath();
-        cctx.arc(side * headR * 0.78, headY - headR * 0.68 + Math.abs(earBounce) * headR * 0.25, headR * 0.38, 0, Math.PI * 2);
-        cctx.fill();
+    }
+    // Overhead lateral cross-beams
+    for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 0.4, 0.28, 0.28), crossMat);
+      beam.position.set(0, trussH, z);
+      g.add(beam);
+    }
+    return g;
+  }
+
+  // Bukhangang 3D Arched Abandoned Railway Tunnel with Internal LED Strips (봉안터널 등)
+  function createTunnel3D(){
+    const g = new THREE.Group();
+    const tunLen = 56;
+    const rad = 7.4; // Generous clearance for 3rd-person chase camera
+    const archGeo = new THREE.CylinderGeometry(rad, rad, tunLen, 14, 1, true, 0, Math.PI);
+    archGeo.rotateZ(Math.PI / 2);
+    archGeo.rotateY(Math.PI / 2);
+    const shellMat = new THREE.MeshLambertMaterial({ color:'#1e293b', side:THREE.DoubleSide });
+    const shell = new THREE.Mesh(archGeo, shellMat);
+    shell.position.y = 0.2;
+    g.add(shell);
+
+    // Concrete portal ring accents at entrance & exit
+    const portalMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    for (const pz of [-tunLen / 2, tunLen / 2]){
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.5, 6, 16, Math.PI), portalMat);
+      ring.position.set(0, 0.2, pz);
+      g.add(ring);
+    }
+    // Internal glowing LED lighting strips along ceiling & side walls
+    const ledCyan = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const ledWarm = new THREE.MeshBasicMaterial({ color:'#fde047' });
+    for (let z = -tunLen / 2 + 6; z <= tunLen / 2 - 6; z += 9){
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.8), ledCyan);
+      topBar.position.set(0, rad - 0.35, z);
+      g.add(topBar);
+      for (const sx of [-5.8, 5.8]){
+        const sideLed = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 2.2), ledWarm);
+        sideLed.position.set(sx, 2.6, z);
+        g.add(sideLed);
+      }
+    }
+    return g;
+  }
+
+  // East Sea 3D Red/White Coastal Lighthouse (경포·주문진·영진 등대)
+  function createLighthouse3D(isRed){
+    const g = new THREE.Group();
+    const baseMat = new THREE.MeshLambertMaterial({ color:isRed ? '#dc2626' : '#f8fafc' });
+    const bandMat = new THREE.MeshLambertMaterial({ color:isRed ? '#f8fafc' : '#dc2626' });
+    const darkMat = new THREE.MeshLambertMaterial({ color:'#1e293b' });
+    const lampMat = new THREE.MeshBasicMaterial({ color:'#fef08a' });
+
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.1, 14, 10), baseMat);
+    tower.position.y = 7;
+    g.add(tower);
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.72, 3.8, 10), bandMat);
+    stripe.position.y = 8.2;
+    g.add(stripe);
+    const gallery = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.5, 0.7, 10), darkMat);
+    gallery.position.y = 14.2;
+    g.add(gallery);
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.8, 10), lampMat);
+    beacon.position.y = 15.4;
+    g.add(beacon);
+    const dome = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.6, 10), isRed ? baseMat : bandMat);
+    dome.position.y = 17.0;
+    g.add(dome);
+    return g;
+  }
+
+  // East Sea 3D Coastal Rocky Cliff Block
+  function createCliff3D(){
+    const g = new THREE.Group();
+    const rock1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5, 0), new THREE.MeshLambertMaterial({ color:'#475569' }));
+    rock1.scale.set(1.1, 1.65, 1.8);
+    rock1.position.set(0, 5.2, 0);
+    g.add(rock1);
+    const rock2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.2, 0), new THREE.MeshLambertMaterial({ color:'#64748b' }));
+    rock2.scale.set(1.2, 1.1, 1.4);
+    rock2.position.set(-2.4, 2.8, 3.2);
+    g.add(rock2);
+    return g;
+  }
+
+  // East Sea 3D Coastal Observatory Deck (해안 전망대)
+  function createObservatory3D(){
+    const g = new THREE.Group();
+    const woodMat = new THREE.MeshLambertMaterial({ color:'#92400e' });
+    const railMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.45 });
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.45, 12), woodMat);
+    deck.position.set(0, 0.9, 0);
+    g.add(deck);
+    for (const pz of [-5.2, 0, 5.2]){
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.8, 6), railMat);
+      pillar.position.set(-2.4, 0, pz);
+      g.add(pillar);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.1, 11.8), glassMat);
+    rail.position.set(-2.75, 1.65, 0);
+    g.add(rail);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.28, 6.2), railMat);
+    roof.position.set(0.6, 4.2, 0);
+    g.add(roof);
+    for (const pz of [-2.6, 2.6]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.3, 0.2), railMat);
+      post.position.set(2.3, 2.55, pz);
+      g.add(post);
+    }
+    return g;
+  }
+
+  // Jeju Yellow Canola Flower Cluster (유채꽃 갓길)
+  function createCanolaCluster3D(){
+    const g = new THREE.Group();
+    const stemMat = new THREE.MeshLambertMaterial({ color:'#4d7c0f' });
+    const flowerMat = new THREE.MeshLambertMaterial({ color:'#facc15' });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 5.5), stemMat);
+    base.position.y = 0.22;
+    g.add(base);
+    for (let i = -2; i <= 2; i++){
+      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), flowerMat);
+      puff.position.set((i % 2) * 0.45, 0.65, i * 1.1);
+      g.add(puff);
+    }
+    return g;
+  }
+
+  function createArch3D(bannerCol, textBg='#0f172a'){
+    const g = new THREE.Group();
+    const pMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    for (const sx of [-5.2, 5.2]){
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 6.4, 6), pMat);
+      p.position.set(sx, 3.2, 0);
+      g.add(p);
+    }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.2, 0.5), new THREE.MeshBasicMaterial({ color:bannerCol }));
+    top.position.set(0, 6.1, 0);
+    g.add(top);
+    return g;
+  }
+
+  function createKoreanGate(){
+    const g = new THREE.Group();
+    const stone = new THREE.MeshLambertMaterial({ color:'#78716c' });
+    const wood = new THREE.MeshLambertMaterial({ color:'#7f1d1d' });
+    const roofMat = new THREE.MeshLambertMaterial({ color:'#334155' });
+    for (const sx of [-6.0, 6.0]){
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.2, 3.2), stone);
+      wall.position.set(sx, 2.6, 0);
+      g.add(wall);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.8, 3.2), stone);
+    lintel.position.set(0, 5.8, 0);
+    g.add(lintel);
+    const pavilion = new THREE.Mesh(new THREE.BoxGeometry(12.5, 2.2, 2.6), wood);
+    pavilion.position.set(0, 7.6, 0);
+    g.add(pavilion);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(9.6, 2.6, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(0, 9.8, 0);
+    g.add(roof);
+    return g;
+  }
+
+  function createNSeoulTower(){
+    const g = new THREE.Group();
+    const white = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const red = new THREE.MeshBasicMaterial({ color:'#f43f5e' });
+    const cyan = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 42, 8), white);
+    shaft.position.y = 21;
+    g.add(shaft);
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.4, 5.5, 10), red);
+    deck.position.y = 38;
+    g.add(deck);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 1.2, 10), cyan);
+    ring.position.y = 38;
+    g.add(ring);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.7, 16, 6), white);
+    spire.position.y = 49;
+    g.add(spire);
+    return g;
+  }
+
+  function buildPropPools(){
+    const makePool = (fn, n) => {
+      const arr = [];
+      for (let i = 0; i < n; i++){
+        const m = fn(); m.visible = false; scene.add(m); arr.push(m);
+      }
+      return arr;
+    };
+    propPools = {
+      pine:            makePool(() => createTree3D('#15803d'), 24),
+      autumn:          makePool(() => createTree3D('#ea580c'), 16),
+      cherry:          makePool(() => createCherryTree3D(), 24),
+      lamp:            makePool(() => createLamp3D(), 24),
+      turbine:         makePool(() => createTurbine3D(), 12),
+      canola:          makePool(() => createCanolaCluster3D(), 24),
+      wall:            makePool(() => createFortressWallBlock(), 26),
+      bridge:          makePool(() => createBridge3D(), 4),
+      booth:           makePool(() => createRedBooth3D(), 4),
+      trussBridge:     makePool(() => createTrussBridge3D(), 3),
+      tunnel:          makePool(() => createTunnel3D(), 3),
+      lighthouseRed:   makePool(() => createLighthouse3D(true), 2),
+      lighthouseWhite: makePool(() => createLighthouse3D(false), 3),
+      cliff:           makePool(() => createCliff3D(), 22),
+      observatory:     makePool(() => createObservatory3D(), 3)
+    };
+  }
+
+  function hideAllProps(){
+    for (const arr of Object.values(propPools)){
+      for (const m of arr) m.visible = false;
+    }
+    finishArchMesh.visible = false;
+    namsanTowerMesh.visible = false;
+    namhanGateMesh.visible = false;
+  }
+
+  /* ---------- Floating-Origin Spine & Frame Update ---------- */
+  function sampleSpinePosition(targetD){
+    const rel = (targetD - spineBaseD) / WIN_STEP;
+    const idx = Math.max(0, Math.min(WIN_SLICES - 2, Math.floor(rel)));
+    const frac = Math.max(0, Math.min(1, rel - idx));
+    return {
+      x: spineX[idx] + (spineX[idx + 1] - spineX[idx]) * frac,
+      y: spineY[idx] + (spineY[idx + 1] - spineY[idx]) * frac,
+      z: spineZ[idx] + (spineZ[idx + 1] - spineZ[idx]) * frac,
+      yaw: spineYaw[idx] + (spineYaw[idx + 1] - spineYaw[idx]) * frac
+    };
+  }
+
+  function updateWorld3D(dt){
+    if (!S) return;
+    const me = S.riders[0];
+    const course = S.course;
+    const env = course.env || 'mountain';
+    const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
+
+    // 1. Dynamic Sky & Lighting per Environment (including Han River Day->Sunset->Night!)
+    if (env === 'hanriver'){
+      const cDay = new THREE.Color('#38bdf8');
+      const cSun = new THREE.Color('#fb923c');
+      const cNight = new THREE.Color('#090f24');
+      const sky = new THREE.Color();
+      if (progress < 0.5) sky.lerpColors(cDay, cSun, progress * 2);
+      else sky.lerpColors(cSun, cNight, (progress - 0.5) * 2);
+      scene.background.copy(sky);
+      scene.fog.color.copy(sky);
+      sunLight.intensity = Math.max(0.35, 1.05 - progress * 0.65);
+      groundLMesh.material.color.set('#0284c7'); // Shimmering Han River
+      groundRMesh.material.color.set('#14532d'); // Riverside Park
+      curbLMesh.material.color.set('#38bdf8');
+      curbRMesh.material.color.set('#38bdf8');
+    } else if (env === 'coast'){
+      scene.background.set('#38bdf8');
+      scene.fog.color.set('#7dd3fc');
+      sunLight.intensity = 1.1;
+      groundLMesh.material.color.set('#0d9488'); // Turquoise Sea
+      groundRMesh.material.color.set('#4d7c0f'); // Jeju field
+      curbLMesh.material.color.set('#facc15');
+      curbRMesh.material.color.set('#facc15');
+    } else if (env === 'namsan'){
+      scene.background.set('#312e81');
+      scene.fog.color.set('#fb923c');
+      sunLight.intensity = 0.95;
+      groundLMesh.material.color.set('#1e3a2f');
+      groundRMesh.material.color.set('#1e3a2f');
+      curbLMesh.material.color.set('#f43f5e');
+      curbRMesh.material.color.set('#f43f5e');
+    } else if (env === 'cross'){
+      scene.background.set('#1e3a5f');
+      scene.fog.color.set('#3b82f6');
+      sunLight.intensity = 1.0;
+      groundLMesh.material.color.set('#0369a1'); // River
+      groundRMesh.material.color.set('#166534'); // Countryside
+      curbLMesh.material.color.set('#e2e8f0');
+      curbRMesh.material.color.set('#e2e8f0');
+    } else if (env === 'bukhan'){
+      // Bukhangang Lake & Mountain Ridge
+      scene.background.set('#1e40af');
+      scene.fog.color.set('#60a5fa');
+      sunLight.intensity = 1.02;
+      groundLMesh.material.color.set('#0284c7'); // Wide Bukhangang Lake
+      groundRMesh.material.color.set('#14532d'); // Lush mountain ridge
+      curbLMesh.material.color.set('#38bdf8');
+      curbRMesh.material.color.set('#e2e8f0');
+    } else if (env === 'eastsea'){
+      // East Sea Granfondo: Dynamic Sunrise -> Bright Day -> Golden Sunset
+      const cRise = new THREE.Color('#fb7185');
+      const cDay = new THREE.Color('#38bdf8');
+      const cSunset = new THREE.Color('#f59e0b');
+      const sky = new THREE.Color();
+      if (progress < 0.45) sky.lerpColors(cRise, cDay, progress / 0.45);
+      else sky.lerpColors(cDay, cSunset, (progress - 0.45) / 0.55);
+      scene.background.copy(sky);
+      scene.fog.color.copy(sky);
+      sunLight.intensity = 0.85 + Math.sin(progress * Math.PI) * 0.35;
+      groundLMesh.material.color.set('#0369a1'); // Deep East Sea
+      groundRMesh.material.color.set('#334155'); // Rocky coastal slope
+      curbLMesh.material.color.set('#ffffff');
+      curbRMesh.material.color.set('#fb923c');
+    } else {
+      // Namhansanseong mountain
+      scene.background.set('#1e293b');
+      scene.fog.color.set('#334155');
+      sunLight.intensity = 0.92;
+      groundLMesh.material.color.set('#1e3a2a');
+      groundRMesh.material.color.set('#1e3a2a');
+      curbLMesh.material.color.set('#f8fafc');
+      curbRMesh.material.color.set('#f8fafc');
+    }
+
+    // 2. Compute Floating-Origin Spine around player's d
+    spineBaseD = me.d - WIN_BACK;
+    const playerElev = elevAt(course, Math.max(0, Math.min(course.len, me.d)));
+    const playerIdx = Math.round(WIN_BACK / WIN_STEP);
+
+    // Integrate forward & backward from playerIdx = (0, 0, 0) with yaw = 0
+    spineX[playerIdx] = 0;
+    spineY[playerIdx] = 0;
+    spineZ[playerIdx] = 0;
+    spineYaw[playerIdx] = 0;
+
+    // Forward slices
+    for (let i = playerIdx + 1; i < WIN_SLICES; i++){
+      const dPrev = spineBaseD + (i - 1) * WIN_STEP;
+      const dCur = spineBaseD + i * WIN_STEP;
+      const cv = curveAt(course, dPrev);
+      const yaw = spineYaw[i - 1] + cv * (WIN_STEP / 100);
+      spineYaw[i] = yaw;
+      spineX[i] = spineX[i - 1] + Math.sin(yaw) * WIN_STEP;
+      spineZ[i] = spineZ[i - 1] - Math.cos(yaw) * WIN_STEP;
+      spineY[i] = elevAt(course, Math.max(0, Math.min(course.len, dCur))) - playerElev;
+    }
+    // Backward slices
+    for (let i = playerIdx - 1; i >= 0; i--){
+      const dCur = spineBaseD + i * WIN_STEP;
+      const cv = curveAt(course, dCur);
+      const yaw = spineYaw[i + 1] - cv * (WIN_STEP / 100);
+      spineYaw[i] = yaw;
+      spineX[i] = spineX[i + 1] - Math.sin(yaw) * WIN_STEP;
+      spineZ[i] = spineZ[i + 1] + Math.cos(yaw) * WIN_STEP;
+      spineY[i] = elevAt(course, Math.max(0, Math.min(course.len, dCur))) - playerElev;
+    }
+
+    // 3. Update Road, Curbs & Ground Ribbons
+    updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0);
+    updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04);
+    updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04);
+    updateRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, -0.08);
+    updateRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, -0.08);
+
+    // 4. Update Center Dashed Line Instances
+    const dummy = new THREE.Object3D();
+    const firstDash = Math.floor(spineBaseD / 10) * 10;
+    for (let i = 0; i < WIN_SLICES; i++){
+      const dd = firstDash + i * 10;
+      if (dd < spineBaseD || dd > spineBaseD + (WIN_SLICES - 2) * WIN_STEP){
+        dummy.scale.set(0, 0, 0);
+      } else {
+        const sp = sampleSpinePosition(dd);
+        dummy.position.set(sp.x, sp.y + 0.03, sp.z);
+        dummy.rotation.set(0, -sp.yaw, 0);
+        dummy.scale.set(1, 1, 1);
+      }
+      dummy.updateMatrix();
+      dashMesh.setMatrixAt(i, dummy.matrix);
+    }
+    dashMesh.instanceMatrix.needsUpdate = true;
+
+    // 5. Place Roadside Props & Landmarks along Sliding Window
+    hideAllProps();
+    const maxVisibleD = spineBaseD + (WIN_SLICES - 3) * WIN_STEP;
+    const placeAlong = (pool, spacing, sideOffset, spinRotor=false) => {
+      const startSlot = Math.max(0, Math.floor(spineBaseD / spacing));
+      let used = 0;
+      for (let s = startSlot; used < pool.length; s++){
+        const dPos = s * spacing;
+        if (dPos > maxVisibleD) break;
+        if (dPos < spineBaseD + 4) continue;
+        const sp = sampleSpinePosition(dPos);
+        const side = typeof sideOffset === 'function' ? sideOffset(s) : sideOffset;
+        const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+        const m = pool[used++];
+        m.visible = true;
+        m.position.set(sp.x + cosY * side, sp.y, sp.z - sinY * side);
+        m.rotation.set(0, -sp.yaw, 0);
+        if (spinRotor && m.userData.rotor) m.userData.rotor.rotation.z += dt * 1.9;
+      }
+    };
+
+    if (env === 'mountain'){
+      placeAlong(propPools.wall, 15, -6.4); // Namhansanseong Stone Fortress Wall!
+      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.5 : -9.8));
+      placeAlong(propPools.autumn, 32, 11.5);
+    } else if (env === 'namsan'){
+      placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -7.8 : 7.8));
+      placeAlong(propPools.lamp, 36, s => (s % 2 === 0 ? 6.2 : -6.2));
+      // N Seoul Tower on summit
+      if (course.len - me.d < 1200){
+        const sp = sampleSpinePosition(Math.min(maxVisibleD, course.len + 20));
+        namsanTowerMesh.visible = true;
+        namsanTowerMesh.position.set(sp.x + 12, sp.y + 4, sp.z - 25);
+      }
+    } else if (env === 'hanriver'){
+      placeAlong(propPools.lamp, 20, 6.2);
+      placeAlong(propPools.pine, 28, 10.5);
+      // Bridges (Banpo, Seongsu, Jamsil)
+      if (course.bridges){
+        course.bridges.forEach((br, bi) => {
+          if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[bi]){
+            const sp = sampleSpinePosition(br.d);
+            const bm = propPools.bridge[bi];
+            bm.visible = true;
+            bm.position.set(sp.x, sp.y, sp.z);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+    } else if (env === 'cross'){
+      placeAlong(propPools.pine, 22, 8.8);
+      placeAlong(propPools.lamp, 34, -6.2);
+      // Red Certification Phone Booths (인증센터)
+      if (course.booths){
+        course.booths.forEach((bt, bi) => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[bi];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.4, sp.y, sp.z - sinY * 6.4);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+    } else if (env === 'bukhan'){
+      // Bukhangang: mountain pines on right, steel truss bridges, LED railway tunnels, 11km/22km booths
+      placeAlong(propPools.pine, 20, 9.2);
+      placeAlong(propPools.autumn, 36, 13.5);
+      placeAlong(propPools.lamp, 38, -5.8);
+      if (course.trussBridges){
+        course.trussBridges.forEach((tb, ti) => {
+          if (tb.d + 26 >= spineBaseD && tb.d - 26 <= maxVisibleD && propPools.trussBridge[ti]){
+            const sp = sampleSpinePosition(tb.d);
+            const tm = propPools.trussBridge[ti];
+            tm.visible = true;
+            tm.position.set(sp.x, sp.y, sp.z);
+            tm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+      if (course.tunnels){
+        course.tunnels.forEach((tn, ti) => {
+          if (tn.d + 30 >= spineBaseD && tn.d - 30 <= maxVisibleD && propPools.tunnel[ti]){
+            const sp = sampleSpinePosition(tn.d);
+            const tm = propPools.tunnel[ti];
+            tm.visible = true;
+            tm.position.set(sp.x, sp.y, sp.z);
+            tm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+      if (course.booths){
+        course.booths.forEach((bt, bi) => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[bi];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.4, sp.y, sp.z - sinY * 6.4);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+    } else if (env === 'eastsea'){
+      // East Sea Granfondo: coastal pines & rocky cliffs right, lighthouses & observatories left
+      placeAlong(propPools.cliff, 24, 14.5);
+      placeAlong(propPools.pine, 20, 8.8);
+      if (course.lighthouses){
+        let rIdx = 0, wIdx = 0;
+        course.lighthouses.forEach(lh => {
+          const pool = lh.red ? propPools.lighthouseRed : propPools.lighthouseWhite;
+          const m = lh.red ? pool[rIdx++] : pool[wIdx++];
+          if (m && lh.d >= spineBaseD && lh.d <= maxVisibleD){
+            const sp = sampleSpinePosition(lh.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            m.visible = true;
+            m.position.set(sp.x + cosY * -10.5, sp.y - 0.5, sp.z - sinY * -10.5);
+            m.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+      if (course.observatories){
+        course.observatories.forEach((ob, oi) => {
+          const m = propPools.observatory[oi];
+          if (m && ob.d >= spineBaseD && ob.d <= maxVisibleD){
+            const sp = sampleSpinePosition(ob.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            m.visible = true;
+            m.position.set(sp.x + cosY * -8.2, sp.y, sp.z - sinY * -8.2);
+            m.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+    } else if (env === 'coast'){
+      placeAlong(propPools.turbine, 42, -11.0, true);
+      placeAlong(propPools.canola, 18, 6.4);
+      placeAlong(propPools.pine, 30, 10.5);
+    }
+
+    // Finish Gate / Arch
+    if (course.len >= spineBaseD && course.len <= maxVisibleD){
+      const sp = sampleSpinePosition(course.len);
+      if (env === 'mountain'){
+        namhanGateMesh.visible = true;
+        namhanGateMesh.position.set(sp.x, sp.y, sp.z);
+        namhanGateMesh.rotation.set(0, -sp.yaw, 0);
+      } else {
+        finishArchMesh.visible = true;
+        finishArchMesh.position.set(sp.x, sp.y, sp.z);
+        finishArchMesh.rotation.set(0, -sp.yaw, 0);
       }
     }
 
-    // Head circle
-    cctx.fillStyle = ch.fur;
-    cctx.beginPath();
-    cctx.ellipse(0, headY, headR * 1.06, headR * 0.96, 0, 0, Math.PI * 2);
-    cctx.fill();
+    // 6. Position & Animate all 5 Human Cyclists
+    const curGrade = segAt(course, Math.max(0, me.d)).g;
+    const curCurve = curveAt(course, me.d);
+    S.riders.forEach((r, idx) => {
+      const mObj = riderMeshes[idx];
+      if (!mObj) return;
+      if (r.d < spineBaseD || r.d > maxVisibleD){
+        mObj.root.visible = false;
+        return;
+      }
+      mObj.root.visible = !(r.me && camModeIdx === 2); // Hide own mesh in 1st-person
+      const sp = sampleSpinePosition(r.d);
+      const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+      mObj.root.position.set(sp.x + cosY * r.lane, sp.y, sp.z - sinY * r.lane);
+      mObj.root.rotation.set(0, -sp.yaw, 0);
+      const rGrade = segAt(course, Math.max(0, r.d)).g;
+      animateCyclist3D(mObj, r, dt, rGrade, curCurve);
+    });
 
-    // Rear-head distinctive sports accessories & markings
-    if (ch.id === 'shiba'){
-      // Cream back-neck fur + sporty blue mini-visor band
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(0, headY + headR * 0.52, headR * 0.72, headR * 0.36, 0, 0, Math.PI * 2); cctx.fill();
-      cctx.fillStyle = '#2563eb';
-      cctx.fillRect(-headR * 0.96, headY - headR * 0.26, headR * 1.92, headR * 0.24);
-    } else if (ch.id === 'cat'){
-      // Tabby stripes on back of head + visor strap
-      cctx.fillStyle = ch.stripeFur;
-      for (const dx of [-0.34, 0, 0.34]){
-        cctx.fillRect(dx * headR - headR * 0.08, headY - headR * 0.85, headR * 0.16, headR * 0.45);
-      }
-      cctx.fillStyle = '#38bdf8';
-      cctx.fillRect(-headR * 0.96, headY - headR * 0.12, headR * 1.92, headR * 0.22);
-    } else if (ch.id === 'panda'){
-      // Bold red headband with trailing fluttering tails!
-      cctx.fillStyle = ch.headband;
-      cctx.fillRect(-headR * 1.0, headY - headR * 0.24, headR * 2.0, headR * 0.28);
-      const flutter = Math.sin(r.phase * 2.6) * headR * 0.35;
-      cctx.strokeStyle = ch.headband;
-      cctx.lineWidth = Math.max(1.5, headR * 0.22);
-      cctx.beginPath();
-      cctx.moveTo(0, headY - headR * 0.1);
-      cctx.quadraticCurveTo(-headR * 0.5, headY + headR * 0.25 + flutter, -headR * 0.95 - windBack * headR * 0.6, headY + headR * 0.45 - flutter);
-      cctx.moveTo(0, headY - headR * 0.1);
-      cctx.quadraticCurveTo(headR * 0.5, headY + headR * 0.3 - flutter, headR * 0.88 + windBack * headR * 0.5, headY + headR * 0.55 + flutter);
-      cctx.stroke();
-    } else if (ch.id === 'frog'){
-      // Two big dome eyes on top + cyan aero goggles strap
-      for (const side of [-1, 1]){
-        cctx.fillStyle = ch.fur;
-        cctx.beginPath(); cctx.arc(side * headR * 0.48, headY - headR * 0.78, headR * 0.38, 0, Math.PI * 2); cctx.fill();
-        cctx.fillStyle = ch.goggles;
-        cctx.beginPath(); cctx.arc(side * headR * 0.48, headY - headR * 0.78, headR * 0.22, 0, Math.PI * 2); cctx.fill();
-      }
-      cctx.fillStyle = '#0f172a';
-      cctx.fillRect(-headR * 0.98, headY - headR * 0.28, headR * 1.96, headR * 0.2);
-    } else if (ch.id === 'penguin'){
-      // Sleek aero helmet racing stripe
-      cctx.fillStyle = ch.stripe;
-      cctx.fillRect(-headR * 0.18, headY - headR * 0.95, headR * 0.36, headR * 1.75);
-    } else if (ch.id === 'bear'){
-      // Sporty white racing band
-      cctx.fillStyle = '#fef08a';
-      cctx.fillRect(-headR * 0.96, headY - headR * 0.18, headR * 1.92, headR * 0.22);
-    } else if (ch.id === 'fox'){
-      cctx.fillStyle = ch.fur2;
-      cctx.beginPath(); cctx.ellipse(0, headY + headR * 0.58, headR * 0.65, headR * 0.32, 0, 0, Math.PI * 2); cctx.fill();
-    } else if (ch.id === 'rabbit'){
-      cctx.fillStyle = '#ec4899';
-      cctx.fillRect(-headR * 0.94, headY - headR * 0.18, headR * 1.88, headR * 0.2);
+    // 7. Camera Positioning & Speed-Reactive FOV
+    const targetFov = 58 + Math.min(12, Math.max(0, ((me.rpm || 0) - 85) * 0.45));
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+    camera.updateProjectionMatrix();
+
+    const pSp = sampleSpinePosition(me.d);
+    const lookSp = sampleSpinePosition(me.d + 28);
+    if (camModeIdx === 0){
+      // 3인칭 (Chase)
+      camera.position.set(pSp.x, pSp.y + 2.35, pSp.z + 4.4);
+      camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
+    } else if (camModeIdx === 1){
+      // 근접 (Close Aero)
+      camera.position.set(pSp.x + 0.55, pSp.y + 1.55, pSp.z + 2.35);
+      camera.lookAt(lookSp.x, lookSp.y + 1.05, lookSp.z);
+    } else {
+      // 1인칭 (Cockpit)
+      camera.position.set(pSp.x, pSp.y + 1.48, pSp.z - 0.35);
+      camera.lookAt(lookSp.x, lookSp.y + 1.25, lookSp.z);
     }
 
-    // 8. Climbing Dancing Sweat Drops (grade >= 6.5%)
-    if (isDancing){
-      const t = (performance.now() * 0.004) % 1;
-      cctx.fillStyle = '#bae6fd';
-      cctx.globalAlpha = 1 - t;
-      for (const dir of [-1, 1]){
-        const sx = dir * (h * 0.11 + t * h * 0.15);
-        const sy = headY - Math.sin(t * Math.PI) * h * 0.10 + t * h * 0.06;
-        cctx.beginPath();
-        cctx.ellipse(sx, sy, Math.max(1.5, h * 0.019), Math.max(2.6, h * 0.034), dir * 0.45, 0, Math.PI * 2);
-        cctx.fill();
+    renderer.render(scene, camera);
+    updateRivalTags();
+    drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
+  }
+
+  /* ---------- Projected 2D Name Tags above 3D Rivals ---------- */
+  let tagEls = [];
+  function rebuildRivalTags(){
+    const layer = $('tagsLayer');
+    layer.textContent = '';
+    tagEls = S.riders.map((r, idx) => {
+      if (r.me) return null;
+      const el = document.createElement('div');
+      el.className = 'rtag';
+      el.style.borderColor = r.color;
+      el.hidden = true;
+      layer.appendChild(el);
+      return { r, idx, el };
+    });
+  }
+
+  const projVec = new THREE.Vector3();
+  function updateRivalTags(){
+    const W = $('view3d').clientWidth, H = $('view3d').clientHeight;
+    const me = S.riders[0];
+    for (const item of tagEls){
+      if (!item) continue;
+      const mObj = riderMeshes[item.idx];
+      const dz = item.r.d - me.d;
+      if (!mObj || !mObj.root.visible || dz < 1.2 || dz > 95){
+        item.el.hidden = true;
+        continue;
       }
-      cctx.globalAlpha = 1;
+      projVec.copy(mObj.root.position);
+      projVec.y += 1.95;
+      projVec.project(camera);
+      if (projVec.z > 1){ item.el.hidden = true; continue; }
+      const sx = (projVec.x * 0.5 + 0.5) * W;
+      const sy = (-projVec.y * 0.5 + 0.5) * H;
+      if (sx < -40 || sx > W + 40 || sy < 0 || sy > H){ item.el.hidden = true; continue; }
+      item.el.hidden = false;
+      item.el.style.left = `${sx.toFixed(1)}px`;
+      item.el.style.top = `${sy.toFixed(1)}px`;
+      item.el.innerHTML = `${item.r.name}<small>+${Math.round(dz)}m</small>`;
     }
+  }
 
-    // 9. Floating Nameplate for Rivals
-    if (h > 32 && !r.me){
-      const fs = Math.max(10, Math.min(14, h * 0.115));
-      cctx.font = `700 ${fs}px 'IBM Plex Sans KR', sans-serif`;
-      cctx.textAlign = 'center';
-      cctx.textBaseline = 'bottom';
-      const label = `${ch.emoji} ${r.name}`;
-      const tw = cctx.measureText(label).width + 12;
-      const topY = headY - headR * 1.55;
-      cctx.fillStyle = 'rgba(11,17,32,.82)';
-      cctx.fillRect(-tw / 2, topY - fs - 6, tw, fs + 6);
-      cctx.strokeStyle = r.color;
-      cctx.lineWidth = 1;
-      cctx.strokeRect(-tw / 2, topY - fs - 6, tw, fs + 6);
-      cctx.fillStyle = '#f8fafc';
-      cctx.fillText(label, 0, topY - 3);
+  /* ---------- 2D Speedlines Overlay (95+ RPM Overdrive) ---------- */
+  const fxCanvas = $('fx2d'), fxCtx = fxCanvas.getContext('2d');
+  function drawFx2DOverlay(rpm, speedKmh){
+    const W = fxCanvas.clientWidth, H = fxCanvas.clientHeight;
+    if (!W || !H) return;
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fxCtx.clearRect(0, 0, W, H);
+
+    const intensity = Math.max((rpm - 92) / 26, (speedKmh - 44) / 18);
+    if (intensity <= 0) return;
+    const c = Math.min(1, intensity);
+    const cx = W / 2, cy = H * 0.5;
+    const count = Math.floor(22 + c * 22);
+    const pulse = performance.now() * 0.025;
+    fxCtx.strokeStyle = `rgba(56,189,248,${0.25 + c * 0.45})`;
+    for (let i = 0; i < count; i++){
+      const ang = (i / count) * Math.PI * 2 + Math.sin(pulse + i) * 0.02;
+      const r1 = Math.min(W, H) * (0.44 - c * 0.08) + ((i * 37 + Math.floor(pulse * 8)) % 42);
+      const r2 = Math.max(W, H) * 0.8;
+      fxCtx.lineWidth = 1.4 + (i % 3);
+      fxCtx.beginPath();
+      fxCtx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 * 0.78);
+      fxCtx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2 * 0.78);
+      fxCtx.stroke();
     }
-
-    cctx.restore();
   }
 
   /* =========================================================================
-     9. SETUP UI (CHARACTER SELECTOR + COURSES + GPX UPLOAD/DELETE)
+     9. SETUP UI & COURSE / KIT / GPX MANAGEMENT
      ========================================================================= */
   function fmt(t){
     if (!isFinite(t)) return '—';
     const m = Math.floor(t / 60), s = t - m * 60;
     return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
   }
-  function pbKey(c){ return `pr-best-${c.course}-${c.diff}`; }
+  function pbKey(c){ return `pr3d-best-${c.course}-${c.diff}`; }
+  function resumeKey(courseId){ return `pr3d-resume-${courseId}`; }
 
-  function renderCharacterChoices(selectedCharId){
-    const wrap = $('charChoices');
+  function renderKitChoices(selectedKit){
+    const wrap = $('kitChoices');
     wrap.textContent = '';
-    const validChar = CHARACTERS[selectedCharId] ? selectedCharId : 'shiba';
-    const dprMini = Math.min(2, window.devicePixelRatio || 1);
-
-    CHAR_IDS.forEach(cid => {
-      const ch = CHARACTERS[cid];
+    const valid = KITS[selectedKit] ? selectedKit : 'yellow';
+    Object.values(KITS).forEach(k => {
       const lab = document.createElement('label');
-      lab.className = 'char-card';
-
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'char';
-      radio.value = cid;
-      radio.id = 'ch-' + cid;
-      if (cid === validChar) radio.checked = true;
-      lab.appendChild(radio);
-
-      // Real drawn mini Canvas avatar portrait using shared animal routine
-      const av = document.createElement('canvas');
-      av.className = 'char-avatar';
-      av.width = Math.round(50 * dprMini);
-      av.height = Math.round(50 * dprMini);
-      const actx = av.getContext('2d');
-      actx.setTransform(dprMini, 0, 0, dprMini, 0, 0);
-      drawAnimalPortrait(actx, 50, cid);
-      lab.appendChild(av);
-
-      const info = document.createElement('div');
-      info.className = 'char-info';
-      const nm = document.createElement('span');
-      nm.className = 'char-name';
-      nm.textContent = ch.name;
-      const tr = document.createElement('span');
-      tr.className = 'char-trait';
-      tr.textContent = ch.trait;
-      info.appendChild(nm);
-      info.appendChild(tr);
-      lab.appendChild(info);
-
+      lab.className = 'kit-card';
+      lab.innerHTML = `
+        <input type="radio" name="kit" value="${k.id}" ${k.id === valid ? 'checked' : ''}>
+        <div class="kit-swatch" style="background:${k.jersey}"><div class="kstripe" style="background:${k.accent}"></div></div>
+        <div class="kit-info"><span class="kit-name">${k.name}</span><span class="kit-sub">${k.sub}</span></div>
+      `;
       wrap.appendChild(lab);
     });
   }
@@ -2097,98 +2429,71 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const cc = $('courseChoices');
     cc.textContent = '';
-    const validSelected = COURSES[selectedId] ? selectedId : 'namsan';
-
+    const valid = COURSES[selectedId] ? selectedId : 'namhan';
     let customCount = 0;
+
     Object.entries(COURSES).forEach(([k, c]) => {
       if (c.custom) customCount++;
-      const th = THEMES[c.theme] || THEMES.night;
+      const em = ENV_META[c.env] || ENV_META.mountain;
       const lab = document.createElement('label');
       lab.className = 'choice';
 
       const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'course';
-      radio.value = k;
-      radio.id = 'c-' + k;
-      if (k === validSelected) radio.checked = true;
+      radio.type = 'radio'; radio.name = 'course'; radio.value = k;
+      if (k === valid) radio.checked = true;
       lab.appendChild(radio);
 
-      const topRow = document.createElement('div');
-      topRow.className = 'top-row';
-      const nSpan = document.createElement('span');
-      nSpan.className = 'n';
-      nSpan.textContent = `${c.km} km`;
-      topRow.appendChild(nSpan);
+      const top = document.createElement('div');
+      top.className = 'top-row';
+      const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
+      const badgeClass = c.custom ? 'gpx' : (c.longBadge ? 'long' : em.tagClass);
+      top.innerHTML = `<span class="n">${c.km} km</span><span class="tag ${badgeClass}">${badgeLabel}</span>`;
+      lab.appendChild(top);
 
-      const tagSpan = document.createElement('span');
-      tagSpan.className = 'tag ' + (c.custom ? 'gpx' : th.tagClass);
-      tagSpan.textContent = c.custom ? `GPX · ${th.name}` : th.name;
-      topRow.appendChild(tagSpan);
-      lab.appendChild(topRow);
+      const t = document.createElement('span'); t.className = 't'; t.textContent = c.name;
+      lab.appendChild(t);
+      const d = document.createElement('span'); d.className = 'd';
+      d.textContent = `상승 ${c.ascent} m · 최대 ${c.maxGrade}%`;
+      lab.appendChild(d);
 
-      const tSpan = document.createElement('span');
-      tSpan.className = 't';
-      tSpan.textContent = c.name;
-      lab.appendChild(tSpan);
-
-      const dSpan = document.createElement('span');
-      dSpan.className = 'd';
-      dSpan.textContent = `상승 ${c.ascent} m · 최대 ${c.maxGrade}%`;
-      lab.appendChild(dSpan);
-
-      if (c.custom){
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'del-gpx-btn';
-        delBtn.textContent = '🗑️ 삭제';
-        delBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          deleteCustomCourse(k, c.name);
-        });
-        lab.appendChild(delBtn);
+      // Show saved Resume Checkpoint badge if available
+      const savedCp = store.get(resumeKey(k));
+      if (savedCp && savedCp.d >= 50 && savedCp.d < c.len - 20){
+        const rb = document.createElement('span');
+        rb.className = 'resume-badge';
+        rb.textContent = `📍 이어 타기 (${(savedCp.d / 1000).toFixed(1)}km)`;
+        lab.appendChild(rb);
       }
 
+      if (c.custom){
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'del-gpx-btn'; del.textContent = '🗑️ 삭제';
+        del.onclick = (e) => { e.preventDefault(); e.stopPropagation(); deleteCustomCourse(k, c.name); };
+        lab.appendChild(del);
+      }
       cc.appendChild(lab);
     });
-
     $('gpxCountText').textContent = `저장된 내 코스 ${customCount}개`;
   }
 
   async function deleteCustomCourse(courseId, courseName){
     const ok = await showDialog({
       title:'커스텀 GPX 코스 삭제',
-      body:`"${courseName}" 코스와 해당 코스의 개인 최고 기록을 삭제할까요?`,
-      okText:'삭제하기',
-      cancelText:'취소',
-      danger:true
+      body:`"${courseName}" 코스와 해당 코스의 개인 최고 기록·이어 타기 저장 기록을 모두 삭제할까요?`,
+      okText:'삭제하기', cancelText:'취소', danger:true
     });
     if (!ok) return;
-
-    const customs = (store.get('pr-custom-courses') || []).filter(c => c.id !== courseId);
-    store.set('pr-custom-courses', customs);
-
-    for (const d of ['easy','normal','hard','pro']){
-      store.remove(`pr-best-${courseId}-${d}`);
-    }
-
-    const wasSelected = document.querySelector('input[name=course]:checked')?.value === courseId;
+    const customs = (store.get('pr3d-custom-courses') || []).filter(c => c.id !== courseId);
+    store.set('pr3d-custom-courses', customs);
+    for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
+    store.remove(resumeKey(courseId));
     loadAllCourses();
-    const nextSel = wasSelected ? 'namsan' : (document.querySelector('input[name=course]:checked')?.value || 'namsan');
-    renderCourseChoices(nextSel);
-
-    const updatedCfg = readCfg();
-    store.set('pr-setup', updatedCfg);
-    showPB();
-    newRace(updatedCfg);
-    $('gpxMsg').className = 'gpx-msg ok';
-    $('gpxMsg').textContent = `"${courseName}" 코스를 삭제했습니다.`;
+    renderCourseChoices('namhan');
+    const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
   $('toggleGpxBtn').onclick = () => {
-    const p = $('gpxPanel');
-    p.hidden = !p.hidden;
+    const p = $('gpxPanel'); p.hidden = !p.hidden;
     $('toggleGpxBtn').textContent = p.hidden ? '+ 내 동네 GPX 코스 추가' : '− GPX 추가 패널 접기';
   };
 
@@ -2196,54 +2501,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const file = e.target.files?.[0];
     if (!file) return;
     const msg = $('gpxMsg');
-    msg.className = 'gpx-msg';
-    msg.textContent = 'GPX 파일 분석 중...';
-
+    msg.className = 'gpx-msg'; msg.textContent = 'GPX 파일 분석 중...';
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const autoName = file.name.replace(/\.gpx$/i, '').trim() || '내 동네 코스';
-        const nameInput = $('gpxName').value.trim() || autoName;
-        const themeKey = $('gpxTheme').value;
-        const parsed = parseGpxToCourse(String(reader.result || ''), nameInput, themeKey);
-
-        const customs = store.get('pr-custom-courses') || [];
+        const parsed = parseGpxToCourse(String(reader.result || ''), $('gpxName').value.trim() || autoName, $('gpxTheme').value);
+        const customs = store.get('pr3d-custom-courses') || [];
         customs.push(parsed);
-        store.set('pr-custom-courses', customs);
-
+        store.set('pr3d-custom-courses', customs);
         loadAllCourses();
         renderCourseChoices(parsed.id);
-        $('gpxName').value = '';
-        $('gpxFile').value = '';
-        const newCfg = readCfg();
-        store.set('pr-setup', newCfg);
-        showPB();
-        newRace(newCfg);
-
+        $('gpxName').value = ''; $('gpxFile').value = '';
+        const nc = readCfg(); store.set('pr3d-setup', nc); showPB(); newRace(nc);
         msg.className = 'gpx-msg ok';
-        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m) 코스가 저장되었습니다!`;
-      } catch (err) {
+        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m) 저장 완료!`;
+      } catch(err){
         msg.className = 'gpx-msg err';
-        msg.textContent = `⚠️ ${err.message || 'GPX 파싱에 실패했습니다.'}`;
+        msg.textContent = `⚠️ ${err.message || 'GPX 파싱 실패'}`;
       }
-    };
-    reader.onerror = () => {
-      msg.className = 'gpx-msg err';
-      msg.textContent = '⚠️ 파일을 읽는 중 오류가 발생했습니다.';
     };
     reader.readAsText(file);
   });
 
   function readCfg(){
     const max = +$('fMax').value;
-    const checkedCourse = document.querySelector('input[name=course]:checked');
-    const courseKey = (checkedCourse && COURSES[checkedCourse.value]) ? checkedCourse.value : 'namsan';
-    const checkedChar = document.querySelector('input[name=char]:checked');
-    const charKey = (checkedChar && CHARACTERS[checkedChar.value]) ? checkedChar.value : 'shiba';
+    const cEl = document.querySelector('input[name=course]:checked');
+    const kEl = document.querySelector('input[name=kit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
-      char: charKey,
-      course: courseKey,
+      kit: (kEl && KITS[kEl.value]) ? kEl.value : 'yellow',
+      course: (cEl && COURSES[cEl.value]) ? cEl.value : 'namhan',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -2259,18 +2547,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     10. RACE STATE, RIVAL ANIMAL ASSIGNMENT & EARLY EXIT FLOW
+     10. RACE STATE, SIMULATION & EARLY EXIT WORKOUT SUMMARY
      ========================================================================= */
   let S = null, cfg = null, wakeLock = null;
 
-  function initSetupFromStorage(){
+  function initSetup(){
     loadAllCourses();
-    const saved = store.get('pr-setup');
-    const initChar = (saved && CHARACTERS[saved.char]) ? saved.char : 'shiba';
-    const initCourse = (saved && COURSES[saved.course]) ? saved.course : 'namsan';
-    renderCharacterChoices(initChar);
-    renderCourseChoices(initCourse);
-
+    const saved = store.get('pr3d-setup');
+    renderKitChoices(saved?.kit || 'yellow');
+    renderCourseChoices(saved?.course || 'namhan');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -2286,87 +2571,63 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   $('setupForm').addEventListener('change', () => {
-    showPB();
-    if (!$('setup').hidden){
-      const next = readCfg();
-      store.set('pr-setup', next);
-      if (!S || S.course.id !== next.course || S.riders[0].charId !== next.char){
-        newRace(next);
-      }
-    }
-  });
-  $('fMax').addEventListener('change', () => {
-    const m = +$('fMax').value;
-    $('fBase').max = m;
-    if (+$('fBase').value > m) $('fBase').value = Math.round(m * 0.3) || 1;
-  });
-
-  function assignRivals(playerCharId, basePower){
-    const used = new Set([playerCharId]);
-    const fallbackPool = ['fox', 'panda', 'bear', 'rabbit', 'cat', 'shiba', 'frog', 'penguin'];
-    return RIVAL_SLOTS.map((slot, i) => {
-      let pick = slot.pref;
-      if (used.has(pick)){
-        pick = fallbackPool.find(id => !used.has(id)) || CHAR_IDS[0];
-      }
-      used.add(pick);
-      const ch = CHARACTERS[pick];
-      return {
-        name:`${slot.prefix} ${ch.short}`,
-        charId:pick,
-        style:slot.style,
-        color:slot.color,
-        lane:slot.lane,
-        me:false,
-        d:3 + Math.floor(i / 2) * 3,
-        v:0,
-        phase:i * 1.1,
-        fin:null,
-        base:basePower * (0.97 + Math.random() * 0.06),
-        surge:0,
-        surgeT:40 + Math.random() * 50,
-        rpm:85 + Math.random() * 10,
-        P:0
-      };
-    });
-  }
-
-  function newRace(c){
+  function newRace(c, resumeData=null){
     cfg = c;
-    const course = COURSES[c.course] || COURSES.namsan;
+    const course = COURSES[c.course] || COURSES.namhan;
     const base = DIFF[c.diff] || 150;
-    const playerChar = CHARACTERS[c.char] ? c.char : 'shiba';
+    const kit = KITS[c.kit] || KITS.yellow;
+    const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
+
     const riders = [
-      { name:c.name, charId:playerChar, color:'#ffd23a', lane:0, me:true, d:0, v:0, phase:0, fin:null, rpm:0, P:0 },
-      ...assignRivals(playerChar, base)
+      { name:c.name, color:kit.jersey, lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0 },
+      ...RIVALS.map((r, i) => ({
+        ...r, me:false, d:Math.min(course.len - 20, startD + 4 + Math.floor(i / 2) * 3), v:0, phase:i * 1.3, fin:null,
+        base:base * (0.97 + Math.random() * 0.06), surge:0, surgeT:45 + Math.random() * 50, rpm:85 + Math.random() * 10, P:0
+      }))
     ];
 
+    const preMsgs = new Set();
+    if (startD > 0){
+      // Pre-mark passed 5km splits and course landmarks so they don't re-trigger immediately
+      for (let km = 5; km * 1000 <= startD; km += 5) preMsgs.add('sp' + km);
+      (course.bridges || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('br' + i); });
+      (course.booths || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('bt' + i); });
+      (course.trussBridges || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('tb' + i); });
+      (course.tunnels || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('tn' + i); });
+      (course.lighthouses || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('lh' + i); });
+      (course.observatories || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('ob' + i); });
+      if (course.len - startD < 1000) preMsgs.add('1k');
+      if (course.len - startD < 400) preMsgs.add('400');
+    }
+
     S = {
-      course, len:course.len, t:0, riders,
-      res:c.base, rpm:c.mode === 'console' ? 80 : 0, taps:[],
+      course, len:course.len,
+      t: resumeData ? (Number(resumeData.t) || 0) : 0,
+      riders,
+      res: resumeData ? Math.min(c.max, Math.max(1, Math.round(Number(resumeData.res) || c.base))) : c.base,
+      rpm: c.mode === 'console' ? 80 : 0,
+      taps:[],
       state:'count', countT:3.2, goHide:0,
-      msgs:new Set(), sumW:0, sumRpm:0, sumV:0,
-      lastOrder:null, paused:false, draft:false, toastT:0,
-      overdrive:false, cutIn:null, skyOffset:0, hy:null
+      msgs:preMsgs,
+      sumW: resumeData ? (Number(resumeData.sumW) || 0) : 0,
+      sumRpm: resumeData ? (Number(resumeData.sumRpm) || 0) : 0,
+      sumV: resumeData ? (Number(resumeData.sumV) || 0) : 0,
+      resumed: !!resumeData,
+      lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false
     };
+
+    rebuildRiderMeshes(riders, kit);
+    rebuildRivalTags();
 
     $('tapBtn').hidden = c.mode !== 'tap';
     $('rpmCtl').hidden = c.mode !== 'console';
     $('bleCtl').hidden = c.mode !== 'ble';
-
     const hint = $('tapHint');
-    if (c.mode === 'tap'){
-      hint.hidden = false;
-      hint.textContent = '페달이 한 바퀴 돌 때마다 화면을 탭 (또는 스페이스)';
-    } else if (c.mode === 'ble' && !BLE.connected){
-      hint.hidden = false;
-      hint.textContent = '📡 센서 미연결 시 스페이스바 또는 [테스트 +RPM]으로 체험 가능';
-    } else {
-      hint.hidden = true;
-    }
+    if (c.mode === 'tap'){ hint.hidden = false; hint.textContent = '페달 한 바퀴마다 화면 탭 (또는 스페이스)'; }
+    else if (c.mode === 'ble' && !BLE.connected){ hint.hidden = false; hint.textContent = '📡 센서 미연결 시 스페이스바 또는 [테스트 +RPM]으로 체험 가능'; }
+    else hint.hidden = true;
 
     $('cResMax').textContent = `저항 / ${c.max}`;
-    resetParticlesForTheme(course.theme);
     updateControls();
     buildBoard();
     updateBleUI();
@@ -2377,9 +2638,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S) return;
     const next = Math.max(1, Math.min(cfg.max, v));
     if (next !== S.res){
-      const isUp = next > S.res;
+      SoundFX.shiftClick(next > S.res);
       S.res = next;
-      SoundFX.shiftClick(isUp);
       updateControls();
     }
   }
@@ -2388,9 +2648,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function tap(){
     if (!S || S.state !== 'race' || S.paused) return;
     if (cfg.mode === 'tap'){
-      const now = performance.now();
-      S.taps.push(now);
-      if (S.taps.length > 6) S.taps.shift();
+      const now = performance.now(); S.taps.push(now); if (S.taps.length > 6) S.taps.shift();
     } else if (cfg.mode === 'ble' && !BLE.connected){
       nudgeBleFallback();
     }
@@ -2415,7 +2673,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     toast(S.paused ? '일시정지 · P 또는 계속 버튼' : '', S.paused ? 999 : 0);
   }
 
-  // NEW FEATURE 1: Early Exit (`종료`) Confirmation & Workout Summary (Option 2)
+  function cycleCamera(){
+    camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
+    $('camBtn').textContent = `🎥 ${CAM_MODES[camModeIdx]}`;
+    toast(`카메라: ${CAM_MODES[camModeIdx]} 시점`, 1.4);
+  }
+
+  // Mid-Race Early Exit with Confirmation + Workout Summary (BLE stays connected!)
   async function requestEarlyExit(){
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (S.state !== 'count' && S.state !== 'race') return;
@@ -2427,20 +2691,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const confirmed = await showDialog({
       title:'레이스를 종료할까요?',
       body:'완주 기록(PB)에는 저장되지 않지만, 지금까지의 운동 요약은 확인할 수 있습니다. 연결된 블루투스 센서는 유지됩니다.',
-      okText:'종료하고 요약 보기',
-      cancelText:'계속 달리기',
-      danger:true
+      okText:'종료하고 요약 보기', cancelText:'계속 달리기', danger:true
     });
-
     if (!confirmed){
       S.paused = prevPaused;
-      if (!S.paused && S.state === 'race'){
-        $('pauseBtn').textContent = '일시정지';
-      }
+      if (!S.paused && S.state === 'race') $('pauseBtn').textContent = '일시정지';
       return;
     }
 
-    // Confirmed Early Exit: Do NOT disconnect BLE, Do NOT save PB
     S.state = 'exited';
     S.paused = false;
     $('count').hidden = true;
@@ -2455,7 +2713,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const me = S.riders[0];
     const riddenM = Math.max(0, Math.min(S.len, me.d));
     const riddenKm = riddenM / 1000;
-    const totalKm = S.len / 1000;
     const pct = Math.min(100, Math.round((riddenM / Math.max(1, S.len)) * 100));
     const elapsed = Math.max(0, S.t);
 
@@ -2467,10 +2724,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     rankEl.textContent = '운동 종료 요약';
     rankEl.className = 'res-rank early-title';
 
-    $('rLine').textContent =
-      `${S.course.name} · ${riddenKm.toFixed(2)} km / ${totalKm.toFixed(2)} km 주행 (${pct}%) · ${fmt(elapsed)}`;
+    $('rLine').textContent = `${S.course.name} · ${riddenKm.toFixed(2)} km / ${(S.len / 1000).toFixed(2)} km 주행 (${pct}%) · ${fmt(elapsed)}`;
 
-    // Standings table at exit moment (Player marked cleanly as 중도 종료)
     const standings = [...S.riders].sort((a, b) => {
       if (a.fin !== null && b.fin !== null) return a.fin - b.fin;
       if (a.fin !== null) return -1;
@@ -2478,53 +2733,64 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return b.d - a.d;
     });
 
-    const tb = $('rTable');
-    tb.textContent = '';
+    const tb = $('rTable'); tb.textContent = '';
     standings.forEach((r, i) => {
       const tr = document.createElement('tr');
       if (r.me) tr.className = 'me early-me';
-      const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
-
-      const tdPos = document.createElement('td');
-      tdPos.textContent = `${i + 1}`;
-      const tdName = document.createElement('td');
-      tdName.textContent = `${ch.emoji} ${r.name}`;
-      const tdDist = document.createElement('td');
-      tdDist.textContent = `${(Math.min(S.len, r.d) / 1000).toFixed(2)} km`;
-      const tdStat = document.createElement('td');
-
-      if (r.me){
-        const chip = document.createElement('span');
-        chip.className = 'status-chip';
-        chip.textContent = '중도 종료';
-        tdStat.appendChild(chip);
-      } else if (r.fin !== null){
-        tdStat.textContent = `완주 ${fmt(r.fin)}`;
-      } else {
-        const diff = Math.round(r.d - me.d);
-        tdStat.textContent = `${diff >= 0 ? '+' : ''}${diff} m`;
-      }
-
-      tr.append(tdPos, tdName, tdDist, tdStat);
+      const td1 = document.createElement('td'); td1.textContent = `${i + 1}`;
+      const td2 = document.createElement('td'); td2.textContent = r.name;
+      const td3 = document.createElement('td'); td3.textContent = `${(Math.min(S.len, r.d) / 1000).toFixed(2)} km`;
+      const td4 = document.createElement('td');
+      if (r.me){ td4.innerHTML = '<span class="status-chip">중도 종료</span>'; }
+      else if (r.fin !== null){ td4.textContent = `완주 ${fmt(r.fin)}`; }
+      else { const df = Math.round(r.d - me.d); td4.textContent = `${df >= 0 ? '+' : ''}${df} m`; }
+      tr.append(td1, td2, td3, td4);
       tb.appendChild(tr);
     });
 
-    const avgSpd = elapsed > 0.5 ? (riddenM / elapsed * 3.6) : 0;
-    const avgW = elapsed > 0.5 ? Math.round(S.sumW / elapsed) : 0;
-    const avgRpm = elapsed > 0.5 ? Math.round(S.sumRpm / elapsed) : 0;
-    const kcal = Math.round(S.sumW / 1000);
-
     $('rDist').textContent = riddenKm.toFixed(2);
-    $('rSpd').textContent = avgSpd.toFixed(1);
-    $('rW').textContent = avgW;
-    $('rRpm').textContent = avgRpm;
-    $('rKcal').textContent = kcal;
+    $('rSpd').textContent = (elapsed > 0.5 ? (riddenM / elapsed * 3.6) : 0).toFixed(1);
+    $('rW').textContent = elapsed > 0.5 ? Math.round(S.sumW / elapsed) : 0;
+    $('rRpm').textContent = elapsed > 0.5 ? Math.round(S.sumRpm / elapsed) : 0;
+    $('rKcal').textContent = Math.round(S.sumW / 1000);
+
+    // Show Save Checkpoint (이어 타기) button if ridden >= 50m
+    const saveBtn = $('saveResumeBtn');
+    if (riddenM >= 50 && riddenM < S.len - 20){
+      saveBtn.hidden = false;
+      saveBtn.disabled = false;
+      saveBtn.className = 'save-resume-btn';
+      saveBtn.textContent = `📍 현재 위치 저장 (${riddenKm.toFixed(2)}km 이어 타기)`;
+    } else {
+      saveBtn.hidden = true;
+    }
 
     $('result').hidden = false;
     $('againBtn').focus();
   }
 
-  // Control event bindings
+  $('saveResumeBtn').onclick = () => {
+    if (!S || S.state !== 'exited') return;
+    const me = S.riders[0];
+    const riddenM = Math.max(0, Math.min(S.len - 30, me.d));
+    store.set(resumeKey(S.course.id), {
+      courseId: S.course.id,
+      d: riddenM,
+      t: S.t,
+      sumW: S.sumW,
+      sumRpm: S.sumRpm,
+      sumV: S.sumV,
+      res: S.res,
+      savedAt: Date.now()
+    });
+    const btn = $('saveResumeBtn');
+    btn.disabled = true;
+    btn.className = 'save-resume-btn saved';
+    btn.textContent = `✅ 이어 타기 저장됨 (${(riddenM / 1000).toFixed(2)}km)`;
+    SoundFX.splitChime();
+  };
+
+  // Controls
   $('resUp').onclick = () => setRes(S.res + resStep());
   $('resDn').onclick = () => setRes(S.res - resStep());
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
@@ -2533,11 +2799,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('stage').addEventListener('pointerdown', () => { if (cfg && cfg.mode === 'tap') tap(); });
   $('pauseBtn').onclick = () => togglePause();
   $('quitBtn').onclick = () => requestEarlyExit();
+  $('camBtn').onclick = () => cycleCamera();
   $('bleBadge').onclick = () => connectBleSensor();
   $('bleSetupConnectBtn').onclick = () => connectBleSensor();
   $('bleRaceBtn').onclick = () => connectBleSensor();
   $('bleNudgeBtn').addEventListener('pointerdown', e => { e.preventDefault(); nudgeBleFallback(); });
-
   $('soundBtn').onclick = () => {
     SoundFX.ensure();
     const muted = SoundFX.toggleMute();
@@ -2548,14 +2814,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   document.addEventListener('keydown', e => {
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
+    if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && cfg.mode === 'console'){ setRpm(S.rpm - 5); e.preventDefault(); }
-    else if (e.key === ' ' || e.key === 'Enter'){
-      if (!e.repeat) tap();
-      e.preventDefault();
-    }
+    else if (e.key === ' ' || e.key === 'Enter'){ if (!e.repeat) tap(); e.preventDefault(); }
     else if (e.key === 'p' || e.key === 'P'){ togglePause(); }
   });
 
@@ -2563,31 +2827,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const step = cfg.max / 10;
     return Math.max(1, Math.min(cfg.max, Math.round(cfg.base + (g > 0 ? g * 0.5 : g * 0.3) * step)));
   }
-
   function updateControls(){
     if (!S) return;
-    $('cRes').textContent = S.res;
-    $('cRpm').textContent = S.rpm;
+    $('cRes').textContent = S.res; $('cRpm').textContent = S.rpm;
     const g = segAt(S.course, Math.max(0, S.riders[0].d)).g;
     $('cRec').textContent = `권장 ${recRes(g)}`;
   }
-
   function toast(text, secs=2.6){
     const el = $('toast');
     if (!text){ el.classList.add('off'); if (S) S.toastT = 0; return; }
-    el.textContent = text;
-    el.classList.remove('off');
+    el.textContent = text; el.classList.remove('off');
     if (S) S.toastT = secs;
   }
 
-  function triggerCutIn(title, sub, color='#38bdf8'){
-    if (!S) return;
-    S.cutIn = { title, sub, color, life:2.1, max:2.1 };
-  }
-
-  /* =========================================================================
-     11. SIMULATION STEP & FULL FINISH SCREEN
-     ========================================================================= */
   function playerPower(bleRpm){
     const rpm = cfg.mode === 'ble' ? bleRpm : cfg.mode === 'tap' ? tapRpm() : S.rpm;
     const f = Math.max(0.3, 1 + (S.res - cfg.base) / cfg.max * 1.6);
@@ -2595,141 +2847,77 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function rivalPower(r, dt){
-    const g = segAt(S.course, Math.max(0, r.d)).g;
-    const left = S.len - r.d;
+    const g = segAt(S.course, Math.max(0, r.d)).g, left = S.len - r.d;
     let m = 1;
-    if (r.style === 'steady') m = 1.0;
     if (r.style === 'climber') m = g > 2 ? 1.2 : 0.95;
     if (r.style === 'attacker'){
       r.surgeT -= dt;
       if (r.surgeT <= 0 && r.surge === 0 && left > 300){
         r.surge = 22;
-        if (Math.abs(r.d - S.riders[0].d) < 150){
-          toast(`${r.name} 어택!`);
-          SoundFX.beep(300, 0.15, 0.08, 'sawtooth');
-        }
+        if (Math.abs(r.d - S.riders[0].d) < 160){ toast(`${r.name} 어택!`); SoundFX.beep(300, 0.15, 0.08, 'sawtooth'); }
       }
       if (r.surge > 0){ r.surge -= dt; m = 1.38; if (r.surge <= 0) r.surge = -30; }
       else if (r.surge < 0){ r.surge += dt; m = 0.86; if (r.surge >= 0){ r.surge = 0; r.surgeT = 50 + Math.random() * 60; } }
-      else m = 1.0;
     }
-    if (r.style === 'sprinter') m = left < 450 ? 1.6 : 0.96;
-    if (left < 200 && r.style !== 'sprinter') m = Math.max(m, 1.2);
-    const ramp = Math.min(1, S.t / 6);
-    r.wob = (r.wob || 0) * 0.98 + (Math.random() - 0.5) * 0.02;
-    return r.base * m * ramp * (1 + r.wob);
-  }
-
-  function nextClimb(d){
-    for (let i = 0; i < S.course.cum.length; i++){
-      const seg = S.course.cum[i];
-      if (seg.start > d && seg.g > 1.5) return { i, g:seg.g, start:seg.start };
-    }
-    return null;
-  }
-
-  function step(dt, bleRpm){
-    S.t += dt;
-    const me = S.riders[0];
-    const { rpm, P } = playerPower(bleRpm);
-    me.rpm = rpm;
-    me.P = P;
-
-    if (cfg.mode === 'ble') $('tapHint').hidden = BLE.connected;
-
-    for (const r of S.riders){
-      if (r.fin !== null){ r.v *= 0.98; r.d += r.v * dt; continue; }
-      const P2 = r.me ? P : rivalPower(r, dt);
-      if (!r.me){
-        r.P = P2;
-        r.rpm = P2 > 5 ? r.rpm * 0.99 + (80 + P2 / 20) * 0.01 : 0;
-      }
-      const draft = S.riders.some(o => o !== r && o.d - r.d > 2 && o.d - r.d < 12);
-      if (r.me) S.draft = draft;
-
-      const g = segAt(S.course, Math.max(0, r.d)).g;
-      const vt = targetSpeed(P2, g, draft);
-      const tau = vt > r.v ? 3.2 : 4.5;
-      r.v += (vt - r.v) * (1 - Math.exp(-dt / tau));
-      const prev = r.d;
-      r.d += r.v * dt;
-      r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
-
-      if (prev < S.len && r.d >= S.len){
-        r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
-        if (!r.me) SoundFX.beep(520, 0.08, 0.05);
-      }
-    }
-
-    const curCv = curveAt(S.course, me.d);
-    S.skyOffset += curCv * me.v * dt * 1.45;
-
-    S.sumW += P * dt;
-    S.sumRpm += rpm * dt;
-    S.sumV += me.v * dt;
-
-    // 95+ RPM Overdrive
-    if (rpm >= 95 && !S.overdrive){
-      S.overdrive = true;
-      SoundFX.overdrive();
-      triggerCutIn('⚡ OVERDRIVE!', '95+ RPM 최고 출력 질주!', '#38bdf8');
-    } else if (rpm < 85){
-      S.overdrive = false;
-    }
-
-    // Overtakes
-    const order = [...S.riders].sort((a, b) => b.d - a.d);
-    const myPos = order.indexOf(me);
-    if (S.lastOrder){
-      const before = S.lastOrder;
-      for (const r of S.riders){
-        if (r.me) continue;
-        const wasAhead = before.get(r), isAhead = r.d > me.d;
-        if (wasAhead && !isAhead && S.t > 3){
-          toast(`${r.name} 추월! 현재 ${myPos + 1}위`);
-          SoundFX.beep(880, 0.1, 0.1);
+    // Checkpoints: Han River Bridges, Cross-Country/Bukhan Booths, Truss Bridges, Tunnels, Lighthouses, Observatories
+    if (S.course.bridges){
+      S.course.bridges.forEach((br, i) => {
+        if (me.d >= br.d && !S.msgs.has('br' + i)){
+          S.msgs.add('br' + i); toast(`🌉 ${br.name} 통과!`, 2.5); SoundFX.beep(740, 0.12, 0.09, 'triangle');
         }
-        if (!wasAhead && isAhead && S.t > 3 && me.fin === null){
-          toast(`${r.name}에게 추월당했습니다`);
-          SoundFX.beep(220, 0.15, 0.08);
+      });
+    }
+    if (S.course.trussBridges){
+      S.course.trussBridges.forEach((tb, i) => {
+        if (me.d >= tb.d - 20 && !S.msgs.has('tb' + i)){
+          S.msgs.add('tb' + i); toast(`🚂 ${tb.name} 스틸 트러스 철교 통과!`, 2.8); SoundFX.beep(720, 0.12, 0.09, 'triangle');
         }
+      });
+    }
+    if (S.course.tunnels){
+      S.course.tunnels.forEach((tn, i) => {
+        if (me.d >= tn.d - 26 && !S.msgs.has('tn' + i)){
+          S.msgs.add('tn' + i); toast(`🚇 ${tn.name} 진입! LED 터널 구간`, 2.8); SoundFX.beep(580, 0.12, 0.08, 'sine');
+        }
+      });
+    }
+    if (S.course.lighthouses){
+      S.course.lighthouses.forEach((lh, i) => {
+        if (me.d >= lh.d && !S.msgs.has('lh' + i)){
+          S.msgs.add('lh' + i); toast(`🗼 ${lh.name} 통과!`, 2.6); SoundFX.beep(780, 0.12, 0.09, 'triangle');
+        }
+      });
+    }
+    if (S.course.observatories){
+      S.course.observatories.forEach((ob, i) => {
+        if (me.d >= ob.d && !S.msgs.has('ob' + i)){
+          S.msgs.add('ob' + i); toast(`🌊 ${ob.name} 통과!`, 2.6); SoundFX.beep(680, 0.12, 0.08, 'triangle');
+        }
+      });
+    }
+    if (S.course.booths){
+      S.course.booths.forEach((bt, i) => {
+        if (me.d >= bt.d && !S.msgs.has('bt' + i)){
+          S.msgs.add('bt' + i); toast(`📮 ${bt.name} 스탬프 획득!`, 3.0); SoundFX.stampChime();
+        }
+      });
+    }
+
+    // 5km Split Checkpoint Notification for Long Courses (>= 10km)
+    if (S.len >= 10000){
+      const splitKm = Math.floor(me.d / 5000) * 5;
+      if (splitKm >= 5 && splitKm * 1000 < S.len - 200 && !S.msgs.has('sp' + splitKm)){
+        S.msgs.add('sp' + splitKm);
+        const avgSpd = S.t > 1 ? (me.d / S.t * 3.6).toFixed(1) : '0.0';
+        const avgW = S.t > 1 ? Math.round(S.sumW / S.t) : 0;
+        toast(`🏁 ${splitKm}km 스플릿 · ${fmt(S.t)} · 평균 ${avgSpd}km/h · ${avgW}W`, 3.6);
+        SoundFX.splitChime();
       }
     }
-    S.lastOrder = new Map(S.riders.filter(r => !r.me).map(r => [r, r.d > me.d]));
 
-    // Course callouts
     const left = S.len - me.d;
-    const nxt = nextClimb(me.d);
-    if (nxt && nxt.start - me.d < 250 && !S.msgs.has('c' + nxt.i)){
-      S.msgs.add('c' + nxt.i);
-      toast(`${Math.round(nxt.start - me.d)} m 앞 오르막 ${nxt.g}% · 저항 ${recRes(nxt.g)} 권장`, 3.4);
-      SoundFX.beep(440, 0.1, 0.08);
-    }
-    const cur = segAt(S.course, Math.max(0, me.d));
-    if (cur.g >= 6.5 && !S.msgs.has('st' + cur.i)){
-      S.msgs.add('st' + cur.i);
-      triggerCutIn(`⛰️ 급경사 ${cur.g}%`, `댄싱 구간! 권장 저항 ${recRes(cur.g)}`, '#ff5a4e');
-    }
-    if (cur.g < -1.5 && !S.msgs.has('d' + cur.i)){
-      S.msgs.add('d' + cur.i);
-      toast(`내리막 ${cur.g}% · 저항 ${recRes(cur.g)}로 내려 회복`, 3);
-    }
-    if (cur.g === 0 && cur.i > 0 && S.course.cum[cur.i - 1].g !== 0 && !S.msgs.has('f' + cur.i)){
-      S.msgs.add('f' + cur.i);
-      toast(`평지 · 저항 ${cfg.base}`, 2.5);
-    }
-    if (left < 1000 && S.len > 1500 && !S.msgs.has('1k')){
-      S.msgs.add('1k');
-      toast('남은 거리 1 km!', 2.5);
-      SoundFX.beep(600, 0.1, 0.08);
-    }
-    if (left < 400 && !S.msgs.has('400')){
-      S.msgs.add('400');
-      toast('마지막 400 m! 파이널 스프린트!', 3);
-      SoundFX.beep(760, 0.1, 0.1);
-      setTimeout(() => SoundFX.beep(990, 0.2, 0.1), 110);
-    }
-
+    if (left < 1000 && S.len > 1500 && !S.msgs.has('1k')){ S.msgs.add('1k'); toast('남은 거리 1 km!', 2.5); SoundFX.beep(600, 0.1, 0.08); }
+    if (left < 400 && !S.msgs.has('400')){ S.msgs.add('400'); toast('마지막 400 m! 스프린트!', 3); SoundFX.beep(760, 0.1, 0.1); }
     if (me.fin !== null) finish();
     updateControls();
   }
@@ -2737,43 +2925,41 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function finish(){
     S.state = 'done';
     const me = S.riders[0];
-    const results = S.riders.map(r => ({
-      r,
-      t: r.fin !== null ? r.fin : S.t + (S.len - r.d) / Math.max(r.v, 3)
-    })).sort((a, b) => a.t - b.t);
-    const pos = results.findIndex(x => x.r.me) + 1;
+    // Clear saved resume checkpoint once completed
+    store.remove(resumeKey(S.course.id));
+    $('saveResumeBtn').hidden = true;
 
+    const results = S.riders.map(r => ({ r, t:r.fin !== null ? r.fin : S.t + (S.len - r.d) / Math.max(r.v, 3) })).sort((a, b) => a.t - b.t);
+    const pos = results.findIndex(x => x.r.me) + 1;
     SoundFX.fanfare(pos === 1);
 
     const pill = $('rPill');
-    pill.textContent = pos === 1 ? '🏆 우승! 완주 완료' : '🏁 레이스 완주';
+    pill.textContent = S.resumed
+      ? `🏁 이어 타기 완주 (${pos}위)`
+      : (pos === 1 ? '🏆 우승! 전구간 완주' : '🏁 레이스 완주');
     pill.className = 'res-pill finish';
-
     const rankEl = $('rRank');
     rankEl.textContent = `${pos}위`;
     rankEl.className = 'res-rank';
 
     const key = pbKey(cfg), pb = store.get(key);
     let pbText = '';
-    if (!pb || me.fin < pb){
+    if (S.resumed){
+      pbText = pb ? ` (이어 타기 완주 · 전구간 최고 기록 ${fmt(pb)}과 별도)` : ' (이어 타기 완주 · 전구간 완주 시 PB 등록)';
+    } else if (!pb || me.fin < pb){
       store.set(key, me.fin);
-      pbText = pb ? ` 개인 최고 기록을 ${(pb - me.fin).toFixed(1)}초 앞당겼어요!` : ' 첫 개인 최고 기록이 저장됐어요.';
+      pbText = pb ? ` 개인 최고 기록을 ${(pb - me.fin).toFixed(1)}초 앞당겼어요!` : ' 첫 개인 최고 기록 저장!';
     } else {
       pbText = ` 개인 최고 ${fmt(pb)}.`;
     }
     $('rLine').textContent = `${S.course.name} ${S.course.km} km를 ${fmt(me.fin)}에 완주했습니다.${pbText}`;
 
-    const tb = $('rTable');
-    tb.textContent = '';
+    const tb = $('rTable'); tb.textContent = '';
     const lead = results[0].t;
     results.forEach((x, i) => {
-      const tr = document.createElement('tr');
-      if (x.r.me) tr.className = 'me';
-      const ch = CHARACTERS[x.r.charId] || CHARACTERS.shiba;
-      [`${i + 1}`, `${ch.emoji} ${x.r.name}`, fmt(x.t), i === 0 ? '—' : `+${(x.t - lead).toFixed(1)}초`].forEach(txt => {
-        const td = document.createElement('td');
-        td.textContent = txt;
-        tr.appendChild(td);
+      const tr = document.createElement('tr'); if (x.r.me) tr.className = 'me';
+      [`${i + 1}`, x.r.name, fmt(x.t), i === 0 ? '—' : `+${(x.t - lead).toFixed(1)}초`].forEach(txt => {
+        const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td);
       });
       tb.appendChild(tr);
     });
@@ -2784,516 +2970,64 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('rW').textContent = Math.round(S.sumW / Math.max(0.1, S.t));
     $('rRpm').textContent = Math.round(S.sumRpm / Math.max(0.1, S.t));
     $('rKcal').textContent = Math.round(S.sumW / 1000);
-
     setTimeout(() => { $('result').hidden = false; $('againBtn').focus(); }, 1350);
     releaseWake();
   }
 
-  /* =========================================================================
-     12. OUTRUN CURVING 3D PERSPECTIVE ROAD + REGIONAL THEMES + ANIME VFX
-     ========================================================================= */
-  const cv = $('view'), ctx = cv.getContext('2d');
+  /* ---------- Elevation Mini-Chart & Leaderboard ---------- */
   const ev = $('elev'), ectx = ev.getContext('2d');
   let dpr = 1;
-
-  function resize(){
+  function resizeAll(){
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (const c of [cv, ev]){
-      c.width = Math.max(1, Math.round(c.clientWidth * dpr));
-      c.height = Math.max(1, Math.round(c.clientHeight * dpr));
+    const st = $('stage');
+    const W = Math.max(1, st.clientWidth), H = Math.max(1, st.clientHeight);
+    if (renderer){
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      camera.updateProjectionMatrix();
     }
+    fxCanvas.width = Math.round(W * dpr); fxCanvas.height = Math.round(H * dpr);
+    ev.width = Math.round(ev.clientWidth * dpr); ev.height = Math.round(ev.clientHeight * dpr);
   }
-  new ResizeObserver(resize).observe($('stage'));
-  resize();
-
-  const lights = [...Array(14)].map(() => ({ x:Math.random(), h:0.3 + Math.random() * 0.65 }));
-  const stars = [...Array(36)].map(() => ({ x:Math.random(), y:Math.random() * 0.75, r:0.7 + Math.random() * 1.4, ph:Math.random() * 6 }));
-
-  let particles = [];
-  function resetParticlesForTheme(themeKey){
-    particles = [];
-    const count = themeKey === 'night' ? 18 : themeKey === 'hangang' ? 24 : 34;
-    for (let i = 0; i < count; i++){
-      particles.push({
-        x:Math.random(), y:Math.random() * 0.85,
-        size:3 + Math.random() * 4.5,
-        vx:-0.04 - Math.random() * 0.08,
-        vy:themeKey === 'hangang' ? (-0.015 - Math.random() * 0.025) : (0.04 + Math.random() * 0.07),
-        rot:Math.random() * Math.PI * 2,
-        vrot:(Math.random() - 0.5) * 4,
-        alpha:0.4 + Math.random() * 0.5
-      });
-    }
-  }
-
-  function drawSkyAndHorizon(W, hy, themeKey, progress, par){
-    const th = THEMES[themeKey] || THEMES.night;
-    const gr = ctx.createLinearGradient(0, 0, 0, hy);
-    gr.addColorStop(0, th.skyTop);
-    gr.addColorStop(1, th.skyBot);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, W, hy + 2);
-
-    const shift = par + (S.skyOffset || 0);
-
-    if (themeKey === 'night'){
-      ctx.fillStyle = '#0d1333';
-      for (let i = 0; i < 22; i++){
-        const bw = W / 14;
-        const x = ((i * bw - shift * 0.3) % (W + bw * 2) + W + bw * 2) % (W + bw * 2) - bw;
-        const bh = hy * (0.14 + ((i * 37) % 11) / 38);
-        ctx.fillRect(x, hy - bh, bw * 0.86, bh);
-      }
-      for (const L of lights){
-        const x = ((L.x * W * 2 - shift) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2;
-        const y = hy - hy * 0.55 * L.h;
-        const rg = ctx.createRadialGradient(x, y, 0, x, y, 42);
-        rg.addColorStop(0, 'rgba(220,242,255,.92)');
-        rg.addColorStop(0.2, 'rgba(56,189,248,.32)');
-        rg.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = rg;
-        ctx.fillRect(x - 42, y - 42, 84, 84);
-        ctx.strokeStyle = '#1b244d';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, hy); ctx.stroke();
-      }
-    } else if (themeKey === 'namsan'){
-      const sunG = ctx.createRadialGradient(W * 0.5, hy, 4, W * 0.5, hy, W * 0.35);
-      sunG.addColorStop(0, 'rgba(253,224,71,.55)');
-      sunG.addColorStop(1, 'rgba(251,146,60,0)');
-      ctx.fillStyle = sunG;
-      ctx.fillRect(0, 0, W, hy);
-
-      ctx.fillStyle = '#1e1b4b';
-      ctx.beginPath();
-      ctx.moveTo(0, hy);
-      for (let x = 0; x <= W + 80; x += 60){
-        const peak = Math.sin((x + shift * 0.4) * 0.008) * hy * 0.18 + hy * 0.22;
-        ctx.lineTo(x, hy - peak);
-      }
-      ctx.lineTo(W, hy);
-      ctx.closePath();
-      ctx.fill();
-
-      // N Seoul Tower growing closer on horizon
-      const ts = 0.55 + progress * 1.05;
-      const tx = W * 0.52 - ((shift * 0.16) % (W * 0.5)) * 0.35;
-      const baseH = hy - hy * 0.14;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(tx - 3.5 * ts, baseH - 88 * ts, 7 * ts, 88 * ts);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(tx - 15 * ts, baseH - 70 * ts, 30 * ts, 13 * ts);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(tx - 11 * ts, baseH - 66 * ts, 22 * ts, 4 * ts);
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(tx, baseH - 96 * ts, 4 * ts, 0, Math.PI * 2); ctx.fill();
-    } else if (themeKey === 'hangang'){
-      const nowS = performance.now() * 0.002;
-      for (const st of stars){
-        ctx.fillStyle = `rgba(224,242,254,${0.35 + 0.5 * Math.abs(Math.sin(nowS + st.ph))})`;
-        ctx.beginPath(); ctx.arc(st.x * W, st.y * hy, st.r, 0, Math.PI * 2); ctx.fill();
-      }
-      for (let i = 0; i < 18; i++){
-        const bw = W / 13;
-        const bx = ((i * bw - shift * 0.35) % (W + bw * 2) + W + bw * 2) % (W + bw * 2) - bw;
-        const bh = hy * (0.2 + ((i * 29) % 13) / 34);
-        ctx.fillStyle = '#0a142d';
-        ctx.fillRect(bx, hy - bh, bw * 0.84, bh);
-        ctx.fillStyle = 'rgba(253,224,71,.7)';
-        for (let wy = hy - bh + 8; wy < hy - 8; wy += 12){
-          ctx.fillRect(bx + 6, wy, 4, 5);
-          if (bw > 40) ctx.fillRect(bx + 18, wy, 4, 5);
-          if (bw > 62) ctx.fillRect(bx + 30, wy, 4, 5);
-        }
-      }
-      // Lotte World Tower silhouette
-      const lx = W * 0.66 - ((shift * 0.14) % (W * 0.45)) * 0.3;
-      const lh = hy * (0.68 + progress * 0.2);
-      const lg = ctx.createLinearGradient(lx, hy - lh, lx, hy);
-      lg.addColorStop(0, '#38bdf8');
-      lg.addColorStop(1, '#1e3a8a');
-      ctx.fillStyle = lg;
-      ctx.beginPath();
-      ctx.moveTo(lx - 17, hy); ctx.lineTo(lx - 4, hy - lh); ctx.lineTo(lx + 4, hy - lh); ctx.lineTo(lx + 17, hy);
-      ctx.closePath();
-      ctx.fill();
-    } else if (themeKey === 'jeju'){
-      const sx = W * 0.78, sy = hy * 0.34;
-      const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 65);
-      sg.addColorStop(0, '#fef08a');
-      sg.addColorStop(0.4, 'rgba(254,240,138,.45)');
-      sg.addColorStop(1, 'rgba(254,240,138,0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(sx - 65, sy - 65, 130, 130);
-      ctx.fillStyle = '#fef9c3';
-      ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill();
-
-      // Hallasan silhouette
-      ctx.fillStyle = '#0369a1';
-      ctx.beginPath();
-      ctx.moveTo(0, hy);
-      const hx = W * 0.38 - ((shift * 0.12) % (W * 0.4)) * 0.35;
-      ctx.quadraticCurveTo(hx, hy - hy * 0.56, hx + W * 0.52, hy);
-      ctx.lineTo(W, hy);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-
-  function drawRoadsideProp(type, x, y, s, side){
-    if (s < 5 || s > 260) return;
-    ctx.save();
-    if (type === 'cherry'){
-      ctx.fillStyle = '#4a3228';
-      ctx.fillRect(x - s * 0.08, y - s * 0.85, s * 0.16, s * 0.85);
-      ctx.fillStyle = '#f472b6';
-      ctx.beginPath(); ctx.arc(x, y - s * 1.05, s * 0.42, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(x - s * 0.16 * side, y - s * 1.16, s * 0.26, 0, Math.PI * 2); ctx.fill();
-    } else if (type === 'lamp'){
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = Math.max(1.5, s * 0.06);
-      ctx.beginPath();
-      ctx.moveTo(x, y); ctx.lineTo(x, y - s * 1.35); ctx.lineTo(x - side * s * 0.28, y - s * 1.35);
-      ctx.stroke();
-      const lx = x - side * s * 0.28, ly = y - s * 1.32;
-      const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, s * 0.36);
-      g.addColorStop(0, 'rgba(186,230,253,.95)');
-      g.addColorStop(0.4, 'rgba(56,189,248,.4)');
-      g.addColorStop(1, 'rgba(56,189,248,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(lx, ly, s * 0.36, 0, Math.PI * 2); ctx.fill();
-    } else if (type === 'turbine'){
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(x - s * 0.045, y - s * 1.55, s * 0.09, s * 1.55);
-      const hx = x, hy = y - s * 1.55;
-      const ang = performance.now() * 0.0028 + side;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.5, s * 0.055);
-      ctx.lineCap = 'round';
-      for (let k = 0; k < 3; k++){
-        const a = ang + k * (Math.PI * 2 / 3);
-        ctx.beginPath();
-        ctx.moveTo(hx, hy);
-        ctx.lineTo(hx + Math.cos(a) * s * 0.62, hy + Math.sin(a) * s * 0.62);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, s * 0.07), 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(x - s * 0.04, y - s * 1.1, s * 0.08, s * 1.1);
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(x, y - s * 1.12, Math.max(1.5, s * 0.09), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawParticles(W, H, themeKey, dt, speedKmh){
-    const boost = 1 + speedKmh / 24;
-    ctx.save();
-    for (const p of particles){
-      p.x += p.vx * boost * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vrot * dt;
-      if (p.x < -0.05) p.x = 1.05;
-      if (p.y > 0.92){ p.y = -0.04; p.x = Math.random(); }
-      if (p.y < -0.06){ p.y = 0.88; p.x = Math.random(); }
-
-      ctx.save();
-      ctx.translate(p.x * W, p.y * H);
-      ctx.rotate(p.rot);
-      ctx.globalAlpha = p.alpha;
-      if (themeKey === 'namsan'){
-        ctx.fillStyle = '#fbcfe8';
-        ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (themeKey === 'hangang'){
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
-      } else if (themeKey === 'jeju'){
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.85, p.size * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.fillStyle = 'rgba(147,197,253,.55)';
-        ctx.fillRect(-p.size * 0.5, -1, p.size * 1.2, 2);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  function drawSpeedLines(W, H, rpm, speedKmh){
-    const intensity = Math.max((rpm - 90) / 28, (speedKmh - 42) / 18);
-    if (intensity <= 0) return;
-    const c = Math.min(1, intensity);
-    const cx = W / 2, cy = H * 0.5;
-    const count = Math.floor(24 + c * 26);
-    const pulse = performance.now() * 0.024;
-
-    ctx.save();
-    ctx.strokeStyle = rpm >= 95
-      ? `rgba(56,189,248,${0.28 + c * 0.46})`
-      : `rgba(255,255,255,${0.2 + c * 0.35})`;
-    for (let i = 0; i < count; i++){
-      const ang = (i / count) * Math.PI * 2 + Math.sin(pulse + i) * 0.018;
-      const minR = Math.min(W, H) * (0.44 - c * 0.1) + ((i * 41 + Math.floor(pulse * 9)) % 48);
-      const maxR = Math.max(W, H) * 0.82;
-      ctx.lineWidth = 1.4 + (i % 3) * 1.05;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang) * minR, cy + Math.sin(ang) * minR * 0.78);
-      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR * 0.78);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawCutIn(W, H, dt){
-    if (!S || !S.cutIn) return;
-    const ci = S.cutIn;
-    ci.life -= dt;
-    if (ci.life <= 0){ S.cutIn = null; return; }
-
-    const elapsed = ci.max - ci.life;
-    let slideX = 0;
-    if (elapsed < 0.18) slideX = (1 - elapsed / 0.18) * -W;
-    else if (ci.life < 0.24) slideX = (1 - ci.life / 0.24) * W;
-
-    ctx.save();
-    ctx.translate(slideX, H * 0.30);
-    ctx.fillStyle = 'rgba(11,17,32,.9)';
-    ctx.beginPath();
-    ctx.moveTo(0, -30); ctx.lineTo(W, -40); ctx.lineTo(W, 24); ctx.lineTo(0, 34);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = ci.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -30); ctx.lineTo(W, -40);
-    ctx.moveTo(0, 34); ctx.lineTo(W, 24);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = ci.color;
-    ctx.font = `900 ${Math.min(34, Math.max(22, Math.round(W * 0.04)))}px 'Big Shoulders Display','IBM Plex Sans KR',sans-serif`;
-    ctx.fillText(ci.title, W / 2, 2);
-    if (ci.sub){
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 13px "IBM Plex Sans KR",sans-serif';
-      ctx.fillText(ci.sub, W / 2, 22);
-    }
-    ctx.restore();
-  }
-
-  function quad(a,b,c,d,e,f,g,h){
-    ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.lineTo(e,f); ctx.lineTo(g,h); ctx.closePath(); ctx.fill();
-  }
-
-  function checker(cx, y, w){
-    const n = 16, cw = w * 2 / n, ch = Math.max(2, w * 0.045);
-    for (let i = 0; i < n; i++){
-      for (let j = 0; j < 2; j++){
-        ctx.fillStyle = (i + j) % 2 ? '#fff' : '#0f172a';
-        ctx.fillRect(cx - w + i * cw, y - ch * (j + 1), cw + 0.5, ch);
-      }
-    }
-  }
-
-  function banner(cx, y, w, h, text, fin){
-    ctx.fillStyle = '#64748b';
-    const pw = Math.max(1.5, w * 0.014);
-    ctx.fillRect(cx - w - pw / 2, y - h, pw, h);
-    ctx.fillRect(cx + w - pw / 2, y - h, pw, h);
-    const bh = h * 0.17;
-    ctx.fillStyle = fin ? '#ffd23a' : '#2563eb';
-    ctx.fillRect(cx - w, y - h, w * 2, bh);
-    if (bh > 7){
-      ctx.fillStyle = fin ? '#14110a' : '#ffffff';
-      ctx.font = `900 ${Math.round(bh * 0.78)}px 'Big Shoulders Display', Impact, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, cx, y - h + bh / 2 + 1);
-    }
-  }
-
-  function draw(dt){
-    const W = cv.clientWidth, H = cv.clientHeight;
-    if (!W || !H || !S) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const me = S.riders[0];
-    const g = segAt(S.course, Math.max(0, me.d)).g;
-    const themeKey = S.course.theme || 'night';
-    const th = THEMES[themeKey] || THEMES.night;
-
-    const targetHy = Math.max(H * 0.24, Math.min(H * 0.50, H * 0.36 - g * H * 0.013));
-    S.hy = S.hy == null ? H * 0.36 : S.hy + (targetHy - S.hy) * 0.05;
-    const hy = S.hy;
-
-    const progress = Math.min(1, me.d / Math.max(1, S.len));
-    drawSkyAndHorizon(W, hy, themeKey, progress, me.d * 0.6);
-
-    const gr = ctx.createLinearGradient(0, hy, 0, H);
-    gr.addColorStop(0, th.groundTop);
-    gr.addColorStop(1, th.groundBot);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, hy, W, H - hy);
-
-    // OutRun curving road projection
-    const D = 5, cam = me.d - 3, base = Math.max(W * 0.5, 240);
-    const proj = z => D / (z + D);
-    const Y = z => hy + (H - hy) * proj(z) * 1.12;
-    const RW = z => base * proj(z);
-
-    const sliceLen = 4;
-    const k0 = Math.floor(cam / sliceLen);
-    const k1 = Math.floor((cam + 220) / sliceLen);
-    const sliceCount = k1 - k0 + 2;
-    const worldX = new Float32Array(sliceCount);
-    let slope = 0, wx = 0;
-    for (let i = 0; i < sliceCount; i++){
-      const worldD = (k0 + i) * sliceLen;
-      const cvVal = curveAt(S.course, worldD);
-      worldX[i] = wx;
-      slope += cvVal * 0.0052;
-      wx += slope * sliceLen;
-    }
-
-    const roadCenterAt = (z) => {
-      const kf = (cam + z) / sliceLen - k0;
-      const idx = Math.max(0, Math.min(sliceCount - 2, Math.floor(kf)));
-      const frac = Math.max(0, Math.min(1, kf - idx));
-      const xMeters = worldX[idx] + (worldX[idx + 1] - worldX[idx]) * frac;
-      return W / 2 + xMeters * (RW(z) / 3.8);
-    };
-
-    for (let k = k1; k >= k0; k--){
-      const za = Math.max(0.01, k * sliceLen - cam);
-      const zb = Math.max(0.01, (k + 1) * sliceLen - cam);
-      if (zb <= 0.01) continue;
-      const ya = Y(za), yb = Y(zb), wa = RW(za), wb = RW(zb);
-      const cxa = roadCenterAt(za), cxb = roadCenterAt(zb);
-      const odd = ((k % 2) + 2) % 2;
-
-      ctx.fillStyle = odd ? th.curbA : th.curbB;
-      quad(cxa - wa * 1.12, ya, cxa + wa * 1.12, ya, cxb + wb * 1.12, yb, cxb - wb * 1.12, yb);
-      ctx.fillStyle = odd ? th.roadA : th.roadB;
-      quad(cxa - wa, ya, cxa + wa, ya, cxb + wb, yb, cxb - wb, yb);
-      if (odd){
-        ctx.fillStyle = th.lane;
-        const lw = 0.018;
-        quad(cxa - wa * lw, ya, cxa + wa * lw, ya, cxb + wb * lw, yb, cxb - wb * lw, yb);
-      }
-      const wA = cam + za, wB = cam + zb;
-      if (S.len >= Math.min(wA, wB) && S.len < Math.max(wA, wB)){
-        const fz = S.len - cam;
-        checker(roadCenterAt(fz), Y(fz), RW(fz));
-      }
-    }
-
-    // Depth-sorted props, arches, and all 5 animal cyclists
-    const items = [];
-    for (let m = Math.ceil((cam + 3) / 28) * 28; m <= Math.min(S.len + 40, cam + 215); m += 28){
-      items.push({ z:m - cam, kind:'prop', side:(Math.round(m / 28) % 2 === 0) ? 1 : -1, both:(Math.round(m / 28) % 3 === 0) });
-    }
-    for (let m = Math.ceil((cam + 2) / 500) * 500; m <= Math.min(S.len, cam + 220); m += 500){
-      items.push({ z:m - cam, kind:m >= S.len ? 'fin' : 'km', m });
-    }
-    if (S.len > cam + 2 && S.len <= cam + 220 && S.len % 500 !== 0){
-      items.push({ z:S.len - cam, kind:'fin', m:S.len });
-    }
-    for (const r of S.riders){
-      const z = r.d - cam;
-      if (z >= 2.2 && z < 220) items.push({ z, kind:'rider', r });
-    }
-    items.sort((a, b) => b.z - a.z);
-
-    const curCurve = curveAt(S.course, me.d);
-    for (const it of items){
-      const z = it.z, y = Y(z), w = RW(z), cx = roadCenterAt(z);
-      const s = (H - hy) * 0.95 * proj(z);
-      if (it.kind === 'prop'){
-        if (it.both || it.side < 0) drawRoadsideProp(th.prop, cx - w * 1.48, y, s * 0.85, -1);
-        if (it.both || it.side > 0) drawRoadsideProp(th.prop, cx + w * 1.48, y, s * 0.85, 1);
-      } else if (it.kind === 'rider'){
-        drawAnimalRider(ctx, cx + it.r.lane * w * 0.78, y, s, it.r, g, curCurve);
-      } else {
-        banner(cx, y, w * 1.15, s * 1.65, it.kind === 'fin' ? 'FINISH' : `${(it.m / 1000).toFixed(1)} KM`, it.kind === 'fin');
-      }
-    }
-
-    drawParticles(W, H, themeKey, dt, me.v * 3.6);
-    drawSpeedLines(W, H, me.rpm || 0, me.v * 3.6);
-    drawCutIn(W, H, dt);
-    drawElev();
-  }
+  new ResizeObserver(resizeAll).observe($('stage'));
 
   function drawElev(){
     const W = ev.clientWidth, H = ev.clientHeight;
     if (!W || !H || !S) return;
     ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ectx.clearRect(0, 0, W, H);
-
-    const c = S.course;
-    const es = c.pts.map(p => p[1]);
+    const c = S.course, es = c.pts.map(p => p[1]);
     const lo = Math.min(...es), hi = Math.max(...es, lo + 20);
     const px = d => 8 + (W - 16) * Math.min(1, Math.max(0, d) / c.len);
     const py = e => H - 8 - (H - 20) * (e - lo) / (hi - lo);
 
     const gr = ectx.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, 'rgba(11,17,32,0)');
-    gr.addColorStop(0.35, 'rgba(11,17,32,.88)');
-    ectx.fillStyle = gr;
-    ectx.fillRect(0, 0, W, H);
+    gr.addColorStop(0, 'rgba(11,17,32,0)'); gr.addColorStop(0.35, 'rgba(11,17,32,.88)');
+    ectx.fillStyle = gr; ectx.fillRect(0, 0, W, H);
 
-    ectx.beginPath();
-    ectx.moveTo(px(0), H);
+    ectx.beginPath(); ectx.moveTo(px(0), H);
     c.pts.forEach(p => ectx.lineTo(px(p[0]), py(p[1])));
-    ectx.lineTo(px(c.len), H);
-    ectx.closePath();
-    ectx.fillStyle = 'rgba(37,99,235,.32)';
-    ectx.fill();
-
-    ectx.strokeStyle = '#38bdf8';
-    ectx.lineWidth = 1.6;
-    ectx.beginPath();
-    c.pts.forEach((p, i) => i ? ectx.lineTo(px(p[0]), py(p[1])) : ectx.moveTo(px(p[0]), py(p[1])));
-    ectx.stroke();
+    ectx.lineTo(px(c.len), H); ectx.closePath();
+    ectx.fillStyle = 'rgba(37,99,235,.32)'; ectx.fill();
+    ectx.strokeStyle = '#38bdf8'; ectx.lineWidth = 1.6;
+    ectx.beginPath(); c.pts.forEach((p, i) => i ? ectx.lineTo(px(p[0]), py(p[1])) : ectx.moveTo(px(p[0]), py(p[1]))); ectx.stroke();
 
     const me = S.riders[0];
-    ectx.fillStyle = 'rgba(255,210,58,.45)';
-    ectx.fillRect(px(0), H - 4, px(me.d) - px(0), 4);
-    ectx.fillStyle = '#ffd23a';
-    ectx.fillRect(px(c.len) - 1, py(es[es.length - 1]) - 12, 2, 12);
-
+    ectx.fillStyle = 'rgba(255,210,58,.45)'; ectx.fillRect(px(0), H - 4, px(me.d) - px(0), 4);
     for (const r of [...S.riders].reverse()){
-      const x = px(r.d);
-      const y = py(elevAt(c, Math.max(0, Math.min(c.len, r.d))));
-      ectx.fillStyle = r.color;
-      ectx.beginPath();
-      ectx.arc(x, y, r.me ? 6 : 4, 0, Math.PI * 2);
-      ectx.fill();
-      if (r.me){
-        ectx.strokeStyle = '#0b1120';
-        ectx.lineWidth = 2;
-        ectx.stroke();
-      }
+      const x = px(r.d), y = py(elevAt(c, Math.max(0, Math.min(c.len, r.d))));
+      ectx.fillStyle = r.color; ectx.beginPath(); ectx.arc(x, y, r.me ? 6 : 4, 0, Math.PI * 2); ectx.fill();
     }
   }
 
-  /* =========================================================================
-     13. LIVE LEADERBOARD HUD (With Animal Mini-Icons)
-     ========================================================================= */
   let boardEls = [];
   function buildBoard(){
-    const ol = $('board');
-    ol.textContent = '';
+    const ol = $('board'); ol.textContent = '';
     boardEls = S.riders.map(r => {
-      const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
-      const li = document.createElement('li');
-      if (r.me) li.className = 'me';
-      li.innerHTML = '<span class="pos"></span><span class="ico"></span><span class="nm"></span><span class="gap"></span>';
-      li.querySelector('.ico').textContent = ch.emoji;
+      const li = document.createElement('li'); if (r.me) li.className = 'me';
+      li.innerHTML = '<span class="pos"></span><span class="dot"></span><span class="nm"></span><span class="gap"></span>';
+      li.querySelector('.dot').style.background = r.color;
       li.querySelector('.nm').textContent = r.name;
       ol.appendChild(li);
       return { r, li };
@@ -3302,125 +3036,81 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   let hudT = 0;
   function hud(){
-    const me = S.riders[0];
-    const g = segAt(S.course, Math.max(0, me.d)).g;
+    const me = S.riders[0], g = segAt(S.course, Math.max(0, me.d)).g;
     $('sTime').textContent = fmt(S.t);
     $('sLeft').textContent = `${Math.max(0, (S.len - me.d) / 1000).toFixed(2)} km`;
     $('hSpeed').textContent = (me.v * 3.6).toFixed(1);
-    const rpmRound = Math.round(me.rpm || 0);
-    $('hRpm').textContent = rpmRound;
-    $('hRpm').classList.toggle('overdrive', rpmRound >= 95);
+    const rpmR = Math.round(me.rpm || 0);
+    $('hRpm').textContent = rpmR; $('hRpm').classList.toggle('overdrive', rpmR >= 95);
     $('hWatt').textContent = Math.round(me.P || 0);
-
-    const ge = $('hGrade');
-    ge.textContent = `${g > 0 ? '▲ ' : g < 0 ? '▼ ' : ''}${g.toFixed(1)}%`;
+    const ge = $('hGrade'); ge.textContent = `${g > 0 ? '▲ ' : g < 0 ? '▼ ' : ''}${g.toFixed(1)}%`;
     ge.className = 'grade' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
     $('draft').hidden = !S.draft;
-
     const order = [...boardEls].sort((a, b) => b.r.d - a.r.d);
     order.forEach((o, i) => {
-      o.li.style.order = i;
-      o.li.querySelector('.pos').textContent = i + 1;
+      o.li.style.order = i; o.li.querySelector('.pos').textContent = i + 1;
       const gp = o.r.d - me.d;
-      o.li.querySelector('.gap').textContent = o.r.me
-        ? `${(me.v * 3.6).toFixed(0)} km/h`
-        : `${gp > 0 ? '+' : ''}${Math.round(gp)} m`;
+      o.li.querySelector('.gap').textContent = o.r.me ? `${(me.v * 3.6).toFixed(0)} km/h` : `${gp > 0 ? '+' : ''}${Math.round(gp)} m`;
     });
   }
 
-  /* =========================================================================
-     14. MAIN 60FPS ANIMATION LOOP & WAKE LOCK FLOW
-     ========================================================================= */
+  /* ---------- Main 60FPS Loop & Flow ---------- */
   let last = performance.now();
   function frame(now){
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const bleRpm = stepBleRpm(dt);
-
     if (S){
       if (S.state === 'count' && !$('setup').hidden){
-        // Idle animal preview behind setup screen
-        S.riders[0].phase += 1.6 * dt;
-        SoundFX.updateWind(0, false);
+        S.riders[0].phase += 1.6 * dt; SoundFX.updateWind(0, false);
       } else if (S.state === 'count' && !S.paused){
-        const prev = Math.ceil(S.countT);
-        S.countT -= dt;
-        const cur = Math.ceil(S.countT);
-        const el = $('count');
-        el.hidden = false;
-        el.textContent = cur > 0 ? cur : 'GO';
+        const prev = Math.ceil(S.countT); S.countT -= dt; const cur = Math.ceil(S.countT);
+        const el = $('count'); el.hidden = false; el.textContent = cur > 0 ? cur : 'GO';
         if (cur !== prev) SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
         if (cur <= 0){ S.state = 'race'; S.goHide = 0.7; }
         SoundFX.updateWind(0, false);
-      }
-
-      if (S.goHide > 0){
-        S.goHide -= dt;
-        if (S.goHide <= 0) $('count').hidden = true;
-      }
-
-      if (S.state === 'race' && !S.paused){
-        step(dt, bleRpm);
-        SoundFX.updateWind(S.riders[0].v * 3.6, true);
-      } else if (S.state === 'done'){
-        for (const r of S.riders){
-          r.v *= 0.985;
-          r.d += r.v * dt;
-          r.phase += r.v * 0.4 * dt;
-        }
-        SoundFX.updateWind(0, false);
-      } else {
-        SoundFX.updateWind(0, false);
-      }
-
-      if (S.toastT > 0 && S.toastT < 900){
-        S.toastT -= dt;
-        if (S.toastT <= 0) $('toast').classList.add('off');
-      }
-
-      draw(dt);
-      hudT -= dt;
-      if (hudT <= 0){ hud(); hudT = 0.1; }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  async function wake(){ try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch(e){} }
-  function releaseWake(){ try{ wakeLock?.release(); }catch(e){} wakeLock = null; }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && S?.state === 'race') wake();
-    else if (S?.state === 'race' && !S.paused) togglePause();
-  });
-
-  function start(c){
-    SoundFX.ensure();
-    store.set('pr-setup', c);
-    newRace(c);
-    $('count').hidden = true;
-    $('setup').hidden = true;
-    $('result').hidden = true;
+  function start(c, resumeData=null){
+    SoundFX.ensure(); store.set('pr3d-setup', c);
+    if (!resumeData) store.remove(resumeKey(c.course));
+    newRace(c, resumeData);
+    $('count').hidden = true; $('setup').hidden = true; $('result').hidden = true;
     $('pauseBtn').textContent = '일시정지';
-
-    const myChar = CHARACTERS[c.char]?.name || '라이더';
-    const startMsg = c.mode === 'ble'
-      ? (BLE.connected ? `📡 ${BLE.deviceName} 연동 · ${myChar} 출발 준비!` : `📡 BLE 모드 · 연결하거나 [테스트 +RPM]으로 달릴 수 있어요`)
-      : (c.mode === 'tap' ? `${myChar} 출발! 페달 한 바퀴마다 탭하세요` : `${myChar} 출발! 콘솔 RPM에 맞춰 +/−를 조절하세요`);
-    toast(startMsg, 3.2);
+    const resumeMsg = resumeData ? `📍 ${(resumeData.d / 1000).toFixed(2)}km 지점에서 이어 타기 시작!` : null;
+    toast(resumeMsg || (c.mode === 'ble' ? (BLE.connected ? `📡 ${BLE.deviceName} 연동 출발!` : '📡 BLE 모드 · 연결하거나 [테스트 +RPM]으로 달릴 수 있어요') : '레이스 출발 준비!'), 2.8);
     wake();
   }
 
-  $('setupForm').addEventListener('submit', e => { e.preventDefault(); start(readCfg()); });
-  $('againBtn').onclick = () => start(cfg);
+  $('setupForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const c = readCfg();
+    const savedCp = store.get(resumeKey(c.course));
+    const course = COURSES[c.course];
+    if (savedCp && course && savedCp.d >= 50 && savedCp.d < course.len - 20){
+      const choice = await showDialog({
+        title:`${course.name} 이어 타기`,
+        body:`저장된 위치(${(savedCp.d / 1000).toFixed(2)} km · 누적 ${fmt(savedCp.t)})가 있습니다. 이어서 달리시겠어요?`,
+        okText:`📍 ${(savedCp.d / 1000).toFixed(1)}km 이어 타기`,
+        altText:'0m부터 새로 시작',
+        cancelText:'취소'
+      });
+      if (choice === 'ok') start(c, savedCp);
+      else if (choice === 'alt') start(c, null);
+      return;
+    }
+    start(c, null);
+  });
+  $('againBtn').onclick = () => start(cfg, null);
   $('menuBtn').onclick = () => {
     $('result').hidden = true;
     $('setup').hidden = false;
+    renderCourseChoices(cfg.course);
     newRace(readCfg());
     showPB();
   };
 
   window.onload = function(){
-    initSetupFromStorage();
+    initThree();
+    resizeAll();
+    initSetup();
     newRace(cfg);
     requestAnimationFrame(frame);
   };
