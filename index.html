@@ -719,6 +719,283 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   box-shadow:none;
 }
 
+.save-log-btn{
+  flex:1;
+  min-width:190px;
+  background:var(--panel2);
+  color:var(--blue-hi);
+  border:1px solid rgba(56,189,248,.55);
+  border-radius:12px;
+  padding:12px 16px;
+  font:inherit;
+  font-size:14.5px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:52px;
+  transition:background .15s,border-color .15s;
+}
+.save-log-btn:hover{background:rgba(37,99,235,.26)}
+.save-log-btn.saved{
+  background:rgba(74,222,128,.18);
+  border-color:rgba(74,222,128,.55);
+  color:#86efac;
+}
+.auto-saved-note{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  width:fit-content;
+  font-size:12.5px;
+  font-weight:700;
+  color:#86efac;
+  background:rgba(74,222,128,.14);
+  border:1px solid rgba(74,222,128,.45);
+  border-radius:999px;
+  padding:4px 12px;
+}
+
+/* Setup Header & Quick History Bar */
+.setup-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.history-open-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:linear-gradient(135deg,rgba(37,99,235,.32),rgba(14,165,233,.22));
+  color:#e0f2fe;
+  border:1px solid rgba(56,189,248,.55);
+  border-radius:12px;
+  padding:10px 15px;
+  font:inherit;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:filter .15s,background .15s;
+}
+.history-open-btn:hover{filter:brightness(1.12);background:rgba(37,99,235,.42)}
+.history-open-btn .hcnt{
+  background:var(--blue);
+  color:#fff;
+  font-size:11.5px;
+  padding:2px 7px;
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+.setup-summary-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:rgba(20,28,51,.9);
+  border:1px solid rgba(56,189,248,.28);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:13px;
+  color:var(--mute);
+}
+.setup-summary-bar strong{color:var(--blue-hi);font-variant-numeric:tabular-nums}
+.setup-summary-bar b{color:var(--jersey)}
+
+/* Workout History Overlay */
+#history{z-index:30}
+.hist-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.hist-top h2{
+  margin:0;
+  font-size:clamp(24px,5vw,34px);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.hist-top h2 span{color:var(--blue-hi)}
+.hist-summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:9px;
+}
+.hstat{
+  background:var(--panel);
+  border:1px solid rgba(56,189,248,.28);
+  border-radius:12px;
+  padding:12px 14px;
+  display:grid;
+  gap:3px;
+}
+.hstat .v{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:32px;
+  line-height:1;
+  color:var(--blue-hi);
+  font-variant-numeric:tabular-nums;
+}
+.hstat .v.gold{color:var(--jersey)}
+.hstat .u{font-size:12px;color:var(--mute)}
+.hstat .sub{font-size:11px;color:#cbd5e1;opacity:.85}
+
+.stamp-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  display:grid;
+  gap:9px;
+}
+.stamp-box h3{
+  margin:0;
+  font-size:12px;
+  letter-spacing:.08em;
+  color:var(--blue-hi);
+  text-transform:uppercase;
+}
+.stamp-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:7px;
+}
+.stamp-item{
+  background:rgba(11,17,32,.65);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px 10px;
+  display:grid;
+  gap:2px;
+  font-size:12px;
+}
+.stamp-item.done{
+  border-color:rgba(74,222,128,.5);
+  background:rgba(20,83,45,.22);
+}
+.stamp-item .sn{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stamp-item .sm{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stamp-item.done .sm{color:#86efac}
+
+.hist-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.hist-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.htab{
+  background:var(--panel);
+  color:var(--mute);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 13px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.htab.active{
+  background:var(--blue);
+  border-color:var(--blue-hi);
+  color:#fff;
+}
+.hist-tools{display:flex;gap:6px;flex-wrap:wrap}
+.htool{
+  background:var(--panel2);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:6px 11px;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.htool:hover{border-color:var(--blue-hi);color:var(--blue-hi)}
+.htool.danger{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(239,68,68,.14)}
+.htool.danger:hover{background:rgba(239,68,68,.28);color:#fff}
+
+.hist-list{
+  display:grid;
+  gap:9px;
+}
+.hist-empty{
+  background:var(--panel);
+  border:1px dashed var(--line);
+  border-radius:12px;
+  padding:28px 16px;
+  text-align:center;
+  color:var(--mute);
+  font-size:13.5px;
+  line-height:1.6;
+}
+.hist-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  display:grid;
+  gap:8px;
+}
+.hist-card.win{border-color:rgba(255,210,58,.45)}
+.hist-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.hist-card-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.hist-card-title strong{font-size:15px;color:#fff}
+.hist-date{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hbadge{
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+}
+.hbadge.win{background:rgba(255,210,58,.18);color:var(--jersey);border:1px solid rgba(255,210,58,.5)}
+.hbadge.fin{background:rgba(74,222,128,.16);color:#86efac;border:1px solid rgba(74,222,128,.45)}
+.hbadge.res{background:rgba(56,189,248,.16);color:var(--blue-hi);border:1px solid rgba(56,189,248,.45)}
+.hbadge.early{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+.hbadge.pb{background:rgba(37,99,235,.35);color:#bae6fd;border:1px solid var(--blue-hi)}
+.hist-metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(88px,1fr));
+  gap:6px;
+}
+.hm{
+  background:rgba(11,17,32,.6);
+  border-radius:8px;
+  padding:6px 8px;
+}
+.hm span{display:block;font-size:10.5px;color:var(--mute)}
+.hm strong{font-size:14.5px;color:#f8fafc;font-variant-numeric:tabular-nums}
+.hist-del-btn{
+  background:rgba(239,68,68,.14);
+  color:#fca5a5;
+  border:1px solid rgba(248,113,113,.38);
+  border-radius:8px;
+  padding:4px 9px;
+  font:inherit;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.hist-del-btn:hover{background:rgba(239,68,68,.3);color:#fff}
+
 /* Custom In-App Confirmation / Info Dialog (No alert/confirm) */
 .dialog-backdrop{
   position:fixed;
@@ -800,6 +1077,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="ble-badge" id="bleBadge"><span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span></button>
       <button type="button" class="pill-btn on" id="camBtn">🎥 3인칭</button>
       <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
+      <button type="button" class="pill-btn" id="topHistBtn">📊 기록 <span id="topHistCount">0</span></button>
     </div>
   </div>
 
@@ -862,7 +1140,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
      ========================================================================= -->
 <section class="overlay" id="setup">
   <form class="sheet" id="setupForm">
-    <h1>PEDAL <b>RACE</b> <span>3D</span></h1>
+    <div class="setup-head">
+      <h1>PEDAL <b>RACE</b> <span>3D</span></h1>
+      <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
+    </div>
+    <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
     <p class="lede">Three.js 3D 로드 사이클링 세계에서 프로 라이더 4명과 레이스를 펼치세요! 남한산성·한강 10km·국토종주 15km는 물론, 20km 이상 장거리 코스(북한강 22km·동해안 그란폰도 28km)와 이어 타기, 내 동네 GPX까지 BLE 케이던스 센서로 달릴 수 있습니다.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
@@ -965,6 +1247,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div class="res-header">
       <div class="res-pill finish" id="rPill">🏆 레이스 완주</div>
       <div class="res-rank" id="rRank">1위</div>
+      <div class="auto-saved-note" id="rSavedNote" hidden>✅ 운동 기록장에 자동 저장되었습니다</div>
       <p class="lede" id="rLine"></p>
     </div>
 
@@ -980,9 +1263,52 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <div class="btns">
       <button type="button" class="save-resume-btn" id="saveResumeBtn" hidden>📍 현재 위치 저장 (이어 타기)</button>
+      <button type="button" class="save-log-btn" id="saveLogBtn" hidden>📝 기록장에 저장</button>
       <button type="button" class="go" id="againBtn">다시 달리기</button>
+      <button type="button" class="ghost" id="resHistBtn">📊 운동 기록장</button>
       <button type="button" class="ghost" id="menuBtn">코스 바꾸기</button>
     </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     WORKOUT HISTORY & RECORD LOG OVERLAY
+     ========================================================================= -->
+<section class="overlay" id="history" hidden>
+  <div class="sheet">
+    <div class="hist-top">
+      <h2>📊 내 운동 <span>기록장</span></h2>
+      <button type="button" class="ghost" id="closeHistBtn">닫기 ✕</button>
+    </div>
+
+    <div class="hist-summary">
+      <div class="hstat"><div class="v gold" id="hsCount">0</div><div class="u">총 운동 기록</div><div class="sub" id="hsCountSub">완주 0 · 1위 0</div></div>
+      <div class="hstat"><div class="v" id="hsDist">0.0</div><div class="u">누적 주행 거리 (km)</div><div class="sub" id="hsDistSub">평균 0.0 km/회</div></div>
+      <div class="hstat"><div class="v" id="hsTime">0분</div><div class="u">누적 운동 시간</div><div class="sub" id="hsAvgW">평균 출력 0 W</div></div>
+      <div class="hstat"><div class="v" id="hsKcal">0</div><div class="u">누적 소모 칼로리 (kcal)</div><div class="sub" id="hsAvgRpm">평균 0 rpm</div></div>
+    </div>
+
+    <div class="stamp-box">
+      <h3>🏅 코스별 완주 스탬프 &amp; 최고 기록</h3>
+      <div class="stamp-grid" id="stampGrid"></div>
+    </div>
+
+    <div class="hist-toolbar">
+      <div class="hist-tabs" id="histTabs">
+        <button type="button" class="htab active" data-filter="all">전체</button>
+        <button type="button" class="htab" data-filter="finish">완주 기록</button>
+        <button type="button" class="htab" data-filter="early">중도 기록</button>
+      </div>
+      <div class="hist-tools">
+        <button type="button" class="htool" id="exportCsvBtn">📥 CSV 저장</button>
+        <button type="button" class="htool" id="exportJsonBtn">💾 백업(JSON)</button>
+        <button type="button" class="htool" id="importJsonBtn">📂 복원(JSON)</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+        <button type="button" class="htool danger" id="clearHistBtn">🗑️ 전체 삭제</button>
+      </div>
+    </div>
+
+    <div class="hist-list" id="histList"></div>
   </div>
 </section>
 
@@ -2689,6 +3015,318 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
   function pbKey(c){ return `pr3d-best-${c.course}-${c.diff}`; }
   function resumeKey(courseId){ return `pr3d-resume-${courseId}`; }
+  const HIST_KEY = 'pr3d-history';
+  const DIFF_LABELS = { easy:'입문', normal:'동호인', hard:'상급', pro:'프로' };
+  const MODE_LABELS = { ble:'BLE 센서', console:'콘솔', tap:'페달 탭' };
+  let histFilter = 'all';
+  let histPausedRace = false;
+
+  function loadHistory(){
+    const arr = store.get(HIST_KEY);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function saveHistory(arr){
+    store.set(HIST_KEY, arr.slice(0, 300));
+    updateHistoryBadges();
+  }
+
+  function formatDateKR(ts){
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatTotalDuration(sec){
+    const s = Math.max(0, Math.round(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}시간 ${m}분`;
+    if (m > 0) return `${m}분 ${r}초`;
+    return `${r}초`;
+  }
+
+  function addWorkoutRecord(rec){
+    const list = loadHistory();
+    list.unshift(rec);
+    saveHistory(list);
+    return rec;
+  }
+
+  function updateHistoryBadges(){
+    const list = loadHistory();
+    const total = list.length;
+    $('topHistCount').textContent = total;
+    $('setupHistCount').textContent = total;
+    const bar = $('setupSummaryBar');
+    if (total === 0){
+      bar.hidden = true;
+      return;
+    }
+    const finCount = list.filter(x => x.status === 'finish' || x.status === 'resumed_finish').length;
+    const totDist = list.reduce((a, b) => a + (Number(b.distKm) || 0), 0);
+    const totKcal = list.reduce((a, b) => a + (Number(b.kcal) || 0), 0);
+    const latest = list[0];
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span>누적 <strong>${totDist.toFixed(1)} km</strong> · 완주 <b>${finCount}회</b> · <strong>${totKcal.toLocaleString()} kcal</strong></span>
+      <span>최근: <strong>${latest.courseName}</strong> (${Number(latest.distKm).toFixed(2)}km)</span>
+    `;
+  }
+
+  function renderHistory(){
+    const list = loadHistory();
+    const total = list.length;
+    const finList = list.filter(x => x.status === 'finish' || x.status === 'resumed_finish');
+    const winCount = finList.filter(x => x.rank === 1).length;
+    const totDist = list.reduce((a, b) => a + (Number(b.distKm) || 0), 0);
+    const totSec = list.reduce((a, b) => a + (Number(b.timeSec) || 0), 0);
+    const totKcal = list.reduce((a, b) => a + (Number(b.kcal) || 0), 0);
+    const avgW = total ? Math.round(list.reduce((a, b) => a + (Number(b.avgW) || 0), 0) / total) : 0;
+    const avgRpm = total ? Math.round(list.reduce((a, b) => a + (Number(b.avgRpm) || 0), 0) / total) : 0;
+
+    $('hsCount').textContent = `${total}회`;
+    $('hsCountSub').textContent = `완주 ${finList.length} · 1위 ${winCount}`;
+    $('hsDist').textContent = totDist.toFixed(1);
+    $('hsDistSub').textContent = total ? `평균 ${(totDist / total).toFixed(1)} km/회` : '첫 라이딩 대기 중';
+    $('hsTime').textContent = formatTotalDuration(totSec);
+    $('hsAvgW').textContent = `평균 출력 ${avgW} W`;
+    $('hsKcal').textContent = totKcal.toLocaleString();
+    $('hsAvgRpm').textContent = `평균 ${avgRpm} rpm`;
+
+    // Render Course Completion Stamp Board
+    const sg = $('stampGrid');
+    sg.textContent = '';
+    Object.entries(COURSES).forEach(([cid, c]) => {
+      const cFins = finList.filter(x => x.courseId === cid);
+      let bestTime = null;
+      for (const d of ['easy','normal','hard','pro']){
+        const b = store.get(`pr3d-best-${cid}-${d}`);
+        if (b && (bestTime === null || b < bestTime)) bestTime = b;
+      }
+      const div = document.createElement('div');
+      div.className = 'stamp-item' + (cFins.length > 0 ? ' done' : '');
+      const sn = document.createElement('div');
+      sn.className = 'sn';
+      sn.textContent = (cFins.length > 0 ? '✅ ' : '⬜ ') + c.name;
+      const sm = document.createElement('div');
+      sm.className = 'sm';
+      if (cFins.length > 0){
+        sm.textContent = `완주 ${cFins.length}회` + (bestTime ? ` · 최고 ${fmt(bestTime)}` : '');
+      } else {
+        sm.textContent = `${c.km} km · 도전 전`;
+      }
+      div.append(sn, sm);
+      sg.appendChild(div);
+    });
+
+    // Update filter tabs
+    document.querySelectorAll('#histTabs .htab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === histFilter);
+    });
+
+    const filtered = list.filter(x => {
+      if (histFilter === 'finish') return x.status === 'finish' || x.status === 'resumed_finish';
+      if (histFilter === 'early') return x.status === 'early';
+      return true;
+    });
+
+    const hl = $('histList');
+    hl.textContent = '';
+    if (filtered.length === 0){
+      const emp = document.createElement('div');
+      emp.className = 'hist-empty';
+      emp.textContent = total === 0
+        ? '아직 저장된 운동 기록이 없습니다. 코스를 완주하면 기록이 자동으로 쌓입니다!'
+        : '선택한 필터에 해당하는 기록이 없습니다.';
+      hl.appendChild(emp);
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      const isWin = (item.status === 'finish' || item.status === 'resumed_finish') && item.rank === 1;
+      card.className = 'hist-card' + (isWin ? ' win' : '');
+
+      const top = document.createElement('div');
+      top.className = 'hist-card-top';
+
+      const left = document.createElement('div');
+      left.className = 'hist-card-title';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = item.courseName || '알 수 없는 코스';
+      left.appendChild(titleEl);
+
+      const stBadge = document.createElement('span');
+      if (item.status === 'finish'){
+        stBadge.className = 'hbadge ' + (item.rank === 1 ? 'win' : 'fin');
+        stBadge.textContent = item.rank === 1 ? '🏆 1위 완주' : `🏁 ${item.rank || '-'}위 완주`;
+      } else if (item.status === 'resumed_finish'){
+        stBadge.className = 'hbadge res';
+        stBadge.textContent = `📍 이어 타기 완주 (${item.rank || '-'}위)`;
+      } else {
+        stBadge.className = 'hbadge early';
+        stBadge.textContent = '⏹️ 중도 기록';
+      }
+      left.appendChild(stBadge);
+
+      if (item.isPB){
+        const pbB = document.createElement('span');
+        pbB.className = 'hbadge pb';
+        pbB.textContent = '✨ NEW PB';
+        left.appendChild(pbB);
+      }
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+      right.style.gap = '8px';
+      const dtEl = document.createElement('span');
+      dtEl.className = 'hist-date';
+      dtEl.textContent = `${item.dateText || formatDateKR(item.ts)} · ${item.diffLabel || ''} · ${item.modeLabel || ''}`;
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'hist-del-btn';
+      delBtn.textContent = '🗑️';
+      delBtn.title = '이 기록 삭제';
+      delBtn.onclick = async () => {
+        const ok = await showDialog({
+          title:'기록 삭제',
+          body:`${item.dateText} "${item.courseName}" 기록을 삭제할까요?`,
+          okText:'삭제', cancelText:'취소', danger:true
+        });
+        if (!ok) return;
+        saveHistory(loadHistory().filter(x => x.id !== item.id));
+        renderHistory();
+      };
+      right.append(dtEl, delBtn);
+      top.append(left, right);
+
+      const mets = document.createElement('div');
+      mets.className = 'hist-metrics';
+      const fields = [
+        ['주행 거리', `${Number(item.distKm || 0).toFixed(2)} km`],
+        ['소요 시간', fmt(Number(item.timeSec || 0))],
+        ['평균 속도', `${Number(item.avgSpd || 0).toFixed(1)} km/h`],
+        ['평균 파워', `${Math.round(Number(item.avgW || 0))} W`],
+        ['평균 RPM', `${Math.round(Number(item.avgRpm || 0))} rpm`],
+        ['칼로리', `${Math.round(Number(item.kcal || 0))} kcal`]
+      ];
+      fields.forEach(([k, v]) => {
+        const box = document.createElement('div');
+        box.className = 'hm';
+        box.innerHTML = `<span>${k}</span><strong>${v}</strong>`;
+        mets.appendChild(box);
+      });
+
+      card.append(top, mets);
+      hl.appendChild(card);
+    });
+  }
+
+  function openHistory(){
+    histPausedRace = false;
+    if (S && S.state === 'race' && !S.paused && $('setup').hidden && $('result').hidden){
+      togglePause();
+      histPausedRace = true;
+    }
+    renderHistory();
+    $('history').hidden = false;
+  }
+
+  function closeHistory(){
+    $('history').hidden = true;
+    if (histPausedRace && S && S.state === 'race' && S.paused){
+      histPausedRace = false;
+      togglePause();
+    }
+  }
+
+  function exportHistoryCsv(){
+    const list = loadHistory();
+    if (!list.length){
+      showDialog({ title:'내보낼 기록 없음', body:'저장된 운동 기록이 아직 없습니다.' });
+      return;
+    }
+    const header = ['일시','코스명','구분','순위','개인최고','난이도','입력방식','주행거리(km)','코스거리(km)','소요시간','평균속도(km/h)','평균파워(W)','평균RPM','칼로리(kcal)'];
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = list.map(x => [
+      x.dateText || formatDateKR(x.ts),
+      x.courseName,
+      x.status === 'finish' ? '완주' : x.status === 'resumed_finish' ? '이어타기완주' : '중도기록',
+      x.rank ? `${x.rank}위` : '-',
+      x.isPB ? 'NEW PB' : '',
+      x.diffLabel || '',
+      x.modeLabel || '',
+      Number(x.distKm || 0).toFixed(2),
+      Number(x.courseKm || 0).toFixed(1),
+      fmt(Number(x.timeSec || 0)),
+      Number(x.avgSpd || 0).toFixed(1),
+      Math.round(Number(x.avgW || 0)),
+      Math.round(Number(x.avgRpm || 0)),
+      Math.round(Number(x.kcal || 0))
+    ].map(esc).join(','));
+    const csv = '﻿' + [header.map(esc).join(','), ...rows].join('
+');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pedal-race-history-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function exportHistoryJson(){
+    const list = loadHistory();
+    const pbs = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && k.startsWith('pr3d-best-')) pbs[k] = store.get(k);
+      }
+    } catch(e){}
+    const payload = { version:1, exportedAt:new Date().toISOString(), history:list, pbs };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pedal-race-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function handleImportJson(file){
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.history) ? parsed.history : null);
+        if (!incoming) throw new Error('올바른 페달 레이스 백업 파일이 아닙니다.');
+        const existing = loadHistory();
+        const map = new Map();
+        for (const item of [...incoming, ...existing]){
+          if (item && item.id) map.set(item.id, item);
+        }
+        const merged = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        saveHistory(merged);
+        if (parsed.pbs && typeof parsed.pbs === 'object'){
+          for (const [k, v] of Object.entries(parsed.pbs)){
+            if (k.startsWith('pr3d-best-') && isFinite(v)){
+              const cur = store.get(k);
+              if (!cur || v < cur) store.set(k, v);
+            }
+          }
+        }
+        renderHistory();
+        showPB();
+        await showDialog({ title:'복원 완료', body:`총 ${merged.length}건의 운동 기록이 안전하게 병합·복원되었습니다.` });
+      } catch(err){
+        await showDialog({ title:'복원 실패', body:err.message || 'JSON 파일을 읽을 수 없습니다.' });
+      }
+    };
+    reader.readAsText(file);
+  }
 
   function renderKitChoices(selectedKit){
     const wrap = $('kitChoices');
@@ -2847,6 +3485,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     cfg = readCfg();
     showPB();
     updateBleUI();
+    updateHistoryBadges();
   }
 
   $('fMax').addEventListener('change', () => {
@@ -3042,6 +3681,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('rRpm').textContent = elapsed > 0.5 ? Math.round(S.sumRpm / elapsed) : 0;
     $('rKcal').textContent = Math.round(S.sumW / 1000);
 
+    $('rSavedNote').hidden = true;
+
     const saveBtn = $('saveResumeBtn');
     if (riddenM >= 50 && riddenM < S.len - 20){
       saveBtn.hidden = false;
@@ -3050,6 +3691,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       saveBtn.textContent = `📍 현재 위치 저장 (${riddenKm.toFixed(2)}km 이어 타기)`;
     } else {
       saveBtn.hidden = true;
+    }
+
+    const logBtn = $('saveLogBtn');
+    if (riddenM >= 50){
+      logBtn.hidden = false;
+      logBtn.disabled = false;
+      logBtn.className = 'save-log-btn';
+      logBtn.textContent = '📝 이 운동 기록장에 저장';
+    } else {
+      logBtn.hidden = true;
     }
 
     $('result').hidden = false;
@@ -3077,6 +3728,43 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     SoundFX.splitChime();
   };
 
+  $('saveLogBtn').onclick = () => {
+    if (!S || S.state !== 'exited') return;
+    const me = S.riders[0];
+    const riddenM = Math.max(0, Math.min(S.len, me.d));
+    const elapsed = Math.max(0.1, S.t);
+    const ts = Date.now();
+    addWorkoutRecord({
+      id: 'rec_' + ts.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      ts,
+      dateText: formatDateKR(ts),
+      courseId: S.course.id,
+      courseName: S.course.name,
+      env: S.course.env,
+      diff: cfg.diff,
+      diffLabel: DIFF_LABELS[cfg.diff] || cfg.diff,
+      mode: cfg.mode,
+      modeLabel: MODE_LABELS[cfg.mode] || cfg.mode,
+      status: 'early',
+      rank: null,
+      distKm: Number((riddenM / 1000).toFixed(2)),
+      courseKm: S.course.km,
+      timeSec: elapsed,
+      avgSpd: Number((riddenM / elapsed * 3.6).toFixed(1)),
+      avgW: Math.round(S.sumW / elapsed),
+      avgRpm: Math.round(S.sumRpm / elapsed),
+      kcal: Math.round(S.sumW / 1000),
+      isPB: false
+    });
+    const btn = $('saveLogBtn');
+    btn.disabled = true;
+    btn.className = 'save-log-btn saved';
+    btn.textContent = '✅ 기록장에 저장됨';
+    $('rSavedNote').textContent = '✅ 중도 종료 운동 기록이 저장되었습니다';
+    $('rSavedNote').hidden = false;
+    SoundFX.splitChime();
+  };
+
   // Controls
   $('resUp').onclick = () => setRes(S.res + resStep());
   $('resDn').onclick = () => setRes(S.res - resStep());
@@ -3099,6 +3787,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
 
   document.addEventListener('keydown', e => {
+    if (!dialogOpen && !$('history').hidden){
+      if (e.key === 'Escape'){ closeHistory(); e.preventDefault(); }
+      return;
+    }
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
@@ -3295,6 +3987,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const me = S.riders[0];
     store.remove(resumeKey(S.course.id));
     $('saveResumeBtn').hidden = true;
+    $('saveLogBtn').hidden = true;
 
     const results = S.riders.map(r => ({ r, t:r.fin !== null ? r.fin : S.t + (S.len - r.d) / Math.max(r.v, 3) })).sort((a, b) => a.t - b.t);
     const pos = results.findIndex(x => x.r.me) + 1;
@@ -3311,10 +4004,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const key = pbKey(cfg), pb = store.get(key);
     let pbText = '';
+    let isNewPB = false;
     if (S.resumed){
       pbText = pb ? ` (이어 타기 완주 · 전구간 최고 기록 ${fmt(pb)}과 별도)` : ' (이어 타기 완주 · 전구간 완주 시 PB 등록)';
     } else if (!pb || me.fin < pb){
       store.set(key, me.fin);
+      isNewPB = true;
       pbText = pb ? ` 개인 최고 기록을 ${(pb - me.fin).toFixed(1)}초 앞당겼어요!` : ' 첫 개인 최고 기록 저장!';
     } else {
       pbText = ` 개인 최고 ${fmt(pb)}.`;
@@ -3332,11 +4027,47 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
 
     const T = Math.max(0.1, me.fin);
-    $('rDist').textContent = (S.len / 1000).toFixed(2);
-    $('rSpd').textContent = (S.len / T * 3.6).toFixed(1);
-    $('rW').textContent = Math.round(S.sumW / Math.max(0.1, S.t));
-    $('rRpm').textContent = Math.round(S.sumRpm / Math.max(0.1, S.t));
-    $('rKcal').textContent = Math.round(S.sumW / 1000);
+    const distKm = Number((S.len / 1000).toFixed(2));
+    const avgSpd = Number((S.len / T * 3.6).toFixed(1));
+    const avgW = Math.round(S.sumW / Math.max(0.1, S.t));
+    const avgRpm = Math.round(S.sumRpm / Math.max(0.1, S.t));
+    const kcal = Math.round(S.sumW / 1000);
+
+    $('rDist').textContent = distKm.toFixed(2);
+    $('rSpd').textContent = avgSpd.toFixed(1);
+    $('rW').textContent = avgW;
+    $('rRpm').textContent = avgRpm;
+    $('rKcal').textContent = kcal;
+
+    // Auto-save finished workout to Riding History Log
+    const ts = Date.now();
+    addWorkoutRecord({
+      id: 'rec_' + ts.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      ts,
+      dateText: formatDateKR(ts),
+      courseId: S.course.id,
+      courseName: S.course.name,
+      env: S.course.env,
+      diff: cfg.diff,
+      diffLabel: DIFF_LABELS[cfg.diff] || cfg.diff,
+      mode: cfg.mode,
+      modeLabel: MODE_LABELS[cfg.mode] || cfg.mode,
+      status: S.resumed ? 'resumed_finish' : 'finish',
+      rank: pos,
+      distKm,
+      courseKm: S.course.km,
+      timeSec: T,
+      avgSpd,
+      avgW,
+      avgRpm,
+      kcal,
+      isPB: isNewPB
+    });
+    $('rSavedNote').textContent = isNewPB
+      ? '✅ 운동 기록장에 자동 저장됨 (✨ NEW PB)'
+      : '✅ 운동 기록장에 자동 저장되었습니다';
+    $('rSavedNote').hidden = false;
+
     setTimeout(() => { $('result').hidden = false; $('againBtn').focus(); }, 1350);
     releaseWake();
   }
@@ -3518,6 +4249,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     renderCourseChoices(cfg.course);
     newRace(readCfg());
     showPB();
+  };
+
+  $('topHistBtn').onclick = () => openHistory();
+  $('setupHistBtn').onclick = () => openHistory();
+  $('resHistBtn').onclick = () => openHistory();
+  $('closeHistBtn').onclick = () => closeHistory();
+  document.querySelectorAll('#histTabs .htab').forEach(btn => {
+    btn.onclick = () => {
+      histFilter = btn.dataset.filter || 'all';
+      renderHistory();
+    };
+  });
+  $('exportCsvBtn').onclick = () => exportHistoryCsv();
+  $('exportJsonBtn').onclick = () => exportHistoryJson();
+  $('importJsonBtn').onclick = () => $('importJsonFile').click();
+  $('importJsonFile').addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    if (f) handleImportJson(f);
+    e.target.value = '';
+  });
+  $('clearHistBtn').onclick = async () => {
+    const list = loadHistory();
+    if (!list.length){
+      await showDialog({ title:'기록 없음', body:'삭제할 운동 기록이 없습니다.' });
+      return;
+    }
+    const ok = await showDialog({
+      title:'모든 운동 기록 삭제',
+      body:`저장된 운동 기록 ${list.length}건을 모두 삭제할까요? (코스별 개인 최고 기록 PB는 유지됩니다.)`,
+      okText:'전체 삭제', cancelText:'취소', danger:true
+    });
+    if (!ok) return;
+    saveHistory([]);
+    renderHistory();
   };
 
   window.addEventListener('load', () => {
