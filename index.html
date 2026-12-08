@@ -6,8 +6,8 @@
 <title>페달 레이스 3D (PEDAL RACE 3D) — 실내자전거 3D 레이싱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<!-- Three.js r128 CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Three.js r128 CDN (with automatic fallback) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
 <style>
 /* =========================================================================
    PEDAL RACE 3D — Dark Navy + Electric Blue High-Contrast Mobile Cycling UI
@@ -21,7 +21,7 @@
   --mute:#97a6cc;
   --blue:#2563eb;
   --blue-hi:#38bdf8;
-  --jersey:#ffd23a;   /* Player highlight & PB gold */
+  --jersey:#ffd23a;
   --hot:#ff5a4e;
   --cool:#38bdf8;
   --good:#4ade80;
@@ -543,7 +543,156 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 }
 
 .del-gpx-btn{
-/* ... existing code ... -->
+  margin-top:6px;
+  justify-self:start;
+  background:rgba(239,68,68,.16);
+  color:#fca5a5;
+  border:1px solid rgba(248,113,113,.45);
+  border-radius:7px;
+  padding:4px 9px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+.del-gpx-btn:hover{background:rgba(239,68,68,.32);color:#fff}
+
+.gpx-toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:4px;
+}
+.gpx-toggle-btn{
+  background:var(--panel2);
+  color:var(--blue-hi);
+  border:1px dashed rgba(56,189,248,.55);
+  border-radius:10px;
+  padding:8px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+.gpx-toggle-btn:hover{background:rgba(37,99,235,.25)}
+.gpx-count{font-size:12px;color:var(--mute)}
+.gpx-panel{
+  background:var(--panel);
+  border:1px solid rgba(56,189,248,.35);
+  border-radius:12px;
+  padding:14px;
+  display:grid;
+  gap:10px;
+}
+.gpx-msg{font-size:12.5px;color:var(--mute);line-height:1.5}
+.gpx-msg.ok{color:var(--good);font-weight:700}
+.gpx-msg.err{color:#fca5a5;font-weight:700}
+
+.ble-setup-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:rgba(37,99,235,.14);
+  border:1px solid rgba(56,189,248,.4);
+  border-radius:12px;
+  padding:12px 14px;
+}
+.ble-setup-info{display:grid;gap:3px}
+.ble-setup-info strong{font-size:13.5px;color:var(--blue-hi)}
+.ble-setup-info span{font-size:12px;color:var(--mute)}
+.ble-pair-btn{
+  background:linear-gradient(135deg,#2563eb,#0284c7);
+  color:#fff;
+  border:1px solid #38bdf8;
+  border-radius:10px;
+  padding:9px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
+.field{display:grid;gap:6px;font-size:12.5px;color:var(--mute)}
+.field input,.field select{
+  width:100%;
+  min-width:0;
+  background:var(--panel);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+  font:inherit;
+  font-size:14px;
+}
+.go{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  border:1px solid #60a5fa;
+  border-radius:12px;
+  font-family:var(--display);
+  font-weight:900;
+  font-size:28px;
+  letter-spacing:.05em;
+  padding:14px;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(37,99,235,.4);
+}
+.go:hover{filter:brightness(1.08)}
+.pb{font-size:13px;color:var(--jersey);font-weight:700;min-height:18px}
+.how{font-size:12.5px;color:var(--mute);line-height:1.7;margin:0;padding-left:18px}
+.how b{color:var(--fg)}
+
+/* Result & Early Exit Summary */
+.res-header{display:grid;gap:8px}
+.res-pill{
+  display:inline-flex;
+  width:fit-content;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:700;
+}
+.res-pill.finish{background:rgba(255,210,58,.16);color:var(--jersey);border:1px solid rgba(255,210,58,.45)}
+.res-pill.early{background:rgba(56,189,248,.16);color:var(--blue-hi);border:1px solid rgba(56,189,248,.45)}
+.res-rank{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:clamp(60px,14vw,116px);
+  line-height:.88;
+  color:var(--jersey);
+}
+.res-rank.early-title{
+  font-family:var(--body);
+  font-size:clamp(28px,6vw,44px);
+  line-height:1.15;
+  color:var(--blue-hi);
+}
+.res-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.res-table td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.res-table tr.me td{color:var(--jersey);font-weight:700}
+.res-table tr.me.early-me td{color:var(--blue-hi)}
+.res-table td:last-child,.res-table td:nth-child(3){text-align:right}
+.status-chip{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  color:#bae6fd;
+  background:rgba(37,99,235,.28);
+  border:1px solid rgba(56,189,248,.5);
+  border-radius:6px;
+  padding:2px 7px;
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .v{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.stat .u{font-size:12px;color:var(--mute);margin-top:2px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns .go{flex:1;min-width:190px;font-size:24px}
 .save-resume-btn{
@@ -571,7 +720,146 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 }
 
 /* Custom In-App Confirmation / Info Dialog (No alert/confirm) */
-/* ... existing code ... -->
+.dialog-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:rgba(5,8,18,.78);
+  backdrop-filter:blur(6px);
+  display:grid;
+  place-items:center;
+  padding:16px;
+}
+.dialog-box{
+  width:min(420px,100%);
+  background:var(--panel);
+  border:1px solid rgba(56,189,248,.45);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 16px 40px rgba(0,0,0,.6);
+  display:grid;
+  gap:12px;
+}
+.dialog-box h2{margin:0;font-size:18px;color:#fff}
+.dialog-box p{margin:0;font-size:13.5px;color:var(--mute);line-height:1.6}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
+.dialog-btn{
+  background:var(--panel2);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+.dialog-btn.primary{background:var(--blue);border-color:var(--blue-hi);color:#fff}
+.dialog-btn.danger{background:#dc2626;border-color:#f87171;color:#fff}
+
+/* WebGL Fallback Notice Banner */
+#webglErr{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  text-align:center;
+  background:#090f24;
+  color:#fca5a5;
+  font-size:14px;
+  line-height:1.6;
+  z-index:5;
+}
+
+@media (max-width:560px){
+  .brand{font-size:21px}
+  .big .v{font-size:30px}.row2 .v{font-size:20px}.big{min-width:84px;padding:6px 9px}
+  .hud-right{width:46%}#board li{font-size:11.5px;grid-template-columns:14px 8px 1fr auto;gap:4px}
+  .ctl button{width:44px;font-size:24px}.ctl .mid{min-width:74px;padding:4px 8px}
+  .status{font-size:17px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- =========================================================================
+     MAIN 3D RACE STAGE & HUD
+     ========================================================================= -->
+<div id="app">
+  <div class="top">
+    <div class="top-left">
+      <div class="brand">PEDAL <b>RACE</b><em>3D</em></div>
+      <div class="status">
+        <span><small>시간</small><span id="sTime">0:00.0</span></span>
+        <span><small>남은 거리</small><span id="sLeft">5.20 km</span></span>
+      </div>
+    </div>
+    <div class="top-right">
+      <button type="button" class="ble-badge" id="bleBadge"><span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span></button>
+      <button type="button" class="pill-btn on" id="camBtn">🎥 3인칭</button>
+      <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas id="view3d" aria-label="3D 레이스 화면"></canvas>
+    <canvas id="fx2d" aria-hidden="true"></canvas>
+    <div id="tagsLayer" aria-hidden="true"></div>
+    <div id="webglErr" hidden></div>
+
+    <div class="hud-left">
+      <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
+      <div class="row2">
+        <div class="big"><div class="v" id="hRpm">0</div><div class="u">rpm</div></div>
+        <div class="big"><div class="v" id="hWatt">0</div><div class="u">watt</div></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <h3>실시간 순위</h3>
+      <ol id="board"></ol>
+    </div>
+
+    <div class="grade" id="hGrade">0.0%</div>
+    <div id="draft" hidden>드래프팅 · 공기저항 −30%</div>
+    <canvas id="elev" aria-label="코스 고도 프로필"></canvas>
+    <div id="toast" class="off"></div>
+    <div id="count" hidden></div>
+    <div id="tapHint" hidden>페달 한 바퀴마다 화면 탭 (또는 스페이스)</div>
+  </main>
+
+  <div class="controls">
+    <div class="ctl" aria-label="저항">
+      <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
+      <div class="mid"><div class="v" id="cRes">10</div><div class="u" id="cResMax">저항 / 32</div><div class="rec" id="cRec">권장 10</div></div>
+      <button type="button" id="resUp" aria-label="저항 올리기">+</button>
+    </div>
+
+    <div class="ctl" id="rpmCtl" aria-label="케이던스">
+      <button type="button" id="rpmDn" aria-label="RPM 낮추기">−</button>
+      <div class="mid"><div class="v" id="cRpm">80</div><div class="u">rpm (콘솔 값)</div></div>
+      <button type="button" id="rpmUp" aria-label="RPM 올리기">+</button>
+    </div>
+
+    <div class="ble-ctl-wrap" id="bleCtl" hidden>
+      <button type="button" id="bleRaceBtn">📡 BLE 연결</button>
+      <button type="button" id="bleNudgeBtn">⚡ 테스트 +RPM</button>
+    </div>
+
+    <button type="button" id="tapBtn" hidden>페달 탭</button>
+
+    <div class="action-pair">
+      <button type="button" class="ghost" id="pauseBtn">일시정지</button>
+      <button type="button" class="quit-btn" id="quitBtn">종료</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     SETUP OVERLAY (Kits, 7 Korean Courses + 20km+ Long Courses + GPX)
+     ========================================================================= -->
 <section class="overlay" id="setup">
   <form class="sheet" id="setupForm">
     <h1>PEDAL <b>RACE</b> <span>3D</span></h1>
@@ -909,6 +1197,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     const l = arr[arr.length - 1];
     return { i:arr.length - 1, g:l.g, cv:l.cv, start:l.start, end:l.end };
+  }
+
+  function nextClimb(c, d){
+    for (let i = 0; i < c.cum.length; i++){
+      const seg = c.cum[i];
+      if (seg.start > d && seg.g >= 2.5) return { i, g:seg.g, start:seg.start };
+    }
+    return null;
   }
 
   function curveAt(c, d){
@@ -1296,7 +1592,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const CAM_MODES = ['3인칭', '근접', '1인칭'];
   let camModeIdx = 0;
 
-  let renderer, scene, camera, hemiLight, sunLight;
+  let threeReady = false;
+  let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null;
   let roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh, dashMesh;
   let riderMeshes = [];
   let propPools = {};
@@ -1304,8 +1601,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let namsanTowerMesh = null;
   let namhanGateMesh = null;
   let finishArchMesh = null;
+  let projVec = null;
 
-  // Sliding window configuration (60 slices x 8m = 480m forward visibility)
+  // Sliding window configuration
   const WIN_STEP = 8;
   const WIN_BACK = 24;
   const WIN_SLICES = 62;
@@ -1313,7 +1611,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const CURB_W = 0.45;
   const TERRAIN_W = 80;
 
-  // Spine buffer reused every frame (zero GC overhead)
   const spineX = new Float32Array(WIN_SLICES);
   const spineY = new Float32Array(WIN_SLICES);
   const spineZ = new Float32Array(WIN_SLICES);
@@ -1321,59 +1618,70 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let spineBaseD = 0;
 
   function initThree(){
-    const canvas = $('view3d');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
+    if (typeof THREE === 'undefined'){
+      const errBox = $('webglErr');
+      errBox.hidden = false;
+      errBox.innerHTML = '<strong>3D 엔진(Three.js)을 불러오지 못했습니다.</strong><br>인터넷 연결을 확인하거나 Chrome에서 새로고침해 주세요.';
+      return false;
+    }
+    try {
+      const canvas = $('view3d');
+      renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
 
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0f1c36');
-    scene.fog = new THREE.Fog('#0f1c36', 140, 420);
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#0f1c36');
+      scene.fog = new THREE.Fog('#0f1c36', 140, 420);
 
-    camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 520);
+      camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 520);
+      projVec = new THREE.Vector3();
 
-    hemiLight = new THREE.HemisphereLight('#bae6fd', '#1e293b', 0.9);
-    scene.add(hemiLight);
+      hemiLight = new THREE.HemisphereLight('#bae6fd', '#1e293b', 0.9);
+      scene.add(hemiLight);
 
-    sunLight = new THREE.DirectionalLight('#fff7ed', 0.95);
-    sunLight.position.set(40, 80, 30);
-    scene.add(sunLight);
+      sunLight = new THREE.DirectionalLight('#fff7ed', 0.95);
+      sunLight.position.set(40, 80, 30);
+      scene.add(sunLight);
 
-    // Build dynamic ribbon geometries for sliding-window road
-    roadMesh = createRibbonMesh('#2a3448');
-    curbLMesh = createRibbonMesh('#e2e8f0');
-    curbRMesh = createRibbonMesh('#e2e8f0');
-    groundLMesh = createRibbonMesh('#1e3a2f');
-    groundRMesh = createRibbonMesh('#1e3a2f');
-    scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
+      roadMesh = createRibbonMesh('#2a3448');
+      curbLMesh = createRibbonMesh('#e2e8f0');
+      curbRMesh = createRibbonMesh('#e2e8f0');
+      groundLMesh = createRibbonMesh('#1e3a2f');
+      groundRMesh = createRibbonMesh('#1e3a2f');
+      scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
 
-    // Center dashed lines (InstancedMesh for 1 draw call)
-    const dashGeo = new THREE.BoxGeometry(0.18, 0.04, 3.4);
-    const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
-    dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, WIN_SLICES);
-    dashMesh.frustumCulled = false;
-    scene.add(dashMesh);
+      const dashGeo = new THREE.BoxGeometry(0.18, 0.04, 3.4);
+      const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
+      dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, WIN_SLICES);
+      dashMesh.frustumCulled = false;
+      scene.add(dashMesh);
 
-    // Build reusable prop pools
-    buildPropPools();
+      buildPropPools();
 
-    // Finish Arch
-    finishArchMesh = createArch3D('#ffd23a', '#0f172a');
-    finishArchMesh.visible = false;
-    scene.add(finishArchMesh);
+      finishArchMesh = createArch3D('#ffd23a', '#0f172a');
+      finishArchMesh.visible = false;
+      scene.add(finishArchMesh);
 
-    // N Seoul Tower (for Namsan)
-    namsanTowerMesh = createNSeoulTower();
-    namsanTowerMesh.visible = false;
-    scene.add(namsanTowerMesh);
+      namsanTowerMesh = createNSeoulTower();
+      namsanTowerMesh.visible = false;
+      scene.add(namsanTowerMesh);
 
-    // Namhansanseong Gate (남문 지화문)
-    namhanGateMesh = createKoreanGate();
-    namhanGateMesh.visible = false;
-    scene.add(namhanGateMesh);
+      namhanGateMesh = createKoreanGate();
+      namhanGateMesh.visible = false;
+      scene.add(namhanGateMesh);
 
-    landmarkGroup = new THREE.Group();
-    scene.add(landmarkGroup);
+      landmarkGroup = new THREE.Group();
+      scene.add(landmarkGroup);
+
+      threeReady = true;
+      return true;
+    } catch(e){
+      const errBox = $('webglErr');
+      errBox.hidden = false;
+      errBox.innerHTML = `<strong>WebGL 3D 초기화에 실패했습니다.</strong><br>${e.message || '브라우저 그래픽 가속 설정을 확인해 주세요.'}`;
+      return false;
+    }
   }
 
   function createRibbonMesh(color){
@@ -1398,11 +1706,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const cx = spineX[i], cy = spineY[i] + yOff, cz = spineZ[i];
       const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
       const idx = i * 6;
-      // Left vertex
       pos[idx]     = cx + cosY * leftOff;
       pos[idx + 1] = cy;
       pos[idx + 2] = cz - sinY * leftOff;
-      // Right vertex
       pos[idx + 3] = cx + cosY * rightOff;
       pos[idx + 4] = cy;
       pos[idx + 5] = cz - sinY * rightOff;
@@ -1423,7 +1729,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const matTire = new THREE.MeshLambertMaterial({ color:'#0f172a' });
     const matRim = new THREE.MeshLambertMaterial({ color:kit.accent || '#38bdf8' });
 
-    // Helper: create spoked wheel
     function makeWheel(){
       const wg = new THREE.Group();
       const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 20), matTire);
@@ -1448,7 +1753,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     frontWheel.position.set(0, 0.34, -0.58);
     bikeGroup.add(frontWheel);
 
-    // Diamond Road Bike Frame
     const addTube = (p1, p2, r, mat) => {
       const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
       const dist = v1.distanceTo(v2);
@@ -1457,33 +1761,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
       bikeGroup.add(cyl);
     };
-    // BB (0, 0.30, 0.08), SeatCluster (0, 0.84, 0.24), HeadTubeTop (0, 0.86, -0.40), HeadTubeBot (0, 0.72, -0.44)
-    addTube([0, 0.30, 0.08], [0, 0.86, 0.24], 0.022, matFrame);   // Seat tube
-    addTube([0, 0.84, 0.24], [0, 0.86, -0.40], 0.020, matFrame);  // Top tube
-    addTube([0, 0.30, 0.08], [0, 0.74, -0.42], 0.024, matFrame);  // Down tube
-    addTube([0, 0.88, -0.39], [0, 0.34, -0.58], 0.018, matFrame); // Fork
-    addTube([0, 0.30, 0.08], [0, 0.34, 0.56], 0.015, matFrame);   // Chainstay
-    addTube([0, 0.82, 0.24], [0, 0.34, 0.56], 0.014, matFrame);   // Seatstay
+    addTube([0, 0.30, 0.08], [0, 0.86, 0.24], 0.022, matFrame);
+    addTube([0, 0.84, 0.24], [0, 0.86, -0.40], 0.020, matFrame);
+    addTube([0, 0.30, 0.08], [0, 0.74, -0.42], 0.024, matFrame);
+    addTube([0, 0.88, -0.39], [0, 0.34, -0.58], 0.018, matFrame);
+    addTube([0, 0.30, 0.08], [0, 0.34, 0.56], 0.015, matFrame);
+    addTube([0, 0.82, 0.24], [0, 0.34, 0.56], 0.014, matFrame);
 
-    // Saddle
     const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.28), matDark);
     saddle.position.set(0, 0.94, 0.26);
     bikeGroup.add(saddle);
 
-    // Drop Handlebars
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.44, 6), matDark);
     bar.rotation.z = Math.PI / 2;
     bar.position.set(0, 0.92, -0.45);
     bikeGroup.add(bar);
 
-    // Rotating Crank & Pedals
     const crankPivot = new THREE.Group();
     crankPivot.position.set(0, 0.30, 0.08);
     const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.02), matMetal);
     crankPivot.add(crankArm);
     bikeGroup.add(crankPivot);
 
-    // --- HUMAN RIDER ---
     const riderGroup = new THREE.Group();
     bikeGroup.add(riderGroup);
 
@@ -1495,29 +1794,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const matVisor = new THREE.MeshLambertMaterial({ color:'#0ea5e9' });
     const matShoe = new THREE.MeshLambertMaterial({ color:'#f8fafc' });
 
-    // Pelvis / Shorts
     const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.24), matShorts);
     pelvis.position.set(0, 1.02, 0.24);
     riderGroup.add(pelvis);
 
-    // Upper Body Pivot (for forward lean & climbing sway)
     const upperBody = new THREE.Group();
     upperBody.position.set(0, 1.06, 0.22);
     riderGroup.add(upperBody);
 
-    // Athletic Torso (leaning forward toward handlebars)
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.20), matJersey);
     torso.position.set(0, 0.20, -0.18);
     torso.rotation.x = -0.82;
     upperBody.add(torso);
 
-    // Racing stripe across back of jersey
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.10, 0.21), matAccent);
     stripe.position.set(0, 0.22, -0.19);
     stripe.rotation.x = -0.82;
     upperBody.add(stripe);
 
-    // Head + Aero Helmet + Visor
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 0.44, -0.42);
     upperBody.add(headPivot);
@@ -1527,14 +1821,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), matHelmet);
     helmet.position.set(0, 0.02, 0.01);
-    helmet.scale.set(0.96, 0.92, 1.22); // Aero tail
+    helmet.scale.set(0.96, 0.92, 1.22);
     headPivot.add(helmet);
 
     const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.06), matVisor);
     visor.position.set(0, 0.00, -0.09);
     headPivot.add(visor);
 
-    // Arms gripping handlebars
     for (const side of [-1, 1]){
       const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.48, 6), matJersey);
       arm.position.set(side * 0.19, 0.12, -0.47);
@@ -1543,7 +1836,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       upperBody.add(arm);
     }
 
-    // Articulated Legs (Thigh + Calf + Shoe for Left & Right)
     function makeLeg(side){
       const hip = new THREE.Group();
       hip.position.set(side * 0.11, 1.00, 0.22);
@@ -1570,7 +1862,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const leftLeg = makeLeg(-1);
     const rightLeg = makeLeg(1);
 
-    // 3D Overdrive Neon Aura Ring (activated at 95+ RPM for player)
     const auraMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.55, side:THREE.DoubleSide });
     const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.96, 24), auraMat);
     auraRing.rotation.x = -Math.PI / 2;
@@ -1584,6 +1875,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
   }
 
+  function rebuildRiderMeshes(riders, playerKit){
+    if (!threeReady || !scene) return;
+    for (const m of riderMeshes){
+      if (m && m.root) scene.remove(m.root);
+    }
+    riderMeshes = riders.map(r => {
+      const k = r.me ? playerKit : {
+        jersey: r.color,
+        accent: r.accent || '#ffffff',
+        helmet: r.helmet || '#f8fafc',
+        frame: r.color,
+        shorts: '#0f172a'
+      };
+      const obj = createHumanCyclist3D(k);
+      scene.add(obj.root);
+      return obj;
+    });
+  }
+
   function animateCyclist3D(meshObj, r, dt, grade, curveVal){
     const speed = r.v || 0;
     const wheelRot = (speed / 0.34) * dt;
@@ -1591,7 +1901,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     meshObj.frontWheel.rotation.x -= wheelRot;
     meshObj.crankPivot.rotation.x = r.phase;
 
-    // Pedaling leg kinematics synced to crank phase
     const pL = r.phase;
     const pR = r.phase + Math.PI;
     meshObj.leftLeg.hip.rotation.x = -0.58 + Math.sin(pL) * 0.44;
@@ -1599,7 +1908,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     meshObj.rightLeg.hip.rotation.x = -0.58 + Math.sin(pR) * 0.44;
     meshObj.rightLeg.knee.rotation.x = 0.72 - Math.cos(pR) * 0.42;
 
-    // Out-of-saddle "dancing" climb animation on steep climbs (>= 6.5%)
     const isDancing = grade >= 6.5 && (r.rpm || 0) > 15;
     const targetLift = isDancing ? 0.16 + Math.abs(Math.sin(r.phase)) * 0.04 : 0;
     const targetSway = isDancing ? Math.sin(r.phase) * 0.14 : 0;
@@ -1608,7 +1916,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     meshObj.bikeGroup.rotation.z += ((targetSway - curveVal * 0.55) - meshObj.bikeGroup.rotation.z) * Math.min(1, dt * 7);
     meshObj.upperBody.rotation.z = -targetSway * 0.6;
 
-    // 95+ RPM Overdrive Neon Aura pulse on player bike
     if (meshObj.auraRing){
       const showAura = !!r.me && (r.rpm || 0) >= 95;
       meshObj.auraRing.visible = showAura;
@@ -1683,7 +1990,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 14), mat);
     base.position.y = 1.1;
     g.add(base);
-    // Battlements (여장)
     for (let z = -5.5; z <= 5.5; z += 2.2){
       const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 1.4), mat);
       merlon.position.set(0, 2.5, z);
@@ -1726,7 +2032,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Bukhangang 3D Steel Truss Railway Bridge (양수철교 · 북한강철교)
   function createTrussBridge3D(){
     const g = new THREE.Group();
     const steelMat = new THREE.MeshLambertMaterial({ color:'#b91c1c' });
@@ -1735,7 +2040,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const halfW = 5.4;
     const trussH = 6.2;
 
-    // Longitudinal top & bottom chords on left and right sides
     for (const sx of [-halfW, halfW]){
       const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, spanLen), steelMat);
       topChord.position.set(sx, trussH, 0);
@@ -1743,7 +2047,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const botChord = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, spanLen), steelMat);
       botChord.position.set(sx, 0.25, 0);
       g.add(botChord);
-      // Vertical posts & diagonal truss struts
       for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, trussH, 0.26), steelMat);
         post.position.set(sx, trussH / 2, z);
@@ -1756,7 +2059,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
     }
-    // Overhead lateral cross-beams
     for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
       const beam = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 0.4, 0.28, 0.28), crossMat);
       beam.position.set(0, trussH, z);
@@ -1765,11 +2067,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Bukhangang 3D Arched Abandoned Railway Tunnel with Internal LED Strips (봉안터널 등)
   function createTunnel3D(){
     const g = new THREE.Group();
     const tunLen = 56;
-    const rad = 7.4; // Generous clearance for 3rd-person chase camera
+    const rad = 7.4;
     const archGeo = new THREE.CylinderGeometry(rad, rad, tunLen, 14, 1, true, 0, Math.PI);
     archGeo.rotateZ(Math.PI / 2);
     archGeo.rotateY(Math.PI / 2);
@@ -1778,14 +2079,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     shell.position.y = 0.2;
     g.add(shell);
 
-    // Concrete portal ring accents at entrance & exit
     const portalMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
     for (const pz of [-tunLen / 2, tunLen / 2]){
       const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.5, 6, 16, Math.PI), portalMat);
       ring.position.set(0, 0.2, pz);
       g.add(ring);
     }
-    // Internal glowing LED lighting strips along ceiling & side walls
     const ledCyan = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
     const ledWarm = new THREE.MeshBasicMaterial({ color:'#fde047' });
     for (let z = -tunLen / 2 + 6; z <= tunLen / 2 - 6; z += 9){
@@ -1801,7 +2100,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // East Sea 3D Red/White Coastal Lighthouse (경포·주문진·영진 등대)
   function createLighthouse3D(isRed){
     const g = new THREE.Group();
     const baseMat = new THREE.MeshLambertMaterial({ color:isRed ? '#dc2626' : '#f8fafc' });
@@ -1827,7 +2125,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // East Sea 3D Coastal Rocky Cliff Block
   function createCliff3D(){
     const g = new THREE.Group();
     const rock1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5, 0), new THREE.MeshLambertMaterial({ color:'#475569' }));
@@ -1841,7 +2138,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // East Sea 3D Coastal Observatory Deck (해안 전망대)
   function createObservatory3D(){
     const g = new THREE.Group();
     const woodMat = new THREE.MeshLambertMaterial({ color:'#92400e' });
@@ -1870,7 +2166,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Jeju Yellow Canola Flower Cluster (유채꽃 갓길)
   function createCanolaCluster3D(){
     const g = new THREE.Group();
     const stemMat = new THREE.MeshLambertMaterial({ color:'#4d7c0f' });
@@ -1886,7 +2181,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  function createArch3D(bannerCol, textBg='#0f172a'){
+  function createArch3D(bannerCol){
     const g = new THREE.Group();
     const pMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
     for (const sx of [-5.2, 5.2]){
@@ -1993,13 +2288,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function updateWorld3D(dt){
-    if (!S) return;
+    if (!S || !threeReady) return;
     const me = S.riders[0];
     const course = S.course;
     const env = course.env || 'mountain';
     const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
 
-    // 1. Dynamic Sky & Lighting per Environment (including Han River Day->Sunset->Night!)
+    // 1. Dynamic Sky & Lighting per Environment
     if (env === 'hanriver'){
       const cDay = new THREE.Color('#38bdf8');
       const cSun = new THREE.Color('#fb923c');
@@ -2010,16 +2305,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.background.copy(sky);
       scene.fog.color.copy(sky);
       sunLight.intensity = Math.max(0.35, 1.05 - progress * 0.65);
-      groundLMesh.material.color.set('#0284c7'); // Shimmering Han River
-      groundRMesh.material.color.set('#14532d'); // Riverside Park
+      groundLMesh.material.color.set('#0284c7');
+      groundRMesh.material.color.set('#14532d');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#38bdf8');
     } else if (env === 'coast'){
       scene.background.set('#38bdf8');
       scene.fog.color.set('#7dd3fc');
       sunLight.intensity = 1.1;
-      groundLMesh.material.color.set('#0d9488'); // Turquoise Sea
-      groundRMesh.material.color.set('#4d7c0f'); // Jeju field
+      groundLMesh.material.color.set('#0d9488');
+      groundRMesh.material.color.set('#4d7c0f');
       curbLMesh.material.color.set('#facc15');
       curbRMesh.material.color.set('#facc15');
     } else if (env === 'namsan'){
@@ -2034,21 +2329,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.background.set('#1e3a5f');
       scene.fog.color.set('#3b82f6');
       sunLight.intensity = 1.0;
-      groundLMesh.material.color.set('#0369a1'); // River
-      groundRMesh.material.color.set('#166534'); // Countryside
+      groundLMesh.material.color.set('#0369a1');
+      groundRMesh.material.color.set('#166534');
       curbLMesh.material.color.set('#e2e8f0');
       curbRMesh.material.color.set('#e2e8f0');
     } else if (env === 'bukhan'){
-      // Bukhangang Lake & Mountain Ridge
       scene.background.set('#1e40af');
       scene.fog.color.set('#60a5fa');
       sunLight.intensity = 1.02;
-      groundLMesh.material.color.set('#0284c7'); // Wide Bukhangang Lake
-      groundRMesh.material.color.set('#14532d'); // Lush mountain ridge
+      groundLMesh.material.color.set('#0284c7');
+      groundRMesh.material.color.set('#14532d');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#e2e8f0');
     } else if (env === 'eastsea'){
-      // East Sea Granfondo: Dynamic Sunrise -> Bright Day -> Golden Sunset
       const cRise = new THREE.Color('#fb7185');
       const cDay = new THREE.Color('#38bdf8');
       const cSunset = new THREE.Color('#f59e0b');
@@ -2058,12 +2351,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.background.copy(sky);
       scene.fog.color.copy(sky);
       sunLight.intensity = 0.85 + Math.sin(progress * Math.PI) * 0.35;
-      groundLMesh.material.color.set('#0369a1'); // Deep East Sea
-      groundRMesh.material.color.set('#334155'); // Rocky coastal slope
+      groundLMesh.material.color.set('#0369a1');
+      groundRMesh.material.color.set('#334155');
       curbLMesh.material.color.set('#ffffff');
       curbRMesh.material.color.set('#fb923c');
     } else {
-      // Namhansanseong mountain
       scene.background.set('#1e293b');
       scene.fog.color.set('#334155');
       sunLight.intensity = 0.92;
@@ -2078,13 +2370,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const playerElev = elevAt(course, Math.max(0, Math.min(course.len, me.d)));
     const playerIdx = Math.round(WIN_BACK / WIN_STEP);
 
-    // Integrate forward & backward from playerIdx = (0, 0, 0) with yaw = 0
     spineX[playerIdx] = 0;
     spineY[playerIdx] = 0;
     spineZ[playerIdx] = 0;
     spineYaw[playerIdx] = 0;
 
-    // Forward slices
     for (let i = playerIdx + 1; i < WIN_SLICES; i++){
       const dPrev = spineBaseD + (i - 1) * WIN_STEP;
       const dCur = spineBaseD + i * WIN_STEP;
@@ -2095,7 +2385,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       spineZ[i] = spineZ[i - 1] - Math.cos(yaw) * WIN_STEP;
       spineY[i] = elevAt(course, Math.max(0, Math.min(course.len, dCur))) - playerElev;
     }
-    // Backward slices
     for (let i = playerIdx - 1; i >= 0; i--){
       const dCur = spineBaseD + i * WIN_STEP;
       const cv = curveAt(course, dCur);
@@ -2131,7 +2420,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     dashMesh.instanceMatrix.needsUpdate = true;
 
-    // 5. Place Roadside Props & Landmarks along Sliding Window
+    // 5. Place Roadside Props & Landmarks
     hideAllProps();
     const maxVisibleD = spineBaseD + (WIN_SLICES - 3) * WIN_STEP;
     const placeAlong = (pool, spacing, sideOffset, spinRotor=false) => {
@@ -2153,13 +2442,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
 
     if (env === 'mountain'){
-      placeAlong(propPools.wall, 15, -6.4); // Namhansanseong Stone Fortress Wall!
+      placeAlong(propPools.wall, 15, -6.4);
       placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.5 : -9.8));
       placeAlong(propPools.autumn, 32, 11.5);
     } else if (env === 'namsan'){
       placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -7.8 : 7.8));
       placeAlong(propPools.lamp, 36, s => (s % 2 === 0 ? 6.2 : -6.2));
-      // N Seoul Tower on summit
       if (course.len - me.d < 1200){
         const sp = sampleSpinePosition(Math.min(maxVisibleD, course.len + 20));
         namsanTowerMesh.visible = true;
@@ -2168,7 +2456,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'hanriver'){
       placeAlong(propPools.lamp, 20, 6.2);
       placeAlong(propPools.pine, 28, 10.5);
-      // Bridges (Banpo, Seongsu, Jamsil)
       if (course.bridges){
         course.bridges.forEach((br, bi) => {
           if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[bi]){
@@ -2183,7 +2470,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'cross'){
       placeAlong(propPools.pine, 22, 8.8);
       placeAlong(propPools.lamp, 34, -6.2);
-      // Red Certification Phone Booths (인증센터)
       if (course.booths){
         course.booths.forEach((bt, bi) => {
           if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
@@ -2197,7 +2483,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'bukhan'){
-      // Bukhangang: mountain pines on right, steel truss bridges, LED railway tunnels, 11km/22km booths
       placeAlong(propPools.pine, 20, 9.2);
       placeAlong(propPools.autumn, 36, 13.5);
       placeAlong(propPools.lamp, 38, -5.8);
@@ -2236,7 +2521,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'eastsea'){
-      // East Sea Granfondo: coastal pines & rocky cliffs right, lighthouses & observatories left
       placeAlong(propPools.cliff, 24, 14.5);
       placeAlong(propPools.pine, 20, 8.8);
       if (course.lighthouses){
@@ -2286,7 +2570,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 6. Position & Animate all 5 Human Cyclists
-    const curGrade = segAt(course, Math.max(0, me.d)).g;
     const curCurve = curveAt(course, me.d);
     S.riders.forEach((r, idx) => {
       const mObj = riderMeshes[idx];
@@ -2295,7 +2578,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         mObj.root.visible = false;
         return;
       }
-      mObj.root.visible = !(r.me && camModeIdx === 2); // Hide own mesh in 1st-person
+      mObj.root.visible = !(r.me && camModeIdx === 2);
       const sp = sampleSpinePosition(r.d);
       const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
       mObj.root.position.set(sp.x + cosY * r.lane, sp.y, sp.z - sinY * r.lane);
@@ -2312,15 +2595,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 28);
     if (camModeIdx === 0){
-      // 3인칭 (Chase)
       camera.position.set(pSp.x, pSp.y + 2.35, pSp.z + 4.4);
       camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
     } else if (camModeIdx === 1){
-      // 근접 (Close Aero)
       camera.position.set(pSp.x + 0.55, pSp.y + 1.55, pSp.z + 2.35);
       camera.lookAt(lookSp.x, lookSp.y + 1.05, lookSp.z);
     } else {
-      // 1인칭 (Cockpit)
       camera.position.set(pSp.x, pSp.y + 1.48, pSp.z - 0.35);
       camera.lookAt(lookSp.x, lookSp.y + 1.25, lookSp.z);
     }
@@ -2346,8 +2626,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  const projVec = new THREE.Vector3();
   function updateRivalTags(){
+    if (!threeReady || !projVec) return;
     const W = $('view3d').clientWidth, H = $('view3d').clientHeight;
     const me = S.riders[0];
     for (const item of tagEls){
@@ -2456,7 +2736,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       d.textContent = `상승 ${c.ascent} m · 최대 ${c.maxGrade}%`;
       lab.appendChild(d);
 
-      // Show saved Resume Checkpoint badge if available
       const savedCp = store.get(resumeKey(k));
       if (savedCp && savedCp.d >= 50 && savedCp.d < c.len - 20){
         const rb = document.createElement('span');
@@ -2570,7 +2849,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     updateBleUI();
   }
 
+  $('fMax').addEventListener('change', () => {
+    const m = +$('fMax').value;
+    $('fBase').max = m;
+    if (+$('fBase').value > m) $('fBase').value = Math.round(m * 0.3) || 1;
+  });
+
   $('setupForm').addEventListener('change', () => {
+    const c = readCfg();
+    showPB();
+    newRace(c);
+  });
+
   function newRace(c, resumeData=null){
     cfg = c;
     const course = COURSES[c.course] || COURSES.namhan;
@@ -2588,7 +2878,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const preMsgs = new Set();
     if (startD > 0){
-      // Pre-mark passed 5km splits and course landmarks so they don't re-trigger immediately
       for (let km = 5; km * 1000 <= startD; km += 5) preMsgs.add('sp' + km);
       (course.bridges || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('br' + i); });
       (course.booths || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('bt' + i); });
@@ -2679,7 +2968,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     toast(`카메라: ${CAM_MODES[camModeIdx]} 시점`, 1.4);
   }
 
-  // Mid-Race Early Exit with Confirmation + Workout Summary (BLE stays connected!)
   async function requestEarlyExit(){
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (S.state !== 'count' && S.state !== 'race') return;
@@ -2754,7 +3042,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('rRpm').textContent = elapsed > 0.5 ? Math.round(S.sumRpm / elapsed) : 0;
     $('rKcal').textContent = Math.round(S.sumW / 1000);
 
-    // Show Save Checkpoint (이어 타기) button if ridden >= 50m
     const saveBtn = $('saveResumeBtn');
     if (riddenM >= 50 && riddenM < S.len - 20){
       saveBtn.hidden = false;
@@ -2859,7 +3146,88 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (r.surge > 0){ r.surge -= dt; m = 1.38; if (r.surge <= 0) r.surge = -30; }
       else if (r.surge < 0){ r.surge += dt; m = 0.86; if (r.surge >= 0){ r.surge = 0; r.surgeT = 50 + Math.random() * 60; } }
     }
-    // Checkpoints: Han River Bridges, Cross-Country/Bukhan Booths, Truss Bridges, Tunnels, Lighthouses, Observatories
+    if (r.style === 'sprinter') m = left < 450 ? 1.6 : 0.96;
+    if (left < 200 && r.style !== 'sprinter') m = Math.max(m, 1.2);
+    const ramp = Math.min(1, S.t / 6);
+    r.wob = (r.wob || 0) * 0.98 + (Math.random() - 0.5) * 0.02;
+    return r.base * m * ramp * (1 + r.wob);
+  }
+
+  function step(dt, bleRpm){
+    S.t += dt;
+    const me = S.riders[0];
+    const { rpm, P } = playerPower(bleRpm);
+    me.rpm = rpm;
+    me.P = P;
+
+    // 95+ RPM Overdrive trigger
+    if (rpm >= 95 && !S.overdrive){
+      S.overdrive = true;
+      toast('⚡ OVERDRIVE! 95+ RPM 최고 출력 질주!', 2.2);
+      SoundFX.overdrive();
+    } else if (rpm < 85){
+      S.overdrive = false;
+    }
+
+    for (const r of S.riders){
+      if (r.fin !== null){
+        r.v *= 0.98;
+        r.d += r.v * dt;
+        continue;
+      }
+      const P2 = r.me ? P : rivalPower(r, dt);
+      if (!r.me){
+        r.P = P2;
+        r.rpm = P2 > 5 ? r.rpm * 0.99 + (80 + P2 / 20) * 0.01 : 0;
+      }
+      const draft = S.riders.some(o => o !== r && o.d - r.d > 2 && o.d - r.d < 12);
+      if (r.me) S.draft = draft;
+      const g = segAt(S.course, Math.max(0, r.d)).g;
+      const vt = targetSpeed(P2, g, draft);
+      const tau = vt > r.v ? 3.2 : 4.5;
+      r.v += (vt - r.v) * (1 - Math.exp(-dt / tau));
+      const prev = r.d;
+      r.d += r.v * dt;
+      r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
+      if (prev < S.len && r.d >= S.len){
+        r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
+        if (!r.me) SoundFX.beep(520, 0.08, 0.05);
+      }
+    }
+
+    S.sumW += P * dt;
+    S.sumRpm += rpm * dt;
+    S.sumV += me.v * dt;
+    SoundFX.updateWind(me.v * 3.6, true);
+
+    // Overtake alerts
+    const order = [...S.riders].sort((a, b) => b.d - a.d);
+    const myPos = order.indexOf(me);
+    if (S.lastOrder){
+      for (const r of S.riders){
+        if (r.me) continue;
+        const wasAhead = S.lastOrder.get(r);
+        const isAhead = r.d > me.d;
+        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); SoundFX.beep(880, 0.1, 0.1); }
+        if (!wasAhead && isAhead && S.t > 3 && me.fin === null){ toast(`${r.name}에게 추월당했습니다`, 2.2); SoundFX.beep(220, 0.15, 0.08); }
+      }
+    }
+    S.lastOrder = new Map(S.riders.filter(r => !r.me).map(r => [r, r.d > me.d]));
+
+    // Upcoming Climb & Grade Guidance
+    const nxt = nextClimb(S.course, me.d);
+    if (nxt && nxt.start - me.d < 250 && !S.msgs.has('c' + nxt.i)){
+      S.msgs.add('c' + nxt.i);
+      toast(`${Math.round(nxt.start - me.d)} m 앞 오르막 ${nxt.g}% · 저항 ${recRes(nxt.g)} 권장`, 3.4);
+      SoundFX.beep(440, 0.1, 0.08);
+    }
+    const cur = segAt(S.course, Math.max(0, me.d));
+    if (cur.g <= -2.5 && !S.msgs.has('d' + cur.i)){
+      S.msgs.add('d' + cur.i);
+      toast(`내리막 ${cur.g}% · 저항 ${recRes(cur.g)}로 내려 회복`, 2.8);
+    }
+
+    // Checkpoints: Bridges, Booths, Truss Bridges, Tunnels, Lighthouses, Observatories
     if (S.course.bridges){
       S.course.bridges.forEach((br, i) => {
         if (me.d >= br.d && !S.msgs.has('br' + i)){
@@ -2925,7 +3293,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function finish(){
     S.state = 'done';
     const me = S.riders[0];
-    // Clear saved resume checkpoint once completed
     store.remove(resumeKey(S.course.id));
     $('saveResumeBtn').hidden = true;
 
@@ -2981,7 +3348,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const st = $('stage');
     const W = Math.max(1, st.clientWidth), H = Math.max(1, st.clientHeight);
-    if (renderer){
+    if (renderer && camera){
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(W, H, false);
       camera.aspect = W / H;
@@ -3054,20 +3421,66 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  /* ---------- Main 60FPS Loop & Flow ---------- */
+  /* ---------- Wake Lock & Main 60FPS Loop ---------- */
+  async function wake(){
+    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch(e){}
+  }
+  function releaseWake(){
+    try { wakeLock?.release(); } catch(e){}
+    wakeLock = null;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S?.state === 'race') wake();
+    else if (S?.state === 'race' && !S.paused) togglePause();
+  });
+
   let last = performance.now();
   function frame(now){
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
     const bleRpm = stepBleRpm(dt);
     if (S){
       if (S.state === 'count' && !$('setup').hidden){
-        S.riders[0].phase += 1.6 * dt; SoundFX.updateWind(0, false);
+        S.riders[0].phase += 1.6 * dt;
+        SoundFX.updateWind(0, false);
       } else if (S.state === 'count' && !S.paused){
         const prev = Math.ceil(S.countT); S.countT -= dt; const cur = Math.ceil(S.countT);
         const el = $('count'); el.hidden = false; el.textContent = cur > 0 ? cur : 'GO';
         if (cur !== prev) SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
         if (cur <= 0){ S.state = 'race'; S.goHide = 0.7; }
         SoundFX.updateWind(0, false);
+      }
+      if (S.goHide > 0){
+        S.goHide -= dt;
+        if (S.goHide <= 0) $('count').hidden = true;
+      }
+      if (S.state === 'race' && !S.paused){
+        step(dt, bleRpm);
+      } else if (S.state === 'race' && S.paused){
+        SoundFX.updateWind(0, false);
+      } else if (S.state === 'done'){
+        for (const r of S.riders){
+          r.v *= 0.985;
+          r.d += r.v * dt;
+          r.phase += r.v * 0.4 * dt;
+        }
+        SoundFX.updateWind(0, false);
+      }
+      if (S.toastT > 0 && S.toastT < 900){
+        S.toastT -= dt;
+        if (S.toastT <= 0) $('toast').classList.add('off');
+      }
+      updateWorld3D(dt);
+      drawElev();
+      hudT -= dt;
+      if (hudT <= 0){
+        hud();
+        hudT = 0.1;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
   function start(c, resumeData=null){
     SoundFX.ensure(); store.set('pr3d-setup', c);
     if (!resumeData) store.remove(resumeKey(c.course));
@@ -3107,13 +3520,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     showPB();
   };
 
-  window.onload = function(){
+  window.addEventListener('load', () => {
     initThree();
     resizeAll();
     initSetup();
     newRace(cfg);
     requestAnimationFrame(frame);
-  };
+  });
 })();
 </script>
 </body>
