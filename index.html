@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>페달 레이스 (PEDAL RACE) — 실내자전거 지역 코스 레이싱</title>
+<title>페달 레이스 (PEDAL RACE) — 실내자전거 동물 캐릭터 레이싱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* =========================================================================
-   PEDAL RACE — High-Contrast Dark Telemetry + Electric Blue + Yellow Jersey
-   Single self-contained file ready for GitHub Pages (localStorage only)
+   PEDAL RACE — High-Contrast Dark Racing UI + Electric Blue + Gold Highlight
+   Single self-contained HTML5 file ready for GitHub Pages & Android Chrome
    ========================================================================= */
 :root{
-  --bg:#070b16;
-  --panel:#10182d;
-  --panel2:#182442;
-  --line:#273761;
+  --bg:#0b1120;
+  --panel:#151c33;
+  --panel2:#1d2848;
+  --line:#2b3b68;
   --fg:#f1f5ff;
-  --mute:#94a3c8;
+  --mute:#97a6cc;
   --blue:#2563eb;
   --blue-hi:#38bdf8;
-  --blue-soft:rgba(37,99,235,.22);
-  --jersey:#ffd23a;   /* Player yellow jersey & rank highlight */
+  --jersey:#ffd23a;   /* Player highlight & victory gold */
   --hot:#ff5a4e;
   --cool:#38bdf8;
   --good:#4ade80;
@@ -40,30 +39,31 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 
-/* Main One-Screen Layout */
+/* One-screen responsive racing layout */
 #app{
   height:100%;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  padding-block:10px;
-  padding-left:max(14px,env(safe-area-inset-left,0px));
-  padding-right:max(14px,env(safe-area-inset-right,0px));
+  gap:8px;
+  padding-top:max(8px,env(safe-area-inset-top,0px));
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px));
 }
 
-/* Top Header Bar */
+/* Top Telemetry Header Bar */
 .top{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
 }
-.top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top-left,.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{
   font-family:var(--display);
   font-weight:900;
-  font-size:27px;
+  font-size:26px;
   letter-spacing:.04em;
   line-height:1;
 }
@@ -71,33 +71,30 @@ body{
 .brand em{
   font-style:normal;
   font-family:var(--body);
-  font-size:11px;
+  font-size:10px;
   font-weight:700;
   color:var(--blue-hi);
   background:rgba(56,189,248,.14);
-  border:1px solid rgba(56,189,248,.35);
+  border:1px solid rgba(56,189,248,.38);
   padding:2px 7px;
   border-radius:999px;
   vertical-align:middle;
-  margin-left:4px;
+  margin-left:5px;
 }
-.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .status{
   display:flex;
-  gap:16px;
+  gap:14px;
   font-family:var(--display);
   font-weight:800;
   font-size:21px;
   font-variant-numeric:tabular-nums;
-  margin-right:4px;
 }
 .status span small{
   font-family:var(--body);
   font-size:11px;
   font-weight:500;
   color:var(--mute);
-  letter-spacing:.06em;
-  margin-right:5px;
+  margin-right:4px;
 }
 .pill-btn{
   display:inline-flex;
@@ -112,17 +109,21 @@ body{
   font-size:12px;
   font-weight:700;
   cursor:pointer;
+  min-height:32px;
   transition:background .15s,border-color .15s;
 }
 .pill-btn:hover{background:var(--panel2);border-color:var(--blue-hi)}
-.pill-btn.on{border-color:rgba(56,189,248,.55);color:var(--blue-hi);background:rgba(37,99,235,.18)}
+.pill-btn.on{border-color:rgba(56,189,248,.58);color:var(--blue-hi);background:rgba(37,99,235,.2)}
+
 .ble-badge{
   display:inline-flex;
   align-items:center;
   gap:6px;
+  font:inherit;
   font-size:12px;
   font-weight:700;
   padding:5px 11px;
+  min-height:32px;
   border-radius:999px;
   background:var(--panel);
   border:1px solid var(--line);
@@ -130,123 +131,125 @@ body{
   cursor:pointer;
 }
 .ble-badge .bdot{width:8px;height:8px;border-radius:50%;background:#64748b}
-.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(56,189,248,.14)}
+.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(37,99,235,.2)}
 .ble-badge.connected .bdot{background:var(--good);box-shadow:0 0 8px var(--good)}
 .ble-badge.searching .bdot{background:var(--jersey)}
 
-/* Racing Stage & Floating HUD */
+/* Full-Stage Road Canvas & Floating HUD */
 .stage{
   position:relative;
   flex:1;
   min-height:0;
   border-radius:14px;
   overflow:hidden;
-  background:#050712;
-  border:1px solid rgba(56,189,248,.18);
+  background:#050814;
+  border:1px solid rgba(56,189,248,.22);
   touch-action:manipulation;
   user-select:none;
   -webkit-user-select:none;
 }
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
+
 .hud-left{position:absolute;left:12px;top:12px;display:grid;gap:6px;pointer-events:none}
 .big{
-  background:rgba(8,13,28,.78);
-  border:1px solid rgba(56,189,248,.32);
+  background:rgba(11,17,32,.78);
+  border:1px solid rgba(56,189,248,.34);
   border-radius:10px;
-  padding:8px 12px;
-  min-width:108px;
+  padding:7px 12px;
+  min-width:106px;
   backdrop-filter:blur(5px);
 }
 .big .v{
   font-family:var(--display);
   font-weight:900;
   font-size:40px;
-  line-height:.95;
+  line-height:.94;
   font-variant-numeric:tabular-nums;
-  color:#ffffff;
+  color:#fff;
 }
 #hSpeed{color:var(--blue-hi)}
 .big .u{font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .row2 .big{min-width:0;padding:6px 10px}
 .row2 .v{font-size:26px}
-#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 12px rgba(56,189,248,.7)}
+#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 14px rgba(56,189,248,.8)}
 
 .hud-right{
   position:absolute;
   right:12px;
   top:12px;
-  width:min(238px,46%);
-  background:rgba(8,13,28,.78);
-  border:1px solid rgba(56,189,248,.28);
+  width:min(248px,48%);
+  background:rgba(11,17,32,.78);
+  border:1px solid rgba(56,189,248,.3);
   border-radius:10px;
   padding:8px 10px;
   backdrop-filter:blur(5px);
   pointer-events:none;
 }
-.hud-right h3{margin:0 0 6px;font-size:11px;letter-spacing:.1em;color:var(--blue-hi);font-weight:700}
+.hud-right h3{margin:0 0 5px;font-size:11px;letter-spacing:.1em;color:var(--blue-hi);font-weight:700}
 #board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
 #board li{
   display:grid;
-  grid-template-columns:18px 10px 1fr auto;
+  grid-template-columns:16px 18px 1fr auto;
   align-items:center;
-  gap:6px;
-  font-size:13px;
+  gap:5px;
+  font-size:12.5px;
   padding:2px 5px;
-  border-radius:5px;
+  border-radius:6px;
   font-variant-numeric:tabular-nums;
 }
-#board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.4);font-weight:700}
+#board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.45);font-weight:700}
 #board .pos{font-family:var(--display);font-weight:800;font-size:16px}
-#board .dot{width:10px;height:10px;border-radius:50%}
+#board .ico{font-size:14px;line-height:1;text-align:center}
 #board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#board .gap{color:var(--mute);font-size:12px}
+#board .gap{color:var(--mute);font-size:11.5px}
 
 .grade{
   position:absolute;
   left:12px;
-  bottom:74px;
+  bottom:72px;
   font-family:var(--display);
   font-weight:800;
   font-size:22px;
-  background:rgba(8,13,28,.8);
+  background:rgba(11,17,32,.82);
   border:1px solid var(--line);
   border-radius:8px;
   padding:4px 10px;
   font-variant-numeric:tabular-nums;
   pointer-events:none;
 }
-.grade.up{color:var(--hot);border-color:rgba(255,90,78,.5)}
-.grade.down{color:var(--cool);border-color:rgba(56,189,248,.5)}
+.grade.up{color:var(--hot);border-color:rgba(255,90,78,.55)}
+.grade.down{color:var(--cool);border-color:rgba(56,189,248,.55)}
+
 #draft{
   position:absolute;
   right:12px;
-  bottom:74px;
+  bottom:72px;
   font-size:12px;
   font-weight:700;
   color:#051020;
   background:linear-gradient(135deg,#38bdf8,#60a5fa);
   border-radius:7px;
   padding:5px 10px;
-  box-shadow:0 0 16px rgba(56,189,248,.55);
+  box-shadow:0 0 16px rgba(56,189,248,.6);
   pointer-events:none;
 }
-#elev{position:absolute;left:0;right:0;bottom:0;width:100%;height:64px;display:block;pointer-events:none}
+#elev{position:absolute;left:0;right:0;bottom:0;width:100%;height:62px;display:block;pointer-events:none}
 #toast{
   position:absolute;
   left:50%;
-  top:18%;
+  top:17%;
   transform:translateX(-50%);
-  max-width:86%;
+  max-width:88%;
   text-align:center;
   font-weight:700;
-  font-size:clamp(15px,3vw,22px);
-  background:rgba(8,13,28,.88);
+  font-size:clamp(14px,3vw,21px);
+  background:rgba(11,17,32,.9);
   border:1px solid var(--blue-hi);
   color:var(--fg);
-  padding:8px 18px;
+  padding:8px 16px;
   border-radius:10px;
-  box-shadow:0 8px 28px rgba(0,0,0,.45);
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
   pointer-events:none;
   transition:opacity .28s;
 }
@@ -260,18 +263,18 @@ body{
   font-weight:900;
   font-size:min(34vw,220px);
   color:var(--jersey);
-  text-shadow:0 6px 40px rgba(0,0,0,.7);
+  text-shadow:0 6px 40px rgba(0,0,0,.72);
   pointer-events:none;
 }
 #tapHint{
   position:absolute;
   left:50%;
-  bottom:78px;
+  bottom:76px;
   transform:translateX(-50%);
   font-size:12px;
   color:#dbeafe;
-  background:rgba(15,23,42,.82);
-  border:1px solid rgba(56,189,248,.35);
+  background:rgba(15,23,42,.84);
+  border:1px solid rgba(56,189,248,.38);
   padding:4px 12px;
   border-radius:20px;
   pointer-events:none;
@@ -281,10 +284,10 @@ body{
   text-overflow:ellipsis;
 }
 
-/* Bottom Controls Bar */
+/* Bottom Touch-Friendly Controls Bar */
 .controls{
   display:flex;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
   align-items:stretch;
   justify-content:center;
@@ -304,26 +307,26 @@ body{
   font-family:var(--display);
   font-weight:900;
   font-size:28px;
-  width:54px;
+  width:52px;
   cursor:pointer;
   transition:background .12s;
 }
-.ctl button:hover{background:#23355e}
+.ctl button:hover{background:#25355e}
 .ctl button:active{background:var(--blue)}
-.ctl .mid{display:grid;place-items:center;padding:4px 12px;min-width:96px;text-align:center}
+.ctl .mid{display:grid;place-items:center;padding:4px 10px;min-width:92px;text-align:center}
 .ctl .mid .v{font-family:var(--display);font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
-.ctl .mid .u{font-size:11px;color:var(--mute)}
+.ctl .mid .u{font-size:10.5px;color:var(--mute)}
 .ctl .mid .rec{font-size:11px;color:var(--blue-hi);font-weight:700}
 
 #tapBtn{
   background:linear-gradient(135deg,#2563eb,#1d4ed8);
-  color:#ffffff;
+  color:#fff;
   border:1px solid #60a5fa;
   border-radius:12px;
   font-weight:700;
-  font-size:17px;
-  padding:0 26px;
-  min-height:58px;
+  font-size:16px;
+  padding:0 24px;
+  min-height:56px;
   cursor:pointer;
   box-shadow:0 4px 18px rgba(37,99,235,.4);
 }
@@ -337,19 +340,15 @@ body{
   border-radius:12px;
   font:inherit;
   font-weight:700;
-  font-size:14px;
-  padding:0 18px;
-  min-height:58px;
+  font-size:13px;
+  padding:0 15px;
+  min-height:56px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
   gap:6px;
 }
-#bleRaceBtn.connected{
-  background:rgba(37,99,235,.2);
-  border-color:var(--blue-hi);
-  color:var(--blue-hi);
-}
+#bleRaceBtn.connected{background:rgba(37,99,235,.22);border-color:var(--blue-hi);color:var(--blue-hi)}
 #bleNudgeBtn{
   background:var(--panel2);
   color:var(--jersey);
@@ -358,11 +357,13 @@ body{
   font:inherit;
   font-size:13px;
   font-weight:700;
-  padding:0 14px;
+  padding:0 13px;
+  min-height:56px;
   cursor:pointer;
 }
 #bleNudgeBtn:active{background:var(--blue);color:#fff}
 
+.action-pair{display:flex;gap:8px;align-items:stretch}
 .ghost{
   background:var(--panel);
   color:var(--fg);
@@ -370,41 +371,99 @@ body{
   border-radius:12px;
   padding:0 16px;
   font:inherit;
+  font-size:14px;
   font-weight:700;
   cursor:pointer;
-  min-height:46px;
+  min-height:50px;
+  transition:border-color .15s,background .15s;
 }
 .ghost:hover{border-color:var(--blue-hi);color:var(--blue-hi)}
+.quit-btn{
+  background:rgba(239,68,68,.16);
+  color:#fca5a5;
+  border:1px solid rgba(248,113,113,.48);
+  border-radius:12px;
+  padding:0 16px;
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:50px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.quit-btn:hover{background:rgba(239,68,68,.3);border-color:#f87171;color:#fff}
+.quit-btn:active{transform:scale(.97)}
+
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--blue-hi);outline-offset:2px}
 
-/* Overlays: Setup, Result, Custom Modals */
+/* Fullscreen Overlays (Setup & Result/Early Summary) */
 .overlay{
   position:fixed;
   inset:0;
   z-index:20;
-  background:rgba(5,9,20,.88);
-  backdrop-filter:blur(7px);
+  background:rgba(7,11,22,.9);
+  backdrop-filter:blur(8px);
   overflow-y:auto;
-  padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(26px + env(safe-area-inset-bottom,0px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
 }
-.sheet{max-width:780px;margin:0 auto;display:grid;gap:18px}
+.sheet{max-width:800px;margin:0 auto;display:grid;gap:18px}
 .sheet h1{
   font-family:var(--display);
   font-weight:900;
-  font-size:clamp(46px,9vw,78px);
+  font-size:clamp(44px,9vw,76px);
   line-height:.88;
   margin:0;
   letter-spacing:.02em;
 }
 .sheet h1 b{color:var(--jersey)}
 .sheet h1 span{color:var(--blue-hi)}
-.lede{color:var(--mute);margin:0;line-height:1.6;max-width:64ch;font-size:14px}
+.lede{color:var(--mute);margin:0;line-height:1.6;max-width:66ch;font-size:14px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
-legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);margin-bottom:4px;padding:0;text-transform:uppercase}
+legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);margin-bottom:2px;padding:0;text-transform:uppercase}
 
-/* Course & Option Radio Cards */
+/* Animal Character Selector Cards */
+.char-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  gap:8px;
+}
+.char-card{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 10px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.char-card:hover{border-color:#4b6bb3}
+.char-card input{position:absolute;opacity:0;pointer-events:none}
+.char-card:has(input:checked){
+  border-color:var(--jersey);
+  background:linear-gradient(155deg,rgba(37,99,235,.32),rgba(21,28,51,.96));
+  box-shadow:inset 0 0 0 1px var(--jersey),0 0 18px rgba(56,189,248,.22);
+}
+.char-avatar{
+  width:50px;
+  height:50px;
+  border-radius:11px;
+  background:radial-gradient(circle at 50% 35%,rgba(56,189,248,.22),rgba(11,17,32,.92));
+  border:1px solid rgba(56,189,248,.25);
+  flex-shrink:0;
+  display:block;
+}
+.char-card:has(input:checked) .char-avatar{border-color:var(--jersey)}
+.char-info{min-width:0;display:grid;gap:2px}
+.char-name{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-trait{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-card:has(input:checked) .char-name{color:var(--jersey)}
+
+/* Course & Radio Option Cards */
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:9px}
 .choice{
   position:relative;
@@ -415,14 +474,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   border-radius:12px;
   padding:11px 12px;
   cursor:pointer;
-  transition:border-color .15s,background .15s,transform .1s;
+  transition:border-color .15s,background .15s;
 }
-.choice:hover{border-color:#4b68a8}
+.choice:hover{border-color:#4b6bb3}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice:has(input:checked){
   border-color:var(--blue-hi);
-  background:linear-gradient(160deg,rgba(37,99,235,.28),rgba(16,24,45,.95));
-  box-shadow:inset 0 0 0 1px var(--blue-hi),0 0 18px rgba(37,99,235,.25);
+  background:linear-gradient(160deg,rgba(37,99,235,.3),rgba(21,28,51,.96));
+  box-shadow:inset 0 0 0 1px var(--blue-hi),0 0 18px rgba(37,99,235,.26);
 }
 .choice .top-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .choice .t{font-weight:700;font-size:14px;color:#fff}
@@ -449,9 +508,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   justify-content:center;
   gap:4px;
   width:100%;
-  background:rgba(239,68,68,.15);
+  background:rgba(239,68,68,.16);
   color:#fca5a5;
-  border:1px solid rgba(239,68,68,.42);
+  border:1px solid rgba(239,68,68,.44);
   border-radius:8px;
   padding:5px 8px;
   font:inherit;
@@ -459,12 +518,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   font-weight:700;
   cursor:pointer;
 }
-.del-gpx-btn:hover{background:rgba(239,68,68,.3);color:#fff}
+.del-gpx-btn:hover{background:rgba(239,68,68,.32);color:#fff}
 
-/* GPX Upload Collapsible Panel */
-.gpx-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+/* GPX Upload Panel */
+.gpx-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gpx-toggle-btn{
-  background:rgba(37,99,235,.2);
+  background:rgba(37,99,235,.22);
   color:#93c5fd;
   border:1px dashed #38bdf8;
   border-radius:10px;
@@ -474,11 +533,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   font-weight:700;
   cursor:pointer;
 }
-.gpx-toggle-btn:hover{background:rgba(37,99,235,.32);color:#fff}
+.gpx-toggle-btn:hover{background:rgba(37,99,235,.35);color:#fff}
 .gpx-count{font-size:12px;color:var(--mute)}
 .gpx-panel{
-  background:rgba(16,24,45,.95);
-  border:1px solid rgba(56,189,248,.4);
+  background:rgba(21,28,51,.96);
+  border:1px solid rgba(56,189,248,.42);
   border-radius:12px;
   padding:14px;
   display:grid;
@@ -488,10 +547,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 .gpx-msg.err{color:#fca5a5}
 .gpx-msg.ok{color:var(--good)}
 
-/* BLE Setup Pairing Panel */
+/* BLE Setup Box */
 .ble-setup-box{
-  background:rgba(37,99,235,.14);
-  border:1px solid rgba(56,189,248,.45);
+  background:rgba(37,99,235,.15);
+  border:1px solid rgba(56,189,248,.48);
   border-radius:12px;
   padding:12px 14px;
   display:flex;
@@ -513,9 +572,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   font-size:13px;
   font-weight:700;
   cursor:pointer;
-  box-shadow:0 4px 14px rgba(37,99,235,.38);
+  box-shadow:0 4px 14px rgba(37,99,235,.4);
 }
-.ble-pair-btn:hover{filter:brightness(1.1)}
+.ble-pair-btn:hover{filter:brightness(1.08)}
 
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .field{display:grid;gap:6px;font-size:13px;color:var(--mute)}
@@ -534,7 +593,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
 .go{
   background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
-  color:#ffffff;
+  color:#fff;
   border:1px solid #60a5fa;
   border-radius:12px;
   font-family:var(--display);
@@ -543,72 +602,125 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   letter-spacing:.04em;
   padding:14px;
   cursor:pointer;
-  box-shadow:0 8px 26px rgba(37,99,235,.42);
+  box-shadow:0 8px 26px rgba(37,99,235,.44);
 }
 .go:hover{filter:brightness(1.08)}
 .how{font-size:13px;color:var(--mute);line-height:1.7;margin:0;padding-left:18px}
 .how b{color:var(--fg)}
 .pb{font-size:13px;font-weight:700;color:var(--jersey)}
 
-/* Results Sheet */
-.res-rank{font-family:var(--display);font-weight:900;font-size:clamp(68px,15vw,126px);line-height:.85;color:var(--jersey)}
+/* Results & Early Exit Summary Overlay */
+.res-header{display:grid;gap:8px}
+.res-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  width:fit-content;
+  font-size:12px;
+  font-weight:700;
+  padding:4px 12px;
+  border-radius:999px;
+  letter-spacing:.04em;
+}
+.res-pill.finish{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.5);color:var(--jersey)}
+.res-pill.early{background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.55);color:var(--blue-hi)}
+.res-rank{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:clamp(60px,14vw,116px);
+  line-height:.9;
+  color:var(--jersey);
+}
+.res-rank.early-title{
+  font-family:var(--body);
+  font-size:clamp(30px,7vw,48px);
+  line-height:1.15;
+  color:var(--blue-hi);
+  letter-spacing:-.02em;
+}
 .res-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.res-table td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.res-table td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}
 .res-table tr.me td{color:var(--jersey);font-weight:700}
+.res-table tr.me.early-me td{color:var(--blue-hi)}
 .res-table td:last-child,.res-table td:nth-child(3){text-align:right}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.status-chip{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(56,189,248,.2);
+  border:1px solid rgba(56,189,248,.48);
+  color:#bae6fd;
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.stat .v{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue-hi)}
-.stat .u{font-size:12px;color:var(--mute)}
+.stat .v{font-family:var(--display);font-weight:900;font-size:29px;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue-hi)}
+.stat .u{font-size:12px;color:var(--mute);margin-top:2px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-.btns .go{flex:1;min-width:200px;font-size:24px}
+.btns .go{flex:1;min-width:190px;font-size:24px}
 
-/* Custom In-App Dialog Modal (Replaces alert / confirm cleanly) */
+/* Custom In-App Dialog Modal (Accidental-touch safe, no alert/confirm) */
 .dialog-backdrop{
   position:fixed;
   inset:0;
-  z-index:50;
-  background:rgba(3,6,15,.8);
-  backdrop-filter:blur(5px);
+  z-index:60;
+  background:rgba(5,8,18,.84);
+  backdrop-filter:blur(6px);
   display:grid;
   place-items:center;
   padding:16px;
 }
 .dialog-box{
   width:100%;
-  max-width:410px;
+  max-width:430px;
   background:var(--panel);
   border:1px solid var(--blue-hi);
   border-radius:16px;
-  padding:20px;
+  padding:22px;
   display:grid;
   gap:14px;
-  box-shadow:0 20px 50px rgba(0,0,0,.6);
+  box-shadow:0 22px 54px rgba(0,0,0,.65);
 }
-.dialog-box h2{margin:0;font-size:18px;color:#fff}
-.dialog-box p{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
-.dialog-actions{display:flex;gap:8px;justify-content:flex-end}
+.dialog-box h2{margin:0;font-size:19px;color:#fff}
+.dialog-box p{margin:0;font-size:14px;color:var(--mute);line-height:1.65}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .dialog-btn{
   border-radius:10px;
-  padding:9px 16px;
+  padding:10px 16px;
   font:inherit;
-  font-size:13px;
+  font-size:13.5px;
   font-weight:700;
   cursor:pointer;
   border:1px solid var(--line);
   background:var(--panel2);
   color:var(--fg);
+  min-height:42px;
 }
+.dialog-btn:hover{border-color:var(--blue-hi)}
 .dialog-btn.primary{background:var(--blue);border-color:var(--blue-hi);color:#fff}
 .dialog-btn.danger{background:#dc2626;border-color:#f87171;color:#fff}
 
-@media (max-width:600px){
-  .brand{font-size:22px}
-  .big .v{font-size:30px}.row2 .v{font-size:20px}.big{min-width:84px;padding:6px 10px}
-  .hud-right{width:46%}#board li{font-size:12px;grid-template-columns:14px 8px 1fr auto;gap:4px}
-  .ctl button{width:44px;font-size:24px}.ctl .mid{min-width:74px;padding:4px 8px}
+/* Mobile Portrait & Small Landscape Adjustments */
+@media (max-width:640px){
+  .brand{font-size:21px}
   .status{font-size:17px;gap:10px}
-  #bleRaceBtn{padding:0 12px;font-size:12px}
+  .big .v{font-size:29px}.row2 .v{font-size:20px}.big{min-width:82px;padding:6px 9px}
+  .hud-right{width:47%;padding:6px 8px}
+  #board li{font-size:11.5px;grid-template-columns:13px 16px 1fr auto;gap:4px}
+  .ctl button{width:44px;font-size:24px}.ctl .mid{min-width:74px;padding:4px 7px}
+  .ghost,.quit-btn{padding:0 13px;font-size:13px;min-height:48px}
+  #tapBtn,#bleRaceBtn,#bleNudgeBtn{min-height:48px;font-size:13px;padding:0 13px}
+  .char-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-height:480px) and (orientation:landscape){
+  #app{gap:5px;padding-block:5px}
+  .brand{font-size:20px}
+  .big .v{font-size:26px}.row2 .v{font-size:18px}
+  .ctl button{width:42px;font-size:22px}.ctl .mid .v{font-size:22px}
+  .ghost,.quit-btn,#tapBtn,#bleRaceBtn,#bleNudgeBtn{min-height:42px}
+  #elev{height:48px}
+  .grade,#draft{bottom:54px}
 }
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -616,11 +728,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 <body>
 
 <div id="app">
-  <!-- Top Header Bar -->
+  <!-- Top Bar -->
   <div class="top">
     <div class="top-left">
-      <div class="brand">PEDAL <b>RACE</b><em>BLUE</em></div>
-      <button type="button" class="ble-badge" id="bleBadge" title="BLE 케이던스 센서 상태 / 클릭하여 연결">
+      <div class="brand">PEDAL <b>RACE</b><em>ANIMAL</em></div>
+      <button type="button" class="ble-badge" id="bleBadge" title="BLE 케이던스 센서 연결 / 상태">
         <span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span>
       </button>
     </div>
@@ -633,9 +745,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     </div>
   </div>
 
-  <!-- Main Racing Stage -->
+  <!-- Main Racing Stage Canvas + Floating Telemetry HUD -->
   <main class="stage" id="stage">
     <canvas id="view" aria-label="레이스 화면"></canvas>
+
     <div class="hud-left">
       <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
       <div class="row2">
@@ -643,10 +756,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="big"><div class="v" id="hWatt">0</div><div class="u">watt</div></div>
       </div>
     </div>
+
     <div class="hud-right">
-      <h3>순위</h3>
+      <h3>실시간 순위</h3>
       <ol id="board"></ol>
     </div>
+
     <div class="grade" id="hGrade">0.0%</div>
     <div id="draft" hidden>드래프팅 · 공기저항 −30%</div>
     <canvas id="elev" aria-label="코스 고도"></canvas>
@@ -655,7 +770,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div id="tapHint" hidden>페달이 한 바퀴 돌 때마다 화면을 탭 (또는 스페이스)</div>
   </main>
 
-  <!-- Pinned Bottom Controls -->
+  <!-- Pinned Bottom Controls Bar -->
   <div class="controls">
     <div class="ctl" aria-label="저항">
       <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
@@ -676,25 +791,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <button type="button" id="tapBtn" hidden>페달 탭</button>
 
     <div class="ble-ctl-wrap" id="bleCtl" hidden>
-      <button type="button" id="bleRaceBtn">📡 BLE 센서 연결</button>
-      <button type="button" id="bleNudgeBtn" title="센서 미연결 시 페달링 테스트">테스트 +RPM</button>
+      <button type="button" id="bleRaceBtn">📡 BLE 연결</button>
+      <button type="button" id="bleNudgeBtn" title="센서 미연결 시 테스트 페달링">테스트 +RPM</button>
     </div>
 
-    <button type="button" class="ghost" id="pauseBtn">일시정지</button>
+    <div class="action-pair">
+      <button type="button" class="ghost" id="pauseBtn">일시정지</button>
+      <button type="button" class="quit-btn" id="quitBtn" title="레이스 중도 종료 및 운동 요약 (ESC)">종료</button>
+    </div>
   </div>
 </div>
 
 <!-- =========================================================================
-     SETUP OVERLAY MODAL
+     SETUP OVERLAY
      ========================================================================= -->
 <section class="overlay" id="setup">
   <form class="sheet" id="setupForm">
-    <h1>PEDAL <b>RACE</b><br><span>OUTRUN EDITION</span></h1>
-    <p class="lede">실내 자전거를 타며 AI 라이벌 4명과 레이스를 펼칩니다. 서울 남산·한강 야경·제주 해안도로는 물론, 내 동네 GPX 파일을 올려 직접 코스로 달릴 수 있어요. BLE 케이던스 센서, 콘솔 입력, 페달 탭 모두 지원합니다.</p>
+    <h1>PEDAL <b>RACE</b><br><span>ANIMAL GP</span></h1>
+    <p class="lede">귀여운 스포츠 동물 라이더를 골라 AI 라이벌 4마리와 실내자전거 레이스를 펼치세요! 서울 남산·한강 야경·제주 해안도로부터 내 동네 GPX 코스까지, BLE 케이던스 센서로 생생하게 달릴 수 있습니다.</p>
+
+    <!-- NEW FEATURE 2: Selectable Animal Characters -->
+    <fieldset>
+      <legend>내 라이더 캐릭터 (8종 · AI 라이벌도 다른 동물로 출전)</legend>
+      <div class="char-grid" id="charChoices"></div>
+    </fieldset>
 
     <!-- Courses + Custom GPX Panel -->
     <fieldset>
-      <legend>코스 선택 (기본 6종 + 내 동네 GPX)</legend>
+      <legend>코스 선택 (명소 6종 + 내 동네 GPX)</legend>
       <div class="choices" id="courseChoices"></div>
 
       <div class="gpx-toggle-row">
@@ -709,17 +833,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">배경 테마 선택
             <select id="gpxTheme">
-              <option value="night">야간 도심</option>
-              <option value="namsan">서울 남산 벚꽃</option>
+              <option value="namsan">벚꽃 산악</option>
               <option value="hangang">한강 야경</option>
-              <option value="jeju">제주 해안도로</option>
+              <option value="jeju">제주 해안</option>
+              <option value="night">야간 크리테리움</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
             <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml">
           </label>
         </div>
-        <div class="gpx-msg" id="gpxMsg">GPX 파일의 고도를 이동평균으로 보정하고 커브를 추출해 브라우저에 영구 저장합니다.</div>
+        <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브를 추출해 브라우저에 영구 저장합니다.</div>
       </div>
     </fieldset>
 
@@ -734,26 +858,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </div>
     </fieldset>
 
-    <!-- Pedal Input Mode (Console / Tap / BLE) -->
+    <!-- Pedal Input Mode -->
     <fieldset>
       <legend>페달 입력 방식</legend>
       <div class="choices">
-        <label class="choice"><input type="radio" name="mode" value="console" id="m-console" checked><span class="t">콘솔 값 맞추기</span><span class="d">자전거 화면 RPM을 +/−로 맞춰 입력</span></label>
-        <label class="choice"><input type="radio" name="mode" value="tap" id="m-tap"><span class="t">페달마다 탭</span><span class="d">한 바퀴마다 화면·스페이스를 눌러 측정</span></label>
         <label class="choice"><input type="radio" name="mode" value="ble" id="m-ble"><span class="t">📡 BLE 케이던스 센서</span><span class="d">블루투스 CSC(0x1816) 실시간 연동</span></label>
+        <label class="choice"><input type="radio" name="mode" value="console" id="m-console" checked><span class="t">콘솔 값 맞추기</span><span class="d">자전거 화면 RPM을 +/−로 입력</span></label>
+        <label class="choice"><input type="radio" name="mode" value="tap" id="m-tap"><span class="t">페달마다 탭</span><span class="d">한 바퀴마다 화면·스페이스 탭</span></label>
       </div>
 
-      <!-- BLE Pairing Panel inside Setup -->
       <div class="ble-setup-box" id="bleSetupBox" hidden>
         <div class="ble-setup-info">
           <strong id="bleSetupStatus">센서 상태: 미연결</strong>
-          <span id="bleSetupSub">페달을 3~4바퀴 돌려 센서를 깨운 뒤 연결하세요. (미연결 시 스페이스바로 테스트 가능)</span>
+          <span id="bleSetupSub">페달을 3~4바퀴 돌려 센서를 깨운 뒤 연결하세요. (미연결 시 스페이스바·테스트 버튼으로 체험 가능)</span>
         </div>
         <button type="button" class="ble-pair-btn" id="bleSetupConnectBtn">📡 센서 연결 테스트</button>
       </div>
     </fieldset>
 
-    <!-- Bike & Rider Settings -->
+    <!-- Bike & Rider Calibration -->
     <div class="fields">
       <label class="field">선수 이름<input id="fName" maxlength="10" value="나"></label>
       <label class="field">내 자전거 저항 단계
@@ -769,30 +892,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div class="pb" id="pbLine"></div>
 
     <ul class="how">
-      <li><b>저항</b>: 자전거 다이얼에 맞춰 게임 저항을 조절하세요. 키보드 ↑ ↓ (변속 효과음 재생)</li>
-      <li><b>RPM</b>: 콘솔 모드는 ← → 로 5씩 조절, 탭 모드는 스페이스/화면 탭, BLE 모드는 센서 자동 측정</li>
-      <li><b>연출 &amp; 물리</b>: 95+ RPM 돌파 시 <b>⚡ OVERDRIVE</b>(집중선·오라), 6.5%+ 오르막 <b>댄싱 모션</b>, 앞 선수 2–12 m 뒤 <b>드래프팅(−30%)</b></li>
-      <li><b>일시정지</b>: P 키 또는 하단 버튼 · 화면 꺼짐 방지(Wake Lock) 자동 적용</li>
+      <li><b>저항</b>: 자전거 다이얼에 맞춰 게임 저항 조절 (키보드 ↑ ↓ · 변속음 지원)</li>
+      <li><b>RPM</b>: BLE 센서는 자동 측정, 콘솔 모드는 ← → 로 5씩 조절, 탭/BLE 테스트는 스페이스바</li>
+      <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(집중선·네온 오라), 6.5%+ 오르막 <b>댄싱 모션 &amp; 땀방울</b>, 2–12 m 뒤 <b>드래프팅(−30%)</b></li>
+      <li><b>단축키</b>: P 일시정지 · ESC 중도 종료 (블루투스 연결 유지 + 운동 요약 제공)</li>
     </ul>
   </form>
 </section>
 
 <!-- =========================================================================
-     FINISH RESULT OVERLAY MODAL
+     RESULT & EARLY EXIT WORKOUT SUMMARY OVERLAY
      ========================================================================= -->
 <section class="overlay" id="result" hidden>
   <div class="sheet">
-    <div>
+    <div class="res-header">
+      <div class="res-pill finish" id="rPill">🏆 레이스 완주</div>
       <div class="res-rank" id="rRank">1위</div>
       <p class="lede" id="rLine"></p>
     </div>
+
     <table class="res-table"><tbody id="rTable"></tbody></table>
+
     <div class="stats">
-      <div class="stat"><div class="v" id="rSpd">0</div><div class="u">평균 km/h</div></div>
+      <div class="stat"><div class="v" id="rDist">0.00</div><div class="u">주행 거리 (km)</div></div>
+      <div class="stat"><div class="v" id="rSpd">0.0</div><div class="u">평균 km/h</div></div>
       <div class="stat"><div class="v" id="rW">0</div><div class="u">평균 W</div></div>
       <div class="stat"><div class="v" id="rRpm">0</div><div class="u">평균 rpm</div></div>
-      <div class="stat"><div class="v" id="rKcal">0</div><div class="u">kcal (추정)</div></div>
+      <div class="stat"><div class="v" id="rKcal">0</div><div class="u">추정 kcal</div></div>
     </div>
+
     <div class="btns">
       <button type="button" class="go" id="againBtn">다시 달리기</button>
       <button type="button" class="ghost" id="menuBtn">코스 바꾸기</button>
@@ -801,7 +929,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 </section>
 
 <!-- =========================================================================
-     CUSTOM IN-APP DIALOG MODAL (Safe replacement for alert / confirm)
+     CUSTOM IN-APP CONFIRMATION / INFO MODAL (No alert/confirm)
      ========================================================================= -->
 <div class="dialog-backdrop" id="dialogBackdrop" hidden>
   <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
@@ -819,7 +947,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const $ = id => document.getElementById(id);
 
   /* =========================================================================
-     1. STORAGE & CUSTOM IN-APP DIALOG (No alert/confirm)
+     1. STORAGE & CUSTOM IN-APP DIALOG (Safe replacement for alert/confirm)
      ========================================================================= */
   const store = {
     get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
@@ -827,7 +955,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
   };
 
+  let dialogOpen = false;
   function showDialog({ title, body, okText='확인', cancelText=null, danger=false }){
+    dialogOpen = true;
     return new Promise(resolve => {
       $('dialogTitle').textContent = title;
       $('dialogBody').textContent = body;
@@ -839,48 +969,93 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (cancelText) cancelBtn.textContent = cancelText;
       $('dialogBackdrop').hidden = false;
 
-      const cleanup = (val) => {
+      const finishDialog = (val) => {
         $('dialogBackdrop').hidden = true;
         okBtn.onclick = null;
         cancelBtn.onclick = null;
+        dialogOpen = false;
         resolve(val);
       };
-      okBtn.onclick = () => cleanup(true);
-      cancelBtn.onclick = () => cleanup(false);
+      okBtn.onclick = () => finishDialog(true);
+      cancelBtn.onclick = () => finishDialog(false);
     });
   }
 
   /* =========================================================================
-     2. THEMES & BUILT-IN + CUSTOM GPX COURSES
-     Segment format: [lengthM, gradePct, curve]
+     2. 8 SELECTABLE SPORTY ANIMAL CHARACTERS
+     ========================================================================= */
+  const CHARACTERS = {
+    shiba: {
+      id:'shiba', name:'질주 시바', short:'시바', trait:'활발한 올라운더', emoji:'🐕',
+      fur:'#e59d43', fur2:'#fff2d6', earIn:'#f6c794',
+      jersey:'#ffd23a', stripe:'#2563eb', rim:'#38bdf8', badgeColor:'#ffd23a'
+    },
+    cat: {
+      id:'cat', name:'치즈 냥이', short:'냥이', trait:'날렵한 코너링', emoji:'🐈',
+      fur:'#f59e0b', fur2:'#fef3c7', earIn:'#fda4af', stripeFur:'#b45309',
+      jersey:'#38bdf8', stripe:'#0f172a', rim:'#fbbf24', badgeColor:'#f59e0b'
+    },
+    rabbit: {
+      id:'rabbit', name:'터보 토끼', short:'토끼', trait:'폭발적 스프린트', emoji:'🐇',
+      fur:'#f8fafc', fur2:'#ffffff', earIn:'#f9a8d4',
+      jersey:'#ec4899', stripe:'#38bdf8', rim:'#f472b6', badgeColor:'#f472b6'
+    },
+    panda: {
+      id:'panda', name:'파워 판다', short:'판다', trait:'탄탄한 파워형', emoji:'🐼',
+      fur:'#f8fafc', fur2:'#111827', earIn:'#111827', headband:'#ef4444',
+      jersey:'#22c55e', stripe:'#ffffff', rim:'#4ade80', badgeColor:'#4ade80'
+    },
+    bear: {
+      id:'bear', name:'허니 불곰', short:'불곰', trait:'강력한 클라이머', emoji:'🐻',
+      fur:'#965a2c', fur2:'#d9a777', earIn:'#b67a48',
+      jersey:'#f97316', stripe:'#fef08a', rim:'#fb923c', badgeColor:'#fb923c'
+    },
+    fox: {
+      id:'fox', name:'스피드 여우', short:'여우', trait:'공격적 어택커', emoji:'🦊',
+      fur:'#ea580c', fur2:'#fff7ed', earIn:'#1f2937',
+      jersey:'#ef4444', stripe:'#fde047', rim:'#f87171', badgeColor:'#ff5a4e'
+    },
+    frog: {
+      id:'frog', name:'점프 개구리', short:'개구리', trait:'리듬감 최강', emoji:'🐸',
+      fur:'#4ade80', fur2:'#bbf7d0', goggles:'#38bdf8',
+      jersey:'#2563eb', stripe:'#fde047', rim:'#a3e635', badgeColor:'#4ade80'
+    },
+    penguin: {
+      id:'penguin', name:'에어로 펭귄', short:'펭귄', trait:'공기역학 에어로', emoji:'🐧',
+      fur:'#1e293b', fur2:'#f8fafc', beak:'#f97316',
+      jersey:'#0ea5e9', stripe:'#facc15', rim:'#38bdf8', badgeColor:'#38bdf8'
+    }
+  };
+  const CHAR_IDS = Object.keys(CHARACTERS);
+
+  // 4 AI Rival tactical styles + preferred animal picks
+  const RIVAL_SLOTS = [
+    { style:'attacker', prefix:'어택',  pref:'fox',    color:'#ff5a4e', lane:-0.78 },
+    { style:'steady',   prefix:'꾸준',  pref:'panda',  color:'#4fd1e8', lane: 0.78 },
+    { style:'climber',  prefix:'산악왕', pref:'bear',   color:'#8be36b', lane:-0.48 },
+    { style:'sprinter', prefix:'스퍼트', pref:'rabbit', color:'#c08cff', lane: 0.48 }
+  ];
+
+  /* =========================================================================
+     3. THEMES & 6 BUILT-IN + LOCALSTORAGE CUSTOM GPX COURSES
+     Segment format: [lengthM, gradePct, curveFactor]
      ========================================================================= */
   const THEMES = {
-    night: {
-      name:'야간 도심', tagClass:'',
-      skyTop:'#050714', skyBot:'#1b2654',
-      groundTop:'#0c132b', groundBot:'#141d3f',
-      roadA:'#262d47', roadB:'#2d3554',
-      curbA:'#e2e8f0', curbB:'#2563eb',
-      lane:'rgba(56,189,248,.6)',
-      prop:'floodlight'
-    },
     namsan: {
-      name:'남산 벚꽃', tagClass:'namsan',
+      name:'벚꽃 산악', tagClass:'namsan',
       skyTop:'#1e1b4b', skyBot:'#fb923c',
-      groundTop:'#243d2c', groundBot:'#1b2e21',
+      groundTop:'#243d2c', groundBot:'#1a2d20',
       roadA:'#3b4559', roadB:'#455066',
       curbA:'#ffffff', curbB:'#f43f5e',
-      lane:'rgba(254,240,138,.65)',
-      prop:'cherry'
+      lane:'rgba(254,240,138,.68)', prop:'cherry'
     },
     hangang: {
       name:'한강 야경', tagClass:'hangang',
       skyTop:'#020617', skyBot:'#172554',
-      groundTop:'#0b2540', groundBot:'#081c33',
+      groundTop:'#0b2540', groundBot:'#071b31',
       roadA:'#243247', roadB:'#2c3c54',
       curbA:'#0f172a', curbB:'#38bdf8',
-      lane:'rgba(56,189,248,.7)',
-      prop:'lamp'
+      lane:'rgba(56,189,248,.74)', prop:'lamp'
     },
     jeju: {
       name:'제주 해안', tagClass:'jeju',
@@ -888,24 +1063,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       groundTop:'#0d9488', groundBot:'#0f766e',
       roadA:'#3f4856', roadB:'#4b5563',
       curbA:'#ffffff', curbB:'#facc15',
-      lane:'rgba(255,255,255,.7)',
-      prop:'turbine'
+      lane:'rgba(255,255,255,.72)', prop:'turbine'
+    },
+    night: {
+      name:'야간 크리테리움', tagClass:'',
+      skyTop:'#050714', skyBot:'#1c2859',
+      groundTop:'#0c132b', groundBot:'#141e42',
+      roadA:'#262d47', roadB:'#2d3554',
+      curbA:'#e2e8f0', curbB:'#2563eb',
+      lane:'rgba(56,189,248,.62)', prop:'floodlight'
     }
   };
 
   const BUILTIN_COURSES = {
-    crit: {
-      name:'야간 크리테리움', theme:'night',
-      segs:[[600,0,0.35],[300,2.5,-1.2],[300,-2.5,1.4],[800,0,-0.4]]
-    },
-    hills: {
-      name:'언덕 순환', theme:'night',
-      segs:[[800,0,0.45],[1000,4.5,-1.5],[500,-3.5,1.8],[700,0,-0.5],[800,6,2.1],[600,-5,-1.7],[600,0,0.4]]
-    },
-    fondo: {
-      name:'그란폰도', theme:'night',
-      segs:[[1500,0,0.4],[2000,3,-1.3],[1000,7,2.2],[1500,-4,-1.9],[1500,1,1.0],[1000,5,-1.8],[1500,-1,0.5]]
-    },
     namsan: {
       name:'서울 남산 업힐', theme:'namsan',
       segs:[[300,4.5,0.9],[350,6.5,-2.3],[350,5.0,2.6],[450,10.5,-3.0],[350,7.5,1.2]]
@@ -917,6 +1087,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     jeju: {
       name:'제주 환상 해안도로', theme:'jeju',
       segs:[[600,1.5,1.6],[650,4.5,-2.1],[600,-3.5,2.4],[650,5.5,-1.9],[500,0.5,0.8]]
+    },
+    crit: {
+      name:'야간 크리테리움', theme:'night',
+      segs:[[600,0,0.35],[300,2.5,-1.2],[300,-2.5,1.4],[800,0,-0.4]]
+    },
+    hills: {
+      name:'언덕 순환', theme:'night',
+      segs:[[800,0,0.45],[1000,4.5,-1.5],[500,-3.5,1.8],[700,0,-0.5],[800,6,2.1],[600,-5,-1.7],[600,0,0.4]]
+    },
+    fondo: {
+      name:'그란폰도', theme:'night',
+      segs:[[1500,0,0.4],[2000,3,-1.3],[1000,7,2.2],[1500,-4,-1.9],[1500,1,1.0],[1000,5,-1.8],[1500,-1,0.5]]
     }
   };
 
@@ -947,7 +1129,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function loadAllCourses(){
     for (const k of Object.keys(COURSES)) delete COURSES[k];
     for (const [k, v] of Object.entries(BUILTIN_COURSES)){
-      COURSES[k] = compileCourse({ ...v, id:k, custom:false, segs:v.segs.map(s=>[...s]) });
+      COURSES[k] = compileCourse({ ...v, id:k, custom:false, segs:v.segs.map(s => [...s]) });
     }
     const customs = store.get('pr-custom-courses') || [];
     if (Array.isArray(customs)){
@@ -968,11 +1150,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return { i:arr.length - 1, g:l.g, cv:l.cv, start:l.start, end:l.end };
   }
 
-  // Smooth curve lookup across segment boundaries so OutRun road never snaps
   function curveAt(c, d){
     const clamped = Math.max(0, Math.min(c.len, d));
     const cur = segAt(c, clamped);
-    const blend = 45; // 45m transition window
+    const blend = 45;
     if (cur.i < c.cum.length - 1 && cur.end - clamped < blend){
       const next = c.cum[cur.i + 1];
       const t = 1 - (cur.end - clamped) / blend;
@@ -990,29 +1171,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const p = c.pts;
     for (let i = 1; i < p.length; i++){
       if (d <= p[i][0]){
-        const t = (d - p[i-1][0]) / Math.max(0.001, p[i][0] - p[i-1][0]);
-        return p[i-1][1] + t * (p[i][1] - p[i-1][1]);
+        const t = (d - p[i - 1][0]) / Math.max(0.001, p[i][0] - p[i - 1][0]);
+        return p[i - 1][1] + t * (p[i][1] - p[i - 1][1]);
       }
     }
     return p[p.length - 1][1];
   }
 
   /* =========================================================================
-     3. CLIENT-SIDE GPX PARSER (Haversine + Moving Average Ele + Bearing Curve)
+     4. CLIENT-SIDE GPX PARSER (Haversine + 5-Point Moving Average + Bearing Curve)
      ========================================================================= */
   function haversineM(lat1, lon1, lat2, lon2){
-    const R = 6371000;
-    const r = Math.PI / 180;
-    const dLat = (lat2 - lat1) * r;
-    const dLon = (lon2 - lon1) * r;
-    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const R = 6371000, r = Math.PI / 180;
+    const dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    const a = Math.sin(dLat / 2)**2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
   function bearingRad(lat1, lon1, lat2, lon2){
     const r = Math.PI / 180;
-    const y = Math.sin((lon2 - lon1)*r) * Math.cos(lat2*r);
-    const x = Math.cos(lat1*r)*Math.sin(lat2*r) - Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos((lon2 - lon1)*r);
+    const y = Math.sin((lon2 - lon1) * r) * Math.cos(lat2 * r);
+    const x = Math.cos(lat1 * r) * Math.sin(lat2 * r) - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
     return Math.atan2(y, x);
   }
 
@@ -1024,7 +1203,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (nodes.length < 2) nodes = Array.from(doc.getElementsByTagName('rtept'));
     if (nodes.length < 2) throw new Error('GPX 파일에 경로 포인트(trkpt/rtept)가 부족합니다.');
 
-    // 1) Extract raw points & cumulative Haversine distance
     const raw = [];
     let totalD = 0;
     for (const pt of nodes){
@@ -1038,18 +1216,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (raw.length > 0){
         const prev = raw[raw.length - 1];
         const step = haversineM(prev.lat, prev.lon, lat, lon);
-        if (step < 1.5 || step > 400) continue; // Filter jitter / teleport spikes
+        if (step < 1.5 || step > 400) continue;
         totalD += step;
       }
       raw.push({ lat, lon, ele:cleanEle, d:totalD });
     }
 
-    if (raw.length < 2 || totalD < 200) {
-      throw new Error('코스 거리가 너무 짧습니다. (최소 200m 이상 경로 필요)');
-    }
+    if (raw.length < 2 || totalD < 200) throw new Error('코스 거리가 너무 짧습니다 (최소 200m 이상 필요).');
 
-    // 2) Smooth elevation using moving average window (7 points)
-    const halfWin = 3;
+    // 5-point moving average elevation smoothing
+    const halfWin = 2;
     for (let i = 0; i < raw.length; i++){
       let sum = 0, cnt = 0;
       for (let j = Math.max(0, i - halfWin); j <= Math.min(raw.length - 1, i + halfWin); j++){
@@ -1059,7 +1235,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       raw[i].sEle = sum / cnt;
     }
 
-    // 3) Resample into ~50-100m segments
+    // Resample into compact segments (60~100m)
     const targetStep = totalD <= 4000 ? 60 : totalD <= 12000 ? 80 : 100;
     const sampled = [raw[0]];
     let nextTarget = targetStep;
@@ -1073,15 +1249,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (lastRaw.d - sampled[sampled.length - 1].d > 25) sampled.push(lastRaw);
     if (sampled.length < 2) throw new Error('세그먼트 생성에 실패했습니다.');
 
-    // 4) Compute clamped grade (-12%..+15%) and curve factor from bearing delta
     const bearings = [];
     for (let i = 0; i < sampled.length - 1; i++){
-      bearings.push(bearingRad(sampled[i].lat, sampled[i].lon, sampled[i+1].lat, sampled[i+1].lon));
+      bearings.push(bearingRad(sampled[i].lat, sampled[i].lon, sampled[i + 1].lat, sampled[i + 1].lon));
     }
 
     const segs = [];
     for (let i = 0; i < sampled.length - 1; i++){
-      const p1 = sampled[i], p2 = sampled[i+1];
+      const p1 = sampled[i], p2 = sampled[i + 1];
       const len = Math.max(20, Math.round(p2.d - p1.d));
       const rawGrade = ((p2.sEle - p1.sEle) / len) * 100;
       const grade = Number(Math.max(-12, Math.min(15, rawGrade)).toFixed(1));
@@ -1092,53 +1267,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         while (dBear > Math.PI) dBear -= Math.PI * 2;
         while (dBear < -Math.PI) dBear += Math.PI * 2;
       }
-      // Convert radian turn to OutRun curve factor (-3.2..+3.2)
       const curve = Number(Math.max(-3.2, Math.min(3.2, dBear * 3.8)).toFixed(2));
       segs.push([len, grade, curve]);
     }
 
-    const id = 'gpx_' + Date.now().toString(36);
     return {
-      id,
-      name: customName.slice(0, 20),
-      theme: THEMES[themeKey] ? themeKey : 'night',
-      custom: true,
+      id:'gpx_' + Date.now().toString(36),
+      name:customName.slice(0, 20),
+      theme:THEMES[themeKey] ? themeKey : 'namsan',
+      custom:true,
       segs
     };
   }
 
   /* =========================================================================
-     4. PHYSICS & AI RIVALS (Preserved verbatim from 페달 레이스)
+     5. PHYSICS MODEL (80kg Rider+Bike, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
   const DIFF = { easy:110, normal:150, hard:195, pro:250 };
-  const RIVALS = [
-    { name:'번개 민준', style:'attacker', color:'#ff5a4e', lane:-0.78 },
-    { name:'꾸준 서연', style:'steady',   color:'#4fd1e8', lane: 0.78 },
-    { name:'산악왕 도윤', style:'climber', color:'#8be36b', lane:-0.48 },
-    { name:'막판 하준', style:'sprinter', color:'#c08cff', lane: 0.48 },
-  ];
 
   function targetSpeed(P, grade, draft){
-    const m=80, g=9.81, crr=0.004, rho=1.2, cda=0.32*(draft?0.7:1);
-    const th=Math.atan(grade/100), F=m*g*(crr*Math.cos(th)+Math.sin(th));
-    if (P<=0 && F>=0) return 0;
-    let lo=0, hi=40;
-    for (let i=0;i<40;i++){
-      const v=(lo+hi)/2;
-      (0.5*rho*cda*v*v*v + F*v - P > 0) ? hi=v : lo=v;
+    const m = 80, g = 9.81, crr = 0.004, rho = 1.2, cda = 0.32 * (draft ? 0.7 : 1);
+    const th = Math.atan(grade / 100), F = m * g * (crr * Math.cos(th) + Math.sin(th));
+    if (P <= 0 && F >= 0) return 0;
+    let lo = 0, hi = 40;
+    for (let i = 0; i < 40; i++){
+      const v = (lo + hi) / 2;
+      (0.5 * rho * cda * v * v * v + F * v - P > 0) ? hi = v : lo = v;
     }
-    return (lo+hi)/2;
+    return (lo + hi) / 2;
   }
 
   /* =========================================================================
-     5. WEB AUDIO SOUND ENGINE (Wind + Shift + Overdrive + Beeps + Fanfare)
+     6. PROCEDURAL WEB AUDIO ENGINE (Wind, Shift, Overdrive, Fanfare, Early Exit)
      ========================================================================= */
   const SoundFX = (() => {
     let AC = null, windGain = null, windFilter = null, muted = false;
 
     function ensure(){
       if (AC){
-        if (AC.state === 'suspended') AC.resume().catch(()=>{});
+        if (AC.state === 'suspended') AC.resume().catch(() => {});
         return true;
       }
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1170,9 +1337,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     function toggleMute(){
       muted = !muted;
-      if (muted && windGain && AC){
-        windGain.gain.setTargetAtTime(0, AC.currentTime, 0.08);
-      }
+      if (muted && windGain && AC) windGain.gain.setTargetAtTime(0, AC.currentTime, 0.08);
       return muted;
     }
 
@@ -1236,34 +1401,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       });
     }
 
-    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, fanfare };
+    // Soft two-note descending chime for Early Exit Summary
+    function earlyExitChime(){
+      if (muted || !ensure()) return;
+      beep(587.33, 0.18, 0.11, 'sine');
+      setTimeout(() => beep(440, 0.28, 0.11, 'sine'), 130);
+    }
+
+    return { ensure, toggleMute, updateWind, beep, shiftClick, overdrive, fanfare, earlyExitChime };
   })();
 
   /* =========================================================================
-     6. WEB BLUETOOTH CADENCE SENSOR (CSC Profile 0x1816 / 0x2A5B)
+     7. WEB BLUETOOTH CADENCE SENSOR (CSC Profile 0x1816 / 0x2A5B)
      ========================================================================= */
   const BLE = {
-    connected: false,
-    searching: false,
-    deviceName: '',
-    device: null,
-    char: null,
-    prevRevs: null,
-    prevTime: null,
-    targetRpm: 0,
-    smoothRpm: 0,
-    lastSignalMs: 0,
-    nudgeRpm: 0,
-    lastNudgeMs: 0
+    connected:false, searching:false, deviceName:'', device:null, char:null,
+    prevRevs:null, prevTime:null, targetRpm:0, smoothRpm:0, lastSignalMs:0,
+    nudgeRpm:0, lastNudgeMs:0
   };
 
   function updateBleUI(){
-    const badge = $('bleBadge');
-    const bText = $('bleBadgeText');
-    const sStat = $('bleSetupStatus');
-    const sSub = $('bleSetupSub');
-    const rBtn = $('bleRaceBtn');
-    const nudgeBtn = $('bleNudgeBtn');
+    const badge = $('bleBadge'), bText = $('bleBadgeText');
+    const sStat = $('bleSetupStatus'), sSub = $('bleSetupSub');
+    const rBtn = $('bleRaceBtn'), nudgeBtn = $('bleNudgeBtn');
 
     badge.className = 'ble-badge' + (BLE.connected ? ' connected' : BLE.searching ? ' searching' : '');
 
@@ -1271,7 +1431,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const label = `연결됨 (${BLE.deviceName})`;
       bText.textContent = label;
       sStat.textContent = `센서 상태: ${label} · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
-      sSub.textContent = '페달을 돌리면 위 숫자가 실시간으로 반응합니다.';
+      sSub.textContent = '페달을 돌리면 위 숫자가 실시간으로 반응합니다. (중도 종료해도 연결 유지)';
       rBtn.textContent = `📡 ${BLE.deviceName}`;
       rBtn.classList.add('connected');
       nudgeBtn.hidden = true;
@@ -1285,8 +1445,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else {
       bText.textContent = 'BLE 미연결';
       sStat.textContent = '센서 상태: 미연결';
-      sSub.textContent = '페달을 3~4바퀴 돌려 센서를 깨운 뒤 연결하세요. (미연결 시 스페이스바로 테스트 가능)';
-      rBtn.textContent = '📡 BLE 센서 연결';
+      sSub.textContent = '페달을 3~4바퀴 돌려 센서를 깨운 뒤 연결하세요. (미연결 시 스페이스바·테스트 버튼으로 체험 가능)';
+      rBtn.textContent = '📡 BLE 연결';
       rBtn.classList.remove('connected');
       nudgeBtn.hidden = false;
     }
@@ -1304,7 +1464,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (dv.byteLength < offset + 4) return;
 
     const revs = dv.getUint16(offset, true);
-    const time = dv.getUint16(offset + 2, true); // 1/1024 sec
+    const time = dv.getUint16(offset + 2, true); // 1/1024s units
 
     if (BLE.prevRevs !== null && BLE.prevTime !== null){
       const dRev = (revs - BLE.prevRevs) & 0xFFFF;
@@ -1325,7 +1485,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!navigator.bluetooth){
       await showDialog({
         title:'Web Bluetooth 미지원 브라우저',
-        body:'현재 브라우저는 BLE 케이던스 센서 연결(Web Bluetooth API)을 지원하지 않습니다. PC 또는 안드로이드 Chrome·Edge에서 HTTPS(GitHub Pages)로 접속하시면 바로 센서를 연결할 수 있어요. 지금은 콘솔 모드나 스페이스바 테스트를 이용해 보세요!'
+        body:'현재 브라우저는 BLE 케이던스 센서(Web Bluetooth API)를 지원하지 않습니다. 안드로이드 또는 PC Chrome·Edge에서 HTTPS(GitHub Pages)로 접속하시면 바로 연결할 수 있어요. 지금은 콘솔 모드나 테스트 +RPM을 이용해 보세요!'
       });
       return;
     }
@@ -1363,10 +1523,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } catch (err) {
       BLE.searching = false;
       updateBleUI();
-      if (err && err.name !== 'NotFoundError') {
+      if (err && err.name !== 'NotFoundError'){
         await showDialog({
           title:'BLE 센서 연결 안내',
-          body:`센서 연결을 완료하지 못했습니다 (${err.message || '권한 또는 보안 환경 제한'}). HTTPS 환경의 Chrome/Edge에서 페달을 몇 바퀴 돌려 센서를 깨운 뒤 다시 시도해 주세요.`
+          body:`센서 연결을 완료하지 못했습니다 (${err.message || '권한 또는 보안 환경 제한'}). 페달을 3~4바퀴 돌려 센서를 깨운 뒤 Chrome에서 다시 시도해 주세요.`
         });
       }
     }
@@ -1374,7 +1534,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function nudgeBleFallback(){
     if (BLE.connected) return;
-    BLE.nudgeRpm = Math.min(130, Math.max(48, BLE.nudgeRpm + 18));
+    BLE.nudgeRpm = Math.min(130, Math.max(50, BLE.nudgeRpm + 18));
     BLE.lastNudgeMs = performance.now();
   }
 
@@ -1385,12 +1545,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const rate = BLE.targetRpm > BLE.smoothRpm ? 5.0 : 2.6;
       BLE.smoothRpm += (BLE.targetRpm - BLE.smoothRpm) * Math.min(1, dt * rate);
       if (BLE.smoothRpm < 0.4 && BLE.targetRpm === 0) BLE.smoothRpm = 0;
-      if (!$('setup').hidden && cfg.mode === 'ble') {
+      if (!$('setup').hidden && cfg && cfg.mode === 'ble'){
         $('bleSetupStatus').textContent = `센서 상태: 연결됨 (${BLE.deviceName}) · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
       }
       return BLE.smoothRpm;
     } else {
-      // Unconnected Spacebar / Test Nudge smooth fallback
       if (now - BLE.lastNudgeMs > 900) BLE.nudgeRpm = Math.max(0, BLE.nudgeRpm - 36 * dt);
       BLE.smoothRpm += (BLE.nudgeRpm - BLE.smoothRpm) * Math.min(1, dt * 6);
       if (BLE.smoothRpm < 0.4 && BLE.nudgeRpm === 0) BLE.smoothRpm = 0;
@@ -1399,7 +1558,489 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     7. SETUP UI & CUSTOM GPX UPLOAD / DELETE
+     8. SHARED ANIMAL DRAWING ROUTINES (Mini Avatar Portrait + In-Game Rider)
+     ========================================================================= */
+  function drawAnimalPortrait(cctx, size, charId){
+    const ch = CHARACTERS[charId] || CHARACTERS.shiba;
+    const cx = size * 0.5, cy = size * 0.58, r = size * 0.27;
+    cctx.clearRect(0, 0, size, size);
+
+    // Sporty jersey shoulders
+    cctx.fillStyle = ch.jersey;
+    cctx.beginPath();
+    cctx.ellipse(cx, size * 0.96, r * 1.25, r * 0.72, 0, Math.PI, Math.PI * 2);
+    cctx.fill();
+    cctx.fillStyle = ch.stripe;
+    cctx.fillRect(cx - r * 0.22, size * 0.78, r * 0.44, size * 0.22);
+
+    // Ears (drawn behind head for clean silhouette)
+    if (charId === 'rabbit'){
+      for (const s of [-1, 1]){
+        cctx.save();
+        cctx.translate(cx + s * r * 0.46, cy - r * 0.85);
+        cctx.rotate(s * 0.18);
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath(); cctx.ellipse(0, -r * 0.5, r * 0.28, r * 0.76, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = ch.earIn;
+        cctx.beginPath(); cctx.ellipse(0, -r * 0.48, r * 0.14, r * 0.54, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.restore();
+      }
+    } else if (charId === 'shiba' || charId === 'cat' || charId === 'fox'){
+      const earH = charId === 'fox' ? r * 1.1 : r * 0.85;
+      for (const s of [-1, 1]){
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath();
+        cctx.moveTo(cx + s * r * 0.22, cy - r * 0.72);
+        cctx.lineTo(cx + s * r * 0.86, cy - r * 0.45 - earH);
+        cctx.lineTo(cx + s * r * 0.94, cy - r * 0.15);
+        cctx.closePath();
+        cctx.fill();
+
+        cctx.fillStyle = ch.earIn;
+        cctx.beginPath();
+        cctx.moveTo(cx + s * r * 0.34, cy - r * 0.64);
+        cctx.lineTo(cx + s * r * 0.76, cy - r * 0.44 - earH * 0.74);
+        cctx.lineTo(cx + s * r * 0.82, cy - r * 0.25);
+        cctx.closePath();
+        cctx.fill();
+      }
+    } else if (charId === 'panda' || charId === 'bear'){
+      for (const s of [-1, 1]){
+        cctx.fillStyle = charId === 'panda' ? ch.fur2 : ch.fur;
+        cctx.beginPath(); cctx.arc(cx + s * r * 0.72, cy - r * 0.72, r * 0.36, 0, Math.PI * 2); cctx.fill();
+        if (charId === 'bear'){
+          cctx.fillStyle = ch.earIn;
+          cctx.beginPath(); cctx.arc(cx + s * r * 0.72, cy - r * 0.72, r * 0.18, 0, Math.PI * 2); cctx.fill();
+        }
+      }
+    }
+
+    // Main Head
+    cctx.fillStyle = ch.fur;
+    cctx.beginPath();
+    cctx.ellipse(cx, cy, r * 1.05, r * 0.94, 0, 0, Math.PI * 2);
+    cctx.fill();
+
+    // Character-specific face markings
+    if (charId === 'shiba' || charId === 'fox'){
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath();
+      cctx.ellipse(cx, cy + r * 0.26, r * 0.88, r * 0.56, 0, 0, Math.PI * 2);
+      cctx.fill();
+    } else if (charId === 'cat'){
+      cctx.fillStyle = ch.stripeFur;
+      for (const dx of [-0.28, 0, 0.28]){
+        cctx.fillRect(cx + dx * r - 1.5, cy - r * 0.9, 3, r * 0.34);
+      }
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.24, r * 0.55, r * 0.38, 0, 0, Math.PI * 2); cctx.fill();
+    } else if (charId === 'panda'){
+      cctx.fillStyle = ch.fur2;
+      for (const s of [-1, 1]){
+        cctx.beginPath(); cctx.ellipse(cx + s * r * 0.38, cy + r * 0.02, r * 0.28, r * 0.22, s * 0.25, 0, Math.PI * 2); cctx.fill();
+      }
+      // Red athletic headband
+      cctx.fillStyle = ch.headband;
+      cctx.fillRect(cx - r * 0.96, cy - r * 0.62, r * 1.92, r * 0.26);
+    } else if (charId === 'bear'){
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.24, r * 0.46, r * 0.36, 0, 0, Math.PI * 2); cctx.fill();
+    } else if (charId === 'frog'){
+      // Raised frog eye domes + sporty goggles
+      for (const s of [-1, 1]){
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath(); cctx.arc(cx + s * r * 0.48, cy - r * 0.74, r * 0.38, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = ch.goggles;
+        cctx.beginPath(); cctx.arc(cx + s * r * 0.48, cy - r * 0.74, r * 0.24, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#fff';
+        cctx.beginPath(); cctx.arc(cx + s * r * 0.42, cy - r * 0.80, r * 0.08, 0, Math.PI * 2); cctx.fill();
+      }
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.32, r * 0.72, r * 0.38, 0, 0, Math.PI * 2); cctx.fill();
+    } else if (charId === 'penguin'){
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.16, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); cctx.fill();
+      // Aero helmet stripe on top
+      cctx.fillStyle = ch.stripe;
+      cctx.fillRect(cx - r * 0.14, cy - r * 0.94, r * 0.28, r * 0.34);
+    }
+
+    // Eyes & Nose / Beak
+    if (charId !== 'frog'){
+      cctx.fillStyle = charId === 'panda' ? '#fff' : '#0f172a';
+      for (const s of [-1, 1]){
+        cctx.beginPath(); cctx.arc(cx + s * r * 0.36, cy - r * 0.02, r * 0.12, 0, Math.PI * 2); cctx.fill();
+        if (charId !== 'panda'){
+          cctx.fillStyle = '#fff';
+          cctx.beginPath(); cctx.arc(cx + s * r * 0.32, cy - r * 0.06, r * 0.045, 0, Math.PI * 2); cctx.fill();
+          cctx.fillStyle = '#0f172a';
+        }
+      }
+    }
+    if (charId === 'penguin'){
+      cctx.fillStyle = ch.beak;
+      cctx.beginPath();
+      cctx.moveTo(cx - r * 0.24, cy + r * 0.16);
+      cctx.lineTo(cx + r * 0.24, cy + r * 0.16);
+      cctx.lineTo(cx, cy + r * 0.42);
+      cctx.closePath();
+      cctx.fill();
+    } else if (charId === 'frog'){
+      cctx.strokeStyle = '#14532d';
+      cctx.lineWidth = 2;
+      cctx.beginPath();
+      cctx.arc(cx, cy + r * 0.14, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI);
+      cctx.stroke();
+    } else {
+      cctx.fillStyle = charId === 'rabbit' ? '#f472b6' : '#111827';
+      cctx.beginPath(); cctx.ellipse(cx, cy + r * 0.16, r * 0.14, r * 0.10, 0, 0, Math.PI * 2); cctx.fill();
+    }
+
+    // Cool sports visor for cat
+    if (charId === 'cat'){
+      cctx.fillStyle = 'rgba(56,189,248,.85)';
+      cctx.fillRect(cx - r * 0.72, cy - r * 0.22, r * 1.44, r * 0.22);
+    }
+  }
+
+  /**
+   * Modernized Rear-3/4 Road Bike + Animated Animal Rider Renderer
+   */
+  function drawAnimalRider(cctx, x, y, h, r, grade, curveLean){
+    if (h < 3.5) return;
+    const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
+    const isPlayer = !!r.me;
+    const speedKmh = (r.v || 0) * 3.6;
+    const isDancing = isPlayer && grade >= 6.5 && (r.rpm || 0) > 15;
+    const isOverdrive = isPlayer && (r.rpm || 0) >= 95;
+
+    const bounce = Math.sin(r.phase * 2) * (r.rpm > 8 ? h * 0.012 : 0);
+    const swayX = isDancing ? Math.sin(r.phase) * h * 0.085 : 0;
+    const liftY = isDancing ? -h * 0.068 + Math.abs(Math.sin(r.phase)) * h * 0.024 : 0;
+    const tilt = (isPlayer ? curveLean * 0.036 : 0) + (isDancing ? Math.sin(r.phase) * 0.12 : 0);
+
+    cctx.save();
+
+    // 1. Road-pinned Shadow
+    cctx.fillStyle = 'rgba(0,0,0,.42)';
+    cctx.beginPath();
+    cctx.ellipse(x + swayX * 0.4, y, h * 0.20, h * 0.042, 0, 0, Math.PI * 2);
+    cctx.fill();
+
+    // 2. Player Overdrive Neon Blue Aura (95+ RPM)
+    if (isOverdrive){
+      const pulse = 1 + Math.sin(performance.now() * 0.02) * 0.09;
+      const rg = cctx.createRadialGradient(x + swayX, y - h*0.56 + liftY, h*0.08, x + swayX, y - h*0.56 + liftY, h*0.56*pulse);
+      rg.addColorStop(0, 'rgba(56,189,248,.62)');
+      rg.addColorStop(0.55, 'rgba(37,99,235,.26)');
+      rg.addColorStop(1, 'rgba(56,189,248,0)');
+      cctx.fillStyle = rg;
+      cctx.beginPath();
+      cctx.arc(x + swayX, y - h*0.56 + liftY, h*0.56*pulse, 0, Math.PI*2);
+      cctx.fill();
+    }
+
+    cctx.translate(x + swayX, y + bounce + liftY);
+    cctx.rotate(tilt);
+
+    // 3. Modern Sleek Carbon Road Bike (Rear Aero Wheel + Spinning Spoke + Frame)
+    const rimColor = isOverdrive ? '#38bdf8' : (isPlayer ? '#ffd23a' : ch.rim);
+    // Tire outer
+    cctx.fillStyle = '#090d18';
+    cctx.beginPath();
+    cctx.ellipse(0, -h * 0.22, h * 0.046, h * 0.22, 0, 0, Math.PI * 2);
+    cctx.fill();
+    // Glowing aero rim stripe
+    cctx.strokeStyle = rimColor;
+    cctx.lineWidth = Math.max(1.2, h * 0.022);
+    cctx.beginPath();
+    cctx.ellipse(0, -h * 0.22, h * 0.028, h * 0.175, 0, 0, Math.PI * 2);
+    cctx.stroke();
+    // Spinning spoke highlight
+    const spokeY = Math.sin(r.phase * 2.2) * h * 0.14;
+    cctx.fillStyle = '#ffffff';
+    cctx.beginPath();
+    cctx.arc(0, -h * 0.22 + spokeY, Math.max(1, h * 0.015), 0, Math.PI * 2);
+    cctx.fill();
+
+    // Seatstays & modern carbon fork
+    cctx.strokeStyle = isPlayer ? '#38bdf8' : '#64748b';
+    cctx.lineWidth = Math.max(1.2, h * 0.02);
+    cctx.beginPath();
+    cctx.moveTo(-h * 0.045, -h * 0.22); cctx.lineTo(0, -h * 0.49);
+    cctx.lineTo(h * 0.045, -h * 0.22);
+    cctx.stroke();
+
+    // Drop Handlebars (visible at sides)
+    cctx.strokeStyle = '#cbd5e1';
+    cctx.lineWidth = Math.max(1.5, h * 0.028);
+    cctx.beginPath();
+    cctx.moveTo(-h * 0.23, -h * 0.61);
+    cctx.lineTo(h * 0.23, -h * 0.61);
+    cctx.stroke();
+    cctx.fillStyle = rimColor;
+    cctx.fillRect(-h * 0.25, -h * 0.625, h * 0.045, h * 0.06);
+    cctx.fillRect(h * 0.205, -h * 0.625, h * 0.045, h * 0.06);
+
+    // 4. Pedaling Animal Legs & Cycling Shoes
+    const ped = Math.sin(r.phase);
+    const hipY = -h * 0.51;
+    const legFur = ch.id === 'panda' ? '#111827' : ch.fur;
+    cctx.lineCap = 'round';
+    cctx.strokeStyle = legFur;
+    cctx.lineWidth = Math.max(1.8, h * 0.065);
+    for (const side of [-1, 1]){
+      const fy = -h * 0.21 + side * ped * h * 0.11;
+      const hx = side * h * 0.075;
+      const kx = side * h * 0.135;
+      const ky = (hipY + fy) * 0.5 - h * 0.03;
+      cctx.beginPath();
+      cctx.moveTo(hx, hipY); cctx.lineTo(kx, ky); cctx.lineTo(side * h * 0.06, fy);
+      cctx.stroke();
+      // Cute sporty cycling shoe
+      cctx.fillStyle = ch.id === 'penguin' ? ch.beak : (isPlayer ? '#ffd23a' : '#f8fafc');
+      cctx.beginPath();
+      cctx.ellipse(side * h * 0.06, fy, h * 0.04, h * 0.024, 0, 0, Math.PI * 2);
+      cctx.fill();
+    }
+
+    // Saddle & cycling shorts
+    cctx.fillStyle = '#0f172a';
+    cctx.beginPath();
+    cctx.ellipse(0, hipY, h * 0.125, h * 0.075, 0, 0, Math.PI * 2);
+    cctx.fill();
+
+    // 5. Animated Wagging / Wind-Streaming Animal Tail (behind torso/shorts)
+    const tailWag = Math.sin(r.phase * 1.6 + (r.lane || 0)) * (0.28 + Math.min(0.45, speedKmh / 65));
+    cctx.save();
+    cctx.translate(0, hipY + h * 0.01);
+    cctx.rotate(tailWag);
+    if (ch.id === 'shiba'){
+      // Curled Shiba tail bouncing above saddle
+      cctx.strokeStyle = ch.fur;
+      cctx.lineWidth = Math.max(2, h * 0.065);
+      cctx.lineCap = 'round';
+      cctx.beginPath();
+      cctx.arc(h * 0.02, -h * 0.07, h * 0.075, 0.2 * Math.PI, 1.45 * Math.PI);
+      cctx.stroke();
+      cctx.strokeStyle = ch.fur2;
+      cctx.lineWidth = Math.max(1.2, h * 0.028);
+      cctx.beginPath();
+      cctx.arc(h * 0.02, -h * 0.07, h * 0.055, 0.4 * Math.PI, 1.3 * Math.PI);
+      cctx.stroke();
+    } else if (ch.id === 'cat'){
+      // Long swishing orange tabby tail
+      cctx.strokeStyle = ch.fur;
+      cctx.lineWidth = Math.max(1.8, h * 0.045);
+      cctx.lineCap = 'round';
+      cctx.beginPath();
+      cctx.moveTo(0, 0);
+      cctx.quadraticCurveTo(h * 0.12, -h * 0.08, h * 0.06, -h * 0.22);
+      cctx.stroke();
+    } else if (ch.id === 'rabbit'){
+      // Fluffy round bunny pom-pom tail
+      cctx.fillStyle = '#ffffff';
+      cctx.beginPath(); cctx.arc(0, -h * 0.02, h * 0.065, 0, Math.PI * 2); cctx.fill();
+    } else if (ch.id === 'fox'){
+      // Big fluffy orange tail with white tip streaming in the wind
+      cctx.fillStyle = ch.fur;
+      cctx.beginPath();
+      cctx.ellipse(0, h * 0.05, h * 0.075, h * 0.145, 0, 0, Math.PI * 2);
+      cctx.fill();
+      cctx.fillStyle = '#ffffff';
+      cctx.beginPath();
+      cctx.ellipse(0, h * 0.15, h * 0.052, h * 0.055, 0, 0, Math.PI * 2);
+      cctx.fill();
+    } else if (ch.id === 'panda' || ch.id === 'bear'){
+      cctx.fillStyle = ch.id === 'panda' ? '#111827' : ch.fur;
+      cctx.beginPath(); cctx.arc(0, -h * 0.01, h * 0.052, 0, Math.PI * 2); cctx.fill();
+    } else if (ch.id === 'penguin'){
+      cctx.fillStyle = ch.fur;
+      cctx.beginPath();
+      cctx.moveTo(-h * 0.05, 0); cctx.lineTo(h * 0.05, 0); cctx.lineTo(0, h * 0.09);
+      cctx.closePath(); cctx.fill();
+    }
+    cctx.restore();
+
+    // 6. Sporty Cycling Jersey Torso (Player gets gold championship stripe)
+    const jerseyCol = isPlayer ? ch.jersey : r.color;
+    cctx.fillStyle = jerseyCol;
+    cctx.beginPath();
+    cctx.moveTo(-h * 0.125, hipY - h * 0.02);
+    cctx.quadraticCurveTo(-h * 0.19, -h * 0.78, -h * 0.135, -h * 0.83);
+    cctx.lineTo(h * 0.135, -h * 0.83);
+    cctx.quadraticCurveTo(h * 0.19, -h * 0.78, h * 0.125, hipY - h * 0.02);
+    cctx.closePath();
+    cctx.fill();
+
+    // Racing stripe & back pockets
+    cctx.fillStyle = isPlayer ? '#2563eb' : ch.stripe;
+    cctx.fillRect(-h * 0.14, -h * 0.69, h * 0.28, h * 0.055);
+    cctx.fillStyle = 'rgba(0,0,0,.22)';
+    cctx.fillRect(-h * 0.11, -h * 0.59, h * 0.22, h * 0.05);
+
+    // Arms / Flippers reaching to handlebars
+    cctx.strokeStyle = ch.id === 'penguin' ? ch.fur : (ch.id === 'panda' ? '#111827' : jerseyCol);
+    cctx.lineWidth = Math.max(1.8, h * (ch.id === 'penguin' ? 0.072 : 0.056));
+    cctx.lineCap = 'round';
+    for (const side of [-1, 1]){
+      const flap = ch.id === 'penguin' ? Math.sin(r.phase * 2) * h * 0.025 : 0;
+      cctx.beginPath();
+      cctx.moveTo(side * h * 0.13, -h * 0.79);
+      cctx.lineTo(side * h * 0.22, -h * 0.62 + flap);
+      cctx.stroke();
+    }
+
+    // 7. Cute Animal Head (Rear-3/4 View) + Speed-Reactive Ears
+    const headY = -h * 0.90;
+    const headR = h * 0.115;
+    const windBack = Math.min(1, speedKmh / 48);
+    const earBounce = Math.sin(r.phase * 2) * 0.12;
+
+    // Ears behind/top of head
+    if (ch.id === 'rabbit'){
+      // Long wind-swept bunny ears streaming back faster with speed!
+      for (const side of [-1, 1]){
+        cctx.save();
+        cctx.translate(side * headR * 0.45, headY - headR * 0.72);
+        cctx.rotate(side * (0.28 + windBack * 0.55) + earBounce * side);
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath(); cctx.ellipse(0, -headR * 0.78, headR * 0.30, headR * 0.92, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = ch.earIn;
+        cctx.beginPath(); cctx.ellipse(0, -headR * 0.74, headR * 0.13, headR * 0.58, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.restore();
+      }
+    } else if (ch.id === 'shiba' || ch.id === 'cat' || ch.id === 'fox'){
+      const eH = ch.id === 'fox' ? headR * 1.15 : headR * 0.88;
+      for (const side of [-1, 1]){
+        cctx.save();
+        cctx.translate(side * headR * 0.55, headY - headR * 0.55);
+        cctx.rotate(side * (0.14 + windBack * 0.18) + earBounce);
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath();
+        cctx.moveTo(-headR * 0.34, headR * 0.18);
+        cctx.lineTo(side * headR * 0.18, -eH);
+        cctx.lineTo(headR * 0.34, headR * 0.22);
+        cctx.closePath();
+        cctx.fill();
+        if (ch.id === 'fox'){
+          cctx.fillStyle = '#1f2937';
+          cctx.beginPath();
+          cctx.moveTo(-headR * 0.14, -eH * 0.45);
+          cctx.lineTo(side * headR * 0.18, -eH);
+          cctx.lineTo(headR * 0.16, -eH * 0.42);
+          cctx.closePath();
+          cctx.fill();
+        }
+        cctx.restore();
+      }
+    } else if (ch.id === 'panda' || ch.id === 'bear'){
+      for (const side of [-1, 1]){
+        cctx.fillStyle = ch.id === 'panda' ? '#111827' : ch.fur;
+        cctx.beginPath();
+        cctx.arc(side * headR * 0.78, headY - headR * 0.68 + Math.abs(earBounce) * headR * 0.25, headR * 0.38, 0, Math.PI * 2);
+        cctx.fill();
+      }
+    }
+
+    // Head circle
+    cctx.fillStyle = ch.fur;
+    cctx.beginPath();
+    cctx.ellipse(0, headY, headR * 1.06, headR * 0.96, 0, 0, Math.PI * 2);
+    cctx.fill();
+
+    // Rear-head distinctive sports accessories & markings
+    if (ch.id === 'shiba'){
+      // Cream back-neck fur + sporty blue mini-visor band
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(0, headY + headR * 0.52, headR * 0.72, headR * 0.36, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#2563eb';
+      cctx.fillRect(-headR * 0.96, headY - headR * 0.26, headR * 1.92, headR * 0.24);
+    } else if (ch.id === 'cat'){
+      // Tabby stripes on back of head + visor strap
+      cctx.fillStyle = ch.stripeFur;
+      for (const dx of [-0.34, 0, 0.34]){
+        cctx.fillRect(dx * headR - headR * 0.08, headY - headR * 0.85, headR * 0.16, headR * 0.45);
+      }
+      cctx.fillStyle = '#38bdf8';
+      cctx.fillRect(-headR * 0.96, headY - headR * 0.12, headR * 1.92, headR * 0.22);
+    } else if (ch.id === 'panda'){
+      // Bold red headband with trailing fluttering tails!
+      cctx.fillStyle = ch.headband;
+      cctx.fillRect(-headR * 1.0, headY - headR * 0.24, headR * 2.0, headR * 0.28);
+      const flutter = Math.sin(r.phase * 2.6) * headR * 0.35;
+      cctx.strokeStyle = ch.headband;
+      cctx.lineWidth = Math.max(1.5, headR * 0.22);
+      cctx.beginPath();
+      cctx.moveTo(0, headY - headR * 0.1);
+      cctx.quadraticCurveTo(-headR * 0.5, headY + headR * 0.25 + flutter, -headR * 0.95 - windBack * headR * 0.6, headY + headR * 0.45 - flutter);
+      cctx.moveTo(0, headY - headR * 0.1);
+      cctx.quadraticCurveTo(headR * 0.5, headY + headR * 0.3 - flutter, headR * 0.88 + windBack * headR * 0.5, headY + headR * 0.55 + flutter);
+      cctx.stroke();
+    } else if (ch.id === 'frog'){
+      // Two big dome eyes on top + cyan aero goggles strap
+      for (const side of [-1, 1]){
+        cctx.fillStyle = ch.fur;
+        cctx.beginPath(); cctx.arc(side * headR * 0.48, headY - headR * 0.78, headR * 0.38, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = ch.goggles;
+        cctx.beginPath(); cctx.arc(side * headR * 0.48, headY - headR * 0.78, headR * 0.22, 0, Math.PI * 2); cctx.fill();
+      }
+      cctx.fillStyle = '#0f172a';
+      cctx.fillRect(-headR * 0.98, headY - headR * 0.28, headR * 1.96, headR * 0.2);
+    } else if (ch.id === 'penguin'){
+      // Sleek aero helmet racing stripe
+      cctx.fillStyle = ch.stripe;
+      cctx.fillRect(-headR * 0.18, headY - headR * 0.95, headR * 0.36, headR * 1.75);
+    } else if (ch.id === 'bear'){
+      // Sporty white racing band
+      cctx.fillStyle = '#fef08a';
+      cctx.fillRect(-headR * 0.96, headY - headR * 0.18, headR * 1.92, headR * 0.22);
+    } else if (ch.id === 'fox'){
+      cctx.fillStyle = ch.fur2;
+      cctx.beginPath(); cctx.ellipse(0, headY + headR * 0.58, headR * 0.65, headR * 0.32, 0, 0, Math.PI * 2); cctx.fill();
+    } else if (ch.id === 'rabbit'){
+      cctx.fillStyle = '#ec4899';
+      cctx.fillRect(-headR * 0.94, headY - headR * 0.18, headR * 1.88, headR * 0.2);
+    }
+
+    // 8. Climbing Dancing Sweat Drops (grade >= 6.5%)
+    if (isDancing){
+      const t = (performance.now() * 0.004) % 1;
+      cctx.fillStyle = '#bae6fd';
+      cctx.globalAlpha = 1 - t;
+      for (const dir of [-1, 1]){
+        const sx = dir * (h * 0.11 + t * h * 0.15);
+        const sy = headY - Math.sin(t * Math.PI) * h * 0.10 + t * h * 0.06;
+        cctx.beginPath();
+        cctx.ellipse(sx, sy, Math.max(1.5, h * 0.019), Math.max(2.6, h * 0.034), dir * 0.45, 0, Math.PI * 2);
+        cctx.fill();
+      }
+      cctx.globalAlpha = 1;
+    }
+
+    // 9. Floating Nameplate for Rivals
+    if (h > 32 && !r.me){
+      const fs = Math.max(10, Math.min(14, h * 0.115));
+      cctx.font = `700 ${fs}px 'IBM Plex Sans KR', sans-serif`;
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'bottom';
+      const label = `${ch.emoji} ${r.name}`;
+      const tw = cctx.measureText(label).width + 12;
+      const topY = headY - headR * 1.55;
+      cctx.fillStyle = 'rgba(11,17,32,.82)';
+      cctx.fillRect(-tw / 2, topY - fs - 6, tw, fs + 6);
+      cctx.strokeStyle = r.color;
+      cctx.lineWidth = 1;
+      cctx.strokeRect(-tw / 2, topY - fs - 6, tw, fs + 6);
+      cctx.fillStyle = '#f8fafc';
+      cctx.fillText(label, 0, topY - 3);
+    }
+
+    cctx.restore();
+  }
+
+  /* =========================================================================
+     9. SETUP UI (CHARACTER SELECTOR + COURSES + GPX UPLOAD/DELETE)
      ========================================================================= */
   function fmt(t){
     if (!isFinite(t)) return '—';
@@ -1408,31 +2049,55 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
   function pbKey(c){ return `pr-best-${c.course}-${c.diff}`; }
 
-  function readCfg(){
-    const max = +$('fMax').value;
-    const checkedCourse = document.querySelector('input[name=course]:checked');
-    const courseKey = (checkedCourse && COURSES[checkedCourse.value]) ? checkedCourse.value : 'hills';
-    return {
-      name: ($('fName').value.trim() || '나').slice(0, 10),
-      course: courseKey,
-      diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
-      mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
-      max,
-      base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3)))
-    };
-  }
+  function renderCharacterChoices(selectedCharId){
+    const wrap = $('charChoices');
+    wrap.textContent = '';
+    const validChar = CHARACTERS[selectedCharId] ? selectedCharId : 'shiba';
+    const dprMini = Math.min(2, window.devicePixelRatio || 1);
 
-  function showPB(){
-    const c = readCfg();
-    const b = store.get(pbKey(c));
-    $('pbLine').textContent = b ? `이 코스·수준 개인 최고 기록 ${fmt(b)}` : '';
-    $('bleSetupBox').hidden = c.mode !== 'ble';
+    CHAR_IDS.forEach(cid => {
+      const ch = CHARACTERS[cid];
+      const lab = document.createElement('label');
+      lab.className = 'char-card';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'char';
+      radio.value = cid;
+      radio.id = 'ch-' + cid;
+      if (cid === validChar) radio.checked = true;
+      lab.appendChild(radio);
+
+      // Real drawn mini Canvas avatar portrait using shared animal routine
+      const av = document.createElement('canvas');
+      av.className = 'char-avatar';
+      av.width = Math.round(50 * dprMini);
+      av.height = Math.round(50 * dprMini);
+      const actx = av.getContext('2d');
+      actx.setTransform(dprMini, 0, 0, dprMini, 0, 0);
+      drawAnimalPortrait(actx, 50, cid);
+      lab.appendChild(av);
+
+      const info = document.createElement('div');
+      info.className = 'char-info';
+      const nm = document.createElement('span');
+      nm.className = 'char-name';
+      nm.textContent = ch.name;
+      const tr = document.createElement('span');
+      tr.className = 'char-trait';
+      tr.textContent = ch.trait;
+      info.appendChild(nm);
+      info.appendChild(tr);
+      lab.appendChild(info);
+
+      wrap.appendChild(lab);
+    });
   }
 
   function renderCourseChoices(selectedId){
     const cc = $('courseChoices');
     cc.textContent = '';
-    const validSelected = COURSES[selectedId] ? selectedId : 'hills';
+    const validSelected = COURSES[selectedId] ? selectedId : 'namsan';
 
     let customCount = 0;
     Object.entries(COURSES).forEach(([k, c]) => {
@@ -1504,14 +2169,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const customs = (store.get('pr-custom-courses') || []).filter(c => c.id !== courseId);
     store.set('pr-custom-courses', customs);
 
-    // Clean up saved PBs for this course across all difficulties
     for (const d of ['easy','normal','hard','pro']){
       store.remove(`pr-best-${courseId}-${d}`);
     }
 
     const wasSelected = document.querySelector('input[name=course]:checked')?.value === courseId;
     loadAllCourses();
-    const nextSel = wasSelected ? 'hills' : (document.querySelector('input[name=course]:checked')?.value || 'hills');
+    const nextSel = wasSelected ? 'namsan' : (document.querySelector('input[name=course]:checked')?.value || 'namsan');
     renderCourseChoices(nextSel);
 
     const updatedCfg = readCfg();
@@ -1557,7 +2221,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         newRace(newCfg);
 
         msg.className = 'gpx-msg ok';
-        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m) 코스가 저장되어 선택되었습니다!`;
+        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m) 코스가 저장되었습니다!`;
       } catch (err) {
         msg.className = 'gpx-msg err';
         msg.textContent = `⚠️ ${err.message || 'GPX 파싱에 실패했습니다.'}`;
@@ -1570,15 +2234,41 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     reader.readAsText(file);
   });
 
+  function readCfg(){
+    const max = +$('fMax').value;
+    const checkedCourse = document.querySelector('input[name=course]:checked');
+    const courseKey = (checkedCourse && COURSES[checkedCourse.value]) ? checkedCourse.value : 'namsan';
+    const checkedChar = document.querySelector('input[name=char]:checked');
+    const charKey = (checkedChar && CHARACTERS[checkedChar.value]) ? checkedChar.value : 'shiba';
+    return {
+      name: ($('fName').value.trim() || '나').slice(0, 10),
+      char: charKey,
+      course: courseKey,
+      diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
+      mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
+      max,
+      base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3)))
+    };
+  }
+
+  function showPB(){
+    const c = readCfg();
+    const b = store.get(pbKey(c));
+    $('pbLine').textContent = b ? `이 코스·수준 개인 최고 기록 ${fmt(b)}` : '';
+    $('bleSetupBox').hidden = c.mode !== 'ble';
+  }
+
   /* =========================================================================
-     8. RACE STATE & INPUT CONTROLS
+     10. RACE STATE, RIVAL ANIMAL ASSIGNMENT & EARLY EXIT FLOW
      ========================================================================= */
   let S = null, cfg = null, wakeLock = null;
 
   function initSetupFromStorage(){
     loadAllCourses();
     const saved = store.get('pr-setup');
-    const initCourse = (saved && COURSES[saved.course]) ? saved.course : 'hills';
+    const initChar = (saved && CHARACTERS[saved.char]) ? saved.char : 'shiba';
+    const initCourse = (saved && COURSES[saved.course]) ? saved.course : 'namsan';
+    renderCharacterChoices(initChar);
     renderCourseChoices(initCourse);
 
     if (saved){
@@ -1597,10 +2287,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   $('setupForm').addEventListener('change', () => {
     showPB();
-    // Live-update background preview when changing course in setup
     if (!$('setup').hidden){
       const next = readCfg();
-      if (!S || S.course.id !== next.course) newRace(next);
+      store.set('pr-setup', next);
+      if (!S || S.course.id !== next.course || S.riders[0].charId !== next.char){
+        newRace(next);
+      }
     }
   });
   $('fMax').addEventListener('change', () => {
@@ -1609,16 +2301,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (+$('fBase').value > m) $('fBase').value = Math.round(m * 0.3) || 1;
   });
 
+  function assignRivals(playerCharId, basePower){
+    const used = new Set([playerCharId]);
+    const fallbackPool = ['fox', 'panda', 'bear', 'rabbit', 'cat', 'shiba', 'frog', 'penguin'];
+    return RIVAL_SLOTS.map((slot, i) => {
+      let pick = slot.pref;
+      if (used.has(pick)){
+        pick = fallbackPool.find(id => !used.has(id)) || CHAR_IDS[0];
+      }
+      used.add(pick);
+      const ch = CHARACTERS[pick];
+      return {
+        name:`${slot.prefix} ${ch.short}`,
+        charId:pick,
+        style:slot.style,
+        color:slot.color,
+        lane:slot.lane,
+        me:false,
+        d:3 + Math.floor(i / 2) * 3,
+        v:0,
+        phase:i * 1.1,
+        fin:null,
+        base:basePower * (0.97 + Math.random() * 0.06),
+        surge:0,
+        surgeT:40 + Math.random() * 50,
+        rpm:85 + Math.random() * 10,
+        P:0
+      };
+    });
+  }
+
   function newRace(c){
     cfg = c;
-    const course = COURSES[c.course] || COURSES.hills;
+    const course = COURSES[c.course] || COURSES.namsan;
     const base = DIFF[c.diff] || 150;
-    const riders = [{ name:c.name, color:'#ffd23a', lane:0, me:true, d:0, v:0, phase:0, fin:null, rpm:0, P:0 }];
-    RIVALS.forEach((r, i) => riders.push({
-      ...r, d:3 + Math.floor(i/2)*3, v:0, phase:i, fin:null,
-      base: base * (0.97 + Math.random()*0.06),
-      surge:0, surgeT:40 + Math.random()*50, rpm:85 + Math.random()*10, P:0
-    }));
+    const playerChar = CHARACTERS[c.char] ? c.char : 'shiba';
+    const riders = [
+      { name:c.name, charId:playerChar, color:'#ffd23a', lane:0, me:true, d:0, v:0, phase:0, fin:null, rpm:0, P:0 },
+      ...assignRivals(playerChar, base)
+    ];
 
     S = {
       course, len:course.len, t:0, riders,
@@ -1639,7 +2360,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       hint.textContent = '페달이 한 바퀴 돌 때마다 화면을 탭 (또는 스페이스)';
     } else if (c.mode === 'ble' && !BLE.connected){
       hint.hidden = false;
-      hint.textContent = '📡 센서 미연결 시 스페이스바 또는 [테스트 +RPM]으로 테스트 가능';
+      hint.textContent = '📡 센서 미연결 시 스페이스바 또는 [테스트 +RPM]으로 체험 가능';
     } else {
       hint.hidden = true;
     }
@@ -1687,13 +2408,131 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return since > 2500 ? 0 : Math.min(160, r);
   }
 
+  function togglePause(){
+    if (!S || S.state !== 'race') return;
+    S.paused = !S.paused;
+    $('pauseBtn').textContent = S.paused ? '계속' : '일시정지';
+    toast(S.paused ? '일시정지 · P 또는 계속 버튼' : '', S.paused ? 999 : 0);
+  }
+
+  // NEW FEATURE 1: Early Exit (`종료`) Confirmation & Workout Summary (Option 2)
+  async function requestEarlyExit(){
+    if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
+    if (S.state !== 'count' && S.state !== 'race') return;
+
+    const prevPaused = S.paused;
+    S.paused = true;
+    SoundFX.updateWind(0, false);
+
+    const confirmed = await showDialog({
+      title:'레이스를 종료할까요?',
+      body:'완주 기록(PB)에는 저장되지 않지만, 지금까지의 운동 요약은 확인할 수 있습니다. 연결된 블루투스 센서는 유지됩니다.',
+      okText:'종료하고 요약 보기',
+      cancelText:'계속 달리기',
+      danger:true
+    });
+
+    if (!confirmed){
+      S.paused = prevPaused;
+      if (!S.paused && S.state === 'race'){
+        $('pauseBtn').textContent = '일시정지';
+      }
+      return;
+    }
+
+    // Confirmed Early Exit: Do NOT disconnect BLE, Do NOT save PB
+    S.state = 'exited';
+    S.paused = false;
+    $('count').hidden = true;
+    toast('');
+    SoundFX.updateWind(0, false);
+    SoundFX.earlyExitChime();
+    releaseWake();
+    showEarlyExitSummary();
+  }
+
+  function showEarlyExitSummary(){
+    const me = S.riders[0];
+    const riddenM = Math.max(0, Math.min(S.len, me.d));
+    const riddenKm = riddenM / 1000;
+    const totalKm = S.len / 1000;
+    const pct = Math.min(100, Math.round((riddenM / Math.max(1, S.len)) * 100));
+    const elapsed = Math.max(0, S.t);
+
+    const pill = $('rPill');
+    pill.textContent = BLE.connected ? '⏹️ 중도 종료 · BLE 연결 유지됨' : '⏹️ 중도 종료 요약 (PB 미저장)';
+    pill.className = 'res-pill early';
+
+    const rankEl = $('rRank');
+    rankEl.textContent = '운동 종료 요약';
+    rankEl.className = 'res-rank early-title';
+
+    $('rLine').textContent =
+      `${S.course.name} · ${riddenKm.toFixed(2)} km / ${totalKm.toFixed(2)} km 주행 (${pct}%) · ${fmt(elapsed)}`;
+
+    // Standings table at exit moment (Player marked cleanly as 중도 종료)
+    const standings = [...S.riders].sort((a, b) => {
+      if (a.fin !== null && b.fin !== null) return a.fin - b.fin;
+      if (a.fin !== null) return -1;
+      if (b.fin !== null) return 1;
+      return b.d - a.d;
+    });
+
+    const tb = $('rTable');
+    tb.textContent = '';
+    standings.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      if (r.me) tr.className = 'me early-me';
+      const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
+
+      const tdPos = document.createElement('td');
+      tdPos.textContent = `${i + 1}`;
+      const tdName = document.createElement('td');
+      tdName.textContent = `${ch.emoji} ${r.name}`;
+      const tdDist = document.createElement('td');
+      tdDist.textContent = `${(Math.min(S.len, r.d) / 1000).toFixed(2)} km`;
+      const tdStat = document.createElement('td');
+
+      if (r.me){
+        const chip = document.createElement('span');
+        chip.className = 'status-chip';
+        chip.textContent = '중도 종료';
+        tdStat.appendChild(chip);
+      } else if (r.fin !== null){
+        tdStat.textContent = `완주 ${fmt(r.fin)}`;
+      } else {
+        const diff = Math.round(r.d - me.d);
+        tdStat.textContent = `${diff >= 0 ? '+' : ''}${diff} m`;
+      }
+
+      tr.append(tdPos, tdName, tdDist, tdStat);
+      tb.appendChild(tr);
+    });
+
+    const avgSpd = elapsed > 0.5 ? (riddenM / elapsed * 3.6) : 0;
+    const avgW = elapsed > 0.5 ? Math.round(S.sumW / elapsed) : 0;
+    const avgRpm = elapsed > 0.5 ? Math.round(S.sumRpm / elapsed) : 0;
+    const kcal = Math.round(S.sumW / 1000);
+
+    $('rDist').textContent = riddenKm.toFixed(2);
+    $('rSpd').textContent = avgSpd.toFixed(1);
+    $('rW').textContent = avgW;
+    $('rRpm').textContent = avgRpm;
+    $('rKcal').textContent = kcal;
+
+    $('result').hidden = false;
+    $('againBtn').focus();
+  }
+
+  // Control event bindings
   $('resUp').onclick = () => setRes(S.res + resStep());
   $('resDn').onclick = () => setRes(S.res - resStep());
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
   $('rpmDn').onclick = () => setRpm(S.rpm - 5);
   $('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
-  $('stage').addEventListener('pointerdown', () => { if (cfg.mode === 'tap') tap(); });
+  $('stage').addEventListener('pointerdown', () => { if (cfg && cfg.mode === 'tap') tap(); });
   $('pauseBtn').onclick = () => togglePause();
+  $('quitBtn').onclick = () => requestEarlyExit();
   $('bleBadge').onclick = () => connectBleSensor();
   $('bleSetupConnectBtn').onclick = () => connectBleSensor();
   $('bleRaceBtn').onclick = () => connectBleSensor();
@@ -1707,7 +2546,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
 
   document.addEventListener('keydown', e => {
-    if (!S || !$('setup').hidden || !$('result').hidden || !$('dialogBackdrop').hidden) return;
+    if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
+    if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
@@ -1718,13 +2558,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     else if (e.key === 'p' || e.key === 'P'){ togglePause(); }
   });
-
-  function togglePause(){
-    if (!S || S.state !== 'race') return;
-    S.paused = !S.paused;
-    $('pauseBtn').textContent = S.paused ? '계속' : '일시정지';
-    toast(S.paused ? '일시정지 · P 또는 계속 버튼' : '', S.paused ? 999 : 0);
-  }
 
   function recRes(g){
     const step = cfg.max / 10;
@@ -1753,12 +2586,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     9. SIMULATION STEP (Physics, Rivals, Overdrive, Warnings)
+     11. SIMULATION STEP & FULL FINISH SCREEN
      ========================================================================= */
   function playerPower(bleRpm){
     const rpm = cfg.mode === 'ble' ? bleRpm : cfg.mode === 'tap' ? tapRpm() : S.rpm;
     const f = Math.max(0.3, 1 + (S.res - cfg.base) / cfg.max * 1.6);
-    return { rpm, P: 140 * (rpm / 85) * f };
+    return { rpm, P:140 * (rpm / 85) * f };
   }
 
   function rivalPower(r, dt){
@@ -1777,7 +2610,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
       if (r.surge > 0){ r.surge -= dt; m = 1.38; if (r.surge <= 0) r.surge = -30; }
-      else if (r.surge < 0){ r.surge += dt; m = 0.86; if (r.surge >= 0){ r.surge = 0; r.surgeT = 50 + Math.random()*60; } }
+      else if (r.surge < 0){ r.surge += dt; m = 0.86; if (r.surge >= 0){ r.surge = 0; r.surgeT = 50 + Math.random() * 60; } }
       else m = 1.0;
     }
     if (r.style === 'sprinter') m = left < 450 ? 1.6 : 0.96;
@@ -1802,10 +2635,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     me.rpm = rpm;
     me.P = P;
 
-    // Update BLE fallback hint visibility dynamically
-    if (cfg.mode === 'ble'){
-      $('tapHint').hidden = BLE.connected;
-    }
+    if (cfg.mode === 'ble') $('tapHint').hidden = BLE.connected;
 
     for (const r of S.riders){
       if (r.fin !== null){ r.v *= 0.98; r.d += r.v * dt; continue; }
@@ -1831,7 +2661,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Parallax sky curve pan
     const curCv = curveAt(S.course, me.d);
     S.skyOffset += curCv * me.v * dt * 1.45;
 
@@ -1839,7 +2668,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumRpm += rpm * dt;
     S.sumV += me.v * dt;
 
-    // 95+ RPM Overdrive trigger (with hysteresis reset at < 85 RPM)
+    // 95+ RPM Overdrive
     if (rpm >= 95 && !S.overdrive){
       S.overdrive = true;
       SoundFX.overdrive();
@@ -1873,7 +2702,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const nxt = nextClimb(me.d);
     if (nxt && nxt.start - me.d < 250 && !S.msgs.has('c' + nxt.i)){
       S.msgs.add('c' + nxt.i);
-      toast(`${Math.round(nxt.start - me.d)} m 앞 오르막 ${nxt.g}% · 저항을 ${recRes(nxt.g)}까지 올리세요`, 3.5);
+      toast(`${Math.round(nxt.start - me.d)} m 앞 오르막 ${nxt.g}% · 저항 ${recRes(nxt.g)} 권장`, 3.4);
       SoundFX.beep(440, 0.1, 0.08);
     }
     const cur = segAt(S.course, Math.max(0, me.d));
@@ -1915,13 +2744,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const pos = results.findIndex(x => x.r.me) + 1;
 
     SoundFX.fanfare(pos === 1);
-    $('rRank').textContent = `${pos}위`;
+
+    const pill = $('rPill');
+    pill.textContent = pos === 1 ? '🏆 우승! 완주 완료' : '🏁 레이스 완주';
+    pill.className = 'res-pill finish';
+
+    const rankEl = $('rRank');
+    rankEl.textContent = `${pos}위`;
+    rankEl.className = 'res-rank';
 
     const key = pbKey(cfg), pb = store.get(key);
     let pbText = '';
     if (!pb || me.fin < pb){
       store.set(key, me.fin);
-      pbText = pb ? ` 개인 최고 기록을 ${(pb - me.fin).toFixed(1)}초 앞당겼어요!` : ' 첫 기록이 저장됐어요.';
+      pbText = pb ? ` 개인 최고 기록을 ${(pb - me.fin).toFixed(1)}초 앞당겼어요!` : ' 첫 개인 최고 기록이 저장됐어요.';
     } else {
       pbText = ` 개인 최고 ${fmt(pb)}.`;
     }
@@ -1933,7 +2769,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     results.forEach((x, i) => {
       const tr = document.createElement('tr');
       if (x.r.me) tr.className = 'me';
-      [`${i + 1}`, x.r.name, fmt(x.t), i === 0 ? '—' : `+${(x.t - lead).toFixed(1)}초`].forEach(txt => {
+      const ch = CHARACTERS[x.r.charId] || CHARACTERS.shiba;
+      [`${i + 1}`, `${ch.emoji} ${x.r.name}`, fmt(x.t), i === 0 ? '—' : `+${(x.t - lead).toFixed(1)}초`].forEach(txt => {
         const td = document.createElement('td');
         td.textContent = txt;
         tr.appendChild(td);
@@ -1942,6 +2779,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
 
     const T = Math.max(0.1, me.fin);
+    $('rDist').textContent = (S.len / 1000).toFixed(2);
     $('rSpd').textContent = (S.len / T * 3.6).toFixed(1);
     $('rW').textContent = Math.round(S.sumW / Math.max(0.1, S.t));
     $('rRpm').textContent = Math.round(S.sumRpm / Math.max(0.1, S.t));
@@ -1952,7 +2790,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     10. OUTRUN CURVING 2.5D ROAD + REGIONAL THEMES + ANIME VFX RENDERER
+     12. OUTRUN CURVING 3D PERSPECTIVE ROAD + REGIONAL THEMES + ANIME VFX
      ========================================================================= */
   const cv = $('view'), ctx = cv.getContext('2d');
   const ev = $('elev'), ectx = ev.getContext('2d');
@@ -1968,25 +2806,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   new ResizeObserver(resize).observe($('stage'));
   resize();
 
-  // Precomputed stadium floodlights & starry sky points
-  const lights = [...Array(14)].map(() => ({ x:Math.random(), h:0.3 + Math.random()*0.65 }));
-  const stars = [...Array(36)].map(() => ({ x:Math.random(), y:Math.random()*0.75, r:0.7 + Math.random()*1.4, ph:Math.random()*6 }));
+  const lights = [...Array(14)].map(() => ({ x:Math.random(), h:0.3 + Math.random() * 0.65 }));
+  const stars = [...Array(36)].map(() => ({ x:Math.random(), y:Math.random() * 0.75, r:0.7 + Math.random() * 1.4, ph:Math.random() * 6 }));
 
-  // Theme ambient particles
   let particles = [];
   function resetParticlesForTheme(themeKey){
     particles = [];
     const count = themeKey === 'night' ? 18 : themeKey === 'hangang' ? 24 : 34;
     for (let i = 0; i < count; i++){
       particles.push({
-        x: Math.random(),
-        y: Math.random() * 0.85,
-        size: 3 + Math.random() * 4.5,
-        vx: -0.04 - Math.random() * 0.08,
-        vy: themeKey === 'hangang' ? (-0.015 - Math.random()*0.025) : (0.04 + Math.random()*0.07),
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 4,
-        alpha: 0.4 + Math.random() * 0.5
+        x:Math.random(), y:Math.random() * 0.85,
+        size:3 + Math.random() * 4.5,
+        vx:-0.04 - Math.random() * 0.08,
+        vy:themeKey === 'hangang' ? (-0.015 - Math.random() * 0.025) : (0.04 + Math.random() * 0.07),
+        rot:Math.random() * Math.PI * 2,
+        vrot:(Math.random() - 0.5) * 4,
+        alpha:0.4 + Math.random() * 0.5
       });
     }
   }
@@ -2002,11 +2837,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const shift = par + (S.skyOffset || 0);
 
     if (themeKey === 'night'){
-      // Night criterium skyline + stadium floodlights
       ctx.fillStyle = '#0d1333';
       for (let i = 0; i < 22; i++){
         const bw = W / 14;
-        const x = ((i * bw - shift * 0.3) % (W + bw*2) + W + bw*2) % (W + bw*2) - bw;
+        const x = ((i * bw - shift * 0.3) % (W + bw * 2) + W + bw * 2) % (W + bw * 2) - bw;
         const bh = hy * (0.14 + ((i * 37) % 11) / 38);
         ctx.fillRect(x, hy - bh, bw * 0.86, bh);
       }
@@ -2024,8 +2858,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, hy); ctx.stroke();
       }
     } else if (themeKey === 'namsan'){
-      // Sunset glow + mountain ridge + growing N Seoul Tower
-      const sunG = ctx.createRadialGradient(W*0.5, hy, 4, W*0.5, hy, W*0.35);
+      const sunG = ctx.createRadialGradient(W * 0.5, hy, 4, W * 0.5, hy, W * 0.35);
       sunG.addColorStop(0, 'rgba(253,224,71,.55)');
       sunG.addColorStop(1, 'rgba(251,146,60,0)');
       ctx.fillStyle = sunG;
@@ -2042,28 +2875,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ctx.closePath();
       ctx.fill();
 
-      // N Seoul Tower grows as player nears summit
+      // N Seoul Tower growing closer on horizon
       const ts = 0.55 + progress * 1.05;
       const tx = W * 0.52 - ((shift * 0.16) % (W * 0.5)) * 0.35;
       const baseH = hy - hy * 0.14;
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(tx - 3.5*ts, baseH - 88*ts, 7*ts, 88*ts);
+      ctx.fillRect(tx - 3.5 * ts, baseH - 88 * ts, 7 * ts, 88 * ts);
       ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(tx - 15*ts, baseH - 70*ts, 30*ts, 13*ts);
+      ctx.fillRect(tx - 15 * ts, baseH - 70 * ts, 30 * ts, 13 * ts);
       ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(tx - 11*ts, baseH - 66*ts, 22*ts, 4*ts);
+      ctx.fillRect(tx - 11 * ts, baseH - 66 * ts, 22 * ts, 4 * ts);
       ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(tx, baseH - 96*ts, 4*ts, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx, baseH - 96 * ts, 4 * ts, 0, Math.PI * 2); ctx.fill();
     } else if (themeKey === 'hangang'){
-      // Starry sky + Seoul lit skyline + Lotte World Tower silhouette
       const nowS = performance.now() * 0.002;
       for (const st of stars){
-        ctx.fillStyle = `rgba(224,242,254,${0.35 + 0.5*Math.abs(Math.sin(nowS + st.ph))})`;
-        ctx.beginPath(); ctx.arc(st.x * W, st.y * hy, st.r, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = `rgba(224,242,254,${0.35 + 0.5 * Math.abs(Math.sin(nowS + st.ph))})`;
+        ctx.beginPath(); ctx.arc(st.x * W, st.y * hy, st.r, 0, Math.PI * 2); ctx.fill();
       }
       for (let i = 0; i < 18; i++){
         const bw = W / 13;
-        const bx = ((i * bw - shift * 0.35) % (W + bw*2) + W + bw*2) % (W + bw*2) - bw;
+        const bx = ((i * bw - shift * 0.35) % (W + bw * 2) + W + bw * 2) % (W + bw * 2) - bw;
         const bh = hy * (0.2 + ((i * 29) % 13) / 34);
         ctx.fillStyle = '#0a142d';
         ctx.fillRect(bx, hy - bh, bw * 0.84, bh);
@@ -2082,14 +2914,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lg.addColorStop(1, '#1e3a8a');
       ctx.fillStyle = lg;
       ctx.beginPath();
-      ctx.moveTo(lx - 17, hy);
-      ctx.lineTo(lx - 4, hy - lh);
-      ctx.lineTo(lx + 4, hy - lh);
-      ctx.lineTo(lx + 17, hy);
+      ctx.moveTo(lx - 17, hy); ctx.lineTo(lx - 4, hy - lh); ctx.lineTo(lx + 4, hy - lh); ctx.lineTo(lx + 17, hy);
       ctx.closePath();
       ctx.fill();
     } else if (themeKey === 'jeju'){
-      // Bright sun + Hallasan silhouette
       const sx = W * 0.78, sy = hy * 0.34;
       const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 65);
       sg.addColorStop(0, '#fef08a');
@@ -2098,7 +2926,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ctx.fillStyle = sg;
       ctx.fillRect(sx - 65, sy - 65, 130, 130);
       ctx.fillStyle = '#fef9c3';
-      ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill();
 
       // Hallasan silhouette
       ctx.fillStyle = '#0369a1';
@@ -2116,53 +2944,47 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (s < 5 || s > 260) return;
     ctx.save();
     if (type === 'cherry'){
-      // Cherry blossom tree
       ctx.fillStyle = '#4a3228';
-      ctx.fillRect(x - s*0.08, y - s*0.85, s*0.16, s*0.85);
+      ctx.fillRect(x - s * 0.08, y - s * 0.85, s * 0.16, s * 0.85);
       ctx.fillStyle = '#f472b6';
-      ctx.beginPath(); ctx.arc(x, y - s*1.05, s*0.42, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - s * 1.05, s * 0.42, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(x - s*0.16*side, y - s*1.16, s*0.26, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - s * 0.16 * side, y - s * 1.16, s * 0.26, 0, Math.PI * 2); ctx.fill();
     } else if (type === 'lamp'){
-      // Glowing cyan riverfront streetlamp
       ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = Math.max(1.5, s*0.06);
+      ctx.lineWidth = Math.max(1.5, s * 0.06);
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y - s*1.35);
-      ctx.lineTo(x - side*s*0.28, y - s*1.35);
+      ctx.moveTo(x, y); ctx.lineTo(x, y - s * 1.35); ctx.lineTo(x - side * s * 0.28, y - s * 1.35);
       ctx.stroke();
-      const lx = x - side*s*0.28, ly = y - s*1.32;
-      const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, s*0.36);
+      const lx = x - side * s * 0.28, ly = y - s * 1.32;
+      const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, s * 0.36);
       g.addColorStop(0, 'rgba(186,230,253,.95)');
       g.addColorStop(0.4, 'rgba(56,189,248,.4)');
       g.addColorStop(1, 'rgba(56,189,248,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(lx, ly, s*0.36, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, s * 0.36, 0, Math.PI * 2); ctx.fill();
     } else if (type === 'turbine'){
-      // Rotating white wind turbine
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(x - s*0.045, y - s*1.55, s*0.09, s*1.55);
-      const hx = x, hy = y - s*1.55;
+      ctx.fillRect(x - s * 0.045, y - s * 1.55, s * 0.09, s * 1.55);
+      const hx = x, hy = y - s * 1.55;
       const ang = performance.now() * 0.0028 + side;
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.5, s*0.055);
+      ctx.lineWidth = Math.max(1.5, s * 0.055);
       ctx.lineCap = 'round';
       for (let k = 0; k < 3; k++){
         const a = ang + k * (Math.PI * 2 / 3);
         ctx.beginPath();
         ctx.moveTo(hx, hy);
-        ctx.lineTo(hx + Math.cos(a)*s*0.62, hy + Math.sin(a)*s*0.62);
+        ctx.lineTo(hx + Math.cos(a) * s * 0.62, hy + Math.sin(a) * s * 0.62);
         ctx.stroke();
       }
       ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, s*0.07), 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, s * 0.07), 0, Math.PI * 2); ctx.fill();
     } else {
-      // Night criterium roadside light pylon
       ctx.fillStyle = '#334155';
-      ctx.fillRect(x - s*0.04, y - s*1.1, s*0.08, s*1.1);
+      ctx.fillRect(x - s * 0.04, y - s * 1.1, s * 0.08, s * 1.1);
       ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(x, y - s*1.12, Math.max(1.5, s*0.09), 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - s * 1.12, Math.max(1.5, s * 0.09), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -2178,23 +3000,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (p.y > 0.92){ p.y = -0.04; p.x = Math.random(); }
       if (p.y < -0.06){ p.y = 0.88; p.x = Math.random(); }
 
-      const px = p.x * W, py = p.y * H;
       ctx.save();
-      ctx.translate(px, py);
+      ctx.translate(p.x * W, p.y * H);
       ctx.rotate(p.rot);
       ctx.globalAlpha = p.alpha;
       if (themeKey === 'namsan'){
         ctx.fillStyle = '#fbcfe8';
-        ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size*0.55, 0, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
       } else if (themeKey === 'hangang'){
         ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(0, 0, p.size*0.55, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
       } else if (themeKey === 'jeju'){
         ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.ellipse(0, 0, p.size*0.85, p.size*0.5, 0, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.85, p.size * 0.5, 0, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = 'rgba(147,197,253,.55)';
-        ctx.fillRect(-p.size*0.5, -1, p.size*1.2, 2);
+        ctx.fillRect(-p.size * 0.5, -1, p.size * 1.2, 2);
       }
       ctx.restore();
     }
@@ -2211,16 +3032,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     ctx.save();
     ctx.strokeStyle = rpm >= 95
-      ? `rgba(56,189,248,${0.28 + c*0.46})`
-      : `rgba(255,255,255,${0.2 + c*0.35})`;
+      ? `rgba(56,189,248,${0.28 + c * 0.46})`
+      : `rgba(255,255,255,${0.2 + c * 0.35})`;
     for (let i = 0; i < count; i++){
       const ang = (i / count) * Math.PI * 2 + Math.sin(pulse + i) * 0.018;
       const minR = Math.min(W, H) * (0.44 - c * 0.1) + ((i * 41 + Math.floor(pulse * 9)) % 48);
-      const maxR = Math.max(W, H) * 0.8;
+      const maxR = Math.max(W, H) * 0.82;
       ctx.lineWidth = 1.4 + (i % 3) * 1.05;
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang)*minR, cy + Math.sin(ang)*minR*0.78);
-      ctx.lineTo(cx + Math.cos(ang)*maxR, cy + Math.sin(ang)*maxR*0.78);
+      ctx.moveTo(cx + Math.cos(ang) * minR, cy + Math.sin(ang) * minR * 0.78);
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR * 0.78);
       ctx.stroke();
     }
     ctx.restore();
@@ -2239,7 +3060,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     ctx.save();
     ctx.translate(slideX, H * 0.30);
-    ctx.fillStyle = 'rgba(7,11,22,.88)';
+    ctx.fillStyle = 'rgba(11,17,32,.9)';
     ctx.beginPath();
     ctx.moveTo(0, -30); ctx.lineTo(W, -40); ctx.lineTo(W, 24); ctx.lineTo(0, 34);
     ctx.closePath();
@@ -2265,10 +3086,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function quad(a,b,c,d,e,f,g,h){
-    ctx.beginPath();
-    ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.lineTo(e,f); ctx.lineTo(g,h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.lineTo(e,f); ctx.lineTo(g,h); ctx.closePath(); ctx.fill();
   }
 
   function checker(cx, y, w){
@@ -2276,7 +3094,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (let i = 0; i < n; i++){
       for (let j = 0; j < 2; j++){
         ctx.fillStyle = (i + j) % 2 ? '#fff' : '#0f172a';
-        ctx.fillRect(cx - w + i*cw, y - ch*(j + 1), cw + 0.5, ch);
+        ctx.fillRect(cx - w + i * cw, y - ch * (j + 1), cw + 0.5, ch);
       }
     }
   }
@@ -2284,133 +3102,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function banner(cx, y, w, h, text, fin){
     ctx.fillStyle = '#64748b';
     const pw = Math.max(1.5, w * 0.014);
-    ctx.fillRect(cx - w - pw/2, y - h, pw, h);
-    ctx.fillRect(cx + w - pw/2, y - h, pw, h);
+    ctx.fillRect(cx - w - pw / 2, y - h, pw, h);
+    ctx.fillRect(cx + w - pw / 2, y - h, pw, h);
     const bh = h * 0.17;
-    ctx.fillStyle = fin ? '#ffd23a' : '#1d4ed8';
+    ctx.fillStyle = fin ? '#ffd23a' : '#2563eb';
     ctx.fillRect(cx - w, y - h, w * 2, bh);
     if (bh > 7){
       ctx.fillStyle = fin ? '#14110a' : '#ffffff';
       ctx.font = `900 ${Math.round(bh * 0.78)}px 'Big Shoulders Display', Impact, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, cx, y - h + bh/2 + 1);
+      ctx.fillText(text, cx, y - h + bh / 2 + 1);
     }
-  }
-
-  function drawRider(x, y, h, r, grade, curveLean){
-    if (h < 3) return;
-    const isPlayer = !!r.me;
-    const isDancing = isPlayer && grade >= 6.5 && (r.rpm || 0) > 15;
-    const isOverdrive = isPlayer && (r.rpm || 0) >= 95;
-
-    const swayX = isDancing ? Math.sin(r.phase) * h * 0.08 : 0;
-    const liftY = isDancing ? -h * 0.065 + Math.abs(Math.sin(r.phase)) * h * 0.025 : 0;
-    const tilt = (isPlayer ? curveLean * 0.035 : 0) + (isDancing ? Math.sin(r.phase) * 0.11 : 0);
-
-    ctx.save();
-
-    // Ground shadow stays planted on road even when dancing!
-    ctx.fillStyle = 'rgba(0,0,0,.38)';
-    ctx.beginPath();
-    ctx.ellipse(x + swayX * 0.45, y, h * 0.17, h * 0.036, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Overdrive cyan aura around player at 95+ RPM
-    if (isOverdrive){
-      const pulse = 1 + Math.sin(performance.now() * 0.018) * 0.08;
-      const rg = ctx.createRadialGradient(x + swayX, y - h*0.58 + liftY, h*0.08, x + swayX, y - h*0.58 + liftY, h*0.52*pulse);
-      rg.addColorStop(0, 'rgba(56,189,248,.52)');
-      rg.addColorStop(0.55, 'rgba(37,99,235,.22)');
-      rg.addColorStop(1, 'rgba(56,189,248,0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath();
-      ctx.arc(x + swayX, y - h*0.58 + liftY, h*0.52*pulse, 0, Math.PI*2);
-      ctx.fill();
-    }
-
-    // Apply dancing sway, lift & curve lean around tire contact point
-    ctx.translate(x + swayX, y + liftY);
-    ctx.rotate(tilt);
-
-    // Rear wheel
-    ctx.strokeStyle = '#07080f';
-    ctx.lineWidth = Math.max(1, h * 0.045);
-    ctx.beginPath(); ctx.ellipse(0, -h*0.2, h*0.03, h*0.2, 0, 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = isOverdrive ? '#38bdf8' : '#8d93b5';
-    ctx.lineWidth = Math.max(1, h * 0.013);
-    ctx.beginPath(); ctx.moveTo(0, -h*0.2); ctx.lineTo(0, -h*0.5); ctx.stroke();
-
-    // Legs pedaling
-    const a = Math.sin(r.phase), hipY = -h * 0.55;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#d9a47c';
-    ctx.lineWidth = Math.max(1.5, h * 0.06);
-    for (const side of [-1, 1]){
-      const fy = -h*0.24 + side*a*h*0.11, hx = side*h*0.06;
-      const ky = (hipY + fy)/2 - h*0.04, kx = side*h*0.11;
-      ctx.beginPath(); ctx.moveTo(hx, hipY); ctx.lineTo(kx, ky); ctx.lineTo(side*h*0.05, fy); ctx.stroke();
-      ctx.fillStyle = '#111';
-      ctx.fillRect(side*h*0.05 - h*0.03, fy - h*0.015, h*0.06, h*0.03);
-    }
-
-    // Shorts
-    ctx.fillStyle = '#0c0d16';
-    ctx.beginPath(); ctx.ellipse(0, hipY, h*0.11, h*0.07, 0, 0, Math.PI*2); ctx.fill();
-
-    // Torso (Jersey)
-    ctx.fillStyle = r.color;
-    ctx.beginPath();
-    ctx.moveTo(-h*0.11, hipY - h*0.02);
-    ctx.quadraticCurveTo(-h*0.17, -h*0.8, -h*0.12, -h*0.84);
-    ctx.lineTo(h*0.12, -h*0.84);
-    ctx.quadraticCurveTo(h*0.17, -h*0.8, h*0.11, hipY - h*0.02);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.18)';
-    ctx.fillRect(-h*0.13, -h*0.66, h*0.26, h*0.04);
-
-    // Arms
-    ctx.strokeStyle = r.color;
-    ctx.lineWidth = Math.max(1.5, h * 0.05);
-    for (const side of [-1, 1]){
-      ctx.beginPath(); ctx.moveTo(side*h*0.12, -h*0.82); ctx.lineTo(side*h*0.2, -h*0.64); ctx.stroke();
-    }
-
-    // Helmet
-    ctx.fillStyle = '#f4f5fb';
-    ctx.beginPath(); ctx.ellipse(0, -h*0.9, h*0.075, h*0.065, 0, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = r.color;
-    ctx.fillRect(-h*0.075, -h*0.905, h*0.15, h*0.018);
-
-    // Animated anime sweat drops during steep dancing climb
-    if (isDancing){
-      const t = (performance.now() * 0.0038) % 1;
-      ctx.fillStyle = '#bae6fd';
-      ctx.globalAlpha = 1 - t;
-      for (const dir of [-1, 1]){
-        const sx = dir * (h * 0.1 + t * h * 0.14);
-        const sy = -h * 0.92 - Math.sin(t * Math.PI) * h * 0.1 + t * h * 0.06;
-        ctx.beginPath();
-        ctx.ellipse(sx, sy, Math.max(1.5, h*0.018), Math.max(2.5, h*0.032), dir * 0.45, 0, Math.PI*2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // Name tag for rivals
-    if (h > 34 && !r.me){
-      const fs = Math.max(10, Math.min(15, h * 0.12));
-      ctx.font = `700 ${fs}px 'IBM Plex Sans KR', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      const tw = ctx.measureText(r.name).width + 10;
-      ctx.fillStyle = 'rgba(8,13,28,.8)';
-      ctx.fillRect(-tw/2, -h*1.0 - fs - 6, tw, fs + 6);
-      ctx.fillStyle = r.color;
-      ctx.fillText(r.name, 0, -h*1.0 - 3);
-    }
-    ctx.restore();
   }
 
   function draw(dt){
@@ -2423,23 +3126,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const themeKey = S.course.theme || 'night';
     const th = THEMES[themeKey] || THEMES.night;
 
-    // Smooth horizon elevation shift with grade
-    const targetHy = Math.max(H*0.24, Math.min(H*0.50, H*0.36 - g*H*0.013));
+    const targetHy = Math.max(H * 0.24, Math.min(H * 0.50, H * 0.36 - g * H * 0.013));
     S.hy = S.hy == null ? H * 0.36 : S.hy + (targetHy - S.hy) * 0.05;
     const hy = S.hy;
 
-    // 1. Sky & regional horizon landmarks
     const progress = Math.min(1, me.d / Math.max(1, S.len));
     drawSkyAndHorizon(W, hy, themeKey, progress, me.d * 0.6);
 
-    // 2. Ground plane
     const gr = ctx.createLinearGradient(0, hy, 0, H);
     gr.addColorStop(0, th.groundTop);
     gr.addColorStop(1, th.groundBot);
     ctx.fillStyle = gr;
     ctx.fillRect(0, hy, W, H - hy);
 
-    // 3. OutRun-style curving road projection
+    // OutRun curving road projection
     const D = 5, cam = me.d - 3, base = Math.max(W * 0.5, 240);
     const proj = z => D / (z + D);
     const Y = z => hy + (H - hy) * proj(z) * 1.12;
@@ -2448,8 +3148,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const sliceLen = 4;
     const k0 = Math.floor(cam / sliceLen);
     const k1 = Math.floor((cam + 220) / sliceLen);
-
-    // Forward pass: integrate road curvature in world meters so curves sweep smoothly
     const sliceCount = k1 - k0 + 2;
     const worldX = new Float32Array(sliceCount);
     let slope = 0, wx = 0;
@@ -2461,7 +3159,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       wx += slope * sliceLen;
     }
 
-    // Interpolate curved screen center X at any relative depth z ahead of camera
     const roadCenterAt = (z) => {
       const kf = (cam + z) / sliceLen - k0;
       const idx = Math.max(0, Math.min(sliceCount - 2, Math.floor(kf)));
@@ -2470,7 +3167,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return W / 2 + xMeters * (RW(z) / 3.8);
     };
 
-    // Draw road slices back-to-front
     for (let k = k1; k >= k0; k--){
       const za = Math.max(0.01, k * sliceLen - cam);
       const zb = Math.max(0.01, (k + 1) * sliceLen - cam);
@@ -2479,19 +3175,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const cxa = roadCenterAt(za), cxb = roadCenterAt(zb);
       const odd = ((k % 2) + 2) % 2;
 
-      // Curb
       ctx.fillStyle = odd ? th.curbA : th.curbB;
-      quad(cxa - wa*1.12, ya, cxa + wa*1.12, ya, cxb + wb*1.12, yb, cxb - wb*1.12, yb);
-      // Asphalt
+      quad(cxa - wa * 1.12, ya, cxa + wa * 1.12, ya, cxb + wb * 1.12, yb, cxb - wb * 1.12, yb);
       ctx.fillStyle = odd ? th.roadA : th.roadB;
       quad(cxa - wa, ya, cxa + wa, ya, cxb + wb, yb, cxb - wb, yb);
-      // Dashed center line
       if (odd){
         ctx.fillStyle = th.lane;
         const lw = 0.018;
-        quad(cxa - wa*lw, ya, cxa + wa*lw, ya, cxb + wb*lw, yb, cxb - wb*lw, yb);
+        quad(cxa - wa * lw, ya, cxa + wa * lw, ya, cxb + wb * lw, yb, cxb - wb * lw, yb);
       }
-      // Finish checker strip
       const wA = cam + za, wB = cam + zb;
       if (S.len >= Math.min(wA, wB) && S.len < Math.max(wA, wB)){
         const fz = S.len - cam;
@@ -2499,20 +3191,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 4. Collect depth-sorted objects: roadside props, 500m arches, finish arch, and all 5 cyclists
+    // Depth-sorted props, arches, and all 5 animal cyclists
     const items = [];
-    // Roadside props every 28m
     for (let m = Math.ceil((cam + 3) / 28) * 28; m <= Math.min(S.len + 40, cam + 215); m += 28){
-      items.push({ z:m - cam, kind:'prop', side: (Math.round(m/28) % 2 === 0) ? 1 : -1, both: (Math.round(m/28) % 3 === 0) });
+      items.push({ z:m - cam, kind:'prop', side:(Math.round(m / 28) % 2 === 0) ? 1 : -1, both:(Math.round(m / 28) % 3 === 0) });
     }
-    // Distance arches every 500m & finish arch
     for (let m = Math.ceil((cam + 2) / 500) * 500; m <= Math.min(S.len, cam + 220); m += 500){
       items.push({ z:m - cam, kind:m >= S.len ? 'fin' : 'km', m });
     }
     if (S.len > cam + 2 && S.len <= cam + 220 && S.len % 500 !== 0){
       items.push({ z:S.len - cam, kind:'fin', m:S.len });
     }
-    // All 5 riders
     for (const r of S.riders){
       const z = r.d - cam;
       if (z >= 2.2 && z < 220) items.push({ z, kind:'rider', r });
@@ -2527,18 +3216,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (it.both || it.side < 0) drawRoadsideProp(th.prop, cx - w * 1.48, y, s * 0.85, -1);
         if (it.both || it.side > 0) drawRoadsideProp(th.prop, cx + w * 1.48, y, s * 0.85, 1);
       } else if (it.kind === 'rider'){
-        drawRider(cx + it.r.lane * w * 0.78, y, s, it.r, g, curCurve);
+        drawAnimalRider(ctx, cx + it.r.lane * w * 0.78, y, s, it.r, g, curCurve);
       } else {
         banner(cx, y, w * 1.15, s * 1.65, it.kind === 'fin' ? 'FINISH' : `${(it.m / 1000).toFixed(1)} KM`, it.kind === 'fin');
       }
     }
 
-    // 5. Anime VFX overlays: ambient particles, radial speed lines, cut-in ribbon
     drawParticles(W, H, themeKey, dt, me.v * 3.6);
     drawSpeedLines(W, H, me.rpm || 0, me.v * 3.6);
     drawCutIn(W, H, dt);
-
-    // 6. Bottom elevation profile
     drawElev();
   }
 
@@ -2552,11 +3238,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const es = c.pts.map(p => p[1]);
     const lo = Math.min(...es), hi = Math.max(...es, lo + 20);
     const px = d => 8 + (W - 16) * Math.min(1, Math.max(0, d) / c.len);
-    const py = e => H - 8 - (H - 22) * (e - lo) / (hi - lo);
+    const py = e => H - 8 - (H - 20) * (e - lo) / (hi - lo);
 
     const gr = ectx.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, 'rgba(7,11,22,0)');
-    gr.addColorStop(0.35, 'rgba(7,11,22,.88)');
+    gr.addColorStop(0, 'rgba(11,17,32,0)');
+    gr.addColorStop(0.35, 'rgba(11,17,32,.88)');
     ectx.fillStyle = gr;
     ectx.fillRect(0, 0, W, H);
 
@@ -2575,7 +3261,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     ectx.stroke();
 
     const me = S.riders[0];
-    ectx.fillStyle = 'rgba(255,210,58,.4)';
+    ectx.fillStyle = 'rgba(255,210,58,.45)';
     ectx.fillRect(px(0), H - 4, px(me.d) - px(0), 4);
     ectx.fillStyle = '#ffd23a';
     ectx.fillRect(px(c.len) - 1, py(es[es.length - 1]) - 12, 2, 12);
@@ -2588,7 +3274,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ectx.arc(x, y, r.me ? 6 : 4, 0, Math.PI * 2);
       ectx.fill();
       if (r.me){
-        ectx.strokeStyle = '#070b16';
+        ectx.strokeStyle = '#0b1120';
         ectx.lineWidth = 2;
         ectx.stroke();
       }
@@ -2596,17 +3282,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     11. LIVE HUD & LEADERBOARD
+     13. LIVE LEADERBOARD HUD (With Animal Mini-Icons)
      ========================================================================= */
   let boardEls = [];
   function buildBoard(){
     const ol = $('board');
     ol.textContent = '';
     boardEls = S.riders.map(r => {
+      const ch = CHARACTERS[r.charId] || CHARACTERS.shiba;
       const li = document.createElement('li');
       if (r.me) li.className = 'me';
-      li.innerHTML = '<span class="pos"></span><span class="dot"></span><span class="nm"></span><span class="gap"></span>';
-      li.querySelector('.dot').style.background = r.color;
+      li.innerHTML = '<span class="pos"></span><span class="ico"></span><span class="nm"></span><span class="gap"></span>';
+      li.querySelector('.ico').textContent = ch.emoji;
       li.querySelector('.nm').textContent = r.name;
       ol.appendChild(li);
       return { r, li };
@@ -2642,7 +3329,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     12. MAIN ANIMATION LOOP & FLOW
+     14. MAIN 60FPS ANIMATION LOOP & WAKE LOCK FLOW
      ========================================================================= */
   let last = performance.now();
   function frame(now){
@@ -2653,9 +3340,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     if (S){
       if (S.state === 'count' && !$('setup').hidden){
-        // Idle preview behind setup sheet
+        // Idle animal preview behind setup screen
+        S.riders[0].phase += 1.6 * dt;
         SoundFX.updateWind(0, false);
-      } else if (S.state === 'count'){
+      } else if (S.state === 'count' && !S.paused){
         const prev = Math.ceil(S.countT);
         S.countT -= dt;
         const cur = Math.ceil(S.countT);
@@ -2714,9 +3402,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('result').hidden = true;
     $('pauseBtn').textContent = '일시정지';
 
+    const myChar = CHARACTERS[c.char]?.name || '라이더';
     const startMsg = c.mode === 'ble'
-      ? (BLE.connected ? `📡 ${BLE.deviceName} 연동 완료! 페달을 밟아 출발하세요` : '📡 BLE 모드 · 상단/하단 버튼으로 연결하거나 스페이스바로 테스트하세요')
-      : (c.mode === 'tap' ? '페달 한 바퀴마다 탭하세요' : '콘솔의 RPM에 맞춰 + / − 로 입력하세요');
+      ? (BLE.connected ? `📡 ${BLE.deviceName} 연동 · ${myChar} 출발 준비!` : `📡 BLE 모드 · 연결하거나 [테스트 +RPM]으로 달릴 수 있어요`)
+      : (c.mode === 'tap' ? `${myChar} 출발! 페달 한 바퀴마다 탭하세요` : `${myChar} 출발! 콘솔 RPM에 맞춰 +/−를 조절하세요`);
     toast(startMsg, 3.2);
     wake();
   }
