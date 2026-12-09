@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>페달 레이스 3D (PEDAL RACE 3D) — 실내자전거 3D 레이싱</title>
+<title>펀라 (FUN-RIDE 3D) — 실내자전거 3D 아케이드 코치</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
 <style>
 /* =========================================================================
-   PEDAL RACE 3D — Dark Navy + Electric Blue High-Contrast Mobile Cycling UI
+   FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
    ========================================================================= */
 :root{
   --bg:#0b1120;
@@ -20,8 +20,8 @@
   --fg:#f1f5ff;
   --mute:#97a6cc;
   --blue:#2563eb;
-  --blue-hi:#38bdf8;
-  --jersey:#ffd23a;
+  --blue-hi:#22d3ee;
+  --jersey:#fde047;
   --hot:#ff5a4e;
   --cool:#38bdf8;
   --good:#4ade80;
@@ -82,7 +82,7 @@ body{
 }
 .rtag small{color:var(--mute);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
 
-/* ---------- TOP-LEFT: Unified Compact Zwift Telemetry Card ---------- */
+/* ---------- TOP-LEFT: Unified Compact Fun-Ride Telemetry Card ---------- */
 .hud-left{
   position:absolute;
   left:max(8px,env(safe-area-inset-left,0px));
@@ -101,7 +101,7 @@ body{
   gap:5px;
   box-shadow:0 6px 20px rgba(0,0,0,.35);
 }
-.zwift-pwr-row{
+.pwr-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -174,7 +174,7 @@ body{
   background:rgba(5,8,20,.65);
 }
 
-/* ---------- TOP-CENTER: Slim Zwift Route, Timer & Lap Pill ---------- */
+/* ---------- TOP-CENTER: Slim Fun-Ride Route, Timer & Lap Pill ---------- */
 .hud-center{
   position:absolute;
   left:50%;
@@ -663,30 +663,21 @@ body{
   border:1px solid rgba(255,255,255,.35);
 }
 
-/* Yafit Arcade Coach Style Theme */
-body.yafit-mode{
-  --blue:#7c3aed;
-  --blue-hi:#22d3ee;
-  --jersey:#fde047;
+/* Fun-Ride (펀라) Always-On Neon Blue Arcade Theme */
+.tele-card,
+.route-pill,
+.hud-right,
+.elev-mini{
+  background:rgba(10,18,38,.78);
+  border-color:rgba(34,211,238,.44);
+  box-shadow:0 6px 22px rgba(37,99,235,.22);
 }
-body.yafit-mode .tele-card,
-body.yafit-mode .route-pill,
-body.yafit-mode .hud-right,
-body.yafit-mode .elev-mini{
-  background:rgba(16,14,42,.78);
-  border-color:rgba(34,211,238,.48);
-  box-shadow:0 6px 22px rgba(124,58,237,.24);
+.route-bar-fill{
+  background:linear-gradient(90deg,#2563eb,#22d3ee,#4ade80,#fde047);
 }
-body.yafit-mode .route-bar-fill{
-  background:linear-gradient(90deg,#ec4899,#8b5cf6,#22d3ee,#fde047);
-}
-body.yafit-mode .controls{
-  background:rgba(18,14,46,.74);
-  border-color:rgba(236,72,153,.42);
-}
-body.yafit-mode #rideOnBtn{
-  background:linear-gradient(135deg,#ec4899,#8b5cf6);
-  border-color:#f9a8d4;
+.controls{
+  background:rgba(9,16,34,.74);
+  border-color:rgba(34,211,238,.36);
 }
 
 /* Fever Time Neon Stage Border Glow */
@@ -707,17 +698,17 @@ body.yafit-mode #rideOnBtn{
   to{border-color:rgba(236,72,153,.95);box-shadow:inset 0 0 34px rgba(236,72,153,.6)}
 }
 
-/* Yafit Mission + Fever Mini Card under Telemetry (Left Side) */
-.yafit-card{
+/* Fun-Ride Mission + Fever Mini Card under Telemetry (Left Side) */
+.funra-card{
   margin-top:5px;
-  background:rgba(18,14,46,.82);
-  border:1px solid rgba(236,72,153,.55);
+  background:rgba(10,18,40,.82);
+  border:1px solid rgba(34,211,238,.52);
   border-radius:10px;
   padding:5px 8px;
   backdrop-filter:blur(6px);
   display:grid;
   gap:4px;
-  box-shadow:0 4px 16px rgba(124,58,237,.3);
+  box-shadow:0 4px 18px rgba(37,99,235,.32);
 }
 .yf-top{
   display:flex;
@@ -769,9 +760,9 @@ body.yafit-mode #rideOnBtn{
   font-variant-numeric:tabular-nums;
 }
 
-/* Yafit Coach Speech Bubble (Below Center Route Pill) */
+/* Fun-Ride Coach Speech Bubble (Below Center Route Pill) */
 .coach-bubble{
-  background:linear-gradient(135deg,rgba(124,58,237,.92),rgba(14,165,233,.9));
+  background:linear-gradient(135deg,rgba(37,99,235,.94),rgba(6,182,212,.92));
   border:1px solid rgba(255,255,255,.45);
   color:#fff;
   font-size:11.5px;
@@ -1464,7 +1455,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .wkg-tag{font-size:13.5px}
   .tcell .tv{font-size:16px}
   #pwrGraph{height:16px}
-  .yafit-card{padding:3px 6px;gap:2px;margin-top:3px}
+  .funra-card{padding:3px 6px;gap:2px;margin-top:3px}
   .yf-mission{font-size:9.5px}
   .coach-bubble{font-size:10.5px;padding:3px 9px}
   .hud-center{width:clamp(175px,33vw,270px)}
@@ -1521,10 +1512,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div id="webglErr" hidden></div>
     <div id="rideOnLayer" aria-hidden="true"></div>
 
-    <!-- TOP-LEFT: Unified Compact Zwift Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
+    <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="zwift-pwr-row">
+        <div class="pwr-row">
           <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
           <div class="pwr-right">
             <div class="wkg-tag" id="hWkg">0.0 W/kg</div>
@@ -1538,7 +1529,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         </div>
         <canvas id="pwrGraph" aria-label="실시간 파워 존 그래프"></canvas>
       </div>
-      <div class="yafit-card" id="yafitCard" hidden>
+      <div class="funra-card" id="funraCard">
         <div class="yf-top"><span id="yfTitle">🔥 FEVER 0%</span><span class="yf-combo" id="yfCombo">x0 · 0P</span></div>
         <div class="yf-bar fever"><div class="yf-bar-fill" id="yfFeverFill"></div></div>
         <div class="yf-mission" id="yfMission">🎯 미션 준비 중...</div>
@@ -1574,7 +1565,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="util-menu" id="utilMenu" hidden>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
-          <button type="button" class="pill-btn" id="styleToggleBtn">🎨 야핏 모드 전환</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
           <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
           <button type="button" class="pill-btn" id="topHistBtn">📊 운동 기록 <span id="topHistCount">0</span></button>
@@ -1619,7 +1609,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" id="tapBtn" hidden>페달 탭</button>
 
       <div class="action-pair">
-        <button type="button" id="rideOnBtn" title="응원 보내기 (R)">👍 Ride On</button>
+        <button type="button" id="rideOnBtn" title="펀라 응원 보내기 (R)">👍 화이팅</button>
         <button type="button" class="ghost" id="pauseBtn">일시정지</button>
         <button type="button" class="quit-btn" id="quitBtn">종료</button>
       </div>
@@ -1633,28 +1623,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 <section class="overlay" id="setup">
   <form class="sheet" id="setupForm">
     <div class="setup-head">
-      <h1>PEDAL <b>RACE</b> <span>3D</span></h1>
+      <h1>펀라 <b>FUN-RIDE</b> <span>3D</span></h1>
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">즈위프트 프로 스타일과 야핏 아케이드 코치 스타일(보이스 코칭·미션·피버·레벨업)을 모두 지원합니다! 광명 스피돔 경륜 7인 레이스(유도원 & 타종)와 벨로드롬 트랙 10km, 한국 명소 장거리 코스, 내 동네 GPX까지 나만의 실내자전거 레이스를 즐겨보세요.</p>
-
-    <!-- Style Theme Selector: Zwift Pro vs Yafit Arcade Coach -->
-    <fieldset>
-      <legend>라이딩 스타일 · 테마 선택 (언제든 전환 가능)</legend>
-      <div class="choices">
-        <label class="choice">
-          <input type="radio" name="style" value="zwift" id="st-zwift" checked>
-          <div class="top-row"><span class="t">🚴 즈위프트 프로 스타일</span><span class="tag hanriver">PRO SIM</span></div>
-          <span class="d">W/kg · Z1–Z6 파워존 그래프 · 깔끔한 프로 계기판</span>
-        </label>
-        <label class="choice">
-          <input type="radio" name="style" value="yafit" id="st-yafit">
-          <div class="top-row"><span class="t">✨ 야핏 아케이드 코치</span><span class="tag keirin">YAFIT 느낌</span></div>
-          <span class="d">한국어 보이스 코치 · 실시간 미션 · 🔥피버 · 3D 에너지 링 · 레벨/XP</span>
-        </label>
-      </div>
-    </fieldset>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 한국어 보이스 코치·실시간 미션·🔥피버 타임·250m 네온 에너지 링·레벨업과 함께, 광명 경륜(단거리 6랩 & 장거리 10km 30랩)·벨로드롬 10km·한국 명소 장거리 코스·내 동네 GPX를 달려보세요.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
@@ -1664,7 +1637,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Custom GPX -->
     <fieldset>
-      <legend>3D 코스 선택 (경륜 · 트랙 10km 포함 9종 · 장거리 20km+ + 내 동네 GPX)</legend>
+      <legend>3D 코스 선택 (경륜 6랩·10km · 트랙 10km 포함 10종 + 내 동네 GPX)</legend>
       <div class="choices" id="courseChoices"></div>
 
       <div class="gpx-toggle-row">
@@ -1747,7 +1720,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <li><b>저항</b>: 자전거 다이얼에 맞춰 조절 (키보드 ↑ ↓) · <b>카메라</b>: 상단 🎥 버튼 또는 C 키 (`3인칭` / `근접` / `1인칭`)</li>
       <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
       <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
-      <li><b>즈위프트 HUD</b>: 실시간 <b>W/kg · Z1–Z6 파워존 그래프</b> · SPRINT/KOM 홀로그램 아치 구간 측정 · <b>👍 Ride On (R 키)</b></li>
+      <li><b>펀라 코치 &amp; HUD</b>: 한국어 보이스 코치 · 실시간 미션 · <b>🔥 FEVER 타임</b> · <b>W/kg · Z1–Z6 파워존</b> · SPRINT/KOM 구간 측정 · <b>⚡ 응원 (R 키)</b></li>
       <li><b>단축키</b>: P 일시정지 · C 카메라 · R 응원 · ESC 중도 종료</li>
     </ul>
   </form>
@@ -1959,6 +1932,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { name:'타종 최종 500m 승부', kind:'sprint', start:1498, end:1998 }
       ],
       segs:buildKeirinSegs(6)
+    },
+    keirin10: {
+      name:'광명 경륜 그랑프리', env:'keirin', longBadge:'경륜 10km',
+      desc:'333m 30랩 · 7인 장거리 경륜 · 중간 스프린트 & 타종 승부',
+      lapLen:333, totalLaps:30, isKeirin:true, bellDist:9490,
+      segments:[
+        { name:'10랩 포인트 스프린트', kind:'sprint', start:2997, end:3330 },
+        { name:'20랩 포인트 스프린트', kind:'sprint', start:6327, end:6660 },
+        { name:'타종 최종 500m 승부', kind:'sprint', start:9490, end:9990 }
+      ],
+      segs:buildKeirinSegs(30)
     },
     velodrome10: {
       name:'실내 벨로드롬 트랙', env:'velodrome', longBadge:'트랙 10km',
@@ -2400,7 +2384,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   })();
 
   /* =========================================================================
-     6.5 YAFIT-STYLE AI COACH (TEXT BUBBLE + KOREAN WEB SPEECH TTS)
+     6.5 FUN-RIDE AI COACH (TEXT BUBBLE + KOREAN WEB SPEECH TTS)
      ========================================================================= */
   const Coach = (() => {
     let voiceOn = true;
@@ -2420,7 +2404,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     function toggleVoice(){ setVoice(!voiceOn); return voiceOn; }
 
     function say(text, priority=false){
-      if (!cfg || cfg.style !== 'yafit') return;
       const now = performance.now();
       if (!priority && now - lastSpeakMs < 5500) return;
       lastSpeakMs = now;
@@ -2428,7 +2411,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const el = $('coachBubble');
       if (el){
         el.hidden = false;
-        el.textContent = `🎧 코치: ${text}`;
+        el.textContent = `🎧 펀라 코치: ${text}`;
         el.classList.remove('off');
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => { el.classList.add('off'); }, 4200);
@@ -2591,7 +2574,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     8. THREE.JS 3D ENGINE — ZWIFT-STYLE MODERN VISUALS, TEXTURES, SKY DOME & VELODROME
+     8. THREE.JS 3D ENGINE — FUN-RIDE MODERN VISUALS, TEXTURES, SKY DOME & VELODROME
      ========================================================================= */
   const CAM_MODES = ['3인칭', '근접', '1인칭'];
   let camModeIdx = 0;
@@ -2994,7 +2977,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     mesh.geometry.computeVertexNormals();
   }
 
-  /* ---------- 3D Stylized Low-Poly HUMAN Road Cyclist Builder (Zwift Polish) ---------- */
+  /* ---------- 3D Stylized Low-Poly HUMAN Road Cyclist Builder (Pro Polish) ---------- */
   function createHumanCyclist3D(kit){
     const root = new THREE.Group();
     const bikeGroup = new THREE.Group();
@@ -3242,7 +3225,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  /* ---------- 3D Environment Props, Zwift Hologram Gates & Velodrome Arena ---------- */
+  /* ---------- 3D Environment Props, Neon Hologram Gates & Velodrome Arena ---------- */
   function createTree3D(leafColor, trunkColor='#4a3228'){
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.6, 5), new THREE.MeshLambertMaterial({ color:trunkColor }));
@@ -3328,7 +3311,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Zwift-Style Translucent Holographic Sprint / KOM Arch
+  // Fun-Ride Translucent Holographic Sprint / KOM Arch
   function createHoloGate3D(colHex){
     const g = new THREE.Group();
     const pillarMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.82 });
@@ -3732,8 +3715,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Yafit Arcade Neon Energy Ring Gate (glowing portal on road!)
-  function createYafitRing3D(){
+  // Fun-Ride Arcade Neon Energy Ring Gate (glowing portal on road!)
+  function createFunraRing3D(){
     const g = new THREE.Group();
     const ringMat = new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent:true, opacity:0.78 });
     const innerMat = new THREE.MeshBasicMaterial({ color:'#ec4899', transparent:true, opacity:0.65 });
@@ -3762,7 +3745,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       guardrail:       makePool(() => createGuardrail3D(), 20),
       arenaArch:       makePool(() => createArenaArch3D(), 15),
       keirinArch:      makePool(() => createKeirinArch3D(), 15),
-      yafitRing:       makePool(() => createYafitRing3D(), 4),
+      funraRing:       makePool(() => createFunraRing3D(), 4),
       holoSprint:      makePool(() => createHoloGate3D('#22c55e'), 4),
       holoKom:         makePool(() => createHoloGate3D('#f97316'), 4),
       turbine:         makePool(() => createTurbine3D(), 12),
@@ -3952,7 +3935,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.6; gROutY = 22.0;
       lUvScroll = waterAnimOffset;
     } else {
-      // Namhansanseong crisp mountain daylight (Zwift Watopia alpine look)
+      // Namhansanseong crisp mountain daylight (crisp alpine daylight)
       updateSkyPalette('#0369a1', '#38bdf8', '#e0f2fe', '#1e3a5f', true);
       scene.fog.color.set('#bae6fd');
       sunLight.intensity = 1.1;
@@ -4039,7 +4022,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       dashMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // 5. Place Roadside Props, Velodrome Arena & Zwift Holographic Segment Arches
+    // 5. Place Roadside Props, Velodrome Arena & Neon Holographic Segment Arches
     hideAllProps();
     const maxVisibleD = spineBaseD + (WIN_SLICES - 3) * WIN_STEP;
     const densityMult = highQuality ? 1 : 1.65;
@@ -4184,16 +4167,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.pine, 30, 10.8);
     }
 
-    // Place Yafit Neon Energy Rings (every 250m in Yafit Arcade Mode)
-    if (cfg && cfg.style === 'yafit' && propPools.yafitRing){
+    // Place Fun-Ride Neon Energy Rings (every 250m in Fun-Ride Arcade Mode)
+    if (propPools.funraRing){
       const spacing = 250;
       const firstRing = Math.max(1, Math.floor(spineBaseD / spacing));
       let used = 0;
-      for (let s = firstRing; used < propPools.yafitRing.length; s++){
+      for (let s = firstRing; used < propPools.funraRing.length; s++){
         const dPos = s * spacing;
         if (dPos > maxVisibleD || dPos >= course.len - 40) break;
         if (dPos < spineBaseD + 6) continue;
-        const m = propPools.yafitRing[used++];
+        const m = propPools.funraRing[used++];
         const sp = sampleSpinePosition(dPos);
         m.visible = true;
         m.position.set(sp.x, sp.y, sp.z);
@@ -4201,7 +4184,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Place Zwift Holographic SPRINT / KOM Start & End Arches
+    // Place Neon Holographic SPRINT / KOM Start & End Arches
     if (course.segments){
       let spUsed = 0, kmUsed = 0;
       for (const seg of course.segments){
@@ -4294,7 +4277,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const hillDy = Math.max(-2.2, Math.min(3.2, lookSp.y - pSp.y));
 
     if (camModeIdx === 0){
-      // 3인칭 (Zwift-style larger follow cam — cyclist ~46% screen height, tires cleanly above dock)
+      // 3인칭 (Fun-Ride larger follow cam — cyclist ~46% screen height, tires cleanly above dock)
       camera.position.set(pSp.x, pSp.y + 1.50, pSp.z + 3.15);
       camera.lookAt(lookSp.x, pSp.y + hillDy - 2.35, lookSp.z);
     } else if (camModeIdx === 1){
@@ -4307,7 +4290,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
     }
 
-    // Subtle Zwift-style camera banking in turns
+    // Subtle Fun-Ride camera banking in turns
     const targetCamBank = isIndoorTrack ? (pSp.bank * 0.38) : (-curCurve * 0.16);
     camBankSmooth += (targetCamBank - camBankSmooth) * Math.min(1, dt * 4);
     camera.rotation.z += camBankSmooth;
@@ -4691,7 +4674,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `pedal-race-history-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `funride-history-${new Date().toISOString().slice(0,10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -4709,7 +4692,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `pedal-race-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `funride-backup-${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -4721,7 +4704,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
         const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.history) ? parsed.history : null);
-        if (!incoming) throw new Error('올바른 페달 레이스 백업 파일이 아닙니다.');
+        if (!incoming) throw new Error('올바른 펀라(FUN-RIDE) 백업 파일이 아닙니다.');
         const existing = loadHistory();
         const map = new Map();
         for (const item of [...incoming, ...existing]){
@@ -4870,7 +4853,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       course: (cEl && COURSES[cEl.value]) ? cEl.value : 'namhan',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
-      style: document.querySelector('input[name=style]:checked')?.value || 'zwift',
       max,
       base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3))),
       weight: Math.min(150, Math.max(35, Math.round(+$('fWeight').value || 72))),
@@ -4885,23 +4867,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('bleSetupBox').hidden = c.mode !== 'ble';
   }
 
-  function applyVisualStyle(styleName){
-    const isYafit = styleName === 'yafit';
-    document.body.classList.toggle('yafit-mode', isYafit);
-    const yc = $('yafitCard');
-    if (yc) yc.hidden = !isYafit;
-    const stb = $('styleToggleBtn');
-    if (stb){
-      stb.textContent = isYafit ? '🚴 즈위프트 모드 전환' : '✨ 야핏 모드 전환';
-      stb.classList.toggle('on', isYafit);
-    }
-    const vb = $('voiceBtn');
-    if (vb) vb.hidden = !isYafit;
-    if (!isYafit){
-      Coach.clear();
-      $('stage').classList.remove('fever-on');
-    }
-  }
+
 
   /* =========================================================================
      10. RACE STATE, SIMULATION & EARLY EXIT WORKOUT SUMMARY
@@ -4919,7 +4885,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (saved.base) $('fBase').value = saved.base;
       if (saved.weight) $('fWeight').value = saved.weight;
       if (saved.ftp) $('fFtp').value = saved.ftp;
-      for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode], ['style', saved.style]]){
+      for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode]]){
         const el = document.querySelector(`input[name=${n}][value=${v}]`);
         if (el) el.checked = true;
       }
@@ -4942,7 +4908,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     newRace(c);
   });
 
-  const YAFIT_MISSIONS = [
+  const FUNRA_MISSIONS = [
     { label:'80+ RPM 리듬 10초 유지',    target:10, check:(me) => (me.rpm || 0) >= 80, reward:120 },
     { label:'150W+ 파워 10초 유지',      target:10, check:(me) => (me.P || 0) >= 150,  reward:140 },
     { label:'90+ RPM 스프린트 8초 도전', target:8,  check:(me) => (me.rpm || 0) >= 90, reward:180 },
@@ -4951,7 +4917,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function newRace(c, resumeData=null){
     cfg = c;
-    applyVisualStyle(c.style || 'zwift');
     const course = COURSES[c.course] || COURSES.namhan;
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.yellow;
@@ -5001,7 +4966,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false,
       pwrLog:[], pwrSampleT:0, activeSeg:null, lastLap:Math.floor(startD / (course.lapLen || 250)) + 1,
       pacer: isKeirinCourse ? { d:startD + 12, v:8.5, lane:-1.65, pulledOff:startD >= (course.bellDist || 1498), bellRung:startD >= (course.bellDist || 1498) } : null,
-      yafit: { fever:0, feverT:0, combo:0, sessionPts:0, missIdx:0, missProg:0, lastRingIdx:Math.floor(startD / 250), lowPaceT:0, nextCoachT:14 }
+      arcade: { fever:0, feverT:0, combo:0, sessionPts:0, missIdx:0, missProg:0, lastRingIdx:Math.floor(startD / 250), lowPaceT:0, nextCoachT:14 }
     };
 
     rebuildRiderMeshes(riders, kit);
@@ -5248,7 +5213,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('pauseBtn').onclick = () => togglePause();
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
-  $('rideOnBtn').onclick = () => popRideOn('👍 Ride On! 힘내서 달려요!');
+  $('rideOnBtn').onclick = () => popRideOn('👍 펀라 화이팅! 힘내서 달려요!');
   $('gfxBtn').onclick = () => {
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
@@ -5276,7 +5241,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
-    if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 Ride On! 힘내서 달려요!'); return; }
+    if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 펀라 화이팅! 힘내서 달려요!'); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep()); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
@@ -5433,8 +5398,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (r.me) S.draft = draft;
       const g = segAt(S.course, Math.max(0, r.d)).g;
       let vt = targetSpeed(P2, g, draft);
-      // Yafit Fever Time gives player an exhilarating +8% arcade speed boost!
-      if (r.me && cfg.style === 'yafit' && S.yafit && S.yafit.feverT > 0) vt *= 1.08;
+      // Fun-Ride Fever Time gives player an exhilarating +8% arcade speed boost!
+      if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.08;
       // Keirin Pacer slipstream bonus behind derny
       if (S.pacer && !S.pacer.pulledOff && S.pacer.d - r.d > 1.5 && S.pacer.d - r.d < 16){
         vt = Math.max(vt, targetSpeed(P2, g, true) * 1.04);
@@ -5474,9 +5439,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const pc = S.pacer;
       const bellD = S.course.bellDist || 1498;
       if (!pc.pulledOff){
-        // Gradually ramp pacer speed from 31 km/h (8.6 m/s) to 45 km/h (12.5 m/s) as bell approaches
+        // Ramp pacer speed: brisk build-up on 6-lap sprint, steady-to-fast build on 30-lap 10km Grand Prix
         const pProg = Math.min(1, Math.max(0, pc.d / bellD));
-        const targetV = 8.6 + pProg * 3.9;
+        const targetV = S.len >= 5000 ? (8.8 + pProg * 3.4) : (8.6 + pProg * 3.9);
         // Don't leave the player completely behind during warmup laps
         const leadGap = pc.d - me.d;
         const rubberV = leadGap > 42 ? Math.max(7.2, me.v + 0.5) : targetV;
@@ -5506,9 +5471,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // --- YAFIT ARCADE MODE: NEON ENERGY RINGS, MISSIONS, COMBO, FEVER & AI COACH ---
-    if (cfg.style === 'yafit' && S.yafit){
-      const yf = S.yafit;
+    // --- FUN-RIDE ARCADE ENGINE: NEON ENERGY RINGS, MISSIONS, COMBO, FEVER & AI COACH ---
+    if (S.arcade){
+      const yf = S.arcade;
       // 1. 250m Neon Energy Ring Pickup
       const ringIdx = Math.floor(me.d / 250);
       if (ringIdx > yf.lastRingIdx && me.d < S.len - 40){
@@ -5522,7 +5487,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
 
       // 2. Active Mini Mission Progress
-      const curM = YAFIT_MISSIONS[yf.missIdx % YAFIT_MISSIONS.length];
+      const curM = FUNRA_MISSIONS[yf.missIdx % FUNRA_MISSIONS.length];
       if (curM.check(me)){
         yf.missProg += dt;
         yf.fever = Math.min(100, yf.fever + dt * 2.8);
@@ -5575,7 +5540,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Sample power for Zwift live mini power-zone graph (every 0.6s)
+    // Sample power for Fun-Ride live mini power-zone graph (every 0.6s)
     S.pwrSampleT -= dt;
     if (S.pwrSampleT <= 0){
       S.pwrSampleT = 0.6;
@@ -5584,22 +5549,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S.pwrLog.length > 50) S.pwrLog.shift();
     }
 
-    // Velodrome 40-Lap Counter & Bell Lap Chime
+    // Velodrome & Keirin Lap Counter (Keirin 6/30 Laps + Velodrome 40 Laps)
     if (S.course.lapLen && S.course.totalLaps){
       const curLap = Math.min(S.course.totalLaps, Math.floor(me.d / S.course.lapLen) + 1);
       if (curLap > S.lastLap){
         S.lastLap = curLap;
-        if (curLap === S.course.totalLaps){
+        if (curLap === S.course.totalLaps && !S.pacer){
           toast('🔔 파이널 랩! 마지막 250m 전력 스퍼트!', 3.6);
           SoundFX.bellChime();
-        } else if (curLap % 10 === 0){
+          Coach.say('파이널 랩입니다! 마지막 한 바퀴 전력으로 밀어붙여요!', true);
+        } else if (S.pacer && S.course.totalLaps >= 20 && curLap % 5 === 0 && curLap < S.course.totalLaps){
+          toast(`🏟️ 경륜 LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
+          SoundFX.splitChime();
+          Coach.say(`${curLap}랩 통과! 유도원 뒤에서 페이스를 잘 유지하고 있어요!`);
+        } else if (!S.pacer && curLap % 10 === 0){
           toast(`🏟️ LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
           SoundFX.splitChime();
+          Coach.say(`${curLap}랩 통과! 아주 안정적인 트랙 리듬입니다!`);
         }
       }
     }
 
-    // Zwift Holographic SPRINT / KOM Live Segment Timing
+    // Neon Holographic SPRINT / KOM Live Segment Timing
     if (S.course.segments){
       let foundSeg = null;
       for (const seg of S.course.segments){
@@ -5632,7 +5603,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (r.me) continue;
         const wasAhead = S.lastOrder.get(r);
         const isAhead = r.d > me.d;
-        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); popRideOn(`👍 ${r.name}: Ride On!`); }
+        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); popRideOn(`👍 ${r.name} 추월! 나이스 페이스!`); }
         if (!wasAhead && isAhead && S.t > 3 && me.fin === null){ toast(`${r.name}에게 추월당했습니다`, 2.2); SoundFX.beep(220, 0.15, 0.08); }
       }
     }
@@ -5796,7 +5767,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       isPB: isNewPB
     });
     const earnXp = Math.round(distKm * 45 + (pos === 1 ? 80 : 30));
-    const earnPts = Math.round(distKm * 60 + (S.yafit ? S.yafit.sessionPts : 0) + (pos === 1 ? 150 : 50));
+    const earnPts = Math.round(distKm * 60 + (S.arcade ? S.arcade.sessionPts : 0) + (pos === 1 ? 150 : 50));
     const rw = addProfileReward(earnXp, earnPts, 0);
     Coach.say(pos === 1 ? '우승을 축하합니다! 정말 완벽한 레이스였어요!' : `완주 성공! ${pos}위로 멋지게 들어왔습니다!`, true);
     $('stage').classList.remove('fever-on');
@@ -5901,7 +5872,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('pwrCard').style.borderColor = zone.color;
     drawPowerGraph();
 
-    // Center Zwift Route Progress Pill & Velodrome Lap Counter
+    // Center Fun-Ride Route Progress Pill & Velodrome Lap Counter
     const pct = Math.min(100, Math.max(0, (me.d / Math.max(1, S.len)) * 100));
     $('rProgFill').style.width = `${pct.toFixed(1)}%`;
     $('rProgDist').textContent = `${(Math.min(S.len, me.d) / 1000).toFixed(2)} / ${S.course.km} km`;
@@ -5948,10 +5919,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pb.hidden = true;
     }
 
-    // Yafit Mission & Fever Card
-    if (cfg.style === 'yafit' && S.yafit){
-      const yf = S.yafit;
-      const curM = YAFIT_MISSIONS[yf.missIdx % YAFIT_MISSIONS.length];
+    // Fun-Ride Mission & Fever Card
+    if (S.arcade){
+      const yf = S.arcade;
+      const curM = FUNRA_MISSIONS[yf.missIdx % FUNRA_MISSIONS.length];
       $('yfTitle').textContent = yf.feverT > 0 ? `🔥 FEVER TIME ${Math.ceil(yf.feverT)}s!` : `🔥 FEVER ${Math.round(yf.fever)}%`;
       $('yfCombo').textContent = `x${yf.combo} · ${yf.sessionPts}P`;
       $('yfFeverFill').style.width = `${Math.min(100, Math.round(yf.fever))}%`;
@@ -6036,13 +6007,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('pauseBtn').textContent = '일시정지';
     const resumeMsg = resumeData ? `📍 ${(resumeData.d / 1000).toFixed(2)}km 지점에서 이어 타기 시작!` : null;
     toast(resumeMsg || (c.mode === 'ble' ? (BLE.connected ? `📡 ${BLE.deviceName} 연동 출발!` : '📡 BLE 모드 · 연결하거나 [테스트 +RPM]으로 달릴 수 있어요') : '레이스 출발 준비!'), 2.8);
-    if (c.style === 'yafit'){
-      setTimeout(() => {
-        if (S && S.state === 'race'){
-          Coach.say(S.pacer ? '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!' : '출발합니다! 가볍게 80 RPM으로 리듬을 맞춰볼까요?', true);
-        }
-      }, 3400);
-    }
+    setTimeout(() => {
+      if (S && S.state === 'race'){
+        const greet = S.pacer
+          ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
+          : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?';
+        Coach.say(greet, true);
+      }
+    }, 3400);
     wake();
   }
 
@@ -6097,16 +6069,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     resizeAll();
   });
   $('topHistBtn').onclick = () => { $('utilMenu').hidden = true; openHistory(); };
-  $('styleToggleBtn').onclick = () => {
-    $('utilMenu').hidden = true;
-    cfg.style = cfg.style === 'yafit' ? 'zwift' : 'yafit';
-    const el = document.querySelector(`input[name=style][value=${cfg.style}]`);
-    if (el) el.checked = true;
-    store.set('pr3d-setup', cfg);
-    applyVisualStyle(cfg.style);
-    toast(cfg.style === 'yafit' ? '✨ 야핏 아케이드 코치 모드 적용!' : '🚴 즈위프트 프로 모드 적용!', 2.0);
-    if (cfg.style === 'yafit') Coach.say('야핏 코치 모드로 전환했어요! 함께 신나게 달려볼까요?', true);
-  };
   $('voiceBtn').onclick = () => {
     const on = Coach.toggleVoice();
     $('utilMenu').hidden = true;
