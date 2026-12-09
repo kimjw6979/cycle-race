@@ -3332,7 +3332,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     const rearWheel = makeAeroWheel(true);
-    rearWheel.position.set(0, 0.34, 0.54);
+    rearWheel.position.set(0, 0.370, 0.54);
     bikeGroup.add(rearWheel);
 
     // Front Steering Assembly (Fork + Wheel + Stem + Drop Handlebars)
@@ -3341,7 +3341,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     bikeGroup.add(steerGroup);
 
     const frontWheel = makeAeroWheel(false);
-    frontWheel.position.set(0, -0.44, -0.18);
+    frontWheel.position.set(0, -0.410, -0.18);
     steerGroup.add(frontWheel);
 
     // Helper for frame tubes (supports aero elliptical scale)
@@ -3357,7 +3357,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Dual-blade Carbon Aero Front Fork (inside steerGroup)
     for (const sx of [-0.048, 0.048]){
-      addTube(steerGroup, [sx * 0.55, 0.01, -0.01], [sx, -0.44, -0.18], 0.014, 0.011, matFrame, 0.65);
+      addTube(steerGroup, [sx * 0.55, 0.01, -0.01], [sx, -0.410, -0.18], 0.014, 0.011, matFrame, 0.65);
     }
     // Head tube collar & Aero Stem
     addTube(steerGroup, [0, -0.02, 0.01], [0, 0.14, 0.04], 0.022, 0.024, matFrame);
@@ -3403,8 +3403,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     addTube(bikeGroup, [0, 0.31, 0.06], [0, 0.76, -0.40], 0.026, 0.030, matFrame, 0.68); // Aero down tube
     // Dual Chainstays & Dropped Aero Seatstays
     for (const sx of [-0.046, 0.046]){
-      addTube(bikeGroup, [sx * 0.55, 0.31, 0.08], [sx, 0.34, 0.54], 0.012, 0.015, matFrame);
-      addTube(bikeGroup, [sx * 0.45, 0.72, 0.19], [sx, 0.34, 0.54], 0.010, 0.012, matFrame);
+      addTube(bikeGroup, [sx * 0.55, 0.31, 0.08], [sx, 0.370, 0.54], 0.012, 0.015, matFrame);
+      addTube(bikeGroup, [sx * 0.45, 0.72, 0.19], [sx, 0.370, 0.54], 0.010, 0.012, matFrame);
     }
     // Aero Seatpost + Sculpted Racing Saddle
     addTube(bikeGroup, [0, 0.80, 0.21], [0, 0.94, 0.26], 0.014, 0.016, matCarbon, 0.65);
@@ -3677,7 +3677,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       auraRing, headBeam, tailHalo, rearWheel, frontWheel, crankPivot, pedalL, pedalR,
       leftLeg, rightLeg, leftArm, rightArm,
       // Smooth animation state per cyclist
-      danceAmt:0, tuckAmt:0, swaySmooth:0
+      danceAmt:0, tuckAmt:0, swaySmooth:0, pitchSmooth:0
     };
   }
 
@@ -3703,7 +3703,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function animateCyclist3D(meshObj, r, dt, grade, curveVal, bankRad, showHeadBeam){
     const speed = r.v || 0;
     const rpm = r.rpm || 0;
-    const wheelRot = (speed / 0.34) * dt;
+    const wheelRot = (speed / 0.368) * dt;
     meshObj.rearWheel.rotation.x -= wheelRot;
     meshObj.frontWheel.rotation.x -= wheelRot;
     // Forward pedaling rotation (-phase moves top pedal forward toward -Z)
@@ -5108,8 +5108,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const latX = r.lane * Math.cos(bRad);
       const latY = isIndoorTrack ? (r.lane * Math.sin(bRad)) : 0;
       mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
-      mObj.root.rotation.set(0, -sp.yaw, 0);
       const rGrade = segAt(course, Math.max(0, r.d)).g;
+      const targetPitch = Math.atan(rGrade / 100);
+      mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
+      mObj.root.rotation.order = 'YXZ';
+      mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
       animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam);
     });
 
