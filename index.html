@@ -41,109 +41,22 @@ body{
 }
 
 #app{
+  position:fixed;
+  inset:0;
+  width:100%;
   height:100%;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  padding-top:max(8px,env(safe-area-inset-top,0px));
-  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
-  padding-left:max(12px,env(safe-area-inset-left,0px));
-  padding-right:max(12px,env(safe-area-inset-right,0px));
-}
-
-/* Top Telemetry Bar */
-.top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.top-left,.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.brand{
-  font-family:var(--display);
-  font-weight:900;
-  font-size:26px;
-  letter-spacing:.04em;
-  line-height:1;
-}
-.brand b{color:var(--jersey)}
-.brand em{
-  font-style:normal;
-  font-family:var(--display);
-  font-size:15px;
-  font-weight:900;
-  color:#051020;
-  background:linear-gradient(135deg,#38bdf8,#60a5fa);
-  padding:2px 7px;
-  border-radius:6px;
-  vertical-align:middle;
-  margin-left:5px;
-  letter-spacing:.05em;
-}
-.status{
-  display:flex;
-  gap:14px;
-  font-family:var(--display);
-  font-weight:800;
-  font-size:21px;
-  font-variant-numeric:tabular-nums;
-}
-.status span small{
-  font-family:var(--body);
-  font-size:11px;
-  font-weight:500;
-  color:var(--mute);
-  margin-right:4px;
-}
-.pill-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  background:var(--panel);
-  color:var(--fg);
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:5px 11px;
-  font:inherit;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-  min-height:32px;
-  transition:background .15s,border-color .15s;
-}
-.pill-btn:hover{background:var(--panel2);border-color:var(--blue-hi)}
-.pill-btn.on{border-color:rgba(56,189,248,.6);color:var(--blue-hi);background:rgba(37,99,235,.22)}
-
-.ble-badge{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  font:inherit;
-  font-size:12px;
-  font-weight:700;
-  padding:5px 11px;
-  min-height:32px;
-  border-radius:999px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  color:var(--mute);
-  cursor:pointer;
-}
-.ble-badge .bdot{width:8px;height:8px;border-radius:50%;background:#64748b}
-.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(37,99,235,.22)}
-.ble-badge.connected .bdot{background:var(--good);box-shadow:0 0 8px var(--good)}
-.ble-badge.searching .bdot{background:var(--jersey)}
-
-/* 3D Stage & Floating HUD */
-.stage{
-  position:relative;
-  flex:1;
-  min-height:0;
-  border-radius:14px;
+  height:100dvh;
   overflow:hidden;
   background:#050814;
-  border:1px solid rgba(56,189,248,.24);
+}
+
+/* 100% Fullscreen 3D Stage */
+.stage{
+  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#050814;
   touch-action:manipulation;
   user-select:none;
   -webkit-user-select:none;
@@ -159,9 +72,9 @@ body{
   background:rgba(11,17,32,.84);
   border:1px solid var(--blue-hi);
   color:#f8fafc;
-  font-size:11.5px;
+  font-size:11px;
   font-weight:700;
-  padding:2px 8px;
+  padding:2px 7px;
   border-radius:999px;
   white-space:nowrap;
   box-shadow:0 4px 12px rgba(0,0,0,.45);
@@ -169,85 +82,121 @@ body{
 }
 .rtag small{color:var(--mute);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
 
-.hud-left{position:absolute;left:12px;top:12px;display:grid;gap:6px;pointer-events:none}
-.big{
-  background:rgba(11,17,32,.78);
-  border:1px solid rgba(56,189,248,.34);
-  border-radius:10px;
-  padding:7px 12px;
-  min-width:106px;
-  backdrop-filter:blur(5px);
+/* ---------- TOP-LEFT: Unified Compact Zwift Telemetry Card ---------- */
+.hud-left{
+  position:absolute;
+  left:max(8px,env(safe-area-inset-left,0px));
+  top:max(8px,env(safe-area-inset-top,0px));
+  width:clamp(166px,22vw,224px);
+  pointer-events:none;
+  z-index:4;
 }
-.big .v{
+.tele-card{
+  background:rgba(10,16,32,.76);
+  border:1px solid rgba(56,189,248,.38);
+  border-radius:11px;
+  padding:7px 9px 6px;
+  backdrop-filter:blur(6px);
+  display:grid;
+  gap:5px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.zwift-pwr-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.pwr-main{display:flex;align-items:baseline;gap:3px}
+.pwr-main .v{
   font-family:var(--display);
   font-weight:900;
-  font-size:40px;
-  line-height:.94;
+  font-size:34px;
+  line-height:.88;
   font-variant-numeric:tabular-nums;
   color:#fff;
 }
-#hSpeed{color:var(--blue-hi)}
-.big .u{font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.row2 .big{min-width:0;padding:6px 10px}
-.row2 .v{font-size:26px}
-#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 14px rgba(56,189,248,.85)}
-.zwift-pwr-row{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-}
+.pwr-main .u{font-size:11px;color:var(--mute);font-weight:700}
+.pwr-right{display:grid;justify-items:end;gap:2px}
 .wkg-tag{
   font-family:var(--display);
   font-weight:800;
-  font-size:16px;
+  font-size:15px;
+  line-height:1;
   color:#e2e8f0;
   font-variant-numeric:tabular-nums;
 }
 .zone-pill{
   display:inline-flex;
   align-items:center;
-  gap:4px;
-  font-size:10.5px;
+  font-size:10px;
   font-weight:700;
-  padding:2px 7px;
+  padding:1px 6px;
   border-radius:999px;
   background:rgba(148,163,184,.2);
   color:#cbd5e1;
   border:1px solid rgba(148,163,184,.4);
   transition:background .2s,color .2s,border-color .2s;
+  white-space:nowrap;
 }
+.tele-sub{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:4px;
+  border-top:1px solid rgba(56,189,248,.18);
+  padding-top:4px;
+}
+.tcell{
+  display:grid;
+  justify-items:center;
+  background:rgba(5,9,20,.46);
+  border-radius:6px;
+  padding:3px 2px;
+}
+.tcell .tv{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:19px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  color:#f8fafc;
+}
+#hSpeed{color:var(--blue-hi)}
+#hRpm.overdrive{color:var(--blue-hi);text-shadow:0 0 12px rgba(56,189,248,.85)}
+.tcell .tu{font-size:9px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
+.grade-cell.up .tv{color:var(--hot)}
+.grade-cell.down .tv{color:var(--cool)}
 #pwrGraph{
   display:block;
   width:100%;
-  height:28px;
-  margin-top:5px;
-  border-radius:5px;
+  height:20px;
+  border-radius:4px;
   background:rgba(5,8,20,.65);
 }
 
-/* Center-Top Zwift Route & Lap Progress Pill */
+/* ---------- TOP-CENTER: Slim Zwift Route, Timer & Lap Pill ---------- */
 .hud-center{
   position:absolute;
   left:50%;
-  top:12px;
+  top:max(8px,env(safe-area-inset-top,0px));
   transform:translateX(-50%);
   display:grid;
-  gap:5px;
+  gap:4px;
   justify-items:center;
   pointer-events:none;
-  width:min(280px,42%);
+  width:clamp(185px,35vw,320px);
+  z-index:4;
 }
 .route-pill{
   width:100%;
-  background:rgba(11,17,32,.8);
+  background:rgba(10,16,32,.76);
   border:1px solid rgba(56,189,248,.34);
-  border-radius:11px;
-  padding:6px 11px;
-  backdrop-filter:blur(5px);
+  border-radius:10px;
+  padding:5px 10px 6px;
+  backdrop-filter:blur(6px);
   display:grid;
   gap:4px;
+  box-shadow:0 6px 18px rgba(0,0,0,.32);
 }
 .route-pill-top{
   display:flex;
@@ -256,18 +205,31 @@ body{
   gap:6px;
   font-size:11.5px;
   font-weight:700;
-  color:#e2e8f0;
+  color:#f1f5ff;
 }
-.route-pill-top .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-pill-top .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.route-stats{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--display);
+  font-weight:800;
+  font-size:16px;
+  line-height:1;
+  color:var(--blue-hi);
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+.route-stats .rtime{color:var(--jersey)}
 .lap-badge{
   background:linear-gradient(135deg,#f59e0b,#ef4444);
   color:#fff;
   font-family:var(--display);
   font-weight:900;
-  font-size:14px;
+  font-size:13px;
   letter-spacing:.04em;
-  padding:1px 7px;
-  border-radius:6px;
+  padding:1px 6px;
+  border-radius:5px;
   flex-shrink:0;
 }
 .lap-badge.bell{
@@ -276,7 +238,7 @@ body{
   box-shadow:0 0 12px rgba(250,204,21,.75);
 }
 .route-bar{
-  height:6px;
+  height:5px;
   border-radius:999px;
   background:rgba(148,163,184,.24);
   overflow:hidden;
@@ -291,17 +253,18 @@ body{
 .route-meta{
   display:flex;
   justify-content:space-between;
-  font-size:10.5px;
+  font-size:10px;
   color:var(--mute);
   font-variant-numeric:tabular-nums;
+  line-height:1;
 }
 .seg-banner{
   background:rgba(15,23,42,.92);
   border:1px solid #4ade80;
   color:#bbf7d0;
-  font-size:12px;
+  font-size:11.5px;
   font-weight:700;
-  padding:4px 12px;
+  padding:3px 11px;
   border-radius:999px;
   box-shadow:0 4px 16px rgba(34,197,94,.35);
   font-variant-numeric:tabular-nums;
@@ -313,18 +276,214 @@ body{
   box-shadow:0 4px 16px rgba(249,115,22,.35);
 }
 
+/* ---------- TOP-RIGHT: Compact Utility Bar + Leaderboard + Mini Elevation ---------- */
+.hud-right-wrap{
+  position:absolute;
+  right:max(8px,env(safe-area-inset-right,0px));
+  top:max(8px,env(safe-area-inset-top,0px));
+  width:clamp(168px,23vw,224px);
+  display:grid;
+  gap:5px;
+  z-index:6;
+  pointer-events:none;
+}
+.util-bar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  pointer-events:auto;
+  position:relative;
+}
+.pill-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:rgba(10,16,32,.78);
+  color:var(--fg);
+  border:1px solid rgba(56,189,248,.32);
+  border-radius:999px;
+  padding:3px 8px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:28px;
+  backdrop-filter:blur(6px);
+  white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.pill-btn:hover{background:var(--panel2);border-color:var(--blue-hi)}
+.pill-btn.on{border-color:rgba(56,189,248,.65);color:var(--blue-hi);background:rgba(37,99,235,.28)}
+
+.ble-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 8px;
+  min-height:28px;
+  border-radius:999px;
+  background:rgba(10,16,32,.78);
+  border:1px solid rgba(56,189,248,.28);
+  color:var(--mute);
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+  max-width:96px;
+  overflow:hidden;
+}
+.ble-badge span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ble-badge .bdot{width:7px;height:7px;border-radius:50%;background:#64748b;flex-shrink:0}
+.ble-badge.connected{border-color:var(--blue-hi);color:var(--blue-hi);background:rgba(37,99,235,.26)}
+.ble-badge.connected .bdot{background:var(--good);box-shadow:0 0 8px var(--good)}
+.ble-badge.searching .bdot{background:var(--jersey)}
+
+/* Collapsible Quick Settings Popover */
+.util-menu{
+  position:absolute;
+  top:33px;
+  right:0;
+  min-width:152px;
+  background:rgba(14,22,42,.95);
+  border:1px solid rgba(56,189,248,.5);
+  border-radius:11px;
+  padding:6px;
+  display:grid;
+  gap:5px;
+  box-shadow:0 12px 28px rgba(0,0,0,.6);
+  backdrop-filter:blur(10px);
+  z-index:15;
+}
+.util-menu .pill-btn{
+  width:100%;
+  justify-content:flex-start;
+  border-radius:8px;
+  padding:6px 10px;
+  min-height:34px;
+  font-size:12px;
+}
+
+.hud-right{
+  background:rgba(10,16,32,.74);
+  border:1px solid rgba(56,189,248,.3);
+  border-radius:10px;
+  padding:5px 7px;
+  backdrop-filter:blur(6px);
+  pointer-events:none;
+}
+.hud-right h3{margin:0 0 3px;font-size:10px;letter-spacing:.08em;color:var(--blue-hi);font-weight:700}
+#board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#board li{
+  display:grid;
+  grid-template-columns:13px 8px 1fr auto auto;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  padding:1.5px 4px;
+  border-radius:5px;
+  font-variant-numeric:tabular-nums;
+}
+#board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.45);font-weight:700}
+#board .pos{font-family:var(--display);font-weight:800;font-size:14px;line-height:1}
+#board .dot{width:8px;height:8px;border-radius:50%}
+#board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#board .wkg{font-size:10px;color:#7dd3fc;font-weight:700}
+#board .gap{color:var(--mute);font-size:10.5px}
+
+/* Mini Elevation Profile tucked cleanly under Leaderboard (never blocks road!) */
+.elev-mini{
+  background:rgba(10,16,32,.74);
+  border:1px solid rgba(56,189,248,.28);
+  border-radius:9px;
+  overflow:hidden;
+  height:42px;
+  backdrop-filter:blur(5px);
+  pointer-events:none;
+}
+#elev{width:100%;height:100%;display:block}
+
+/* Floating Status Badges (Draft, Toast, Countdown, TapHint, RideOn) */
+#draft{
+  position:absolute;
+  left:max(10px,env(safe-area-inset-left,0px));
+  bottom:calc(62px + env(safe-area-inset-bottom,0px));
+  font-size:11.5px;
+  font-weight:700;
+  color:#051020;
+  background:linear-gradient(135deg,#38bdf8,#60a5fa);
+  border-radius:8px;
+  padding:4px 9px;
+  box-shadow:0 0 16px rgba(56,189,248,.6);
+  pointer-events:none;
+  z-index:5;
+}
+#toast{
+  position:absolute;
+  left:50%;
+  top:64px;
+  transform:translateX(-50%);
+  max-width:74%;
+  text-align:center;
+  font-weight:700;
+  font-size:clamp(12.5px,2.4vw,17px);
+  background:rgba(10,16,32,.9);
+  border:1px solid var(--blue-hi);
+  color:var(--fg);
+  padding:6px 14px;
+  border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+  pointer-events:none;
+  transition:opacity .28s;
+  z-index:8;
+}
+#toast.off{opacity:0}
+#count{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-family:var(--display);
+  font-weight:900;
+  font-size:min(28vw,190px);
+  color:var(--jersey);
+  text-shadow:0 6px 40px rgba(0,0,0,.75);
+  pointer-events:none;
+  z-index:9;
+}
+#tapHint{
+  position:absolute;
+  left:50%;
+  bottom:calc(62px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  font-size:11px;
+  color:#dbeafe;
+  background:rgba(15,23,42,.82);
+  border:1px solid rgba(56,189,248,.38);
+  padding:3px 10px;
+  border-radius:20px;
+  pointer-events:none;
+  white-space:nowrap;
+  max-width:86%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  z-index:5;
+}
+
 /* Ride On Floating Thumbs-Up */
-#rideOnLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rideOnLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
 .rideon-pop{
   position:absolute;
   left:50%;
-  bottom:34%;
+  bottom:32%;
   transform:translate(-50%,0);
   background:linear-gradient(135deg,#2563eb,#38bdf8);
   color:#fff;
   font-weight:700;
-  font-size:14px;
-  padding:5px 13px;
+  font-size:13.5px;
+  padding:5px 12px;
   border-radius:999px;
   box-shadow:0 6px 20px rgba(56,189,248,.55);
   animation:rideOnFloat 1.55s ease-out forwards;
@@ -335,251 +494,153 @@ body{
   18%{opacity:1;transform:translate(-50%,-4px) scale(1.06)}
   100%{opacity:0;transform:translate(-50%,-78px) scale(.95)}
 }
-#rideOnBtn{
-  background:linear-gradient(135deg,#0ea5e9,#2563eb);
-  color:#fff;
-  border:1px solid #7dd3fc;
-  border-radius:12px;
-  padding:0 13px;
-  font:inherit;
-  font-size:13.5px;
-  font-weight:700;
-  cursor:pointer;
-  min-height:50px;
-  transition:transform .1s,filter .15s;
-}
-#rideOnBtn:active{transform:scale(.94)}
-#board .wkg{
-  font-size:10.5px;
-  color:#7dd3fc;
-  font-weight:700;
-  margin-right:2px;
-}
-.tag.velodrome{
-  background:rgba(245,158,11,.22);
-  color:#fcd34d;
-  border-color:rgba(251,191,36,.55);
-}
 
-.hud-right{
-  position:absolute;
-  right:12px;
-  top:12px;
-  width:min(244px,48%);
-  background:rgba(11,17,32,.78);
-  border:1px solid rgba(56,189,248,.3);
-  border-radius:10px;
-  padding:8px 10px;
-  backdrop-filter:blur(5px);
-  pointer-events:none;
-}
-.hud-right h3{margin:0 0 5px;font-size:11px;letter-spacing:.1em;color:var(--blue-hi);font-weight:700}
-#board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-#board li{
-  display:grid;
-  grid-template-columns:16px 9px 1fr auto auto;
-  align-items:center;
-  gap:6px;
-  font-size:12.5px;
-  padding:2px 5px;
-  border-radius:6px;
-  font-variant-numeric:tabular-nums;
-}
-#board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.45);font-weight:700}
-#board .pos{font-family:var(--display);font-weight:800;font-size:16px}
-#board .dot{width:10px;height:10px;border-radius:50%}
-#board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#board .gap{color:var(--mute);font-size:11.5px}
-
-.grade{
-  position:absolute;
-  left:12px;
-  bottom:72px;
-  font-family:var(--display);
-  font-weight:800;
-  font-size:22px;
-  background:rgba(11,17,32,.82);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:4px 10px;
-  font-variant-numeric:tabular-nums;
-  pointer-events:none;
-}
-.grade.up{color:var(--hot);border-color:rgba(255,90,78,.55)}
-.grade.down{color:var(--cool);border-color:rgba(56,189,248,.55)}
-
-#draft{
-  position:absolute;
-  right:12px;
-  bottom:72px;
-  font-size:12px;
-  font-weight:700;
-  color:#051020;
-  background:linear-gradient(135deg,#38bdf8,#60a5fa);
-  border-radius:7px;
-  padding:5px 10px;
-  box-shadow:0 0 16px rgba(56,189,248,.6);
-  pointer-events:none;
-}
-#elev{position:absolute;left:0;right:0;bottom:0;width:100%;height:62px;display:block;pointer-events:none}
-
-#toast{
-  position:absolute;
-  left:50%;
-  top:16%;
-  transform:translateX(-50%);
-  max-width:88%;
-  text-align:center;
-  font-weight:700;
-  font-size:clamp(14px,3vw,21px);
-  background:rgba(11,17,32,.9);
-  border:1px solid var(--blue-hi);
-  color:var(--fg);
-  padding:8px 16px;
-  border-radius:10px;
-  box-shadow:0 8px 28px rgba(0,0,0,.55);
-  pointer-events:none;
-  transition:opacity .28s;
-}
-#toast.off{opacity:0}
-#count{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  font-family:var(--display);
-  font-weight:900;
-  font-size:min(34vw,220px);
-  color:var(--jersey);
-  text-shadow:0 6px 40px rgba(0,0,0,.75);
-  pointer-events:none;
-}
-#tapHint{
-  position:absolute;
-  left:50%;
-  bottom:76px;
-  transform:translateX(-50%);
-  font-size:12px;
-  color:#dbeafe;
-  background:rgba(15,23,42,.84);
-  border:1px solid rgba(56,189,248,.38);
-  padding:4px 12px;
-  border-radius:20px;
-  pointer-events:none;
-  white-space:nowrap;
-  max-width:90%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-/* Bottom Controls */
+/* ---------- BOTTOM FLOATING GLASS CONTROL DOCK ---------- */
 .controls{
+  position:absolute;
+  left:50%;
+  bottom:max(6px,env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
   display:flex;
-  gap:8px;
-  flex-wrap:wrap;
+  gap:6px;
+  flex-wrap:nowrap;
   align-items:stretch;
   justify-content:center;
+  max-width:calc(100% - 16px);
+  padding:4px;
+  border-radius:14px;
+  background:rgba(9,14,28,.66);
+  border:1px solid rgba(56,189,248,.26);
+  backdrop-filter:blur(8px);
+  box-shadow:0 8px 26px rgba(0,0,0,.45);
+  z-index:6;
 }
 .ctl{
   display:flex;
   align-items:stretch;
-  background:var(--panel);
+  background:rgba(20,28,51,.85);
   border:1px solid var(--line);
-  border-radius:12px;
+  border-radius:10px;
   overflow:hidden;
 }
 .ctl button{
-  background:var(--panel2);
+  background:rgba(28,40,72,.9);
   color:var(--fg);
   border:0;
   font-family:var(--display);
   font-weight:900;
-  font-size:28px;
-  width:52px;
+  font-size:24px;
+  width:40px;
   cursor:pointer;
   transition:background .12s;
 }
 .ctl button:hover{background:#25355e}
 .ctl button:active{background:var(--blue)}
-.ctl .mid{display:grid;place-items:center;padding:4px 10px;min-width:90px;text-align:center}
-.ctl .mid .v{font-family:var(--display);font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
-.ctl .mid .u{font-size:10.5px;color:var(--mute)}
-.ctl .mid .rec{font-size:11px;color:var(--blue-hi);font-weight:700}
+.ctl .mid{display:grid;place-items:center;padding:2px 7px;min-width:68px;text-align:center}
+.ctl .mid .v{font-family:var(--display);font-weight:900;font-size:22px;line-height:.95;font-variant-numeric:tabular-nums}
+.ctl .mid .u{font-size:9.5px;color:var(--mute);line-height:1.1}
+.ctl .mid .rec{font-size:10px;color:var(--blue-hi);font-weight:700;line-height:1.1}
 
 #tapBtn{
   background:linear-gradient(135deg,#2563eb,#1d4ed8);
   color:#fff;
   border:1px solid #60a5fa;
-  border-radius:12px;
+  border-radius:10px;
   font-weight:700;
-  font-size:16px;
-  padding:0 22px;
-  min-height:56px;
+  font-size:14px;
+  padding:0 16px;
+  min-height:44px;
   cursor:pointer;
-  box-shadow:0 4px 18px rgba(37,99,235,.4);
+  white-space:nowrap;
+  box-shadow:0 4px 16px rgba(37,99,235,.4);
 }
 #tapBtn:active{transform:scale(.97)}
 
-.ble-ctl-wrap{display:flex;gap:8px;align-items:stretch}
+.ble-ctl-wrap{display:flex;gap:5px;align-items:stretch}
 #bleRaceBtn{
   background:linear-gradient(135deg,#2563eb,#0284c7);
   color:#fff;
   border:1px solid #38bdf8;
-  border-radius:12px;
+  border-radius:10px;
   font:inherit;
   font-weight:700;
-  font-size:13px;
-  padding:0 14px;
-  min-height:56px;
+  font-size:12px;
+  padding:0 11px;
+  min-height:44px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:5px;
+  white-space:nowrap;
 }
-#bleRaceBtn.connected{background:rgba(37,99,235,.22);border-color:var(--blue-hi);color:var(--blue-hi)}
+#bleRaceBtn.connected{background:rgba(37,99,235,.26);border-color:var(--blue-hi);color:var(--blue-hi)}
 #bleNudgeBtn{
   background:var(--panel2);
   color:var(--jersey);
   border:1px solid var(--line);
-  border-radius:12px;
+  border-radius:10px;
   font:inherit;
-  font-size:13px;
+  font-size:12px;
   font-weight:700;
-  padding:0 13px;
-  min-height:56px;
+  padding:0 10px;
+  min-height:44px;
   cursor:pointer;
+  white-space:nowrap;
 }
 #bleNudgeBtn:active{background:var(--blue);color:#fff}
 
-.action-pair{display:flex;gap:8px;align-items:stretch}
-.ghost{
-  background:var(--panel);
-  color:var(--fg);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:0 14px;
+.action-pair{display:flex;gap:5px;align-items:stretch}
+#rideOnBtn{
+  background:linear-gradient(135deg,#0ea5e9,#2563eb);
+  color:#fff;
+  border:1px solid #7dd3fc;
+  border-radius:10px;
+  padding:0 11px;
   font:inherit;
-  font-size:13.5px;
+  font-size:12.5px;
   font-weight:700;
   cursor:pointer;
-  min-height:50px;
+  min-height:44px;
+  white-space:nowrap;
+  transition:transform .1s,filter .15s;
+}
+#rideOnBtn:active{transform:scale(.94)}
+.ghost{
+  background:rgba(20,28,51,.88);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:0 12px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:44px;
+  white-space:nowrap;
   transition:border-color .15s,background .15s;
 }
 .ghost:hover{border-color:var(--blue-hi);color:var(--blue-hi)}
 .quit-btn{
-  background:rgba(239,68,68,.16);
+  background:rgba(239,68,68,.2);
   color:#fca5a5;
-  border:1px solid rgba(248,113,113,.48);
-  border-radius:12px;
-  padding:0 15px;
+  border:1px solid rgba(248,113,113,.5);
+  border-radius:10px;
+  padding:0 12px;
   font:inherit;
-  font-size:13.5px;
+  font-size:12.5px;
   font-weight:700;
   cursor:pointer;
-  min-height:50px;
+  min-height:44px;
+  white-space:nowrap;
   transition:background .15s,border-color .15s,color .15s;
 }
-.quit-btn:hover{background:rgba(239,68,68,.3);border-color:#f87171;color:#fff}
+.quit-btn:hover{background:rgba(239,68,68,.35);border-color:#f87171;color:#fff}
+
+.tag.velodrome{
+  background:rgba(245,158,11,.22);
+  color:#fcd34d;
+  border-color:rgba(251,191,36,.55);
+}
 
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--blue-hi);outline-offset:2px}
 
@@ -1217,18 +1278,52 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   z-index:5;
 }
 
-@media (max-width:680px){
-  .hud-center{width:min(180px,36%);top:8px}
-  .route-pill{padding:4px 8px}
+/* Compact Smartphone Landscape (short viewport height: e.g. 340-440px) */
+@media (max-height:480px){
+  .hud-left{width:clamp(158px,21vw,196px)}
+  .tele-card{padding:5px 7px;gap:4px}
+  .pwr-main .v{font-size:28px}
+  .wkg-tag{font-size:13.5px}
+  .tcell .tv{font-size:16px}
+  #pwrGraph{height:16px}
+  .hud-center{width:clamp(175px,33vw,270px)}
+  .route-pill{padding:4px 8px;gap:3px}
+  .route-pill-top{font-size:10.5px}
+  .route-stats{font-size:14.5px;gap:6px}
   .route-meta{display:none}
+  .hud-right-wrap{width:clamp(158px,22vw,196px);gap:4px}
+  .hud-right{padding:4px 6px}
+  .hud-right h3{font-size:9px;margin-bottom:2px}
+  #board li{font-size:10.5px;padding:1px 3px}
+  #board .pos{font-size:13px}
+  .elev-mini{height:34px}
+  .controls{gap:5px;padding:3px}
+  .ctl button{width:34px;font-size:21px}
+  .ctl .mid{min-width:58px;padding:1px 5px}
+  .ctl .mid .v{font-size:19px}
+  #tapBtn,#bleRaceBtn,#bleNudgeBtn,#rideOnBtn,.controls .ghost,.controls .quit-btn{min-height:38px;font-size:11.5px;padding:0 9px}
+  #draft,#tapHint{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  #toast{top:48px;font-size:13px;padding:5px 11px}
 }
-@media (max-width:560px){
-  .brand{font-size:21px}
-  .big .v{font-size:30px}.row2 .v{font-size:20px}.big{min-width:84px;padding:6px 9px}
-  .hud-right{width:46%}#board li{font-size:11.5px;grid-template-columns:14px 8px 1fr auto;gap:4px}
-  .ctl button{width:44px;font-size:24px}.ctl .mid{min-width:74px;padding:4px 8px}
-  .status{font-size:17px;gap:10px}
+
+/* Smartphone Portrait (narrow width) */
+@media (max-width:560px) and (orientation:portrait){
+  .hud-center{
+    top:calc(124px + env(safe-area-inset-top,0px));
+    width:calc(100% - 20px);
+    max-width:340px;
+  }
+  .hud-left{width:46%}
+  .hud-right-wrap{width:47%}
+  .controls{
+    flex-wrap:wrap;
+    width:calc(100% - 14px);
+    justify-content:center;
+  }
+  .ctl button{width:36px}
+  #draft,#tapHint{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
 }
+
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -1238,53 +1333,42 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
      MAIN 3D RACE STAGE & HUD
      ========================================================================= -->
 <div id="app">
-  <div class="top">
-    <div class="top-left">
-      <div class="brand">PEDAL <b>RACE</b><em>3D</em></div>
-      <div class="status">
-        <span><small>시간</small><span id="sTime">0:00.0</span></span>
-        <span><small>남은 거리</small><span id="sLeft">5.20 km</span></span>
-      </div>
-    </div>
-    <div class="top-right">
-      <button type="button" class="ble-badge" id="bleBadge"><span class="bdot"></span><span id="bleBadgeText">BLE 미연결</span></button>
-      <button type="button" class="pill-btn on" id="camBtn">🎥 3인칭</button>
-      <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
-      <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
-      <button type="button" class="pill-btn" id="topHistBtn">📊 기록 <span id="topHistCount">0</span></button>
-    </div>
-  </div>
-
   <main class="stage" id="stage">
     <canvas id="view3d" aria-label="3D 레이스 화면"></canvas>
     <canvas id="fx2d" aria-hidden="true"></canvas>
     <div id="tagsLayer" aria-hidden="true"></div>
     <div id="webglErr" hidden></div>
-
     <div id="rideOnLayer" aria-hidden="true"></div>
 
+    <!-- TOP-LEFT: Unified Compact Zwift Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
-      <div class="big" id="pwrCard">
+      <div class="tele-card" id="pwrCard">
         <div class="zwift-pwr-row">
-          <div><span class="v" id="hWatt">0</span><span class="u" style="margin-left:4px">W</span></div>
-          <div style="text-align:right">
+          <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
+          <div class="pwr-right">
             <div class="wkg-tag" id="hWkg">0.0 W/kg</div>
             <span class="zone-pill" id="hZone">Z1 회복</span>
           </div>
         </div>
+        <div class="tele-sub">
+          <div class="tcell"><div class="tv" id="hSpeed">0.0</div><div class="tu">km/h</div></div>
+          <div class="tcell"><div class="tv" id="hRpm">0</div><div class="tu">rpm</div></div>
+          <div class="tcell grade-cell" id="hGradeCell"><div class="tv" id="hGrade">0.0%</div><div class="tu">경사</div></div>
+        </div>
         <canvas id="pwrGraph" aria-label="실시간 파워 존 그래프"></canvas>
-      </div>
-      <div class="row2">
-        <div class="big"><div class="v" id="hSpeed">0.0</div><div class="u">km/h</div></div>
-        <div class="big"><div class="v" id="hRpm">0</div><div class="u">rpm</div></div>
       </div>
     </div>
 
+    <!-- TOP-CENTER: Slim Route Name + Elapsed Time + Remaining Distance + Progress Bar + Lap -->
     <div class="hud-center">
       <div class="route-pill">
         <div class="route-pill-top">
           <span class="rname" id="rCourseName">남한산성 업힐</span>
           <span class="lap-badge" id="rLapBadge" hidden>LAP 1/40</span>
+          <div class="route-stats">
+            <span class="rtime" id="sTime">0:00.0</span>
+            <span id="sLeft">5.20 km</span>
+          </div>
         </div>
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
         <div class="route-meta"><span id="rProgDist">0.00 / 5.2 km</span><span id="rProgPct">0%</span></div>
@@ -1292,45 +1376,64 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
     </div>
 
-    <div class="hud-right">
-      <h3>실시간 순위</h3>
-      <ol id="board"></ol>
+    <!-- TOP-RIGHT: Compact Utility Icons + 5-Rider Leaderboard + Mini Elevation Profile -->
+    <div class="hud-right-wrap">
+      <div class="util-bar" id="utilBar">
+        <button type="button" class="ble-badge" id="bleBadge" title="BLE 센서 연결"><span class="bdot"></span><span id="bleBadgeText">BLE</span></button>
+        <button type="button" class="pill-btn on" id="camBtn" title="카메라 시점 변경 (C)">🎥 3인칭</button>
+        <button type="button" class="pill-btn" id="menuToggleBtn" title="화질·사운드·기록·전체화면">⚙️</button>
+        <div class="util-menu" id="utilMenu" hidden>
+          <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
+          <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
+          <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
+          <button type="button" class="pill-btn" id="topHistBtn">📊 운동 기록 <span id="topHistCount">0</span></button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <h3>실시간 순위 · W/kg</h3>
+        <ol id="board"></ol>
+      </div>
+
+      <div class="elev-mini">
+        <canvas id="elev" aria-label="코스 고도 프로필"></canvas>
+      </div>
     </div>
 
-    <div class="grade" id="hGrade">0.0%</div>
-    <div id="draft" hidden>드래프팅 · 공기저항 −30%</div>
-    <canvas id="elev" aria-label="코스 고도 프로필"></canvas>
+    <!-- Floating Alerts -->
+    <div id="draft" hidden>💨 드래프팅 −30%</div>
     <div id="toast" class="off"></div>
     <div id="count" hidden></div>
     <div id="tapHint" hidden>페달 한 바퀴마다 화면 탭 (또는 스페이스)</div>
+
+    <!-- BOTTOM FLOATING GLASS CONTROL DOCK -->
+    <div class="controls" id="controlsDock">
+      <div class="ctl" aria-label="저항">
+        <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
+        <div class="mid"><div class="v" id="cRes">10</div><div class="u" id="cResMax">저항 / 32</div><div class="rec" id="cRec">권장 10</div></div>
+        <button type="button" id="resUp" aria-label="저항 올리기">+</button>
+      </div>
+
+      <div class="ctl" id="rpmCtl" aria-label="케이던스">
+        <button type="button" id="rpmDn" aria-label="RPM 낮추기">−</button>
+        <div class="mid"><div class="v" id="cRpm">80</div><div class="u">rpm</div></div>
+        <button type="button" id="rpmUp" aria-label="RPM 올리기">+</button>
+      </div>
+
+      <div class="ble-ctl-wrap" id="bleCtl" hidden>
+        <button type="button" id="bleRaceBtn">📡 BLE 연결</button>
+        <button type="button" id="bleNudgeBtn">⚡ +RPM</button>
+      </div>
+
+      <button type="button" id="tapBtn" hidden>페달 탭</button>
+
+      <div class="action-pair">
+        <button type="button" id="rideOnBtn" title="응원 보내기 (R)">👍 Ride On</button>
+        <button type="button" class="ghost" id="pauseBtn">일시정지</button>
+        <button type="button" class="quit-btn" id="quitBtn">종료</button>
+      </div>
+    </div>
   </main>
-
-  <div class="controls">
-    <div class="ctl" aria-label="저항">
-      <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
-      <div class="mid"><div class="v" id="cRes">10</div><div class="u" id="cResMax">저항 / 32</div><div class="rec" id="cRec">권장 10</div></div>
-      <button type="button" id="resUp" aria-label="저항 올리기">+</button>
-    </div>
-
-    <div class="ctl" id="rpmCtl" aria-label="케이던스">
-      <button type="button" id="rpmDn" aria-label="RPM 낮추기">−</button>
-      <div class="mid"><div class="v" id="cRpm">80</div><div class="u">rpm (콘솔 값)</div></div>
-      <button type="button" id="rpmUp" aria-label="RPM 올리기">+</button>
-    </div>
-
-    <div class="ble-ctl-wrap" id="bleCtl" hidden>
-      <button type="button" id="bleRaceBtn">📡 BLE 연결</button>
-      <button type="button" id="bleNudgeBtn">⚡ 테스트 +RPM</button>
-    </div>
-
-    <button type="button" id="tapBtn" hidden>페달 탭</button>
-
-    <div class="action-pair">
-      <button type="button" id="rideOnBtn" title="응원 보내기 (단축키 R)">👍 Ride On</button>
-      <button type="button" class="ghost" id="pauseBtn">일시정지</button>
-      <button type="button" class="quit-btn" id="quitBtn">종료</button>
-    </div>
-  </div>
 </div>
 
 <!-- =========================================================================
@@ -2064,7 +2167,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       rBtn.classList.remove('connected');
       nudgeBtn.hidden = false;
     } else {
-      bText.textContent = 'BLE 미연결';
+      bText.textContent = 'BLE';
       sStat.textContent = '센서 상태: 미연결';
       sSub.textContent = '페달을 3~4바퀴 돌려 센서를 깨운 뒤 연결하세요. (미연결 시 스페이스바·테스트 버튼으로 체험 가능)';
       rBtn.textContent = '📡 BLE 연결';
@@ -3635,22 +3738,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam);
     });
 
-    // 7. Dynamic Camera Positioning, Speed FOV & Smooth Curve/Velodrome Banking
-    const targetFov = 58 + Math.min(13, Math.max(0, ((me.rpm || 0) - 82) * 0.45));
+    // 7. Dynamic Camera Positioning (Heroic Larger Cyclist Framed Above Floating Dock)
+    const baseFov = camModeIdx === 0 ? 54 : (camModeIdx === 1 ? 56 : 62);
+    const targetFov = baseFov + Math.min(11, Math.max(0, ((me.rpm || 0) - 85) * 0.4));
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
-    const lookSp = sampleSpinePosition(me.d + 28);
+    const lookSp = sampleSpinePosition(me.d + 22);
+    // Clamp hill look offset so steep climbs/descents keep the cyclist nicely framed
+    const hillDy = Math.max(-2.2, Math.min(3.2, lookSp.y - pSp.y));
+
     if (camModeIdx === 0){
-      camera.position.set(pSp.x, pSp.y + 2.38, pSp.z + 4.45);
-      camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
+      // 3인칭 (Zwift-style larger follow cam — cyclist ~46% screen height, tires cleanly above dock)
+      camera.position.set(pSp.x, pSp.y + 1.50, pSp.z + 3.15);
+      camera.lookAt(lookSp.x, pSp.y + hillDy - 2.35, lookSp.z);
     } else if (camModeIdx === 1){
-      camera.position.set(pSp.x + 0.55, pSp.y + 1.55, pSp.z + 2.35);
-      camera.lookAt(lookSp.x, lookSp.y + 1.05, lookSp.z);
+      // 근접 (Dynamic low-angle aero close-up — cyclist ~60% screen height)
+      camera.position.set(pSp.x + 0.42, pSp.y + 1.28, pSp.z + 2.35);
+      camera.lookAt(lookSp.x, pSp.y + hillDy - 2.55, lookSp.z);
     } else {
+      // 1인칭 (Cockpit view)
       camera.position.set(pSp.x, pSp.y + 1.48, pSp.z - 0.35);
-      camera.lookAt(lookSp.x, lookSp.y + 1.25, lookSp.z);
+      camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
     }
 
     // Subtle Zwift-style camera banking in turns
@@ -4513,7 +4623,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
   $('rpmDn').onclick = () => setRpm(S.rpm - 5);
   $('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
-  $('stage').addEventListener('pointerdown', () => { if (cfg && cfg.mode === 'tap') tap(); });
+  $('controlsDock').addEventListener('pointerdown', e => e.stopPropagation());
+  $('utilBar').addEventListener('pointerdown', e => e.stopPropagation());
+  $('stage').addEventListener('pointerdown', () => {
+    if (!$('utilMenu').hidden) $('utilMenu').hidden = true;
+    if (cfg && cfg.mode === 'tap') tap();
+  });
   $('pauseBtn').onclick = () => togglePause();
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
@@ -4534,6 +4649,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const muted = SoundFX.toggleMute();
     $('soundBtn').textContent = muted ? '🔇 사운드 OFF' : '🔊 사운드 ON';
     $('soundBtn').classList.toggle('on', !muted);
+    $('utilMenu').hidden = true;
   };
 
   document.addEventListener('keydown', e => {
@@ -4957,6 +5073,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     ev.width = Math.round(ev.clientWidth * dpr); ev.height = Math.round(ev.clientHeight * dpr);
   }
   new ResizeObserver(resizeAll).observe($('stage'));
+  window.addEventListener('resize', resizeAll);
+  window.addEventListener('orientationchange', () => setTimeout(resizeAll, 180));
 
   function drawElev(){
     const W = ev.clientWidth, H = ev.clientHeight;
@@ -4965,8 +5083,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     ectx.clearRect(0, 0, W, H);
     const c = S.course, es = c.pts.map(p => p[1]);
     const lo = Math.min(...es), hi = Math.max(...es, lo + 20);
-    const px = d => 8 + (W - 16) * Math.min(1, Math.max(0, d) / c.len);
-    const py = e => H - 8 - (H - 20) * (e - lo) / (hi - lo);
+    const px = d => 5 + (W - 10) * Math.min(1, Math.max(0, d) / c.len);
+    const py = e => H - 5 - (H - 12) * (e - lo) / (hi - lo);
 
     const gr = ectx.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, 'rgba(11,17,32,0)'); gr.addColorStop(0.35, 'rgba(11,17,32,.88)');
@@ -4983,7 +5101,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     ectx.fillStyle = 'rgba(255,210,58,.45)'; ectx.fillRect(px(0), H - 4, px(me.d) - px(0), 4);
     for (const r of [...S.riders].reverse()){
       const x = px(r.d), y = py(elevAt(c, Math.max(0, Math.min(c.len, r.d))));
-      ectx.fillStyle = r.color; ectx.beginPath(); ectx.arc(x, y, r.me ? 6 : 4, 0, Math.PI * 2); ectx.fill();
+      ectx.fillStyle = r.color; ectx.beginPath(); ectx.arc(x, y, r.me ? 4.5 : 3, 0, Math.PI * 2); ectx.fill();
     }
   }
 
@@ -5050,8 +5168,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sb.hidden = true;
     }
 
-    const ge = $('hGrade'); ge.textContent = `${g > 0 ? '▲ ' : g < 0 ? '▼ ' : ''}${g.toFixed(1)}%`;
-    ge.className = 'grade' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
+    const ge = $('hGrade'); ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
+    const gc = $('hGradeCell');
+    if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
     $('draft').hidden = !S.draft;
     const order = [...boardEls].sort((a, b) => b.r.d - a.r.d);
     order.forEach((o, i) => {
@@ -5162,7 +5281,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     showPB();
   };
 
-  $('topHistBtn').onclick = () => openHistory();
+  $('menuToggleBtn').onclick = (e) => {
+    e.stopPropagation();
+    $('utilMenu').hidden = !$('utilMenu').hidden;
+  };
+  $('fsBtn').onclick = async () => {
+    $('utilMenu').hidden = true;
+    try {
+      if (!document.fullscreenElement){
+        await (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.());
+      } else {
+        await (document.exitFullscreen?.() || document.webkitExitFullscreen?.());
+      }
+    } catch(e){
+      toast('브라우저 설정에서 전체화면이 제한되어 있습니다', 2);
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = !!document.fullscreenElement;
+    $('fsBtn').textContent = isFs ? '⛶ 전체화면 해제' : '⛶ 전체화면';
+    $('fsBtn').classList.toggle('on', isFs);
+    resizeAll();
+  });
+  $('topHistBtn').onclick = () => { $('utilMenu').hidden = true; openHistory(); };
   $('setupHistBtn').onclick = () => openHistory();
   $('resHistBtn').onclick = () => openHistory();
   $('closeHistBtn').onclick = () => closeHistory();
