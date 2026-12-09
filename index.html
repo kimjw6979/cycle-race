@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>펀라 (FUN-RIDE 3D) - 3D 아케이드 코치</title>
+<title>펀라 (FUN-RIDE 3D) </title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
@@ -387,6 +387,7 @@ body{
   font-variant-numeric:tabular-nums;
 }
 #board li.me{background:rgba(255,210,58,.18);border:1px solid rgba(255,210,58,.45);font-weight:700}
+#board li.leader-gap{margin-bottom:3px;border-bottom:1px dashed rgba(56,189,248,.45);border-radius:5px 5px 2px 2px}
 #board .pos{font-family:var(--display);font-weight:800;font-size:14px;line-height:1}
 #board .dot{width:8px;height:8px;border-radius:50%}
 #board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1626,7 +1627,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="coach-bubble off" id="coachBubble" hidden>🎧 코치 준비 완료!</div>
     </div>
 
-    <!-- TOP-RIGHT: Compact Utility Icons + 5-Rider Leaderboard + Mini Elevation Profile -->
+    <!-- TOP-RIGHT: Compact Utility Icons + Live Leaderboard + Mini Elevation Profile -->
     <div class="hud-right-wrap">
       <div class="util-bar" id="utilBar">
         <button type="button" class="ble-badge" id="bleBadge" title="BLE 센서 연결"><span class="bdot"></span><span id="bleBadgeText">BLE</span></button>
@@ -1642,7 +1643,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </div>
 
       <div class="hud-right">
-        <h3>실시간 순위 · W/kg</h3>
+        <h3 id="boardTitle">실시간 순위 · W/kg</h3>
         <ol id="board"></ol>
       </div>
 
@@ -1701,7 +1702,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 한국어 보이스 코치·실시간 미션·🔥피버 타임·250m 네온 에너지 링·레벨업과 함께, 광명 경륜(단거리 6랩 & 장거리 10km 30랩)·벨로드롬 10km·한국 명소 장거리 코스·내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임·250m 네온 에너지 링·레벨업과 함께, 광명 경륜(7인 6랩 & 10km 30랩)·벨로드롬 10km·한국 명소 장거리 코스·내 동네 GPX를 달려보세요.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
@@ -1932,7 +1933,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   /* =========================================================================
-     2. 6 PRO HUMAN CYCLING KITS & 4 AI HUMAN RIVALS
+     2. 6 PRO HUMAN CYCLING KITS & 9 AI HUMAN RIVALS (10-RIDER PELOTON)
      ========================================================================= */
   const KITS = {
     yellow:  { id:'yellow',  name:'옐로우 리더',     sub:'챔피언 골드',     jersey:'#ffd23a', accent:'#1e293b', helmet:'#ffd23a', frame:'#ffd23a', shorts:'#0f172a' },
@@ -1944,20 +1945,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
 
   const RIVALS = [
-    { name:'번개 민준', style:'attacker', color:'#ff5a4e', accent:'#fde047', helmet:'#ff5a4e', lane:-1.45 },
-    { name:'꾸준 서연', style:'steady',   color:'#38bdf8', accent:'#ffffff', helmet:'#f8fafc', lane: 1.45 },
-    { name:'산악왕 도윤', style:'climber', color:'#4ade80', accent:'#0f172a', helmet:'#4ade80', lane:-0.85 },
-    { name:'막판 하준', style:'sprinter', color:'#c08cff', accent:'#fef08a', helmet:'#f8fafc', lane: 0.85 }
+    { name:'타데이포가챠르', style:'attacker', color:'#ff5a4e', accent:'#fde047', helmet:'#ff5a4e', lane:-1.95, tier:1.06 },
+    { name:'요나스빙에가르', style:'climber', color:'#4ade80', accent:'#0f172a', helmet:'#4ade80', lane:-1.10, tier:1.04 },
+    { name:'이삭델토로', style:'sprinter', color:'#c08cff', accent:'#fef08a', helmet:'#f8fafc', lane: 1.10, tier:1.02 },
+    { name:'폴세익사스', style:'steady',   color:'#38bdf8', accent:'#ffffff', helmet:'#f8fafc', lane: 1.95, tier:1.01 },
+    { name:'렘코에베네폴', style:'climber',  color:'#a3e635', accent:'#0f172a', helmet:'#a3e635', lane:-0.65, tier:0.99 },
+    { name:'자크앙케티유', style:'attacker', color:'#fb923c', accent:'#ffffff', helmet:'#fb923c', lane:-2.75, tier:0.98 },
+    { name:'후안아유소', style:'steady', color:'#2dd4bf', accent:'#0f172a', helmet:'#f8fafc', lane: 2.75, tier:0.96 },
+    { name:'케빈보클랭', style:'sprinter', color:'#f472b6', accent:'#fef08a', helmet:'#f472b6', lane: 0.65, tier:0.95 },
+    { name:'톰피드콕', style:'steady',   color:'#fbbf24', accent:'#1e293b', helmet:'#fbbf24', lane:-2.35, tier:0.92 }
   ];
 
   // Official Korean Keirin (경륜) 7-Color Numbered Lineup (Player = 1번 백, AI = 2~7번)
   const KEIRIN_RIVALS = [
-    { num:2, numBg:'#111827', numFg:'#ffffff', name:'2번 강태호', tactic:'선행',   style:'attacker', color:'#1f2937', accent:'#f8fafc', helmet:'#111827', lane:-1.75 },
-    { num:3, numBg:'#dc2626', numFg:'#ffffff', name:'3번 박준혁', tactic:'젖히기', style:'sprinter', color:'#dc2626', accent:'#fef08a', helmet:'#dc2626', lane: 1.35 },
-    { num:4, numBg:'#2563eb', numFg:'#ffffff', name:'4번 이서진', tactic:'마크',   style:'steady',   color:'#2563eb', accent:'#bae6fd', helmet:'#2563eb', lane:-0.95 },
-    { num:5, numBg:'#eab308', numFg:'#0f172a', name:'5번 최민수', tactic:'추입',   style:'sprinter', color:'#eab308', accent:'#0f172a', helmet:'#facc15', lane: 0.65 },
-    { num:6, numBg:'#16a34a', numFg:'#ffffff', name:'6번 정우성', tactic:'지구력', style:'climber',  color:'#16a34a', accent:'#ffffff', helmet:'#16a34a', lane:-2.35 },
-    { num:7, numBg:'#ec4899', numFg:'#ffffff', name:'7번 한지훈', tactic:'역전',   style:'attacker', color:'#ec4899', accent:'#fbcfe8', helmet:'#ec4899', lane: 2.05 }
+    { num:2, numBg:'#111827', numFg:'#ffffff', name:'2번 손흥민', tactic:'선행',   style:'attacker', color:'#1f2937', accent:'#f8fafc', helmet:'#111827', lane:-1.75 },
+    { num:3, numBg:'#dc2626', numFg:'#ffffff', name:'3번 이강인', tactic:'젖히기', style:'sprinter', color:'#dc2626', accent:'#fef08a', helmet:'#dc2626', lane: 1.35 },
+    { num:4, numBg:'#2563eb', numFg:'#ffffff', name:'4번 김민재', tactic:'마크',   style:'steady',   color:'#2563eb', accent:'#bae6fd', helmet:'#2563eb', lane:-0.95 },
+    { num:5, numBg:'#eab308', numFg:'#0f172a', name:'5번 이동경', tactic:'추입',   style:'sprinter', color:'#eab308', accent:'#0f172a', helmet:'#facc15', lane: 0.65 },
+    { num:6, numBg:'#16a34a', numFg:'#ffffff', name:'6번 황희찬', tactic:'지구력', style:'climber',  color:'#16a34a', accent:'#ffffff', helmet:'#16a34a', lane:-2.35 },
+    { num:7, numBg:'#ec4899', numFg:'#ffffff', name:'7번 이승우', tactic:'역전',   style:'attacker', color:'#ec4899', accent:'#fbcfe8', helmet:'#ec4899', lane: 2.05 }
   ];
 
   /* =========================================================================
@@ -4760,7 +4766,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 6. Position & Animate all 5 Human Cyclists (with bank elevation + smooth lane shifts)
+    // 6. Position & Animate all Human Cyclists (10-Rider Peloton / 7-Rider Keirin) (with bank elevation + smooth lane shifts)
     const curCurve = curveAt(course, me.d);
     S.riders.forEach((r, idx) => {
       const mObj = riderMeshes[idx];
@@ -4868,6 +4874,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!threeReady || !projVec) return;
     const W = $('view3d').clientWidth, H = $('view3d').clientHeight;
     const me = S.riders[0];
+    // Collect visible ahead rivals and display only the closest 5 tags to keep the road clear
+    const candidates = [];
     for (const item of tagEls){
       if (!item) continue;
       const mObj = riderMeshes[item.idx];
@@ -4876,18 +4884,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         item.el.hidden = true;
         continue;
       }
-      projVec.copy(mObj.root.position);
+      candidates.push({ item, mObj, dz });
+    }
+    candidates.sort((a, b) => a.dz - b.dz);
+    let shown = 0;
+    for (const c of candidates){
+      if (shown >= 5){
+        c.item.el.hidden = true;
+        continue;
+      }
+      projVec.copy(c.mObj.root.position);
       projVec.y += 1.95;
       projVec.project(camera);
-      if (projVec.z > 1){ item.el.hidden = true; continue; }
+      if (projVec.z > 1){ c.item.el.hidden = true; continue; }
       const sx = (projVec.x * 0.5 + 0.5) * W;
       const sy = (-projVec.y * 0.5 + 0.5) * H;
-      if (sx < -40 || sx > W + 40 || sy < 0 || sy > H){ item.el.hidden = true; continue; }
-      item.el.hidden = false;
-      item.el.style.left = `${sx.toFixed(1)}px`;
-      item.el.style.top = `${sy.toFixed(1)}px`;
-      const rwkg = ((item.r.P || 0) / 72).toFixed(1);
-      item.el.innerHTML = `${item.r.name}<small>${rwkg}w/kg · +${Math.round(dz)}m</small>`;
+      if (sx < -40 || sx > W + 40 || sy < 0 || sy > H){ c.item.el.hidden = true; continue; }
+      c.item.el.hidden = false;
+      c.item.el.style.left = `${sx.toFixed(1)}px`;
+      c.item.el.style.top = `${sy.toFixed(1)}px`;
+      const rwkg = ((c.item.r.P || 0) / 72).toFixed(1);
+      c.item.el.innerHTML = `${c.item.r.name}<small>${rwkg}w/kg · +${Math.round(c.dz)}m</small>`;
+      shown++;
     }
   }
 
@@ -5473,9 +5491,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         color:kit.jersey, lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => ({
-        ...r, baseLane:r.lane, targetLane:r.lane, laneT:3.5 + Math.random() * 5,
-        me:false, d:Math.min(course.len - 20, startD + 3 + Math.floor(i / 2) * 2.5), v:0, phase:i * 1.1, fin:null,
-        base:base * (0.96 + Math.random() * 0.08), surge:0, surgeT:35 + Math.random() * 45, rpm:85 + Math.random() * 10, P:0
+        ...r, baseLane:r.lane, targetLane:r.lane, laneT:3.0 + Math.random() * 5,
+        me:false,
+        d:Math.min(course.len - 20, startD + (isKeirinCourse ? (3 + Math.floor(i / 2) * 2.5) : (2.6 + Math.floor(i / 3) * 2.8 + (i % 3) * 0.5))),
+        v:0, phase:i * 0.9, fin:null,
+        base:base * (r.tier || 1.0) * (0.98 + Math.random() * 0.04),
+        surge:0, surgeT:30 + Math.random() * 50, rpm:85 + Math.random() * 10, P:0
       }))
     ];
 
@@ -5986,18 +6007,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       r.d += r.v * dt;
       r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
       if (!r.me){
+        const maxLane = S.pacer ? 2.4 : 3.15;
         r.laneT -= dt;
         if (r.laneT <= 0){
-          r.laneT = 4.5 + Math.random() * 7;
-          // Shift smoothly when near player or overtaking
+          r.laneT = 4.0 + Math.random() * 6.5;
+          // Shift smoothly when near player or overtaking in the 10-rider peloton
           const nearPlayer = Math.abs(r.d - me.d) < 14;
-          if (nearPlayer && Math.abs(r.lane) < 0.7){
+          if (nearPlayer && Math.abs(r.lane) < 0.72){
             r.targetLane = r.baseLane >= 0 ? 1.55 : -1.55;
           } else {
-            r.targetLane = Math.max(-2.2, Math.min(2.2, r.baseLane + (Math.random() - 0.5) * 1.1));
+            r.targetLane = Math.max(-maxLane, Math.min(maxLane, r.baseLane + (Math.random() - 0.5) * 1.15));
           }
         }
-        r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.6);
+        // Subtle lateral separation so riders in a 10-person peloton never clip through each other
+        for (const o of S.riders){
+          if (o === r) continue;
+          if (Math.abs(o.d - r.d) < 2.1){
+            const latDiff = r.lane - o.lane;
+            if (Math.abs(latDiff) < 0.68){
+              const push = (latDiff >= 0 ? 1 : -1) * 0.9 * dt;
+              r.targetLane = Math.max(-maxLane, Math.min(maxLane, r.targetLane + push));
+            }
+          }
+        }
+        r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.8);
       }
       if (prev < S.len && r.d >= S.len){
         r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
@@ -6506,8 +6539,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       $('yfMissFill').style.width = `${Math.min(100, Math.round((yf.missProg / curM.target) * 100))}%`;
     }
     const order = [...boardEls].sort((a, b) => b.r.d - a.r.d);
+    const totalRiders = order.length;
+    const myIdx = order.findIndex(o => o.r.me);
+    const bt = $('boardTitle');
+    if (bt) bt.textContent = `실시간 순위 ${myIdx + 1}/${totalRiders} · W/kg`;
+
+    // For 10-rider peloton, show a smart 5-row window (Leader + riders around player) so HUD never overflows on landscape phones
+    let visibleSet = null;
+    let hasLeaderGap = false;
+    if (totalRiders > 7){
+      visibleSet = new Set([0]);
+      if (myIdx <= 3){
+        for (let k = 0; k < Math.min(5, totalRiders); k++) visibleSet.add(k);
+      } else if (myIdx >= totalRiders - 2){
+        for (let k = Math.max(1, totalRiders - 4); k < totalRiders; k++) visibleSet.add(k);
+        hasLeaderGap = (totalRiders - 4) > 1;
+      } else {
+        visibleSet.add(myIdx - 1);
+        visibleSet.add(myIdx);
+        visibleSet.add(myIdx + 1);
+        visibleSet.add(myIdx + 2);
+        hasLeaderGap = (myIdx - 1) > 1;
+      }
+    }
+
     order.forEach((o, i) => {
-      o.li.style.order = i; o.li.querySelector('.pos').textContent = i + 1;
+      const show = !visibleSet || visibleSet.has(i);
+      o.li.hidden = !show;
+      o.li.classList.toggle('leader-gap', show && i === 0 && hasLeaderGap);
+      if (!show) return;
+      o.li.style.order = i;
+      o.li.querySelector('.pos').textContent = i + 1;
       const rwkg = o.r.me ? wkg : ((o.r.P || 0) / 72);
       o.li.querySelector('.wkg').textContent = `${rwkg.toFixed(1)}`;
       const gp = o.r.d - me.d;
