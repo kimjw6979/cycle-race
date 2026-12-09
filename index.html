@@ -697,6 +697,12 @@ body{
   color:#fda4af;
   border-color:rgba(251,113,133,.6);
 }
+.tag.tdf{
+  background:linear-gradient(135deg,rgba(250,204,21,.28),rgba(234,179,8,.18));
+  color:#fef08a;
+  border-color:rgba(250,204,21,.75);
+  box-shadow:0 0 10px rgba(250,204,21,.18);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:1px}
@@ -1702,7 +1708,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임·250m 네온 에너지 링·레벨업과 함께, 광명 경륜(7인 6랩 & 10km 30랩)·벨로드롬 10km·한국 명소 장거리 코스·내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 투르 드 프랑스 2026(바르셀로나·알프 뒤에즈·파리 샹젤리제), 광명 경륜(6랩·10km), 한국 명소 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
@@ -1712,7 +1718,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Custom GPX -->
     <fieldset>
-      <legend>3D 코스 선택 (경륜 6랩·10km · 트랙 10km 포함 10종 + 내 동네 GPX)</legend>
+      <legend>3D 코스 선택 (투르 드 프랑스 2026 3종 · 경륜 · 한국 명소 총 13종 + 내 동네 GPX)</legend>
       <div class="choices" id="courseChoices"></div>
 
       <div class="gpx-toggle-row">
@@ -1735,6 +1741,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="coast">제주 에메랄드 해안</option>
               <option value="velodrome">실내 벨로드롬 목재 트랙</option>
               <option value="keirin">광명 경륜 스피돔 트랙</option>
+              <option value="tdf_bcn">TDF26 바르셀로나 (지중해·몬주익)</option>
+              <option value="tdf_alps">TDF26 알프스 설산 (알프 뒤에즈)</option>
+              <option value="tdf_paris">TDF26 파리 샹젤리제 (개선문·에펠탑)</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -1979,7 +1988,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     coast:    { label:'제주 해안',   tagClass:'coast' },
     namsan:   { label:'남산 벚꽃',   tagClass:'mountain' },
     velodrome:{ label:'트랙 10km',   tagClass:'velodrome' },
-    keirin:   { label:'경륜 6랩',    tagClass:'keirin' }
+    keirin:   { label:'경륜 6랩',    tagClass:'keirin' },
+    tdf_bcn:  { label:'TDF26 개막',  tagClass:'tdf' },
+    tdf_alps: { label:'TDF26 산악',  tagClass:'tdf' },
+    tdf_paris:{ label:'TDF26 파리',  tagClass:'tdf' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -2006,7 +2018,72 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return segs;
   }
 
+  // Build 5 Laps x 2.0km Paris Champs-Elysées Finale Circuit (10.0 km)
+  function buildParisCircuitSegs(laps){
+    const segs = [];
+    for (let i = 0; i < laps; i++){
+      segs.push([550,  1.8,  0.03]);  // Champs-Élysées gentle false-flat up toward Arc de Triomphe
+      segs.push([250,  0.5, -0.26]);  // Arc de Triomphe wide hairpin turn
+      segs.push([550, -1.8, -0.02]);  // Blazing fast descent toward Place de la Concorde
+      segs.push([300,  0.0, -0.24]);  // Seine riverfront / Concorde turn
+      segs.push([350,  0.8,  0.04]);  // Final boulevard straight
+    }
+    return segs;
+  }
+
   const BUILTIN_COURSES = {
+    tdf26_bcn: {
+      name:'TDF26 바르셀로나 몬주익', env:'tdf_bcn', longBadge:'TDF26 개막', badgeClass:'tdf', isTdf:true,
+      desc:'2026 그랑 데파르 · 지중해 해변 → 몬주익 언덕 업힐',
+      segments:[
+        { name:'지중해 대로 SPRINT', kind:'sprint', start:1400, end:1800 },
+        { name:'몬주익 언덕 KOM',    kind:'kom',    start:4100, end:5400 }
+      ],
+      tdfMarks:[
+        { d:1800, text:'🌊 바르셀로나 지중해 해변 대로 통과!' },
+        { d:4100, text:'⛰️ 몬주익 언덕 업힐 진입! 기어 올리세요!' },
+        { d:5500, text:'🚩 플람 루즈 (Flamme Rouge) — 결승선 1km 전!' }
+      ],
+      segs:[
+        [800, 0.2, 0.06], [1000, 0.5, -0.08], [900, 1.8, 0.12], [700, -1.0, -0.10],
+        [700, 3.2, 0.16], [650, 7.2, -0.22], [650, 9.2, 0.26], [550, 5.5, -0.18], [550, 2.5, 0.08]
+      ]
+    },
+    tdf26_alpe: {
+      name:'TDF26 알프 뒤에즈', env:'tdf_alps', longBadge:'TDF26 산악', badgeClass:'tdf', isTdf:true,
+      desc:'알프스 21개 헤어핀 · 평균 8.1% 전설의 산악 스테이지',
+      segments:[
+        { name:'더치 코너 KOM',        kind:'kom', start:3800,  end:5000 },
+        { name:'알프 뒤에즈 정상 KOM', kind:'kom', start:11800, end:13600 }
+      ],
+      tdfMarks:[
+        { d:900,   text:'🏔️ 21번 헤어핀 진입! 알프 뒤에즈 등반 시작!' },
+        { d:4900,  text:'🇳🇱 14번 헤어핀 (더치 코너) 통과! 관중 함성!' },
+        { d:9200,  text:'❄️ 7번 헤어핀 통과! 알프스 설산 파노라마!' },
+        { d:12800, text:'🚩 플람 루즈 (Flamme Rouge) — 알프 뒤에즈 정상 1km!' }
+      ],
+      segs:[
+        [900, 10.4, 0.28], [900, 9.2, -0.30], [950, 8.2, 0.28], [1050, 8.6, -0.28],
+        [1100, 9.5, 0.32], [1000, 7.6, -0.26], [1000, 8.4, 0.28], [1000, 6.2, -0.24],
+        [1000, 8.8, 0.30], [1000, 9.4, -0.30], [1000, 7.8, 0.26], [1000, 8.5, -0.28],
+        [1000, 7.2, 0.22], [900, 5.4, -0.14]
+      ]
+    },
+    tdf26_paris: {
+      name:'TDF26 파리 샹젤리제', env:'tdf_paris', longBadge:'TDF26 파리', badgeClass:'tdf', isTdf:true,
+      desc:'파리 2km 5랩 파이널 서킷 · 개선문 · 에펠탑 노을',
+      lapLen:2000, totalLaps:5,
+      segments:[
+        { name:'샹젤리제 중간 SPRINT', kind:'sprint', start:3600, end:4000 },
+        { name:'개선문 파이널 SPRINT', kind:'sprint', start:9400, end:10000 }
+      ],
+      tdfMarks:[
+        { d:2000, text:'🏛️ 개선문(Arc de Triomphe) 1랩 통과!' },
+        { d:6000, text:'🗼 에펠탑 황금 노을 · 3랩 돌파!' },
+        { d:9000, text:'🚩 플람 루즈 (Flamme Rouge) — 샹젤리제 최종 1km!' }
+      ],
+      segs:buildParisCircuitSegs(5)
+    },
     keirin2: {
       name:'광명 경륜 스피돔', env:'keirin', longBadge:'경륜 6랩',
       desc:'333m 6랩 · 7인 경륜 · 유도원 선도 & 타종 승부',
@@ -2766,6 +2843,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let namsanTowerMesh = null;
   let namhanGateMesh = null;
   let finishArchMesh = null;
+  let arcDeTriompheMesh = null;
+  let eiffelTowerMesh = null;
+  let flammeRougeMesh = null;
   let projVec = null;
 
   // Procedural Canvas Textures (zero external files, instant load!)
@@ -3092,6 +3172,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pacerMesh = createDernyPacer3D();
       pacerMesh.visible = false;
       scene.add(pacerMesh);
+
+      arcDeTriompheMesh = createArcDeTriomphe3D();
+      arcDeTriompheMesh.visible = false;
+      scene.add(arcDeTriompheMesh);
+
+      eiffelTowerMesh = createEiffelTower3D();
+      eiffelTowerMesh.visible = false;
+      scene.add(eiffelTowerMesh);
+
+      flammeRougeMesh = createFlammeRouge3D();
+      flammeRougeMesh.visible = false;
+      scene.add(flammeRougeMesh);
 
       threeReady = true;
       return true;
@@ -4277,6 +4369,152 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Tour de France Yellow Race Barrier + French Tricolor Pennant Flags
+  function createTdfBarrier3D(){
+    const g = new THREE.Group();
+    const matYel = new THREE.MeshLambertMaterial({ color:'#facc15' });
+    const matBlk = new THREE.MeshLambertMaterial({ color:'#0f172a' });
+    const matWht = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    // Main barrier panel (10m run)
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.92, 10.5), matYel);
+    panel.position.y = 0.56;
+    g.add(panel);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 10.5), matBlk);
+    stripe.position.y = 0.88;
+    g.add(stripe);
+    // Legs
+    for (const pz of [-4.2, 0, 4.2]){
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.14), matBlk);
+      leg.position.set(0, 0.07, pz);
+      g.add(leg);
+    }
+    // Waving Tricolor Flag Pole
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.9, 5), matWht);
+    pole.position.set(0, 1.45, 0);
+    g.add(pole);
+    const fBlue = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), new THREE.MeshBasicMaterial({ color:'#2563eb' }));
+    fBlue.position.set(0, 2.62, -0.18);
+    const fWht = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), matWht);
+    fWht.position.set(0, 2.62, -0.46);
+    const fRed = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
+    fRed.position.set(0, 2.62, -0.74);
+    g.add(fBlue, fWht, fRed);
+    return g;
+  }
+
+  // Snow-Capped Alpine Mountain Peak (Alpe d'Huez)
+  function createAlpinePeak3D(){
+    const g = new THREE.Group();
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(13.5, 28, 5), new THREE.MeshLambertMaterial({ color:'#475569' }));
+    rock.position.y = 13.5;
+    g.add(rock);
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(6.4, 13.2, 5), new THREE.MeshLambertMaterial({ color:'#f8fafc' }));
+    snow.position.y = 21.1;
+    g.add(snow);
+    return g;
+  }
+
+  // Mediterranean Palm Tree (Barcelona Grand Départ)
+  function createPalmTree3D(){
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 5.2, 6), new THREE.MeshLambertMaterial({ color:'#78350f' }));
+    trunk.position.y = 2.6;
+    trunk.rotation.z = 0.06;
+    g.add(trunk);
+    const leafMat = new THREE.MeshLambertMaterial({ color:'#16a34a' });
+    for (let i = 0; i < 6; i++){
+      const ang = (i / 6) * Math.PI * 2;
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 2.6), leafMat);
+      frond.position.set(Math.sin(ang) * 1.15 - 0.15, 5.15, Math.cos(ang) * 1.15);
+      frond.rotation.y = ang;
+      frond.rotation.x = 0.32;
+      g.add(frond);
+    }
+    return g;
+  }
+
+  // Parisian Arc de Triomphe (개선문)
+  function createArcDeTriomphe3D(){
+    const g = new THREE.Group();
+    const stone = new THREE.MeshLambertMaterial({ color:'#e7e5e4' });
+    const trim  = new THREE.MeshLambertMaterial({ color:'#d6d3d1' });
+    const gold  = new THREE.MeshBasicMaterial({ color:'#facc15' });
+    for (const sx of [-6.4, 6.4]){
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(3.8, 12.5, 5.2), stone);
+      pier.position.set(sx, 6.25, 0);
+      g.add(pier);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(4.3, 1.6, 5.7), trim);
+      base.position.set(sx, 0.8, 0);
+      g.add(base);
+    }
+    const entablature = new THREE.Mesh(new THREE.BoxGeometry(17.2, 4.6, 5.4), stone);
+    entablature.position.set(0, 14.2, 0);
+    g.add(entablature);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.9, 6.0), trim);
+    cornice.position.set(0, 16.8, 0);
+    g.add(cornice);
+    const frieze = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.55, 5.55), gold);
+    frieze.position.set(0, 12.5, 0);
+    g.add(frieze);
+    return g;
+  }
+
+  // Golden-Lit Parisian Eiffel Tower (에펠탑)
+  function createEiffelTower3D(){
+    const g = new THREE.Group();
+    const iron = new THREE.MeshLambertMaterial({ color:'#92400e' });
+    const glow = new THREE.MeshBasicMaterial({ color:'#fde047' });
+    // 4 splayed base legs
+    for (const sx of [-5.2, 5.2]){
+      for (const sz of [-5.2, 5.2]){
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.2, 16, 4), iron);
+        leg.position.set(sx * 0.65, 8, sz * 0.65);
+        leg.rotation.z = sx > 0 ? 0.24 : -0.24;
+        leg.rotation.x = sz > 0 ? -0.24 : 0.24;
+        g.add(leg);
+      }
+    }
+    const deck1 = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.4, 10.5), glow);
+    deck1.position.y = 15.5;
+    g.add(deck1);
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 5.2, 18, 4), iron);
+    mid.position.y = 25;
+    g.add(mid);
+    const deck2 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.1, 6.0), glow);
+    deck2.position.y = 34;
+    g.add(deck2);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(2.4, 28, 4), iron);
+    spire.position.y = 48.5;
+    g.add(spire);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 8), glow);
+    beacon.position.y = 63;
+    g.add(beacon);
+    return g;
+  }
+
+  // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
+  function createFlammeRouge3D(){
+    const g = new THREE.Group();
+    const redMat = new THREE.MeshBasicMaterial({ color:'#ef4444' });
+    const whtMat = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(5.5, 0.36, 8, 22, Math.PI), redMat);
+    arch.position.y = 0.6;
+    g.add(arch);
+    for (const sx of [-5.5, 5.5]){
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 1.2, 8), redMat);
+      col.position.set(sx, 0.6, 0);
+      g.add(col);
+    }
+    const kite = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.5, 3), redMat);
+    kite.rotation.z = Math.PI;
+    kite.position.set(0, 5.1, 0);
+    g.add(kite);
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 0.42), whtMat);
+    badge.position.set(0, 6.1, 0);
+    g.add(badge);
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n) => {
       const arr = [];
@@ -4306,7 +4544,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lighthouseRed:   makePool(() => createLighthouse3D(true), 2),
       lighthouseWhite: makePool(() => createLighthouse3D(false), 3),
       cliff:           makePool(() => createCliff3D(), 22),
-      observatory:     makePool(() => createObservatory3D(), 3)
+      observatory:     makePool(() => createObservatory3D(), 3),
+      tdfBarrier:      makePool(() => createTdfBarrier3D(), 24),
+      alpinePeak:      makePool(() => createAlpinePeak3D(), 16),
+      palm:            makePool(() => createPalmTree3D(), 20)
     };
   }
 
@@ -4317,6 +4558,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     finishArchMesh.visible = false;
     namsanTowerMesh.visible = false;
     namhanGateMesh.visible = false;
+    if (arcDeTriompheMesh) arcDeTriompheMesh.visible = false;
+    if (eiffelTowerMesh) eiffelTowerMesh.visible = false;
+    if (flammeRougeMesh) flammeRougeMesh.visible = false;
   }
 
   /* ---------- Floating-Origin Spine & Frame Update ---------- */
@@ -4351,9 +4595,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       roadMesh.material.color.set('#ffffff');
       roadMesh.material.needsUpdate = true;
 
-      const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea');
+      const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
       groundLMesh.material.map = isIndoorTrack ? null : (waterLeft ? texWater : texGrass);
-      groundRMesh.material.map = (isIndoorTrack || env === 'eastsea') ? texRock : texGrass;
+      groundRMesh.material.map = (isIndoorTrack || env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris') ? texRock : texGrass;
       groundLMesh.material.needsUpdate = true;
       groundRMesh.material.needsUpdate = true;
     }
@@ -4482,6 +4726,49 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -2.2; gLOutY = -2.4;
       gRInY = 0.6; gROutY = 22.0;
       lUvScroll = waterAnimOffset;
+    } else if (env === 'tdf_bcn'){
+      // Barcelona Mediterranean Grand Départ: warm golden-blue coastal sun
+      updateSkyPalette('#0369a1', '#38bdf8', '#fef3c7', '#1e3a5f', true);
+      scene.fog.color.set('#fde68a');
+      sunLight.intensity = 1.18;
+      hemiLight.intensity = 1.0;
+      groundLMesh.material.color.set('#0284c7'); // Mediterranean Sea on left
+      groundRMesh.material.color.set('#65a30d'); // Montjuïc hillside parks
+      curbLMesh.material.color.set('#facc15');
+      curbRMesh.material.color.set('#ef4444');
+      gLInY = -1.4; gLOutY = -1.6;
+      gRInY = 0.2; gROutY = 12.0;
+      lUvScroll = waterAnimOffset;
+    } else if (env === 'tdf_alps'){
+      // Alpe d'Huez High-Altitude Alpine Sky & Rocky Switchbacks
+      updateSkyPalette('#1d4ed8', '#60a5fa', '#f0f9ff', '#334155', true);
+      scene.fog.color.set('#dbeafe');
+      sunLight.intensity = 1.15;
+      hemiLight.intensity = 1.0;
+      groundLMesh.material.color.set('#15803d'); // Alpine valley drop-off
+      groundRMesh.material.color.set('#64748b'); // Steep granite mountainside
+      curbLMesh.material.color.set('#facc15');   // TDF Yellow curb line
+      curbRMesh.material.color.set('#f8fafc');
+      gLInY = -0.4; gLOutY = -14.0;
+      gRInY = 0.6; gROutY = 26.0;
+    } else if (env === 'tdf_paris'){
+      // Paris Champs-Élysées Iconic Golden Hour -> Parisian Twilight
+      const cGTop = new THREE.Color('#1e3a8a'), cTTop = new THREE.Color('#0f172a');
+      const cGBot = new THREE.Color('#fb923c'), cTBot = new THREE.Color('#312e81');
+      const tCol = new THREE.Color().lerpColors(cGTop, cTTop, progress);
+      const bCol = new THREE.Color().lerpColors(cGBot, cTBot, progress);
+      const mCol = tCol.clone().lerp(bCol, 0.5);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e1b4b', progress < 0.78);
+      scene.fog.color.copy(bCol);
+      sunLight.intensity = Math.max(0.55, 1.12 - progress * 0.5);
+      hemiLight.intensity = Math.max(0.62, 0.95 - progress * 0.28);
+      showHeadBeam = progress > 0.65;
+      groundLMesh.material.color.set('#334155'); // Parisian boulevard sidewalks
+      groundRMesh.material.color.set('#475569');
+      curbLMesh.material.color.set('#facc15');   // TDF Yellow avenue lining
+      curbRMesh.material.color.set('#facc15');
+      gLInY = 0.08; gLOutY = 0.12;
+      gRInY = 0.08; gROutY = 0.12;
     } else {
       // Namhansanseong crisp mountain daylight (crisp alpine daylight)
       updateSkyPalette('#0369a1', '#38bdf8', '#e0f2fe', '#1e3a5f', true);
@@ -4713,6 +5000,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.turbine, 42, -11.5, true);
       placeAlong(propPools.canola, 18, 6.6);
       placeAlong(propPools.pine, 30, 10.8);
+    } else if (env === 'tdf_bcn'){
+      placeAlong(propPools.palm, 20, s => (s % 2 === 0 ? -7.2 : 8.2));
+      placeAlong(propPools.tdfBarrier, 22, s => (s % 2 === 0 ? 5.6 : -5.6));
+      placeAlong(propPools.lamp, 34, 6.4);
+    } else if (env === 'tdf_alps'){
+      placeAlong(propPools.tdfBarrier, 24, s => (s % 2 === 0 ? -5.6 : 5.6));
+      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 9.5 : -10.5));
+      placeAlong(propPools.alpinePeak, 46, s => (s % 2 === 0 ? 22.0 : -24.0));
+    } else if (env === 'tdf_paris'){
+      placeAlong(propPools.tdfBarrier, 16, s => (s % 2 === 0 ? -5.6 : 5.6));
+      placeAlong(propPools.lamp, 24, s => (s % 2 === 0 ? -6.8 : 6.8));
+      placeAlong(propPools.pine, 28, s => (s % 2 === 0 ? -10.2 : 10.2));
+      // Golden Eiffel Tower gleaming off to the left of the Champs-Élysées skyline
+      if (eiffelTowerMesh){
+        const eSp = sampleSpinePosition(Math.min(maxVisibleD, me.d + 220));
+        eiffelTowerMesh.visible = true;
+        eiffelTowerMesh.position.set(eSp.x - 42, eSp.y - 2, eSp.z - 40);
+      }
+      // Show Arc de Triomphe at each 2km lap crest / finish!
+      if (arcDeTriompheMesh){
+        const nextArcD = Math.ceil(Math.max(1, me.d - 20) / 2000) * 2000;
+        if (nextArcD >= spineBaseD && nextArcD <= maxVisibleD && nextArcD <= course.len){
+          const aSp = sampleSpinePosition(nextArcD);
+          arcDeTriompheMesh.visible = true;
+          arcDeTriompheMesh.position.set(aSp.x, aSp.y, aSp.z);
+          arcDeTriompheMesh.rotation.set(0, -aSp.yaw, 0);
+        }
+      }
+    }
+
+    // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
+    if (flammeRougeMesh && course.isTdf && course.len > 1500){
+      const frD = course.len - 1000;
+      if (frD >= spineBaseD && frD <= maxVisibleD){
+        const fSp = sampleSpinePosition(frD);
+        flammeRougeMesh.visible = true;
+        flammeRougeMesh.position.set(fSp.x, fSp.y, fSp.z);
+        flammeRougeMesh.rotation.set(0, -fSp.yaw, 0);
+      }
     }
 
     // Place Fun-Ride Neon Energy Rings (every 250m in Fun-Ride Arcade Mode)
@@ -5326,7 +5652,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const top = document.createElement('div');
       top.className = 'top-row';
       const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
-      const badgeClass = c.custom ? 'gpx' : (c.longBadge ? 'long' : em.tagClass);
+      const badgeClass = c.custom ? 'gpx' : (c.badgeClass || (c.longBadge ? 'long' : em.tagClass));
       top.innerHTML = `<span class="n">${c.km} km</span><span class="tag ${badgeClass}">${badgeLabel}</span>`;
       lab.appendChild(top);
 
@@ -5509,6 +5835,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       (course.tunnels || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('tn' + i); });
       (course.lighthouses || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('lh' + i); });
       (course.observatories || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('ob' + i); });
+      (course.tdfMarks || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('tm' + i); });
       if (course.len - startD < 1000) preMsgs.add('1k');
       if (course.len - startD < 400) preMsgs.add('400');
     }
@@ -6164,17 +6491,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (curLap > S.lastLap){
         S.lastLap = curLap;
         if (curLap === S.course.totalLaps && !S.pacer){
-          toast('🔔 파이널 랩! 마지막 250m 전력 스퍼트!', 3.6);
+          const lapDistLabel = S.course.lapLen >= 1000 ? `${(S.course.lapLen / 1000).toFixed(1)}km` : `${S.course.lapLen}m`;
+          toast(`🔔 파이널 랩! 마지막 ${lapDistLabel} 전력 스퍼트!`, 3.6);
           SoundFX.bellChime();
           Coach.say('파이널 랩입니다! 마지막 한 바퀴 전력으로 밀어붙여요!', true);
         } else if (S.pacer && S.course.totalLaps >= 20 && curLap % 5 === 0 && curLap < S.course.totalLaps){
           toast(`🏟️ 경륜 LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
           SoundFX.splitChime();
           Coach.say(`${curLap}랩 통과! 유도원 뒤에서 페이스를 잘 유지하고 있어요!`);
-        } else if (!S.pacer && curLap % 10 === 0){
-          toast(`🏟️ LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
+        } else if (!S.pacer && (S.course.totalLaps <= 10 || curLap % 10 === 0)){
+          toast(`🏁 LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
           SoundFX.splitChime();
-          Coach.say(`${curLap}랩 통과! 아주 안정적인 트랙 리듬입니다!`);
+          Coach.say(`${curLap}랩 통과! 아주 안정적인 리듬입니다!`);
         }
       }
     }
@@ -6264,6 +6592,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       S.course.observatories.forEach((ob, i) => {
         if (me.d >= ob.d && !S.msgs.has('ob' + i)){
           S.msgs.add('ob' + i); toast(`🌊 ${ob.name} 통과!`, 2.6); SoundFX.beep(680, 0.12, 0.08, 'triangle');
+        }
+      });
+    }
+    if (S.course.tdfMarks){
+      S.course.tdfMarks.forEach((tm, i) => {
+        if (me.d >= tm.d && !S.msgs.has('tm' + i)){
+          S.msgs.add('tm' + i);
+          toast(tm.text, 3.2);
+          SoundFX.splitChime();
+          if (tm.text.includes('플람 루즈')){
+            Coach.say('플람 루즈 통과! 결승선까지 단 1킬로미터, 전력 스퍼트하세요!', true);
+          }
         }
       });
     }
@@ -6649,7 +6989,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?';
+          : (S.course.isTdf ? `투르 드 프랑스 2026 ${S.course.name} 스테이지 출발! 마요 존을 향해 힘차게 페달을 밟아볼까요?` : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?');
         Coach.say(greet, true);
       }
     }, 3400);
