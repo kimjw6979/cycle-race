@@ -703,6 +703,12 @@ body{
   border-color:rgba(250,204,21,.75);
   box-shadow:0 0 10px rgba(250,204,21,.18);
 }
+.tag.taebaek{
+  background:linear-gradient(135deg,rgba(16,185,129,.26),rgba(14,165,233,.20));
+  color:#6ee7b7;
+  border-color:rgba(52,211,153,.7);
+  box-shadow:0 0 10px rgba(16,185,129,.18);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:1px}
@@ -1011,6 +1017,102 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   cursor:pointer;
 }
 .del-gpx-btn:hover{background:rgba(239,68,68,.32);color:#fff}
+
+/* Grouped Course <select> + Selected Course Summary Card */
+.course-picker{display:grid;gap:10px}
+.course-select-wrap{position:relative}
+.course-select{
+  width:100%;
+  appearance:none;
+  -webkit-appearance:none;
+  background:linear-gradient(160deg,rgba(28,40,72,.96),rgba(16,24,46,.98));
+  color:#fff;
+  border:1.5px solid rgba(56,189,248,.6);
+  border-radius:12px;
+  padding:13px 42px 13px 14px;
+  font:inherit;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(37,99,235,.22);
+  transition:border-color .15s,box-shadow .15s;
+}
+.course-select:hover{border-color:var(--blue-hi)}
+.course-select:focus{border-color:var(--jersey);box-shadow:0 0 0 2px rgba(253,224,71,.3)}
+.course-select optgroup{background:#0f172a;color:#38bdf8;font-weight:700;font-style:normal}
+.course-select option{background:#141c33;color:#f1f5ff;font-weight:500;padding:6px}
+.course-select-arrow{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  pointer-events:none;
+  color:var(--blue-hi);
+  font-size:13px;
+  font-weight:900;
+}
+.course-card{
+  background:linear-gradient(160deg,rgba(37,99,235,.22),rgba(20,28,51,.96));
+  border:1px solid rgba(56,189,248,.52);
+  border-radius:13px;
+  padding:13px 15px;
+  display:grid;
+  gap:8px;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.16),0 8px 24px rgba(0,0,0,.28);
+}
+.cc-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.cc-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.cc-name{font-size:17px;font-weight:700;color:#fff}
+.cc-km{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:32px;
+  line-height:.95;
+  color:var(--jersey);
+  font-variant-numeric:tabular-nums;
+}
+.cc-desc{font-size:12.5px;color:#cbd5e1;line-height:1.45}
+.cc-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.cc-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#e2e8f0;
+  background:rgba(11,17,32,.65);
+  border:1px solid rgba(56,189,248,.24);
+  border-radius:8px;
+  padding:4px 9px;
+  font-variant-numeric:tabular-nums;
+}
+.cc-elev-wrap{
+  height:48px;
+  border-radius:8px;
+  overflow:hidden;
+  background:rgba(7,11,22,.72);
+  border:1px solid rgba(56,189,248,.2);
+}
+#setupElev{width:100%;height:100%;display:block}
+.cc-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.cc-foot:empty{display:none}
 
 .gpx-toggle-row{
   display:flex;
@@ -1708,7 +1810,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 투르 드 프랑스 2026(바르셀로나·알프 뒤에즈·파리 샹젤리제), 광명 경륜(6랩·10km), 한국 명소 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 투르 드 프랑스 2026, 2026 어라운드 태백 그란폰도(100km·72km), 광명 경륜, 한국 명소 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- 6 Pro Human Cycling Kits -->
     <fieldset>
@@ -1716,10 +1818,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="kit-grid" id="kitChoices"></div>
     </fieldset>
 
-    <!-- Korean Famous Courses + Custom GPX -->
+    <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend>3D 코스 선택 (투르 드 프랑스 2026 3종 · 경륜 · 한국 명소 총 13종 + 내 동네 GPX)</legend>
-      <div class="choices" id="courseChoices"></div>
+      <legend id="courseLegend">3D 코스 선택 (총 15종 + 내 동네 GPX)</legend>
+      <div class="course-picker">
+        <div class="course-select-wrap">
+          <select id="fCourse" class="course-select" aria-label="3D 코스 선택"></select>
+          <span class="course-select-arrow" aria-hidden="true">▼</span>
+        </div>
+        <div class="course-card" id="courseCard"></div>
+      </div>
 
       <div class="gpx-toggle-row">
         <button type="button" class="gpx-toggle-btn" id="toggleGpxBtn">+ 내 동네 GPX 코스 추가</button>
@@ -1744,6 +1852,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="tdf_bcn">TDF26 바르셀로나 (지중해·몬주익)</option>
               <option value="tdf_alps">TDF26 알프스 설산 (알프 뒤에즈)</option>
               <option value="tdf_paris">TDF26 파리 샹젤리제 (개선문·에펠탑)</option>
+              <option value="taebaek">태백 고원 산악 (풍력·고갯길)</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -1991,7 +2100,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     keirin:   { label:'경륜 6랩',    tagClass:'keirin' },
     tdf_bcn:  { label:'TDF26 개막',  tagClass:'tdf' },
     tdf_alps: { label:'TDF26 산악',  tagClass:'tdf' },
-    tdf_paris:{ label:'TDF26 파리',  tagClass:'tdf' }
+    tdf_paris:{ label:'TDF26 파리',  tagClass:'tdf' },
+    taebaek:  { label:'태백 고원',   tagClass:'taebaek' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -2083,6 +2193,63 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { d:9000, text:'🚩 플람 루즈 (Flamme Rouge) — 샹젤리제 최종 1km!' }
       ],
       segs:buildParisCircuitSegs(5)
+    },
+    taebaek100: {
+      name:'2026 어라운드 태백 그란폰도', env:'taebaek', group:'granfondo',
+      longBadge:'그란폰도 100km', badgeClass:'taebaek',
+      desc:'태백 종합운동장→구문소→만항재(1,330m)→삼수령→매봉산 바람의 언덕 순환',
+      segments:[
+        { name:'태백 고원 SPRINT',     kind:'sprint', start:14000, end:15000 },
+        { name:'만항재 업힐 KOM',      kind:'kom',    start:33000, end:38000 },
+        { name:'삼수령(피재) KOM',     kind:'kom',    start:64000, end:68500 },
+        { name:'태백 종합운동장 SPRINT', kind:'sprint', start:97500, end:100000 }
+      ],
+      booths:[
+        { d:25000, name:'25km 제1보급소(구문소)' },
+        { d:55000, name:'55km 제2보급소(함백산)' },
+        { d:85000, name:'85km 제3보급소(매봉산)' }
+      ],
+      tdfMarks:[
+        { d:38000, text:'⛰️ 만항재 정상(해발 1,330m) 정복! 장쾌한 다운힐 시작!' },
+        { d:68500, text:'⛰️ 삼수령(피재) 정상 통과! 이제 매봉산 능선 구간!' },
+        { d:90000, text:'🔥 태백 그란폰도 마지막 10km! 완주가 눈앞입니다!' }
+      ],
+      segs:[
+        [3000,  0.5,  0.06], [2500,  1.6, -0.10], [2500, -1.6,  0.08], [3000,  0.8, -0.08], [4000,  0.2,  0.05],
+        [3500,  0.8, -0.10], [3500, -1.6,  0.10], [3000,  1.4, -0.12], [4000,  2.0,  0.14], [4000,  3.2, -0.18],
+        [2500,  6.2,  0.22], [2500, 10.5, -0.26],
+        [4000, -6.8,  0.20], [4000, -6.2, -0.16], [4000,  0.8,  0.08], [4000, -2.0, -0.09], [4000,  1.2,  0.10],
+        [3000,  1.6, -0.14], [3000,  3.2,  0.16], [2500,  5.4, -0.22], [2000,  7.4,  0.24], [3000, -6.8, -0.18], [2500, -6.4,  0.14],
+        [4000,  2.0, -0.12], [4000, -3.2,  0.10], [3000,  2.8, -0.16], [3500, -4.4,  0.12], [3500,  1.2, -0.08],
+        [4000, -2.2,  0.07], [4000, -0.3,  0.04]
+      ]
+    },
+    taebaek72: {
+      name:'2026 어라운드 태백 메디오폰도', env:'taebaek', group:'granfondo',
+      longBadge:'메디오폰도 72km', badgeClass:'taebaek',
+      desc:'태백 종합운동장→구문소→만항재→삼수령(피재) 고원 산악 순환',
+      segments:[
+        { name:'구문소 강변 SPRINT', kind:'sprint', start:12000, end:13000 },
+        { name:'만항재 업힐 KOM',    kind:'kom',    start:28000, end:33000 },
+        { name:'삼수령(피재) KOM',   kind:'kom',    start:52000, end:56000 },
+        { name:'태백 피니시 SPRINT', kind:'sprint', start:70000, end:72000 }
+      ],
+      booths:[
+        { d:22000, name:'22km 제1보급소(구문소)' },
+        { d:48000, name:'48km 제2보급소(태백 고원)' }
+      ],
+      tdfMarks:[
+        { d:33000, text:'⛰️ 만항재 정상(해발 1,330m) 정복! 시원한 다운힐!' },
+        { d:56000, text:'⛰️ 삼수령(피재) 정상 통과! 마지막 16km 질주!' },
+        { d:67000, text:'🔥 태백 메디오폰도 마지막 5km! 피니시 스퍼트!' }
+      ],
+      segs:[
+        [3000,  0.6,  0.06], [2500,  1.8, -0.10], [2500, -1.8,  0.08], [3000,  1.0, -0.08], [3000,  0.4,  0.05],
+        [4000,  1.4, -0.10], [4000, -1.8,  0.10], [3000,  2.4, -0.14], [3000,  4.0,  0.18], [2500,  6.4, -0.22], [2500,  9.8,  0.25],
+        [4000, -6.8, -0.20], [3500, -6.2,  0.15], [4000,  1.2, -0.09], [3500, -2.4,  0.08],
+        [4000,  2.8, -0.14], [2000,  5.8,  0.20], [2000,  7.6, -0.24], [3000, -7.2,  0.18], [3000, -6.0, -0.14],
+        [3500,  1.6,  0.10], [3500, -2.6, -0.08], [3000, -0.8,  0.04]
+      ]
     },
     keirin2: {
       name:'광명 경륜 스피돔', env:'keirin', longBadge:'경륜 6랩',
@@ -4769,6 +4936,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#facc15');
       gLInY = 0.08; gLOutY = 0.12;
       gRInY = 0.08; gROutY = 0.12;
+    } else if (env === 'taebaek'){
+      // Taebaek High-Altitude Gangwon Plateau (crisp alpine morning -> golden afternoon)
+      const cMTop = new THREE.Color('#0284c7'), cATop = new THREE.Color('#1d4ed8');
+      const cMBot = new THREE.Color('#e0f2fe'), cABot = new THREE.Color('#fde68a');
+      const tCol = new THREE.Color().lerpColors(cMTop, cATop, progress);
+      const bCol = new THREE.Color().lerpColors(cMBot, cABot, progress);
+      const mCol = tCol.clone().lerp(bCol, 0.5);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e3a5f', true);
+      scene.fog.color.copy(bCol);
+      sunLight.intensity = 1.12;
+      hemiLight.intensity = 0.98;
+      groundLMesh.material.color.set('#15803d'); // Deep Gangwon mountain forest valley
+      groundRMesh.material.color.set('#166534'); // Taebaek highland slope
+      curbLMesh.material.color.set('#f8fafc');
+      curbRMesh.material.color.set('#34d399');
+      gLInY = -0.35; gLOutY = -12.0;
+      gRInY = 0.45; gROutY = 24.0;
     } else {
       // Namhansanseong crisp mountain daylight (crisp alpine daylight)
       updateSkyPalette('#0369a1', '#38bdf8', '#e0f2fe', '#1e3a5f', true);
@@ -5027,6 +5211,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           arcDeTriompheMesh.position.set(aSp.x, aSp.y, aSp.z);
           arcDeTriompheMesh.rotation.set(0, -aSp.yaw, 0);
         }
+      }
+    } else if (env === 'taebaek'){
+      // Taebaek Highland: Pine + Autumn Foliage + Guardrails + Maebongsan Wind Turbines + Aid Booths!
+      placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? 8.8 : -10.0));
+      placeAlong(propPools.autumn, 32, s => (s % 2 === 0 ? -12.2 : 12.6));
+      placeAlong(propPools.guardrail, 26, -5.5);
+      placeAlong(propPools.turbine, 76, 17.5, true);
+      if (course.booths){
+        course.booths.forEach((bt, bi) => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[bi];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
       }
     }
 
@@ -5635,53 +5837,165 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function renderCourseChoices(selectedId){
-    const cc = $('courseChoices');
-    cc.textContent = '';
-    const valid = COURSES[selectedId] ? selectedId : 'namhan';
-    let customCount = 0;
+  const COURSE_GROUPS = [
+    { key:'tdf',       label:'🇫🇷 투르 드 프랑스 2026',      test:c => !c.custom && !!c.isTdf },
+    { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리',    test:c => !c.custom && !c.isTdf && (c.group === 'granfondo' || c.env === 'eastsea' || c.env === 'bukhan' || c.env === 'cross') },
+    { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',      test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
+    { key:'korea',     label:'🇰🇷 한국 명소 코스',            test:c => !c.custom && !c.isTdf && c.group !== 'granfondo' && c.env !== 'eastsea' && c.env !== 'bukhan' && c.env !== 'cross' && c.env !== 'keirin' && c.env !== 'velodrome' },
+    { key:'custom',    label:'📍 내 동네 GPX 코스',          test:c => !!c.custom }
+  ];
 
-    Object.entries(COURSES).forEach(([k, c]) => {
-      if (c.custom) customCount++;
-      const em = ENV_META[c.env] || ENV_META.mountain;
-      const lab = document.createElement('label');
-      lab.className = 'choice';
+  function drawSetupElev(c){
+    const cv = $('setupElev');
+    if (!cv || !c || !c.pts || c.pts.length < 2) return;
+    const W = cv.clientWidth || 320, H = cv.clientHeight || 48;
+    const pr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * pr);
+    cv.height = Math.round(H * pr);
+    const g = cv.getContext('2d');
+    g.setTransform(pr, 0, 0, pr, 0, 0);
+    g.clearRect(0, 0, W, H);
 
-      const radio = document.createElement('input');
-      radio.type = 'radio'; radio.name = 'course'; radio.value = k;
-      if (k === valid) radio.checked = true;
-      lab.appendChild(radio);
+    const es = c.pts.map(p => p[1]);
+    const lo = Math.min(...es), hi = Math.max(...es, lo + 20);
+    const px = d => 6 + (W - 12) * Math.min(1, Math.max(0, d) / Math.max(1, c.len));
+    const py = e => H - 6 - (H - 14) * (e - lo) / (hi - lo);
 
-      const top = document.createElement('div');
-      top.className = 'top-row';
-      const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
-      const badgeClass = c.custom ? 'gpx' : (c.badgeClass || (c.longBadge ? 'long' : em.tagClass));
-      top.innerHTML = `<span class="n">${c.km} km</span><span class="tag ${badgeClass}">${badgeLabel}</span>`;
-      lab.appendChild(top);
+    g.beginPath();
+    g.moveTo(px(0), H);
+    c.pts.forEach(p => g.lineTo(px(p[0]), py(p[1])));
+    g.lineTo(px(c.len), H);
+    g.closePath();
+    const fillGrad = g.createLinearGradient(0, 0, 0, H);
+    fillGrad.addColorStop(0, 'rgba(34,211,238,.42)');
+    fillGrad.addColorStop(1, 'rgba(37,99,235,.08)');
+    g.fillStyle = fillGrad;
+    g.fill();
 
-      const t = document.createElement('span'); t.className = 't'; t.textContent = c.name;
-      lab.appendChild(t);
-      const d = document.createElement('span'); d.className = 'd';
-      d.textContent = `상승 ${c.ascent} m · 최대 ${c.maxGrade}%`;
-      lab.appendChild(d);
+    g.strokeStyle = '#38bdf8';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    c.pts.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1])));
+    g.stroke();
 
-      const savedCp = store.get(resumeKey(k));
-      if (savedCp && savedCp.d >= 50 && savedCp.d < c.len - 20){
-        const rb = document.createElement('span');
-        rb.className = 'resume-badge';
-        rb.textContent = `📍 이어 타기 (${(savedCp.d / 1000).toFixed(1)}km)`;
-        lab.appendChild(rb);
-      }
+    // Mark saved resume checkpoint on elevation preview if present
+    const cp = store.get(resumeKey(c.id));
+    if (cp && cp.d >= 50 && cp.d < c.len - 20){
+      const cx = px(cp.d), cy = py(elevAt(c, cp.d));
+      g.fillStyle = '#fde047';
+      g.beginPath(); g.arc(cx, cy, 4, 0, Math.PI * 2); g.fill();
+    }
+  }
 
-      if (c.custom){
-        const del = document.createElement('button');
-        del.type = 'button'; del.className = 'del-gpx-btn'; del.textContent = '🗑️ 삭제';
-        del.onclick = (e) => { e.preventDefault(); e.stopPropagation(); deleteCustomCourse(k, c.name); };
-        lab.appendChild(del);
-      }
-      cc.appendChild(lab);
+  function renderCourseCard(courseId){
+    const card = $('courseCard');
+    if (!card) return;
+    const c = COURSES[courseId] || COURSES.namhan;
+    if (!c) return;
+    const em = ENV_META[c.env] || ENV_META.mountain;
+    const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
+    const badgeClass = c.custom ? 'gpx' : (c.badgeClass || (c.longBadge ? 'long' : em.tagClass));
+    const savedCp = store.get(resumeKey(c.id));
+    const hasResume = !!(savedCp && savedCp.d >= 50 && savedCp.d < c.len - 20);
+    const segCount = (c.segments || []).length;
+    const boothCount = (c.booths || []).length;
+
+    card.textContent = '';
+
+    const head = document.createElement('div');
+    head.className = 'cc-head';
+    head.innerHTML = `
+      <div class="cc-title-wrap">
+        <span class="cc-name">${c.name}</span>
+        <span class="tag ${badgeClass}">${badgeLabel}</span>
+      </div>
+      <span class="cc-km">${c.km} km</span>
+    `;
+    card.appendChild(head);
+
+    if (c.desc){
+      const desc = document.createElement('div');
+      desc.className = 'cc-desc';
+      desc.textContent = c.desc;
+      card.appendChild(desc);
+    }
+
+    const stats = document.createElement('div');
+    stats.className = 'cc-stats';
+    const pills = [
+      `⛰️ 누적 상승 ${c.ascent.toLocaleString()} m`,
+      `📐 최대 경사 ${c.maxGrade}%`
+    ];
+    if (c.totalLaps) pills.push(`🔄 ${c.totalLaps}랩 서킷`);
+    if (segCount > 0) pills.push(`⚡ KOM/스프린트 ${segCount}구간`);
+    if (boothCount > 0) pills.push(`🍌 보급·인증 ${boothCount}곳`);
+    if (c.len >= 50000) pills.push('📍 5km 스플릿 · 이어 타기 지원');
+    pills.forEach(txt => {
+      const sp = document.createElement('span');
+      sp.className = 'cc-pill';
+      sp.textContent = txt;
+      stats.appendChild(sp);
     });
+    card.appendChild(stats);
+
+    const elevWrap = document.createElement('div');
+    elevWrap.className = 'cc-elev-wrap';
+    elevWrap.innerHTML = '<canvas id="setupElev" aria-label="선택한 코스 고도 프로필"></canvas>';
+    card.appendChild(elevWrap);
+
+    const foot = document.createElement('div');
+    foot.className = 'cc-foot';
+    if (hasResume){
+      const rb = document.createElement('span');
+      rb.className = 'resume-badge';
+      rb.style.marginTop = '0';
+      rb.textContent = `📍 이어 타기 저장됨 (${(savedCp.d / 1000).toFixed(1)}km · 누적 ${fmt(savedCp.t)})`;
+      foot.appendChild(rb);
+    }
+    if (c.custom){
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'del-gpx-btn'; del.style.marginTop = '0';
+      del.textContent = '🗑️ 이 GPX 코스 삭제';
+      del.onclick = (e) => { e.preventDefault(); e.stopPropagation(); deleteCustomCourse(c.id, c.name); };
+      foot.appendChild(del);
+    }
+    card.appendChild(foot);
+
+    requestAnimationFrame(() => drawSetupElev(c));
+  }
+
+  function renderCourseChoices(selectedId){
+    const sel = $('fCourse');
+    sel.textContent = '';
+    const valid = COURSES[selectedId] ? selectedId : 'namhan';
+    const allEntries = Object.entries(COURSES);
+    let customCount = 0;
+    let builtinCount = 0;
+    allEntries.forEach(([, c]) => { if (c.custom) customCount++; else builtinCount++; });
+
+    COURSE_GROUPS.forEach(grp => {
+      const items = allEntries.filter(([, c]) => grp.test(c));
+      if (!items.length) return;
+      const og = document.createElement('optgroup');
+      og.label = `${grp.label} (${items.length})`;
+      items.forEach(([k, c]) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        const cp = store.get(resumeKey(k));
+        const resumeMark = (cp && cp.d >= 50 && cp.d < c.len - 20) ? ` 📍이어타기 ${(cp.d / 1000).toFixed(1)}km` : '';
+        const ascText = c.ascent > 0 ? ` · 상승 ${c.ascent.toLocaleString()}m` : (c.totalLaps ? ` · ${c.totalLaps}랩` : '');
+        opt.textContent = `${c.name} (${c.km}km${ascText})${resumeMark}`;
+        if (k === valid) opt.selected = true;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
+    sel.value = valid;
+    const leg = $('courseLegend');
+    if (leg) leg.textContent = `3D 코스 선택 (기본 ${builtinCount}종${customCount ? ` + 내 GPX ${customCount}종` : ' + 내 동네 GPX'})`;
     $('gpxCountText').textContent = `저장된 내 코스 ${customCount}개`;
+    renderCourseCard(valid);
   }
 
   async function deleteCustomCourse(courseId, courseName){
@@ -5734,12 +6048,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function readCfg(){
     const max = +$('fMax').value;
-    const cEl = document.querySelector('input[name=course]:checked');
+    const cVal = $('fCourse')?.value;
     const kEl = document.querySelector('input[name=kit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'yellow',
-      course: (cEl && COURSES[cEl.value]) ? cEl.value : 'namhan',
+      course: (cVal && COURSES[cVal]) ? cVal : 'namhan',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -5793,6 +6107,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   $('setupForm').addEventListener('change', () => {
     const c = readCfg();
+    renderCourseCard(c.course);
     showPB();
     newRace(c);
   });
@@ -6992,7 +7307,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.isTdf ? `투르 드 프랑스 2026 ${S.course.name} 스테이지 출발! 마요 존을 향해 힘차게 페달을 밟아볼까요?` : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?');
+          : (S.course.isTdf ? `투르 드 프랑스 2026 ${S.course.name} 스테이지 출발! 마요 존을 향해 힘차게 페달을 밟아볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'));
         Coach.say(greet, true);
       }
     }, 3400);
