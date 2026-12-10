@@ -180,12 +180,21 @@ body{
   left:50%;
   top:max(8px,env(safe-area-inset-top,0px));
   transform:translateX(-50%);
-  display:grid;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   gap:4px;
-  justify-items:center;
   pointer-events:none;
   width:clamp(185px,35vw,320px);
-  z-index:4;
+  z-index:8;
+}
+.hud-status-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  max-width:min(54vw,420px);
 }
 .route-pill{
   width:100%;
@@ -462,25 +471,28 @@ body{
   z-index:5;
 }
 #toast{
-  position:absolute;
-  left:50%;
-  top:64px;
-  transform:translateX(-50%);
-  max-width:74%;
+  max-width:min(54vw,400px);
   text-align:center;
   font-weight:700;
-  font-size:clamp(12.5px,2.4vw,17px);
-  background:rgba(10,16,32,.9);
+  font-size:clamp(11.5px,1.9vw,14px);
+  line-height:1.3;
+  background:rgba(10,16,32,.92);
   border:1px solid var(--blue-hi);
   color:var(--fg);
-  padding:6px 14px;
-  border-radius:10px;
-  box-shadow:0 8px 24px rgba(0,0,0,.55);
+  padding:4px 12px;
+  border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
   pointer-events:none;
-  transition:opacity .28s;
-  z-index:8;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  animation:toastPop .18s ease-out;
 }
-#toast.off{opacity:0}
+#toast.off{display:none}
+@keyframes toastPop{
+  from{opacity:0;transform:translateY(-4px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
 #count{
   position:absolute;
   inset:0;
@@ -518,22 +530,23 @@ body{
 .rideon-pop{
   position:absolute;
   left:50%;
-  bottom:32%;
+  bottom:calc(68px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,0);
   background:linear-gradient(135deg,#2563eb,#38bdf8);
   color:#fff;
   font-weight:700;
-  font-size:13.5px;
-  padding:5px 12px;
+  font-size:12.5px;
+  padding:4px 12px;
   border-radius:999px;
-  box-shadow:0 6px 20px rgba(56,189,248,.55);
-  animation:rideOnFloat 1.55s ease-out forwards;
+  box-shadow:0 6px 18px rgba(56,189,248,.5);
+  animation:rideOnFloat 1.45s ease-out forwards;
   white-space:nowrap;
 }
 @keyframes rideOnFloat{
-  0%{opacity:0;transform:translate(-50%,14px) scale(.85)}
-  18%{opacity:1;transform:translate(-50%,-4px) scale(1.06)}
-  100%{opacity:0;transform:translate(-50%,-78px) scale(.95)}
+  0%{opacity:0;transform:translate(-50%,10px) scale(.88)}
+  18%{opacity:1;transform:translate(-50%,0) scale(1.03)}
+  82%{opacity:1;transform:translate(-50%,-22px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-34px) scale(.96)}
 }
 
 /* ---------- BOTTOM FLOATING GLASS CONTROL DOCK ---------- */
@@ -863,7 +876,7 @@ body{
   font-variant-numeric:tabular-nums;
 }
 
-/* Fun-Ride Coach Speech Bubble (Below Center Route Pill) */
+/* Fun-Ride Coach Speech Bubble (Stacked cleanly inside .hud-center) */
 .coach-bubble{
   background:linear-gradient(135deg,rgba(37,99,235,.94),rgba(6,182,212,.92));
   border:1px solid rgba(255,255,255,.45);
@@ -873,13 +886,13 @@ body{
   padding:4px 12px;
   border-radius:999px;
   box-shadow:0 6px 20px rgba(124,58,237,.45);
-  max-width:100%;
+  max-width:min(54vw,400px);
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  transition:opacity .25s;
+  animation:toastPop .2s ease-out;
 }
-.coach-bubble.off{opacity:0}
+.coach-bubble.off{display:none}
 
 /* Keirin Pacer Banner */
 .pacer-banner{
@@ -1812,8 +1825,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   #pwrGraph{height:16px}
   .funra-card{padding:3px 6px;gap:2px;margin-top:3px}
   .yf-mission{font-size:9.5px}
-  .coach-bubble{font-size:10.5px;padding:3px 9px}
-  .hud-center{width:clamp(175px,33vw,270px)}
+  .coach-bubble{font-size:10px;padding:2.5px 9px;max-width:min(52vw,340px)}
+  .seg-banner,.pacer-banner{font-size:10px;padding:2px 8px}
+  .hud-center{width:clamp(175px,33vw,270px);gap:3px}
   .route-pill{padding:4px 8px;gap:3px}
   .route-pill-top{font-size:10.5px}
   .route-stats{font-size:14.5px;gap:6px}
@@ -1832,8 +1846,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .ctl button.mid-sync{min-width:70px;padding:1px 6px}
   .ctl .mid .v{font-size:19px}
   #tapBtn,#bleRaceBtn,#bleNudgeBtn,#rideOnBtn,.controls .ghost,.controls .quit-btn{min-height:38px;font-size:11.5px;padding:0 9px}
-  #draft,#tapHint{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
-  #toast{top:48px;font-size:13px;padding:5px 11px}
+  #draft,#tapHint,.rideon-pop{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  #toast{font-size:11px;padding:3px 10px;max-width:min(52vw,340px)}
 }
 
 /* Smartphone Portrait (narrow width) */
@@ -1851,7 +1865,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     justify-content:center;
   }
   .ctl button{width:36px}
-  #draft,#tapHint{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+  #draft,#tapHint,.rideon-pop{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+  #toast,.coach-bubble,.hud-status-row{max-width:92vw}
 }
 
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -1909,8 +1924,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
         <div class="route-meta"><span id="rProgDist">0.00 / 13.8 km</span><span id="rProgPct">0%</span></div>
       </div>
-      <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
-      <div class="pacer-banner" id="pacerBanner" hidden>🏍️ 유도원 선도 중</div>
+      <div class="hud-status-row" id="hudStatusRow" hidden>
+        <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
+        <div class="pacer-banner" id="pacerBanner" hidden>🏍️ 유도원 선도 중</div>
+      </div>
+      <div id="toast" class="off" hidden></div>
       <div class="coach-bubble off" id="coachBubble" hidden>🎧 코치 준비 완료!</div>
     </div>
 
@@ -1946,7 +1964,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Floating Alerts -->
     <div id="draft" hidden>💨 드래프팅 −30%</div>
-    <div id="toast" class="off"></div>
     <div id="count" hidden></div>
     <div id="tapHint" hidden>페달 한 바퀴마다 화면 탭 (또는 스페이스)</div>
 
@@ -2642,11 +2659,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // Exact 3D world position on the banked wooden oval at distance d and rider lane (-2.8..+2.8)
-  function sampleOvalWorld(c, d, lane=0){
+  function sampleOvalWorld(c, d, lane=0, allowInfield=false){
     const sp = sampleClosedOval(c, d);
-    const u = Math.max(0.8, Math.min(OVAL_TRACK_W - 0.8, OVAL_TRACK_W * 0.5 + lane));
-    const rHoriz = u * Math.cos(sp.bank);
-    const y = u * Math.sin(sp.bank);
+    const rawU = OVAL_TRACK_W * 0.5 + lane;
+    const u = allowInfield
+      ? Math.max(-3.0, Math.min(OVAL_TRACK_W - 0.8, rawU))
+      : Math.max(0.8, Math.min(OVAL_TRACK_W - 0.8, rawU));
+    const rHoriz = u >= 0 ? u * Math.cos(sp.bank) : u;
+    const y = u >= 0 ? u * Math.sin(sp.bank) : 0;
     return {
       x: sp.x + sp.nx * rHoriz,
       y,
@@ -2981,7 +3001,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         el.textContent = `🎧 펀라 코치: ${text}`;
         el.classList.remove('off');
         clearTimeout(bubbleTimer);
-        bubbleTimer = setTimeout(() => { el.classList.add('off'); }, 4200);
+        bubbleTimer = setTimeout(() => { el.classList.add('off'); el.hidden = true; }, 4200);
       }
 
       if (voiceOn && !SoundFX.isMuted() && 'speechSynthesis' in window){
@@ -4613,45 +4633,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const matRim    = new THREE.MeshPhongMaterial({ color:'#1e293b', shininess:80 });
     const matDecal  = new THREE.MeshBasicMaterial({ color:kit.accent || '#22d3ee' });
 
-    // --- 50mm Deep-Section Aero Carbon Wheel Builder ---
+    // --- Clean Open-Spoke Racing Wheel Builder (Zero inner oval / disc clutter!) ---
     function makeAeroWheel(isRear){
       const wg = new THREE.Group();
-      // Slick racing tire
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.028, 10, 28), matTire);
+      // Round slick racing tire
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.028, 10, 32), matTire);
       tire.rotation.y = Math.PI / 2;
       wg.add(tire);
-      // Deep carbon aero rim wall
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.026, 8, 26), matRim);
+      // Flush circular rim edge (perfectly concentric with tire, scaled ONLY on thickness Z)
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.314, 0.015, 8, 32), matRim);
       rim.rotation.y = Math.PI / 2;
-      rim.scale.set(0.52, 1, 1);
+      rim.scale.set(1, 1, 0.65);
       wg.add(rim);
-      // Bright dual rim decal arcs (shows crisp wheel rotation speed!)
-      for (const a0 of [0, Math.PI]){
-        const dec = new THREE.Mesh(new THREE.TorusGeometry(0.302, 0.011, 6, 12, 0.9), matDecal);
-        dec.rotation.y = Math.PI / 2;
-        dec.rotation.x = a0;
-        wg.add(dec);
-      }
-      // Hub & Bladed Spokes (6 crossed spokes = 12 visual spokes)
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.095, 10), matMetal);
+      // Slim center hub & crisp spinning spokes
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.082, 10), matMetal);
       hub.rotation.z = Math.PI / 2;
       wg.add(hub);
       for (let s = 0; s < 6; s++){
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.56, 0.009), matMetal);
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.61, 0.006), s === 0 ? matDecal : matMetal);
         spoke.rotation.x = (s * Math.PI) / 6;
         wg.add(spoke);
-      }
-      // Left-side Disc Brake Rotor
-      const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.006, 14), matMetal);
-      rotor.rotation.z = Math.PI / 2;
-      rotor.position.x = -0.042;
-      wg.add(rotor);
-      // Right-side 11-Speed Cassette on Rear Wheel
-      if (isRear){
-        const cass = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.036, 12), matMetal);
-        cass.rotation.z = -Math.PI / 2;
-        cass.position.x = 0.046;
-        wg.add(cass);
       }
       return wg;
     }
@@ -5693,14 +5694,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 3D Keirin Derny Pacer Motorcycle (경륜 유도원 오토바이)
+  // 3D Keirin Derny Pacer Motorcycle (경륜 선도 유도원 오토바이)
   function createDernyPacer3D(){
     const g = new THREE.Group();
     const matBody = new THREE.MeshPhongMaterial({ color:'#f97316', shininess:85 });
     const matDark = new THREE.MeshLambertMaterial({ color:'#0f172a' });
     const matChrome = new THREE.MeshLambertMaterial({ color:'#cbd5e1' });
-    const matVest = new THREE.MeshLambertMaterial({ color:'#fb923c' });
-    const matStripe = new THREE.MeshBasicMaterial({ color:'#fef08a' });
+    const matVest = new THREE.MeshLambertMaterial({ color:'#ea580c' });
+    const matStripe = new THREE.MeshBasicMaterial({ color:'#fde047' });
     const matBeacon = new THREE.MeshBasicMaterial({ color:'#facc15' });
 
     // Contact shadow
@@ -5709,65 +5710,87 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, depthWrite:false })
     );
     sh.rotation.x = -Math.PI / 2;
-    sh.scale.set(0.75, 1.65, 1);
+    sh.scale.set(0.65, 1.65, 1);
     sh.position.set(0, 0.03, 0);
     g.add(sh);
 
-    // Thick Motorbike Wheels
+    // Clean Spoked Derny Wheels
     const mkWheel = zPos => {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.068, 8, 18), matDark);
-      w.rotation.y = Math.PI / 2;
-      w.position.set(0, 0.34, zPos);
-      g.add(w);
-      return w;
+      const wg = new THREE.Group();
+      wg.position.set(0, 0.34, zPos);
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.048, 8, 22), matDark);
+      tire.rotation.y = Math.PI / 2;
+      wg.add(tire);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 8), matChrome);
+      hub.rotation.z = Math.PI / 2;
+      wg.add(hub);
+      for (let s = 0; s < 5; s++){
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.56, 0.008), matChrome);
+        sp.rotation.x = (s * Math.PI) / 5;
+        wg.add(sp);
+      }
+      g.add(wg);
+      return wg;
     };
-    const wRear = mkWheel(0.72);
-    const wFront = mkWheel(-0.78);
+    const wRear = mkWheel(0.70);
+    const wFront = mkWheel(-0.74);
 
-    // Derny Motor Body & Front Fairing
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 1.38), matBody);
-    chassis.position.set(0, 0.56, 0);
-    g.add(chassis);
-    const fairing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.34), matBody);
-    fairing.position.set(0, 0.88, -0.58);
-    fairing.rotation.x = 0.25;
-    g.add(fairing);
+    // Slim Tubular Derny Frame, Engine Block & Front Fork
+    const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.35, 8), matBody);
+    frame.rotation.x = Math.PI / 2;
+    frame.position.set(0, 0.54, -0.02);
+    g.add(frame);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.52, 10), matBody);
+    tank.rotation.x = Math.PI / 2;
+    tank.position.set(0, 0.72, -0.28);
+    g.add(tank);
+    const engine = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.36), matDark);
+    engine.position.set(0, 0.42, 0.02);
+    g.add(engine);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.42), matDark);
+    seat.position.set(0, 0.80, 0.24);
+    g.add(seat);
+    // Handlebars & Front Fairing Shield
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.58, 8), matChrome);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, 1.02, -0.52);
+    g.add(bar);
     const windShield = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 0.34, 0.05),
-      new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.5 })
+      new THREE.BoxGeometry(0.36, 0.34, 0.04),
+      new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.45 })
     );
-    windShield.position.set(0, 1.24, -0.54);
-    windShield.rotation.x = 0.35;
+    windShield.position.set(0, 1.12, -0.60);
+    windShield.rotation.x = 0.32;
     g.add(windShield);
 
-    // Exhaust Pipe & Rear Pacer Roller Bar (protects drafting cyclists)
-    const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), matChrome);
+    // Rear Pacer Roller Guard & Flashing Amber Beacon
+    const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.50, 6), matChrome);
     roller.rotation.z = Math.PI / 2;
-    roller.position.set(0, 0.38, 1.12);
+    roller.position.set(0, 0.36, 1.08);
     g.add(roller);
-    const tailGlow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.06), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
-    tailGlow.position.set(0, 0.72, 0.72);
+    const tailGlow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.08, 0.05), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
+    tailGlow.position.set(0, 0.72, 0.70);
     g.add(tailGlow);
-
-    // Flashing Amber Beacon on top of rear rack
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 6), matChrome);
-    pole.position.set(0, 1.0, 0.58);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 6), matChrome);
+    pole.position.set(0, 0.96, 0.62);
     g.add(pole);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), matBeacon);
-    beacon.position.set(0, 1.32, 0.58);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), matBeacon);
+    beacon.position.set(0, 1.20, 0.62);
     g.add(beacon);
 
-    // Pacer Rider (upright posture in orange-yellow high-vis vest)
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.52, 0.24), matVest);
-    torso.position.set(0, 1.18, 0.06);
-    torso.rotation.x = -0.18;
+    // Athletic Pacer Rider (rounded shoulders + high-vis vest + aerodynamic helmet)
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.48, 10), matVest);
+    torso.scale.set(1.12, 1, 0.76);
+    torso.position.set(0, 1.12, 0.14);
+    torso.rotation.x = -0.34;
     g.add(torso);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.11, 0.26), matStripe);
-    band.position.set(0, 1.20, 0.06);
-    band.rotation.x = -0.18;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.155, 0.09, 10), matStripe);
+    band.scale.set(1.14, 1, 0.78);
+    band.position.set(0, 1.15, 0.13);
+    band.rotation.x = -0.34;
     g.add(band);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshPhongMaterial({ color:'#f8fafc', shininess:90 }));
-    helmet.position.set(0, 1.56, -0.02);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshPhongMaterial({ color:'#f8fafc', shininess:95 }));
+    helmet.position.set(0, 1.48, -0.02);
     g.add(helmet);
 
     g.userData = { wRear, wFront, beacon };
@@ -6392,7 +6415,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (pacerMesh && S.pacer){
         const pc = S.pacer;
         pacerMesh.visible = true;
-        const pp = sampleOvalWorld(course, pc.d, pc.lane);
+        const pp = sampleOvalWorld(course, pc.d, pc.lane, true);
         pacerMesh.position.set(pp.x, pp.y, pp.z);
         pacerMesh.rotation.set(0, -pp.yaw, 0);
         if (pacerMesh.userData.wRear){
@@ -7808,7 +7831,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       resumed: !!resumeData,
       lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false,
       pwrLog:[], pwrSampleT:0, activeSeg:null, lastLap:Math.floor(startD / (course.lapLen || 250)) + 1,
-      pacer: isKeirinCourse ? { d:startD + 12, v:8.5, lane:-1.65, pulledOff:startD >= (course.bellDist || 1498), bellRung:startD >= (course.bellDist || 1498) } : null,
+      pacer: isKeirinCourse ? { d:startD + 14, v:10.0, lane:-0.85, pulledOff:startD >= (course.bellDist || 1498), bellRung:startD >= (course.bellDist || 1498) } : null,
       arcade: { fever:0, feverT:0, combo:0, sessionPts:0, missIdx:0, missProg:0, lastRingIdx:Math.floor(startD / 250), lowPaceT:0, nextCoachT:14 }
     };
 
@@ -7828,6 +7851,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('segBanner').hidden = true;
     $('rLapBadge').hidden = !course.lapLen;
     $('pacerBanner').hidden = !S.pacer;
+    $('hudStatusRow').hidden = !S.pacer;
     $('stage').classList.remove('fever-on');
     $('board').classList.toggle('keirin-board', isKeirinCourse);
     updateControls();
@@ -8206,8 +8230,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
   function toast(text, secs=2.6){
     const el = $('toast');
-    if (!text){ el.classList.add('off'); if (S) S.toastT = 0; return; }
-    el.textContent = text; el.classList.remove('off');
+    if (!text){ el.classList.add('off'); el.hidden = true; if (S) S.toastT = 0; return; }
+    el.textContent = text;
+    el.hidden = false;
+    el.classList.remove('off');
     if (S) S.toastT = secs;
   }
 
@@ -8231,13 +8257,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function popRideOn(label='👍 Ride On! 화이팅!'){
     const layer = $('rideOnLayer');
     if (!layer) return;
+    layer.textContent = '';
     const el = document.createElement('div');
     el.className = 'rideon-pop';
     el.textContent = label;
-    el.style.left = `${44 + Math.random() * 12}%`;
     layer.appendChild(el);
     SoundFX.rideOnChime();
-    setTimeout(() => el.remove(), 1600);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 1500);
   }
 
   const pwrCanvas = $('pwrGraph'), pwrCtx = pwrCanvas.getContext('2d');
@@ -8395,14 +8421,31 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const pc = S.pacer;
       const bellD = S.course.bellDist || 1498;
       if (!pc.pulledOff){
-        // Ramp pacer speed: brisk build-up on 6-lap sprint, steady-to-fast build on 30-lap 10km Grand Prix
-        const pProg = Math.min(1, Math.max(0, pc.d / bellD));
-        const targetV = S.len >= 5000 ? (8.8 + pProg * 3.4) : (8.6 + pProg * 3.9);
-        // Don't leave the player completely behind during warmup laps
-        const leadGap = pc.d - me.d;
-        const rubberV = leadGap > 42 ? Math.max(7.2, me.v + 0.5) : targetV;
-        pc.v += (rubberV - pc.v) * Math.min(1, dt * 2.5);
+        // Pacer (유도원) ALWAYS leads cleanly in front of the entire pack (player + rivals) until the bell!
+        let leadRiderD = me.d, leadRiderV = me.v;
+        for (const r of S.riders){
+          if (r.d > leadRiderD) leadRiderD = r.d;
+          if (r.v > leadRiderV) leadRiderV = r.v;
+        }
+        const pProg = Math.min(1, Math.max(0, leadRiderD / bellD));
+        const basePaceV = S.len >= 5000 ? (10.2 + pProg * 3.0) : (10.0 + pProg * 3.6);
+        const desiredGap = 11.0;
+        const actualGap = pc.d - leadRiderD;
+        let targetV = Math.max(basePaceV, leadRiderV + 0.35);
+        if (actualGap < desiredGap){
+          targetV = Math.max(targetV, leadRiderV + (desiredGap - actualGap) * 0.95);
+        } else if (actualGap > 24){
+          targetV = Math.max(6.8, leadRiderV + 0.25);
+        }
+        pc.v += (targetV - pc.v) * Math.min(1, dt * 4.5);
         pc.d += pc.v * dt;
+        // Guarantee pacer never gets passed or stuck beside the pack before the bell
+        if (pc.d < leadRiderD + 6.5){
+          pc.d = leadRiderD + 6.5;
+          pc.v = Math.max(pc.v, leadRiderV + 0.5);
+        }
+        // Hold clean inner racing line ahead of the peloton
+        pc.lane += (-0.85 - pc.lane) * Math.min(1, dt * 3.0);
 
         // 1-lap warning before bell
         if (me.d >= bellD - 180 && !S.msgs.has('k_pre')){
@@ -8410,8 +8453,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           toast('⚡ 곧 타종! 유도원 퇴피 준비 · 자리 잡으세요!', 2.8);
           Coach.say('곧 타종이 울립니다! 유도원 뒤에서 스프린트 준비하세요!', true);
         }
-        // BELL! Pacer pulls off!
-        if (pc.d >= bellD || me.d >= bellD){
+        // BELL! Pacer pulls off cleanly into the blue infield!
+        if (me.d >= bellD){
           pc.pulledOff = true;
           pc.bellRung = true;
           toast('🔔 타종! 유도원 퇴피 — 지금부터 500m 전력 승부!', 3.8);
@@ -8420,9 +8463,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           popRideOn('🔔 타종! 전력 스프린트!');
         }
       } else {
-        // Pacer steers off track to the left infield and slows down
-        pc.lane += (-5.8 - pc.lane) * Math.min(1, dt * 2.4);
-        pc.v = Math.max(0, pc.v - 3.8 * dt);
+        // Pacer steers cleanly off the wooden track onto the inner blue infield and decelerates
+        pc.lane += (-6.8 - pc.lane) * Math.min(1, dt * 2.6);
+        pc.v = Math.max(0, pc.v - 4.2 * dt);
         pc.d += pc.v * dt;
       }
     }
@@ -8560,7 +8603,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (r.me) continue;
         const wasAhead = S.lastOrder.get(r);
         const isAhead = r.d > me.d;
-        if (wasAhead && !isAhead && S.t > 3){ toast(`${r.name} 추월! ${myPos + 1}위`, 2.2); popRideOn(`👍 ${r.name} 추월! 나이스 페이스!`); }
+        if (wasAhead && !isAhead && S.t > 3){ toast(`🔥 ${r.name} 추월! ${myPos + 1}위`, 2.2); SoundFX.rideOnChime(); }
         if (!wasAhead && isAhead && S.t > 3 && me.fin === null){ toast(`${r.name}에게 추월당했습니다`, 2.2); SoundFX.beep(220, 0.15, 0.08); }
       }
     }
@@ -8888,6 +8931,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else {
       pb.hidden = true;
     }
+    const sr = $('hudStatusRow');
+    if (sr) sr.hidden = sb.hidden && pb.hidden;
 
     // Fun-Ride Mission & Fever Card
     if (S.arcade){
@@ -8985,7 +9030,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       if (S.toastT > 0 && S.toastT < 900){
         S.toastT -= dt;
-        if (S.toastT <= 0) $('toast').classList.add('off');
+        if (S.toastT <= 0){ const tEl = $('toast'); tEl.classList.add('off'); tEl.hidden = true; }
       }
       updateWorld3D(dt);
       drawElev();
