@@ -3003,6 +3003,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
   let roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh, dashMesh;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
+  let horizonCanvas = null, horizonCtx = null, horizonTex = null;
   let cloudGroup = null, horizonRing = null;
   let riderMeshes = [];
   let propPools = {};
@@ -3016,7 +3017,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let projVec = null;
 
   // Procedural Canvas Textures (zero external files, instant load!)
-  let texAsphalt = null, texVelodrome = null, texKeirin = null, texWater = null, texGrass = null, texRock = null, texShadow = null;
+  let texAsphalt = null, texAsphaltBump = null, texVelodrome = null, texKeirin = null;
+  let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
+  let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
   let camBankSmooth = 0;
@@ -3037,14 +3040,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const spineBank = new Float32Array(WIN_SLICES);
   let spineBaseD = 0;
 
-  /* ---------- Procedural High-Res Canvas Textures ---------- */
-  function makeCanvasTex(w, h, drawFn, repeatX=1, repeatY=1){
+  /* ---------- Deterministic Seamless 2D FBM Noise + Photorealistic PBR Textures ---------- */
+  function tileHash(ix, iy, seed){
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function tileNoise(x, y, px, py, seed){
+    const fx = ((x % px) + px) % px;
+    const fy = ((y % py) + py) % py;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const x1 = (x0 + 1) % px, y1 = (y0 + 1) % py;
+    const tx = fx - x0, ty = fy - y0;
+    const ux = tx * tx * (3 - 2 * tx);
+    const uy = ty * ty * (3 - 2 * ty);
+    const a = tileHash(x0, y0, seed), b = tileHash(x1, y0, seed);
+    const c = tileHash(x0, y1, seed), d = tileHash(x1, y1, seed);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+
+  function tileFbm(u, v, baseX, baseY, octaves, seed){
+    let val = 0, amp = 0.5, norm = 0, fx = baseX, fy = baseY;
+    for (let o = 0; o < octaves; o++){
+      val += amp * tileNoise(u * fx, v * fy, fx, fy, seed + o * 31);
+      norm += amp;
+      amp *= 0.5;
+      fx *= 2; fy *= 2;
+    }
+    return val / norm;
+  }
+
+  function makeCanvasTex(w, h, drawFn, repeatX=1, repeatY=1, clampS=false){
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const g = c.getContext('2d');
     drawFn(g, w, h);
     const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.RepeatWrapping;
+    t.wrapS = clampS ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeatX, repeatY);
     if (renderer && renderer.capabilities) t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -3052,32 +3086,67 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function buildProceduralTextures(){
-    // 1. Modern Cycling Asphalt Road with fine grain, wear tracks & crisp bike-lane lines
-    texAsphalt = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#2d3748';
-      g.fillRect(0, 0, w, h);
-      // Subtle tire wear lanes
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, 'rgba(15,23,42,.22)');
-      gr.addColorStop(0.25, 'rgba(255,255,255,.04)');
-      gr.addColorStop(0.5, 'rgba(15,23,42,.15)');
-      gr.addColorStop(0.75, 'rgba(255,255,255,.04)');
-      gr.addColorStop(1, 'rgba(15,23,42,.22)');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      // Fine aggregate noise
-      for (let i = 0; i < 2400; i++){
-        const x = (i * 73) % w, y = (i * 137) % h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.11)';
-        g.fillRect(x, y, 2, 2);
+    // 1. Photorealistic Weathered Asphalt + Coarse Aggregate Bump Map (Zero dotted-line artifacts!)
+    texAsphalt = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const data = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const macro = tileFbm(u, v, 6, 6, 3, 11);
+          const grain = tileFbm(u, v, 48, 48, 2, 29);
+          const fine = tileHash(x, y, 71);
+          // Subtle twin rubber tire wear tracks at u=0.28 and u=0.72
+          const trackL = Math.exp(-Math.pow((u - 0.27) / 0.11, 2));
+          const trackR = Math.exp(-Math.pow((u - 0.73) / 0.11, 2));
+          const shoulder = (u < 0.06 || u > 0.94) ? 1 : 0;
+          let base = 58 + (macro - 0.5) * 18 + (grain - 0.5) * 22 + (fine - 0.5) * 16;
+          base -= (trackL + trackR) * 10;
+          if (shoulder) base += 8;
+          const r = Math.max(24, Math.min(130, base));
+          const gr = Math.max(26, Math.min(134, base + 2));
+          const b = Math.max(30, Math.min(142, base + 7));
+          const idx = (y * w + x) * 4;
+          data[idx] = r; data[idx + 1] = gr; data[idx + 2] = b; data[idx + 3] = 255;
+        }
       }
-      // Crisp white shoulder lines + subtle Korean blue cycling-lane accent
-      g.fillStyle = '#e2e8f0';
-      g.fillRect(10, 0, 5, h);
-      g.fillRect(w - 15, 0, 5, h);
-      g.fillStyle = 'rgba(56,189,248,.65)';
-      g.fillRect(18, 0, 4, h);
-      g.fillRect(w - 22, 0, 4, h);
+      g.putImageData(img, 0, 0);
+
+      // Subtle weathered tar seam cracks
+      g.strokeStyle = 'rgba(20,24,30,.36)';
+      g.lineWidth = 1.4;
+      for (let s = 0; s < 3; s++){
+        g.beginPath();
+        let cx = (0.18 + s * 0.31) * w;
+        g.moveTo(cx, 0);
+        for (let y = 0; y <= h; y += 32){
+          cx += (tileHash(s * 17, y, 93) - 0.5) * 7;
+          g.lineTo(cx, y);
+        }
+        g.stroke();
+      }
+      // Crisp realistic painted road edge lines (slightly weathered) + Korean cycling-lane blue accent
+      g.fillStyle = 'rgba(238,242,248,.92)';
+      g.fillRect(18, 0, 9, h);
+      g.fillRect(w - 27, 0, 9, h);
+      g.fillStyle = 'rgba(56,165,230,.58)';
+      g.fillRect(32, 0, 6, h);
+      g.fillRect(w - 38, 0, 6, h);
+    });
+
+    texAsphaltBump = makeCanvasTex(256, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const n = tileFbm(x / w, y / h, 32, 32, 3, 41) * 0.65 + tileHash(x, y, 83) * 0.35;
+          const v = Math.floor(n * 255);
+          const idx = (y * w + x) * 4;
+          d[idx] = d[idx + 1] = d[idx + 2] = v; d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
     });
 
     // 2. Olympic Siberian Pine Wooden Velodrome Track with UCI lines!
@@ -3086,187 +3155,475 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const pw = w / planks;
       for (let i = 0; i < planks; i++){
         const shade = (i * 17) % 5;
-        const cols = ['#d99b52', '#cf8e45', '#dfb06d', '#c7853e', '#d5974e'];
+        const cols = ['#d49752', '#c88844', '#dba969', '#c1803c', '#cf924c'];
         g.fillStyle = cols[shade];
         g.fillRect(i * pw, 0, pw + 0.5, h);
-        // Subtle plank seam
-        g.fillStyle = 'rgba(92,50,15,.28)';
-        g.fillRect(i * pw, 0, 1.2, h);
-        // Wood grain streaks
-        g.fillStyle = 'rgba(255,236,195,.09)';
-        g.fillRect(i * pw + 3, (i * 41) % h, 2, 90);
-      }
-      // Côte d'Azur (Olympic light-blue inner safety band on left)
-      g.fillStyle = '#0ea5e9';
-      g.fillRect(0, 0, 52, h);
-      // Black Measurement Line (20cm above apron)
-      g.fillStyle = '#0f172a';
-      g.fillRect(68, 0, 7, h);
-      // Red Sprinter's Line
-      g.fillStyle = '#dc2626';
-      g.fillRect(145, 0, 8, h);
-      // Blue Stayer's Line
-      g.fillStyle = '#1d4ed8';
-      g.fillRect(310, 0, 8, h);
-      // Outer balustrade white trim
-      g.fillStyle = '#f8fafc';
-      g.fillRect(w - 12, 0, 12, h);
-    });
-
-    // 2.5 Gwangmyeong Speedom Keirin Track (Korean Blue-Grey Concrete + Official Keirin Lines)
-    texKeirin = makeCanvasTex(512, 256, (g, w, h) => {
-      g.fillStyle = '#3b4a62';
-      g.fillRect(0, 0, w, h);
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, '#1e3a5f');
-      gr.addColorStop(0.18, '#3d4f6a');
-      gr.addColorStop(0.65, '#475975');
-      gr.addColorStop(1, '#334155');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1800; i++){
-        const x = (i * 89) % w, y = (i * 131) % h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.09)';
-        g.fillRect(x, y, 2, 3);
-      }
-      // Inner Blue Safety Band (퇴피선 안쪽 안전대)
-      g.fillStyle = '#0284c7';
-      g.fillRect(0, 0, 56, h);
-      // Black Measurement Line
-      g.fillStyle = '#0f172a';
-      g.fillRect(68, 0, 7, h);
-      // Red Keirin Racing Line
-      g.fillStyle = '#ef4444';
-      g.fillRect(156, 0, 9, h);
-      // Yellow Outer Pacer/Retreat Line
-      g.fillStyle = '#facc15';
-      g.fillRect(326, 0, 8, h);
-      // White Outer Fence Band
-      g.fillStyle = '#f8fafc';
-      g.fillRect(w - 14, 0, 14, h);
-    });
-
-    // 3. Shimmering Water Wave Texture
-    texWater = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#ffffff';
-      g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 16){
-        g.fillStyle = 'rgba(255,255,255,.18)';
-        g.fillRect(0, y, w, 4);
-        for (let x = 0; x < w; x += 32){
-          g.fillStyle = (x + y) % 64 === 0 ? 'rgba(220,248,255,.35)' : 'rgba(10,45,80,.12)';
-          g.fillRect(x + ((y * 3) % 20), y + 4, 22, 3);
+        g.fillStyle = 'rgba(72,38,12,.30)';
+        g.fillRect(i * pw, 0, 1.3, h);
+        for (let k = 0; k < 5; k++){
+          g.fillStyle = k % 2 ? 'rgba(255,238,200,.08)' : 'rgba(90,48,14,.07)';
+          g.fillRect(i * pw + 2 + k * 2.5, (i * 41 + k * 37) % h, 1.6, 85);
         }
       }
+      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 52, h);
+      g.fillStyle = '#0f172a'; g.fillRect(68, 0, 7, h);
+      g.fillStyle = '#dc2626'; g.fillRect(145, 0, 8, h);
+      g.fillStyle = '#1d4ed8'; g.fillRect(310, 0, 8, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(w - 12, 0, 12, h);
+    });
+
+    // 2.5 Gwangmyeong Speedom Keirin Track (Textured Concrete + Official Keirin Lines)
+    texKeirin = makeCanvasTex(512, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0, '#1e3a5f');
+      gr.addColorStop(0.18, '#3b4d68');
+      gr.addColorStop(0.65, '#465773');
+      gr.addColorStop(1, '#313f55');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 3200; i++){
+        const x = Math.floor(tileHash(i, 3, 19) * w);
+        const y = Math.floor(tileHash(i, 7, 23) * h);
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.07)';
+        g.fillRect(x, y, 2, 2);
+      }
+      g.fillStyle = '#0284c7'; g.fillRect(0, 0, 56, h);
+      g.fillStyle = '#0f172a'; g.fillRect(68, 0, 7, h);
+      g.fillStyle = '#ef4444'; g.fillRect(156, 0, 9, h);
+      g.fillStyle = '#facc15'; g.fillRect(326, 0, 8, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(w - 14, 0, 14, h);
+    });
+
+    // 3. Realistic Ocean / River Water (Seamless Wave Ripples + Shallow-to-Deep Gradient & Shoreline Surf!)
+    // u=0 is far open sea, u=1 is shoreline right beside the coastal road
+    texWater = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const swell = tileFbm(u, v, 8, 16, 3, 101);
+          const ripple = tileFbm(u, v, 24, 48, 2, 137);
+          const wave = swell * 0.62 + ripple * 0.38;
+          // Deep ocean (left, u=0) -> vivid coastal emerald/turquoise (u=0.82) -> frothy white shore foam (u=0.94..1.0)
+          const shallow = Math.pow(Math.max(0, u), 2.1);
+          let r = 148 + shallow * 52 + (wave - 0.5) * 44;
+          let gr = 188 + shallow * 48 + (wave - 0.5) * 46;
+          let b = 216 + shallow * 30 + (wave - 0.5) * 34;
+          // Subtle sunlit whitecaps on wave crests
+          if (wave > 0.68){
+            const cap = (wave - 0.68) * 2.2;
+            r += cap * 58; gr += cap * 58; b += cap * 54;
+          }
+          // Organic shoreline surf foam near u > 0.91
+          const foamEdge = 0.915 + (swell - 0.5) * 0.045;
+          if (u > foamEdge){
+            const fm = Math.min(1, (u - foamEdge) / 0.055);
+            const froth = fm * (0.68 + ripple * 0.45);
+            r = r + (248 - r) * froth;
+            gr = gr + (252 - gr) * froth;
+            b = b + (255 - b) * froth;
+          }
+          const idx = (y * w + x) * 4;
+          d[idx] = Math.max(0, Math.min(255, r));
+          d[idx + 1] = Math.max(0, Math.min(255, gr));
+          d[idx + 2] = Math.max(0, Math.min(255, b));
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, 1, 1, true);
+
+    texWaterBump = makeCanvasTex(256, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const wv = tileFbm(x / w, y / h, 14, 28, 3, 151);
+          const v = Math.floor(wv * 255);
+          const idx = (y * w + x) * 4;
+          d[idx] = d[idx + 1] = d[idx + 2] = v; d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, 2, 2);
+
+    // 4. Natural Organic Hillside Meadow & Grass Texture + Bump Map
+    texGrass = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const patch = tileFbm(u, v, 5, 5, 3, 211);
+          const tuft = tileFbm(u, v, 24, 24, 3, 241);
+          const blade = tileHash(x, y, 277);
+          // Natural muted-olive & sunlit meadow tones (white-balanced so material tint colors it naturally)
+          const soil = patch < 0.34 ? (0.34 - patch) * 2.2 : 0;
+          let r = 178 + (patch - 0.5) * 48 + (tuft - 0.5) * 34 + (blade - 0.5) * 22 + soil * 28;
+          let gr = 205 + (patch - 0.5) * 44 + (tuft - 0.5) * 38 + (blade - 0.5) * 24 - soil * 18;
+          let b = 152 + (patch - 0.5) * 32 + (tuft - 0.5) * 24 + (blade - 0.5) * 16 - soil * 14;
+          const idx = (y * w + x) * 4;
+          d[idx] = Math.max(40, Math.min(255, r));
+          d[idx + 1] = Math.max(45, Math.min(255, gr));
+          d[idx + 2] = Math.max(35, Math.min(255, b));
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
     }, 3, 1);
 
-    // 4. Organic Grass / Hillside Texture
-    texGrass = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#d4e8d4';
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1600; i++){
-        const x = (i * 97) % w, y = (i * 53) % h;
-        g.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.09)';
-        g.fillRect(x, y, 4, 6);
+    texGrassBump = makeCanvasTex(256, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const n = tileFbm(x / w, y / h, 20, 20, 3, 293);
+          const v = Math.floor(n * 255);
+          const idx = (y * w + x) * 4;
+          d[idx] = d[idx + 1] = d[idx + 2] = v; d[idx + 3] = 255;
+        }
       }
-    }, 4, 1);
+      g.putImageData(img, 0, 0);
+    }, 3, 1);
 
-    // 5. Coastal Rock / Stadium Tier Texture
-    texRock = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#cbd5e1';
-      g.fillRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 16){
-        g.fillStyle = x % 32 === 0 ? 'rgba(15,23,42,.22)' : 'rgba(255,255,255,.12)';
-        g.fillRect(x, 0, 8, h);
+    // 5. Stratified Granite / Basalt Cliff Rock Texture + Bump Map
+    texRock = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const strata = tileFbm(u, v, 4, 14, 4, 311);
+          const crag = tileFbm(u, v, 18, 18, 3, 353);
+          const moss = tileFbm(u, v, 7, 7, 2, 389);
+          let val = 150 + (strata - 0.5) * 76 + (crag - 0.5) * 46;
+          // Dark rock fracture veins
+          if (Math.abs(strata - 0.5) < 0.032) val -= 34;
+          let r = val, gr = val + 3, b = val + 8;
+          if (moss > 0.67){
+            const mAmt = (moss - 0.67) * 2.2;
+            r -= mAmt * 38; gr += mAmt * 18; b -= mAmt * 32;
+          }
+          const idx = (y * w + x) * 4;
+          d[idx] = Math.max(30, Math.min(245, r));
+          d[idx + 1] = Math.max(32, Math.min(245, gr));
+          d[idx + 2] = Math.max(34, Math.min(248, b));
+          d[idx + 3] = 255;
+        }
       }
+      g.putImageData(img, 0, 0);
     }, 2, 1);
 
-    // 6. Soft Contact Shadow Radial Disc
+    texRockBump = makeCanvasTex(256, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const n = tileFbm(x / w, y / h, 6, 16, 4, 311);
+          const v = Math.floor(n * 255);
+          const idx = (y * w + x) * 4;
+          d[idx] = d[idx + 1] = d[idx + 2] = v; d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, 2, 1);
+
+    // 6. Natural Ridged Tree Bark & Dappled Leaf Foliage Textures
+    texBark = makeCanvasTex(128, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const ridge = tileFbm(x / w, y / h, 16, 4, 3, 419);
+          const v = 56 + ridge * 58;
+          const idx = (y * w + x) * 4;
+          d[idx] = Math.min(255, v * 1.15);
+          d[idx + 1] = Math.min(255, v * 0.85);
+          d[idx + 2] = Math.min(255, v * 0.65);
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    });
+
+    texFoliage = makeCanvasTex(256, 256, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        for (let x = 0; x < w; x++){
+          const cl = tileFbm(x / w, y / h, 14, 14, 3, 461);
+          const lf = tileHash(x >> 1, y >> 1, 499);
+          const shade = 148 + (cl - 0.5) * 95 + (lf - 0.5) * 42;
+          const idx = (y * w + x) * 4;
+          d[idx] = Math.max(60, Math.min(255, shade * 0.96));
+          d[idx + 1] = Math.max(68, Math.min(255, shade * 1.04));
+          d[idx + 2] = Math.max(55, Math.min(255, shade * 0.90));
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    });
+
+    // 7. Soft Volumetric Painted Cloud Sprite Texture (Zero polygon edges!)
+    texCloud = makeCanvasTex(256, 128, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const ny = (y / h) * 2 - 1;
+        for (let x = 0; x < w; x++){
+          const nx = (x / w) * 2 - 1;
+          const dist = Math.hypot(nx * 0.92, ny * 1.38);
+          const n = tileFbm(x / w, y / h, 5, 4, 4, 521);
+          const density = Math.max(0, (1.0 - dist * 1.05) + (n - 0.45) * 0.72);
+          const alpha = Math.max(0, Math.min(1, (density - 0.16) * 2.1));
+          // Sunlit warm white top, soft cool grey-blue cloud base
+          const lit = Math.max(0, Math.min(1, 0.72 - ny * 0.34 + (n - 0.5) * 0.28));
+          const idx = (y * w + x) * 4;
+          d[idx]     = Math.round(212 + lit * 43);
+          d[idx + 1] = Math.round(220 + lit * 35);
+          d[idx + 2] = Math.round(234 + lit * 21);
+          d[idx + 3] = Math.round(alpha * 225);
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, 1, 1, true);
+
+    // 8. Soft Contact Shadow Radial Disc
     texShadow = makeCanvasTex(128, 128, (g, w, h) => {
       const rg = g.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
-      rg.addColorStop(0, 'rgba(4,8,18,.78)');
-      rg.addColorStop(0.55, 'rgba(4,8,18,.34)');
-      rg.addColorStop(1, 'rgba(4,8,18,0)');
+      rg.addColorStop(0, 'rgba(6,10,18,.76)');
+      rg.addColorStop(0.55, 'rgba(6,10,18,.32)');
+      rg.addColorStop(1, 'rgba(6,10,18,0)');
       g.fillStyle = rg;
       g.fillRect(0, 0, w, h);
-    });
+    }, 1, 1, true);
   }
 
-  /* ---------- Gradient Sky Dome + Clouds + Horizon Mountains ---------- */
+  /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
   function buildSkyAndHorizon(){
     skyCanvas = document.createElement('canvas');
-    skyCanvas.width = 32; skyCanvas.height = 256;
+    skyCanvas.width = 1024; skyCanvas.height = 512;
     skyCtx = skyCanvas.getContext('2d');
     skyTex = new THREE.CanvasTexture(skyCanvas);
     skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(450, 20, 14),
+      new THREE.SphereGeometry(460, 28, 18),
       new THREE.MeshBasicMaterial({ map:skyTex, side:THREE.BackSide, fog:false, depthWrite:false })
     );
     scene.add(skyDome);
 
-    // Fluffy Low-Poly Clouds
+    // Soft Drifting Volumetric Cloud Billboards (replaces blocky dodecahedrons!)
     cloudGroup = new THREE.Group();
-    const cloudMat = new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:0.82, fog:false });
-    for (let i = 0; i < 14; i++){
-      const cg = new THREE.Group();
-      const ang = (i / 14) * Math.PI * 2;
-      const rad = 180 + (i % 3) * 55;
-      cg.position.set(Math.cos(ang) * rad, 58 + (i % 4) * 14, Math.sin(ang) * rad);
-      const puffs = [
-        [0, 0, 0, 11], [-9, -2, 2, 8], [10, -1, -2, 9], [3, 4, 1, 7]
-      ];
-      for (const [px, py, pz, pr] of puffs){
-        const p = new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), cloudMat);
-        p.position.set(px, py, pz);
-        p.scale.set(1.4, 0.65, 1.0);
-        cg.add(p);
-      }
-      cg.userData.ang = ang;
-      cg.userData.rad = rad;
-      cg.userData.spd = 0.004 + (i % 3) * 0.002;
-      cloudGroup.add(cg);
+    const cloudMat = new THREE.MeshBasicMaterial({
+      map:texCloud, transparent:true, opacity:0.86, side:THREE.DoubleSide, fog:false, depthWrite:false
+    });
+    for (let i = 0; i < 16; i++){
+      const ang = (i / 16) * Math.PI * 2 + (i % 3) * 0.14;
+      const rad = 220 + (i % 4) * 42;
+      const cw = 68 + (i % 3) * 28;
+      const ch = cw * (0.42 + (i % 2) * 0.08);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), cloudMat);
+      m.position.set(Math.cos(ang) * rad, 64 + (i % 4) * 18, Math.sin(ang) * rad);
+      m.lookAt(0, m.position.y * 0.65, 0);
+      m.userData.ang = ang;
+      m.userData.rad = rad;
+      m.userData.spd = 0.0025 + (i % 3) * 0.0014;
+      cloudGroup.add(m);
     }
     scene.add(cloudGroup);
 
-    // Distant Mountain & Skyline Horizon Silhouette Ring
-    horizonRing = new THREE.Group();
-    const peakCount = 36;
-    const ridgeMat = new THREE.MeshBasicMaterial({ color:'#1e3a5f', transparent:true, opacity:0.55, fog:false });
-    for (let i = 0; i < peakCount; i++){
-      const ang = (i / peakCount) * Math.PI * 2;
-      const h = 38 + ((i * 29) % 46);
-      const w = 48 + ((i * 17) % 34);
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(w, h, 4), ridgeMat);
-      cone.position.set(Math.cos(ang) * 370, h * 0.32 - 14, Math.sin(ang) * 370);
-      cone.rotation.y = ang;
-      horizonRing.add(cone);
-    }
-    horizonRing.userData.mat = ridgeMat;
+    // 360° Seamless Multi-Layer Mountain & Coastal Panorama Cylinder (replaces cartoon triangles!)
+    horizonCanvas = document.createElement('canvas');
+    horizonCanvas.width = 2048; horizonCanvas.height = 320;
+    horizonCtx = horizonCanvas.getContext('2d');
+    horizonTex = new THREE.CanvasTexture(horizonCanvas);
+    horizonTex.wrapS = THREE.RepeatWrapping;
+    horizonTex.wrapT = THREE.ClampToEdgeWrapping;
+    const hGeo = new THREE.CylinderGeometry(390, 390, 128, 64, 1, true);
+    const hMat = new THREE.MeshBasicMaterial({
+      map:horizonTex, transparent:true, side:THREE.BackSide, fog:false, depthWrite:false
+    });
+    horizonRing = new THREE.Mesh(hGeo, hMat);
     scene.add(horizonRing);
   }
 
-  function updateSkyPalette(topHex, midHex, botHex, ridgeHex, sunGlow=true){
-    const key = `${topHex}|${midHex}|${botHex}|${sunGlow}`;
+  function paintHorizonPanorama(botHex, ridgeHex, style='mountain'){
+    if (!horizonCtx) return;
+    const g = horizonCtx, W = horizonCanvas.width, H = horizonCanvas.height;
+    g.clearRect(0, 0, W, H);
+
+    const cFog = new THREE.Color(botHex);
+    const cRidge = new THREE.Color(ridgeHex);
+    const hexOf = col => '#' + col.getHexString();
+
+    const isAlps = style === 'alps';
+    const isCoast = style === 'coast';
+    const isUrban = style === 'urban';
+
+    const layers = [
+      {
+        amp: isAlps ? 128 : (isCoast ? 72 : 98),
+        baseY: H * 0.68,
+        freq: isAlps ? 7 : 5,
+        seed: 701,
+        sharp: isAlps ? 1.45 : (isCoast ? 0.72 : 1.05),
+        colTop: hexOf(cRidge.clone().lerp(cFog, 0.64)),
+        colBot: hexOf(cFog),
+        snow: isAlps
+      },
+      {
+        amp: isAlps ? 96 : (isCoast ? 54 : 76),
+        baseY: H * 0.76,
+        freq: isAlps ? 10 : 7,
+        seed: 757,
+        sharp: isAlps ? 1.25 : (isCoast ? 0.68 : 0.95),
+        colTop: hexOf(cRidge.clone().lerp(cFog, 0.36)),
+        colBot: hexOf(cRidge.clone().lerp(cFog, 0.72)),
+        snow: isAlps
+      },
+      {
+        amp: isCoast ? 36 : 52,
+        baseY: H * 0.85,
+        freq: 11,
+        seed: 823,
+        sharp: 0.82,
+        colTop: hexOf(cRidge.clone().lerp(new THREE.Color('#0f1f1a'), 0.25)),
+        colBot: hexOf(cFog),
+        snow: false
+      }
+    ];
+
+    for (const L of layers){
+      const gr = g.createLinearGradient(0, L.baseY - L.amp, 0, H);
+      gr.addColorStop(0, L.colTop);
+      gr.addColorStop(0.75, L.colBot);
+      gr.addColorStop(1, hexOf(cFog));
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(0, H);
+      const ridgePts = [];
+      const steps = 256;
+      for (let i = 0; i <= steps; i++){
+        const u = i / steps;
+        const a = u * Math.PI * 2;
+        // Seamless circular multi-octave ridge profile
+        const n1 = Math.sin(a * L.freq + L.seed) * 0.45 + Math.cos(a * (L.freq * 2 - 1) + L.seed * 0.7) * 0.28;
+        const n2 = Math.sin(a * (L.freq * 3 + 2) - L.seed * 1.3) * 0.16 + Math.cos(a * (L.freq * 5 + 1) + L.seed * 2.1) * 0.08;
+        const n3 = Math.sin(a * (L.freq * 9 - 3) + L.seed * 3.2) * 0.04;
+        let hNorm = Math.max(0, (n1 + n2 + n3) * 0.5 + 0.5);
+        // Coastal Jeju / East Sea: lower open-sea gap on one side, volcanic Hallasan/mountain massif on the other
+        if (isCoast){
+          const seaMask = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(a + 0.8), 1.4);
+          hNorm *= seaMask;
+        }
+        hNorm = Math.pow(hNorm, L.sharp);
+        const px = u * W;
+        const py = L.baseY - hNorm * L.amp;
+        ridgePts.push([px, py, hNorm]);
+        g.lineTo(px, py);
+      }
+      g.lineTo(W, H);
+      g.closePath();
+      g.fill();
+
+      // Subtle sunlit snowcaps on high Alpine peaks
+      if (L.snow){
+        g.fillStyle = 'rgba(248,252,255,.72)';
+        g.beginPath();
+        for (let i = 0; i < ridgePts.length - 1; i++){
+          const [x1, y1, h1] = ridgePts[i];
+          const [x2, y2, h2] = ridgePts[i + 1];
+          if (h1 > 0.54 || h2 > 0.54){
+            const drop = Math.max(8, (Math.max(h1, h2) - 0.50) * 48);
+            g.moveTo(x1, y1);
+            g.lineTo(x2, y2);
+            g.lineTo(x2, y2 + drop);
+            g.lineTo(x1, y1 + drop);
+          }
+        }
+        g.fill();
+      }
+    }
+
+    // Subtle distant city skyline silhouettes for Han River / Paris
+    if (isUrban){
+      g.fillStyle = hexOf(cRidge.clone().lerp(cFog, 0.30));
+      for (let b = 0; b < 90; b++){
+        const bx = tileHash(b, 1, 907) * W;
+        const bw = 8 + tileHash(b, 2, 907) * 18;
+        const bh = 16 + Math.pow(tileHash(b, 3, 907), 2) * 58;
+        g.fillRect(bx, H * 0.88 - bh, bw, bh + 40);
+      }
+    }
+
+    // Soft atmospheric fade at the very bottom so panorama merges seamlessly with ground & fog
+    const fade = g.createLinearGradient(0, H * 0.78, 0, H);
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(1, hexOf(cFog));
+    g.fillStyle = fade;
+    g.fillRect(0, H * 0.78, W, H * 0.22);
+
+    horizonTex.needsUpdate = true;
+  }
+
+  function updateSkyPalette(topHex, midHex, botHex, ridgeHex, sunGlow=true, horizonStyle='mountain'){
+    const key = `${topHex}|${midHex}|${botHex}|${ridgeHex}|${sunGlow}|${horizonStyle}`;
     if (key === lastSkyKey) return;
     lastSkyKey = key;
     const g = skyCtx, w = skyCanvas.width, h = skyCanvas.height;
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0.00, topHex);
-    gr.addColorStop(0.42, midHex);
-    gr.addColorStop(0.56, botHex);
+    gr.addColorStop(0.32, midHex);
+    gr.addColorStop(0.49, botHex);
+    gr.addColorStop(0.55, botHex);
     gr.addColorStop(1.00, botHex);
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
+
     if (sunGlow){
-      const rg = g.createLinearGradient(0, h * 0.36, 0, h * 0.56);
-      rg.addColorStop(0, 'rgba(255,255,255,0)');
-      rg.addColorStop(0.65, 'rgba(255,244,214,.28)');
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = rg;
-      g.fillRect(0, h * 0.36, w, h * 0.2);
+      // Warm Mie scattering band near horizon
+      const hz = g.createLinearGradient(0, h * 0.34, 0, h * 0.56);
+      hz.addColorStop(0, 'rgba(255,248,232,0)');
+      hz.addColorStop(0.62, 'rgba(255,246,222,.34)');
+      hz.addColorStop(1, 'rgba(255,248,232,0)');
+      g.fillStyle = hz;
+      g.fillRect(0, h * 0.34, w, h * 0.22);
+
+      // Radiant Sun Orb + Multi-Ring Solar Bloom
+      const sx = w * 0.72, sy = h * 0.33;
+      const bloom = g.createRadialGradient(sx, sy, 4, sx, sy, 145);
+      bloom.addColorStop(0.00, 'rgba(255,254,242,.98)');
+      bloom.addColorStop(0.09, 'rgba(255,248,215,.72)');
+      bloom.addColorStop(0.32, 'rgba(255,235,190,.24)');
+      bloom.addColorStop(1.00, 'rgba(255,235,190,0)');
+      g.fillStyle = bloom;
+      g.fillRect(sx - 150, sy - 150, 300, 300);
+
+      // Painted High-Altitude Wispy Cirrus & Soft Distant Cumulus Clouds
+      for (let i = 0; i < 34; i++){
+        const cx = tileHash(i, 1, 613) * w;
+        const cy = h * (0.14 + tileHash(i, 2, 613) * 0.28);
+        const rx = 38 + tileHash(i, 3, 613) * 95;
+        const ry = 8 + tileHash(i, 4, 613) * 18;
+        const cg = g.createRadialGradient(cx, cy - ry * 0.25, rx * 0.08, cx, cy, rx);
+        cg.addColorStop(0, 'rgba(255,253,248,.34)');
+        cg.addColorStop(0.55, 'rgba(235,244,255,.16)');
+        cg.addColorStop(1, 'rgba(235,244,255,0)');
+        g.save();
+        g.translate(cx, cy);
+        g.scale(1, ry / rx);
+        g.fillStyle = cg;
+        g.beginPath();
+        g.arc(0, 0, rx, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
     }
     skyTex.needsUpdate = true;
-    if (horizonRing && horizonRing.userData.mat) horizonRing.userData.mat.color.set(ridgeHex);
+    paintHorizonPanorama(botHex, ridgeHex, horizonStyle);
   }
 
   function initThree(){
@@ -3286,30 +3643,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color('#0f1c36');
-      scene.fog = new THREE.Fog('#1e3a5f', 150, 440);
+      scene.fog = new THREE.FogExp2('#9bc5e8', 0.0023);
 
       camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 560);
       projVec = new THREE.Vector3();
 
-      hemiLight = new THREE.HemisphereLight('#e0f2fe', '#1e293b', 0.95);
+      hemiLight = new THREE.HemisphereLight('#dbeafe', '#334139', 0.88);
       scene.add(hemiLight);
 
-      sunLight = new THREE.DirectionalLight('#fffbeb', 1.1);
-      sunLight.position.set(45, 90, 35);
+      sunLight = new THREE.DirectionalLight('#fff8e6', 1.25);
+      sunLight.position.set(62, 84, 38);
       scene.add(sunLight);
 
-      rimLight = new THREE.DirectionalLight('#38bdf8', 0.38);
-      rimLight.position.set(-40, 28, -50);
+      rimLight = new THREE.DirectionalLight('#93c5fd', 0.32);
+      rimLight.position.set(-45, 26, -55);
       scene.add(rimLight);
 
       buildProceduralTextures();
       buildSkyAndHorizon();
 
-      roadMesh = createRibbonMesh('#ffffff', texAsphalt);
-      curbLMesh = createRibbonMesh('#e2e8f0', null);
-      curbRMesh = createRibbonMesh('#e2e8f0', null);
-      groundLMesh = createRibbonMesh('#1e3a2f', texGrass);
-      groundRMesh = createRibbonMesh('#1e3a2f', texGrass);
+      roadMesh = createRibbonMesh('#ffffff', texAsphalt, { bumpMap:texAsphaltBump, bumpScale:0.055, roughness:0.84, metalness:0.04 });
+      curbLMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
+      curbRMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
+      groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
+      groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
       scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
 
       const dashGeo = new THREE.BoxGeometry(0.16, 0.035, 3.6);
@@ -3362,7 +3719,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  function createRibbonMesh(color, mapTex){
+  const TERRAIN_COLS = 5;
+
+  function createRibbonMesh(color, mapTex, pbr={}){
     const verts = new Float32Array(WIN_SLICES * 2 * 3);
     const uvs = new Float32Array(WIN_SLICES * 2 * 2);
     const indices = [];
@@ -3374,10 +3733,86 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geo.setIndex(indices);
-    const mat = new THREE.MeshLambertMaterial({ color, map:mapTex || null, side:THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      map:mapTex || null,
+      bumpMap:pbr.bumpMap || null,
+      bumpScale:pbr.bumpScale || 0.04,
+      roughness:pbr.roughness !== undefined ? pbr.roughness : 0.85,
+      metalness:pbr.metalness !== undefined ? pbr.metalness : 0.04,
+      side:THREE.DoubleSide
+    });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     return mesh;
+  }
+
+  function createTerrainRibbonMesh(color, mapTex, bumpTex, roughness=0.90, metalness=0.02){
+    const verts = new Float32Array(WIN_SLICES * TERRAIN_COLS * 3);
+    const uvs = new Float32Array(WIN_SLICES * TERRAIN_COLS * 2);
+    const indices = [];
+    for (let i = 0; i < WIN_SLICES - 1; i++){
+      for (let c = 0; c < TERRAIN_COLS - 1; c++){
+        const a = i * TERRAIN_COLS + c;
+        const b = a + 1;
+        const cc = a + TERRAIN_COLS;
+        const d = cc + 1;
+        indices.push(a, b, cc, b, d, cc);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      map:mapTex || null,
+      bumpMap:bumpTex || null,
+      bumpScale:0.10,
+      roughness,
+      metalness,
+      side:THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  function updateTerrainRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=24, uvScroll=0, undulate=true, isLeftSide=false){
+    const pos = mesh.geometry.attributes.position.array;
+    const uv = mesh.geometry.attributes.uv.array;
+    for (let i = 0; i < WIN_SLICES; i++){
+      const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
+      const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
+      const dWorld = spineBaseD + i * WIN_STEP;
+      const vCoord = dWorld / texScale + uvScroll;
+      for (let c = 0; c < TERRAIN_COLS; c++){
+        const t = c / (TERRAIN_COLS - 1); // 0 = leftOff, 1 = rightOff
+        // For left terrain, inner road edge is t=1; for right terrain, inner road edge is t=0
+        const edgeDist = isLeftSide ? (1 - t) : t;
+        // Nonlinear lateral spacing: finer near roadside embankment, wider toward far hills
+        const tCurve = isLeftSide ? (1 - Math.pow(1 - t, 1.45)) : Math.pow(t, 1.45);
+        const lat = leftOff + (rightOff - leftOff) * tCurve;
+        let yOff = yLeft + (yRight - yLeft) * tCurve;
+        if (undulate && edgeDist > 0.02){
+          // Smooth natural rolling hills & embankments along distance
+          const hill = (Math.sin(dWorld * 0.017 + c * 1.15) * 2.1
+                      + Math.sin(dWorld * 0.041 - c * 1.7 + (isLeftSide ? 2.4 : 0)) * 0.85
+                      + Math.cos(dWorld * 0.009 + c * 0.6) * 2.6);
+          yOff += hill * Math.pow(edgeDist, 1.15);
+        }
+        const pIdx = (i * TERRAIN_COLS + c) * 3;
+        pos[pIdx]     = cx + cosY * lat;
+        pos[pIdx + 1] = cy + yOff;
+        pos[pIdx + 2] = cz - sinY * lat;
+        const uIdx = (i * TERRAIN_COLS + c) * 2;
+        uv[uIdx]     = tCurve;
+        uv[uIdx + 1] = vCoord;
+      }
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
   }
 
   function updateRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=14, useBank=false, uvScroll=0){
@@ -3704,19 +4139,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     shoulderR.position.set(0.185, 0.47, 0.01);
     torsoPivot.add(shoulderR);
 
-    // Pro Jersey Back Details (visible right in front of the player camera!)
-    const backStripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.028), matAccent);
-    backStripe.position.set(0, 0.34, 0.126);
+    // Pro Jersey Back Details (tailored flush against torso curve)
+    const backStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.158, 0.075, 12), matAccent);
+    backStripe.scale.set(1.09, 1, 0.76);
+    backStripe.position.set(0, 0.34, 0.01);
     torsoPivot.add(backStripe);
 
-    // 3 Rear Jersey Pockets + Reflective Pipings
-    for (const px of [-0.088, 0, 0.088]){
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.105, 0.024), matJersey);
-      pocket.position.set(px, 0.15, 0.118);
+    // 3 Tailored Rear Jersey Pockets + Reflective Piping
+    for (const px of [-0.076, 0, 0.076]){
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.092, 0.014), matJersey);
+      pocket.position.set(px, 0.145, 0.102 - Math.abs(px) * 0.14);
+      pocket.rotation.y = px * 1.4;
       torsoPivot.add(pocket);
     }
-    const pocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.255, 0.014, 0.028), matAccent);
-    pocketTrim.position.set(0, 0.205, 0.122);
+    const pocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.010, 0.014), matAccent);
+    pocketTrim.position.set(0, 0.194, 0.104);
     torsoPivot.add(pocketTrim);
 
     // Collar + Neck + Head + Sculpted Aero Helmet + Rear Vents + Wraparound Glasses
@@ -4032,63 +4469,119 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  /* ---------- 3D Environment Props, Neon Hologram Gates & Velodrome Arena ---------- */
-  function createTree3D(leafColor, trunkColor='#4a3228'){
+  /* ---------- 3D Realistic Environment Props, Foliage, Jeju Stone Walls & Landmarks ---------- */
+  function addPropShadow(g, rad=2.1){
+    const sh = new THREE.Mesh(
+      new THREE.CircleGeometry(rad, 14),
+      new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, opacity:0.65, depthWrite:false })
+    );
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.y = 0.04;
+    g.add(sh);
+  }
+
+  function createTree3D(leafColor, trunkColor='#5a4234'){
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.6, 5), new THREE.MeshLambertMaterial({ color:trunkColor }));
-    trunk.position.y = 1.3;
+    addPropShadow(g, 2.4);
+    const barkMat = new THREE.MeshStandardMaterial({ color:trunkColor, map:texBark, roughness:0.95, metalness:0.0 });
+    const baseCol = new THREE.Color(leafColor);
+    const darkCol = baseCol.clone().multiplyScalar(0.72);
+    const litCol  = baseCol.clone().lerp(new THREE.Color('#d9f99d'), 0.18);
+    const matDark = new THREE.MeshStandardMaterial({ color:darkCol, map:texFoliage, roughness:0.88 });
+    const matMid  = new THREE.MeshStandardMaterial({ color:baseCol, map:texFoliage, roughness:0.86 });
+    const matLit  = new THREE.MeshStandardMaterial({ color:litCol,  map:texFoliage, roughness:0.84 });
+
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 3.2, 7), barkMat);
+    trunk.position.y = 1.6;
     g.add(trunk);
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.6, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
-    c1.position.y = 3.5;
-    g.add(c1);
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.8, 6), new THREE.MeshLambertMaterial({ color:leafColor }));
-    c2.position.y = 5.1;
-    g.add(c2);
+
+    // Organic multi-cluster canopy (natural conifer / broad-leaf silhouette, zero toy cones!)
+    const clusters = [
+      [ 0.00, 3.2,  0.00, 1.55, 1.05, 1.48, matDark],
+      [-0.85, 3.5,  0.55, 1.15, 0.92, 1.10, matDark],
+      [ 0.88, 3.6, -0.45, 1.18, 0.94, 1.12, matMid],
+      [-0.45, 4.4, -0.58, 1.15, 0.98, 1.08, matMid],
+      [ 0.52, 4.5,  0.52, 1.12, 0.95, 1.06, matMid],
+      [ 0.05, 5.2,  0.05, 1.05, 1.05, 1.02, matLit],
+      [ 0.15, 5.9, -0.10, 0.72, 0.85, 0.72, matLit]
+    ];
+    for (const [cx, cy, cz, sx, sy, sz, mat] of clusters){
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
+      m.position.set(cx, cy, cz);
+      m.scale.set(sx, sy, sz);
+      m.rotation.set(cx * 0.6, cy * 0.4, cz * 0.5);
+      g.add(m);
+    }
     return g;
   }
 
   function createCherryTree3D(){
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.5, 5), new THREE.MeshLambertMaterial({ color:'#4a3228' }));
+    addPropShadow(g, 2.5);
+    const barkMat = new THREE.MeshStandardMaterial({ color:'#4a372c', map:texBark, roughness:0.95 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.5, 7), barkMat);
     trunk.position.y = 1.25;
     g.add(trunk);
-    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.8, 0), new THREE.MeshLambertMaterial({ color:'#f472b6' }));
-    c1.position.y = 3.5;
-    g.add(c1);
-    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), new THREE.MeshLambertMaterial({ color:'#fbcfe8' }));
-    c2.position.set(0.8, 4.1, 0.3);
-    g.add(c2);
+    for (const [bx, bz, rz] of [[-0.4, 0.2, 0.42], [0.45, -0.25, -0.38]]){
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.5, 6), barkMat);
+      br.position.set(bx, 2.5, bz);
+      br.rotation.z = rz;
+      g.add(br);
+    }
+    const mDeep = new THREE.MeshStandardMaterial({ color:'#e27aa8', map:texFoliage, roughness:0.86 });
+    const mSoft = new THREE.MeshStandardMaterial({ color:'#f7b7d2', map:texFoliage, roughness:0.84 });
+    const mLite = new THREE.MeshStandardMaterial({ color:'#fde4ef', map:texFoliage, roughness:0.82 });
+    const blobs = [
+      [ 0.0, 3.5,  0.0, 1.55, 1.15, 1.45, mDeep],
+      [-1.0, 3.6,  0.4, 1.15, 0.95, 1.12, mSoft],
+      [ 1.0, 3.7, -0.4, 1.18, 0.96, 1.15, mSoft],
+      [ 0.3, 4.3,  0.7, 1.08, 0.90, 1.05, mLite],
+      [-0.5, 4.4, -0.6, 1.10, 0.92, 1.08, mLite],
+      [ 0.1, 4.8,  0.0, 0.95, 0.85, 0.95, mLite]
+    ];
+    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
+      m.position.set(cx, cy, cz);
+      m.scale.set(sx, sy, sz);
+      g.add(m);
+    }
     return g;
   }
 
   function createLamp3D(){
     const g = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.4, 5), new THREE.MeshLambertMaterial({ color:'#64748b' }));
-    pole.position.y = 2.7;
+    const metal = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.42, metalness:0.55 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.11, 5.6, 8), metal);
+    pole.position.y = 2.8;
     g.add(pole);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.09, 0.09), new THREE.MeshLambertMaterial({ color:'#94a3b8' }));
-    arm.position.set(-0.45, 5.3, 0);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.25, 6), metal);
+    arm.rotation.z = Math.PI / 2 - 0.14;
+    arm.position.set(-0.56, 5.52, 0);
     g.add(arm);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 7, 7), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
-    head.position.set(-0.9, 5.25, 0);
-    g.add(head);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.22), metal);
+    housing.position.set(-1.12, 5.62, 0);
+    g.add(housing);
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.16), new THREE.MeshBasicMaterial({ color:'#fff7d6' }));
+    bulb.position.set(-1.12, 5.56, 0);
+    g.add(bulb);
     return g;
   }
 
   function createGuardrail3D(){
     const g = new THREE.Group();
-    const steel = new THREE.MeshLambertMaterial({ color:'#cbd5e1' });
-    const refl = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 12), steel);
+    const steel = new THREE.MeshStandardMaterial({ color:'#cbd5e1', roughness:0.38, metalness:0.58 });
+    const postMat = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.55, metalness:0.45 });
+    const refl = new THREE.MeshBasicMaterial({ color:'#fde047' });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.30, 12), steel);
     bar.position.y = 0.72;
     g.add(bar);
-    for (const pz of [-4.5, 0, 4.5]){
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 0.14), steel);
-      post.position.set(0, 0.45, pz);
+    for (const pz of [-4.5, -1.5, 1.5, 4.5]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), postMat);
+      post.position.set(0, 0.46, pz);
       g.add(post);
     }
-    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.45), refl);
-    glow.position.set(0, 0.72, 0);
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.32), refl);
+    glow.position.set(0, 0.74, 0);
     g.add(glow);
     return g;
   }
@@ -4139,15 +4632,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createTurbine3D(){
     const g = new THREE.Group();
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.35, 11, 6), new THREE.MeshLambertMaterial({ color:'#f8fafc' }));
-    tower.position.y = 5.5;
+    addPropShadow(g, 1.8);
+    const matWhite = new THREE.MeshStandardMaterial({ color:'#f1f5f9', roughness:0.35, metalness:0.18 });
+    const matBase  = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.65, metalness:0.25 });
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.76, 0.7, 10), matBase);
+    plinth.position.y = 0.35;
+    g.add(plinth);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.44, 13.5, 10), matWhite);
+    tower.position.y = 7.1;
     g.add(tower);
+    const nacelle = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 1.55), matWhite);
+    nacelle.position.set(0, 13.9, -0.15);
+    g.add(nacelle);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
+    beacon.position.set(0, 14.3, -0.5);
+    g.add(beacon);
+
     const rotor = new THREE.Group();
-    rotor.position.set(0, 11, 0.3);
-    const bladeMat = new THREE.MeshLambertMaterial({ color:'#ffffff' });
+    rotor.position.set(0, 13.9, 0.65);
+    const hubCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.55, 8), matWhite);
+    hubCone.rotation.x = Math.PI / 2;
+    hubCone.position.z = 0.16;
+    rotor.add(hubCone);
     for (let i = 0; i < 3; i++){
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.6, 0.08), bladeMat);
-      b.position.y = 2.3;
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.22, 5.4, 5), matWhite);
+      b.scale.set(1.0, 1.0, 0.25);
+      b.position.y = 2.75;
       const piv = new THREE.Group();
       piv.rotation.z = (i * Math.PI * 2) / 3;
       piv.add(b);
@@ -4301,13 +4811,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createCliff3D(){
     const g = new THREE.Group();
-    const rock1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5, 0), new THREE.MeshLambertMaterial({ color:'#475569' }));
-    rock1.scale.set(1.1, 1.65, 1.8);
-    rock1.position.set(0, 5.2, 0);
+    const matR1 = new THREE.MeshStandardMaterial({ color:'#6b7280', map:texRock, bumpMap:texRockBump, bumpScale:0.22, roughness:0.92 });
+    const matR2 = new THREE.MeshStandardMaterial({ color:'#858e9b', map:texRock, bumpMap:texRockBump, bumpScale:0.18, roughness:0.90 });
+    const rock1 = new THREE.Mesh(new THREE.IcosahedronGeometry(6.5, 1), matR1);
+    rock1.scale.set(1.15, 1.55, 1.75);
+    rock1.position.set(0, 4.8, 0);
     g.add(rock1);
-    const rock2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.2, 0), new THREE.MeshLambertMaterial({ color:'#64748b' }));
-    rock2.scale.set(1.2, 1.1, 1.4);
-    rock2.position.set(-2.4, 2.8, 3.2);
+    const rock2 = new THREE.Mesh(new THREE.IcosahedronGeometry(4.4, 1), matR2);
+    rock2.scale.set(1.25, 1.05, 1.45);
+    rock2.position.set(-2.6, 2.6, 3.4);
     g.add(rock2);
     return g;
   }
@@ -4342,15 +4854,31 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createCanolaCluster3D(){
     const g = new THREE.Group();
-    const stemMat = new THREE.MeshLambertMaterial({ color:'#4d7c0f' });
-    const flowerMat = new THREE.MeshLambertMaterial({ color:'#facc15' });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 5.5), stemMat);
-    base.position.y = 0.22;
-    g.add(base);
+    // Authentic Jeju dark volcanic basalt stone wall (현무암 돌담) along the roadside
+    const basaltMat = new THREE.MeshStandardMaterial({ color:'#3f444c', map:texRock, bumpMap:texRockBump, bumpScale:0.14, roughness:0.94 });
+    for (let row = 0; row < 2; row++){
+      for (let i = -3; i <= 3; i++){
+        const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), basaltMat);
+        st.scale.set(0.85, 0.62, 1.15);
+        st.position.set(-0.55 + (row % 2) * 0.08, 0.24 + row * 0.38, i * 0.78 + (row % 2) * 0.34);
+        st.rotation.set(i * 0.5, row * 1.1, i * 0.3);
+        g.add(st);
+      }
+    }
+    // Lush organic meadow foliage + golden canola flower canopy behind the stone wall
+    const bushMat = new THREE.MeshStandardMaterial({ color:'#3f6212', map:texFoliage, roughness:0.90 });
+    const flwMat1 = new THREE.MeshStandardMaterial({ color:'#eab308', map:texFoliage, roughness:0.84 });
+    const flwMat2 = new THREE.MeshStandardMaterial({ color:'#fde047', map:texFoliage, roughness:0.82 });
     for (let i = -2; i <= 2; i++){
-      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), flowerMat);
-      puff.position.set((i % 2) * 0.45, 0.65, i * 1.1);
-      g.add(puff);
+      const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), bushMat);
+      bush.scale.set(1.2, 0.62, 1.15);
+      bush.position.set(0.72 + (i % 2) * 0.25, 0.38, i * 1.12);
+      g.add(bush);
+
+      const bloom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56, 1), i % 2 === 0 ? flwMat1 : flwMat2);
+      bloom.scale.set(1.35, 0.55, 1.25);
+      bloom.position.set(0.76 + (i % 2) * 0.22, 0.72 + (Math.abs(i) % 2) * 0.08, i * 1.10);
+      g.add(bloom);
     }
     return g;
   }
@@ -4569,33 +5097,53 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Snow-Capped Alpine Mountain Peak (Alpe d'Huez)
+  // Craggy Snow-Capped Alpine Massif (Alpe d'Huez)
   function createAlpinePeak3D(){
     const g = new THREE.Group();
-    const rock = new THREE.Mesh(new THREE.ConeGeometry(13.5, 28, 5), new THREE.MeshLambertMaterial({ color:'#475569' }));
-    rock.position.y = 13.5;
-    g.add(rock);
-    const snow = new THREE.Mesh(new THREE.ConeGeometry(6.4, 13.2, 5), new THREE.MeshLambertMaterial({ color:'#f8fafc' }));
-    snow.position.y = 21.1;
+    const rockMat = new THREE.MeshStandardMaterial({ color:'#64748b', map:texRock, bumpMap:texRockBump, bumpScale:0.25, roughness:0.92 });
+    const snowMat = new THREE.MeshStandardMaterial({ color:'#f1f5f9', roughness:0.75 });
+    const main = new THREE.Mesh(new THREE.IcosahedronGeometry(14.0, 1), rockMat);
+    main.scale.set(1.15, 1.85, 1.25);
+    main.position.y = 11.5;
+    g.add(main);
+    const spur = new THREE.Mesh(new THREE.IcosahedronGeometry(9.5, 1), rockMat);
+    spur.scale.set(1.2, 1.35, 1.1);
+    spur.position.set(-7.5, 6.5, 4.5);
+    g.add(spur);
+    const snow = new THREE.Mesh(new THREE.IcosahedronGeometry(7.2, 1), snowMat);
+    snow.scale.set(1.1, 1.25, 1.15);
+    snow.position.y = 20.5;
     g.add(snow);
     return g;
   }
 
-  // Mediterranean Palm Tree (Barcelona Grand Départ)
+  // Mediterranean Curved Palm Tree (Barcelona Grand Départ)
   function createPalmTree3D(){
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 5.2, 6), new THREE.MeshLambertMaterial({ color:'#78350f' }));
-    trunk.position.y = 2.6;
-    trunk.rotation.z = 0.06;
-    g.add(trunk);
-    const leafMat = new THREE.MeshLambertMaterial({ color:'#16a34a' });
-    for (let i = 0; i < 6; i++){
-      const ang = (i / 6) * Math.PI * 2;
-      const frond = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 2.6), leafMat);
-      frond.position.set(Math.sin(ang) * 1.15 - 0.15, 5.15, Math.cos(ang) * 1.15);
-      frond.rotation.y = ang;
-      frond.rotation.x = 0.32;
-      g.add(frond);
+    addPropShadow(g, 2.2);
+    const barkMat = new THREE.MeshStandardMaterial({ color:'#7c5338', map:texBark, roughness:0.94 });
+    const leafMat = new THREE.MeshStandardMaterial({ color:'#2d6a36', map:texFoliage, roughness:0.84, side:THREE.DoubleSide });
+    // Segmented naturally leaning palm trunk
+    for (let s = 0; s < 4; s++){
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.28 - s * 0.03, 0.32 - s * 0.03, 1.5, 7), barkMat);
+      seg.position.set(-s * s * 0.05, 0.72 + s * 1.38, 0);
+      seg.rotation.z = 0.04 + s * 0.03;
+      g.add(seg);
+    }
+    const crownX = -0.45, crownY = 5.6;
+    for (let i = 0; i < 9; i++){
+      const ang = (i / 9) * Math.PI * 2;
+      const fg = new THREE.Group();
+      fg.position.set(crownX, crownY, 0);
+      fg.rotation.y = ang;
+      const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 1.55), leafMat);
+      f1.position.set(0, 0.14, 0.75);
+      f1.rotation.x = -0.18;
+      const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 1.45), leafMat);
+      f2.position.set(0, -0.18, 2.05);
+      f2.rotation.x = 0.44;
+      fg.add(f1, f2);
+      g.add(fg);
     }
     return g;
   }
@@ -4755,17 +5303,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    // Switch road/ground textures only when env changes
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
+    // Switch road/ground PBR textures & bump maps when env changes
     if (lastRoadEnv !== env){
       lastRoadEnv = env;
       roadMesh.material.map = isKeirin ? texKeirin : (isVelodrome ? texVelodrome : texAsphalt);
+      roadMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? texAsphaltBump : null;
+      roadMesh.material.roughness = isVelodrome ? 0.52 : 0.84;
       roadMesh.material.color.set('#ffffff');
       roadMesh.material.needsUpdate = true;
 
-      const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
       groundLMesh.material.map = isIndoorTrack ? null : (waterLeft ? texWater : texGrass);
-      groundRMesh.material.map = (isIndoorTrack || env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris') ? texRock : texGrass;
+      groundLMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (waterLeft ? texWaterBump : texGrassBump) : null;
+      groundLMesh.material.bumpScale = waterLeft ? 0.14 : 0.09;
+      groundLMesh.material.roughness = waterLeft ? 0.16 : 0.90;
+      groundLMesh.material.metalness = waterLeft ? 0.24 : 0.02;
       groundLMesh.material.needsUpdate = true;
+
+      const rockRight = (isIndoorTrack || env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
+      groundRMesh.material.map = rockRight ? texRock : texGrass;
+      groundRMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (rockRight ? texRockBump : texGrassBump) : null;
+      groundRMesh.material.bumpScale = rockRight ? 0.16 : 0.09;
+      groundRMesh.material.roughness = rockRight ? 0.88 : 0.92;
+      groundRMesh.material.metalness = 0.02;
       groundRMesh.material.needsUpdate = true;
     }
 
@@ -4775,8 +5335,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     let lUvScroll = 0;
 
     if (isKeirin){
-      updateSkyPalette('#080d22', '#172554', '#1e1b4b', '#0f172a', false);
-      scene.fog.color.set('#141c38');
+      updateSkyPalette('#080d22', '#172554', '#1e1b4b', '#0f172a', false, 'urban');
+      scene.fog.color.set('#141c38'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.2;
       hemiLight.intensity = 1.08;
       groundLMesh.material.color.set('#0369a1'); // Gwangmyeong Speedom vibrant blue infield
@@ -4786,8 +5346,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.35; gLOutY = -0.35;
       gRInY = 1.5; gROutY = 18.0;
     } else if (isVelodrome){
-      updateSkyPalette('#0a1024', '#162547', '#1e3a5f', '#0f172a', false);
-      scene.fog.color.set('#14203b');
+      updateSkyPalette('#0a1024', '#162547', '#1e3a5f', '#0f172a', false, 'urban');
+      scene.fog.color.set('#14203b'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.15;
       hemiLight.intensity = 1.05;
       groundLMesh.material.color.set('#0c4a6e'); // Olympic blue infield
@@ -4808,33 +5368,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         bCol.lerpColors(cSunBot, cNgtBot, (progress - 0.5) * 2);
       }
       const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f172a' : '#1e3a5f', progress < 0.72);
-      scene.fog.color.copy(bCol);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f172a' : '#35506d', progress < 0.72, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
       sunLight.intensity = Math.max(0.4, 1.12 - progress * 0.68);
       hemiLight.intensity = Math.max(0.55, 0.95 - progress * 0.35);
       showHeadBeam = progress > 0.62;
-      groundLMesh.material.color.set(progress > 0.65 ? '#082f49' : '#0284c7');
-      groundRMesh.material.color.set('#166534');
+      groundLMesh.material.color.set(progress > 0.65 ? '#164263' : '#2f7fa8');
+      groundRMesh.material.color.set('#4c7548');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#38bdf8');
       gLInY = -1.3; gLOutY = -1.4;
       gRInY = 0.0; gROutY = 4.5;
       lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
-      updateSkyPalette('#0284c7', '#38bdf8', '#e0f2fe', '#0f766e', true);
-      scene.fog.color.set('#bae6fd');
-      sunLight.intensity = 1.18;
-      hemiLight.intensity = 1.0;
-      groundLMesh.material.color.set('#0d9488');
-      groundRMesh.material.color.set('#4d7c0f');
-      curbLMesh.material.color.set('#facc15');
-      curbRMesh.material.color.set('#facc15');
+      updateSkyPalette('#1b6ca8', '#5fa8d3', '#dbeeff', '#2f5d6b', true, 'coast');
+      scene.fog.color.set('#cfe6f7'); scene.fog.density = 0.0020;
+      sunLight.intensity = 1.24;
+      hemiLight.intensity = 0.92;
+      groundLMesh.material.color.set('#1a7f96');
+      groundRMesh.material.color.set('#587b3c');
+      curbLMesh.material.color.set('#cbd5e1');
+      curbRMesh.material.color.set('#d4c59a');
       gLInY = -1.5; gLOutY = -1.6;
       gRInY = 0.1; gROutY = 9.0;
       lUvScroll = waterAnimOffset;
     } else if (env === 'namsan'){
-      updateSkyPalette('#312e81', '#be185d', '#fdba74', '#1e1b4b', true);
-      scene.fog.color.set('#f59e0b');
+      updateSkyPalette('#2e3368', '#b85c7e', '#f5c79e', '#3c3354', true, 'urban');
+      scene.fog.color.set('#e8b896'); scene.fog.density = 0.0022;
       sunLight.intensity = 1.02;
       hemiLight.intensity = 0.88;
       groundLMesh.material.color.set('#166534');
@@ -4844,8 +5404,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.2; gLOutY = -7.5;
       gRInY = 0.2; gROutY = 18.0;
     } else if (env === 'cross'){
-      updateSkyPalette('#0369a1', '#38bdf8', '#dbeafe', '#1e3a5f', true);
-      scene.fog.color.set('#93c5fd');
+      updateSkyPalette('#1d6fa5', '#68b0d8', '#dceeff', '#385c72', true, 'mountain');
+      scene.fog.color.set('#cde4f7'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.1;
       hemiLight.intensity = 0.96;
       groundLMesh.material.color.set('#0284c7');
@@ -4856,8 +5416,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.1; gROutY = 7.5;
       lUvScroll = waterAnimOffset;
     } else if (env === 'bukhan'){
-      updateSkyPalette('#1d4ed8', '#60a5fa', '#dbeafe', '#1e3a8a', true);
-      scene.fog.color.set('#93c5fd');
+      updateSkyPalette('#1e5fa0', '#63a4d8', '#d9ecfc', '#2f4e6d', true, 'mountain');
+      scene.fog.color.set('#cce3f7'); scene.fog.density = 0.0021;
       sunLight.intensity = 1.08;
       hemiLight.intensity = 0.95;
       groundLMesh.material.color.set('#0369a1');
@@ -4882,8 +5442,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         bCol.lerpColors(cDBot, cSBot, (progress - 0.45) / 0.55);
       }
       const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e293b', true);
-      scene.fog.color.copy(bCol);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#34495e', true, 'coast');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0020;
       sunLight.intensity = 0.9 + Math.sin(progress * Math.PI) * 0.32;
       hemiLight.intensity = 0.92;
       groundLMesh.material.color.set('#0369a1');
@@ -4895,8 +5455,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset;
     } else if (env === 'tdf_bcn'){
       // Barcelona Mediterranean Grand Départ: warm golden-blue coastal sun
-      updateSkyPalette('#0369a1', '#38bdf8', '#fef3c7', '#1e3a5f', true);
-      scene.fog.color.set('#fde68a');
+      updateSkyPalette('#1c6ca8', '#62aad6', '#f2e6cc', '#3b586e', true, 'coast');
+      scene.fog.color.set('#e8dfc8'); scene.fog.density = 0.0019;
       sunLight.intensity = 1.18;
       hemiLight.intensity = 1.0;
       groundLMesh.material.color.set('#0284c7'); // Mediterranean Sea on left
@@ -4908,8 +5468,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset;
     } else if (env === 'tdf_alps'){
       // Alpe d'Huez High-Altitude Alpine Sky & Rocky Switchbacks
-      updateSkyPalette('#1d4ed8', '#60a5fa', '#f0f9ff', '#334155', true);
-      scene.fog.color.set('#dbeafe');
+      updateSkyPalette('#1c56a0', '#6ba3d6', '#e2effa', '#435568', true, 'alps');
+      scene.fog.color.set('#d5e6f5'); scene.fog.density = 0.0018;
       sunLight.intensity = 1.15;
       hemiLight.intensity = 1.0;
       groundLMesh.material.color.set('#15803d'); // Alpine valley drop-off
@@ -4925,8 +5485,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const tCol = new THREE.Color().lerpColors(cGTop, cTTop, progress);
       const bCol = new THREE.Color().lerpColors(cGBot, cTBot, progress);
       const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e1b4b', progress < 0.78);
-      scene.fog.color.copy(bCol);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b2f4c', progress < 0.78, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
       sunLight.intensity = Math.max(0.55, 1.12 - progress * 0.5);
       hemiLight.intensity = Math.max(0.62, 0.95 - progress * 0.28);
       showHeadBeam = progress > 0.65;
@@ -4943,8 +5503,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const tCol = new THREE.Color().lerpColors(cMTop, cATop, progress);
       const bCol = new THREE.Color().lerpColors(cMBot, cABot, progress);
       const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e3a5f', true);
-      scene.fog.color.copy(bCol);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2e4c5e', true, 'mountain');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0019;
       sunLight.intensity = 1.12;
       hemiLight.intensity = 0.98;
       groundLMesh.material.color.set('#15803d'); // Deep Gangwon mountain forest valley
@@ -4955,8 +5515,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.45; gROutY = 24.0;
     } else {
       // Namhansanseong crisp mountain daylight (crisp alpine daylight)
-      updateSkyPalette('#0369a1', '#38bdf8', '#e0f2fe', '#1e3a5f', true);
-      scene.fog.color.set('#bae6fd');
+      updateSkyPalette('#1e6aa5', '#68acd6', '#dceefb', '#325266', true, 'mountain');
+      scene.fog.color.set('#cfe5f5'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.1;
       hemiLight.intensity = 0.95;
       groundLMesh.material.color.set('#15803d');
@@ -4971,10 +5531,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (cloudGroup){
       cloudGroup.visible = !isIndoorTrack && highQuality;
       if (cloudGroup.visible){
+        cloudGroup.position.set(camera.position.x, camera.position.y * 0.25, camera.position.z);
         cloudGroup.children.forEach(cg => {
           cg.userData.ang += cg.userData.spd * dt;
           cg.position.x = Math.cos(cg.userData.ang) * cg.userData.rad;
           cg.position.z = Math.sin(cg.userData.ang) * cg.userData.rad;
+          cg.lookAt(camera.position.x, cg.position.y * 0.75 + camera.position.y * 0.25, camera.position.z);
         });
       }
     }
@@ -5017,8 +5579,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isIndoorTrack ? 10 : 12, isIndoorTrack, 0);
     updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04, 0.04, 12, isIndoorTrack, 0);
     updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04, 0.04, 12, isIndoorTrack, 0);
-    updateRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, 24, false, lUvScroll);
-    updateRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 24, false, 0);
+    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack, true);
+    updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, !isIndoorTrack && env !== 'tdf_paris', false);
 
     // 4. Center Dashed Lines (hidden on wooden Velodrome since UCI lines are baked in!)
     dashMesh.visible = !isIndoorTrack;
@@ -5376,7 +5938,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     if (skyDome) skyDome.position.copy(camera.position);
     if (horizonRing){
-      horizonRing.position.set(camera.position.x, camera.position.y - 6, camera.position.z);
+      horizonRing.position.set(camera.position.x, camera.position.y + 18, camera.position.z);
       horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.002;
     }
 
@@ -6439,8 +7001,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
     $('gfxBtn').classList.toggle('on', highQuality);
+    lastRoadEnv = '';
     if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
-    toast(highQuality ? '✨ 고화질 3D 그래픽 적용' : '⚡ 저사양 경량 모드 적용 (프레임 우선)', 1.8);
+    toast(highQuality ? '✨ 고화질 PBR 사실감 모드 적용' : '⚡ 저사양 경량 모드 적용 (프레임 우선)', 1.8);
   };
   $('bleBadge').onclick = () => handleBleButtonClick();
   $('bleSetupConnectBtn').onclick = () => connectBleSensor();
