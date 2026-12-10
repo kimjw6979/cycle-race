@@ -366,6 +366,46 @@ body{
   font-size:12px;
 }
 
+.time-pill{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  background:rgba(10,18,38,.82);
+  color:#e2e8f0;
+  border:1px solid rgba(56,189,248,.42);
+  border-radius:9px;
+  padding:4px 9px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  pointer-events:auto;
+  backdrop-filter:blur(6px);
+  font-variant-numeric:tabular-nums;
+  transition:border-color .15s,background .15s;
+}
+.time-pill:hover{border-color:var(--blue-hi);background:rgba(24,38,72,.9)}
+.time-pill .tp-clock{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:15px;
+  line-height:1;
+  color:var(--jersey);
+  letter-spacing:.03em;
+}
+.time-pill .tp-mode{
+  font-size:10.5px;
+  color:#bae6fd;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.time-pill.night .tp-mode{color:#a5b4fc}
+.time-pill.sunset .tp-mode{color:#fdba74}
+.time-pill.dome .tp-mode{color:#6ee7b7}
+
 .hud-right{
   background:rgba(10,16,32,.74);
   border:1px solid rgba(56,189,248,.3);
@@ -1778,7 +1818,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .route-pill-top{font-size:10.5px}
   .route-stats{font-size:14.5px;gap:6px}
   .route-meta{display:none}
-  .hud-right-wrap{width:clamp(158px,22vw,196px);gap:4px}
+  .hud-right-wrap{width:clamp(158px,22vw,196px);gap:3px}
+  .time-pill{padding:2.5px 7px;font-size:10px}
+  .time-pill .tp-clock{font-size:13.5px}
   .hud-right{padding:4px 6px}
   .hud-right h3{font-size:9px;margin-bottom:2px}
   #board li{font-size:10.5px;padding:1px 3px}
@@ -1886,6 +1928,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <button type="button" class="pill-btn" id="topHistBtn">📊 운동 기록 <span id="topHistCount">0</span></button>
         </div>
       </div>
+
+      <button type="button" class="time-pill" id="timeBadge" title="탭하여 낮·노을·야간·자동(24시) 조명 전환 (단축키 T)">
+        <span class="tp-clock" id="clockText">14:00</span>
+        <span class="tp-mode" id="lightModeText">☀️ 낮 · 자동</span>
+      </button>
 
       <div class="hud-right">
         <h3 id="boardTitle">실시간 순위 · W/kg</h3>
@@ -2060,7 +2107,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
       <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
       <li><b>펀라 코치 &amp; HUD</b>: 한국어 보이스 코치 · 실시간 미션 · <b>🔥 FEVER 타임</b> · <b>W/kg · Z1–Z6 파워존</b> · SPRINT/KOM 구간 측정 · <b>⚡ 응원 (R 키)</b></li>
-      <li><b>단축키</b>: P 일시정지 · C 카메라 · R 응원 · ESC 중도 종료</li>
+      <li><b>단축키</b>: P 일시정지 · C 카메라 · T 시간/조명 전환 · R 응원 · ESC 중도 종료</li>
     </ul>
   </form>
 </section>
@@ -2544,7 +2591,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return null;
   }
 
+  // C-infinity smooth oval turn factor for Indoor Velodrome (250m) & Keirin (333m) — eliminates bumpy track transitions!
+  function indoorTurnFactor(c, d){
+    const lap = c.lapLen || (c.env === 'keirin' ? 333 : 250);
+    const phase = (((d % lap) + lap) % lap) / lap;
+    return 0.5 - 0.5 * Math.cos(phase * Math.PI * 4);
+  }
+
   function curveAt(c, d){
+    if (c.env === 'velodrome' || c.env === 'keirin'){
+      return -0.36 * indoorTurnFactor(c, d);
+    }
     const clamped = Math.max(0, Math.min(c.len, d));
     const cur = segAt(c, clamped);
     const blend = 50;
@@ -2563,9 +2620,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function bankAt(c, d){
     if (c.env !== 'velodrome' && c.env !== 'keirin') return 0;
-    const cv = curveAt(c, d);
-    // Smoothly bank up to ~23 degrees (0.40 rad) in velodrome turns, ~5 deg on straights
-    return 0.08 + Math.min(0.34, Math.abs(cv) * 0.95);
+    const tf = indoorTurnFactor(c, d);
+    // Smooth continuous bank: 6.3 deg on straights -> 20.6 deg at banked turn apexes
+    return 0.11 + 0.25 * tf;
+  }
+
+  // Pivot indoor track banking cleanly from the INNER apron (-ROAD_HALF_W, y=0) upward to the outer wall!
+  function trackBankOffset(u, bank){
+    const du = u + ROAD_HALF_W;
+    return { x: -ROAD_HALF_W + du * Math.cos(bank), y: du * Math.sin(bank) };
   }
 
   function elevAt(c, d){
@@ -3121,9 +3184,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let camModeIdx = 0;
   let highQuality = true;
 
+  const TIME_MODES = ['auto', 'day', 'sunset', 'night'];
+  let timeModeIdx = 0;
+
   let threeReady = false;
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
   let roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh;
+  // Continuous curved indoor dome stadium ribbons (never jagged on banked turns!)
+  let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
+  // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
+  let matRoadAsphalt = null, matRoadVelodrome = null, matRoadKeirin = null;
+  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null;
+  let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
   let cloudGroup = null, horizonRing = null;
@@ -3272,49 +3344,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.putImageData(img, 0, 0);
     });
 
-    // 2. Olympic Siberian Pine Wooden Velodrome Track with UCI lines!
-    texVelodrome = makeCanvasTex(512, 256, (g, w, h) => {
-      const planks = 32;
+    // 2. Bright Polished Olympic Siberian Pine Wooden Velodrome Track with crisp UCI lines!
+    texVelodrome = makeCanvasTex(512, 512, (g, w, h) => {
+      const planks = 36;
       const pw = w / planks;
       for (let i = 0; i < planks; i++){
         const shade = (i * 17) % 5;
-        const cols = ['#d49752', '#c88844', '#dba969', '#c1803c', '#cf924c'];
+        const cols = ['#e6b676', '#dba664', '#ecc286', '#d39c58', '#e1b06e'];
         g.fillStyle = cols[shade];
-        g.fillRect(i * pw, 0, pw + 0.5, h);
-        g.fillStyle = 'rgba(72,38,12,.30)';
-        g.fillRect(i * pw, 0, 1.3, h);
-        for (let k = 0; k < 5; k++){
-          g.fillStyle = k % 2 ? 'rgba(255,238,200,.08)' : 'rgba(90,48,14,.07)';
-          g.fillRect(i * pw + 2 + k * 2.5, (i * 41 + k * 37) % h, 1.6, 85);
+        g.fillRect(i * pw, 0, pw + 0.6, h);
+        g.fillStyle = 'rgba(110,64,22,.22)';
+        g.fillRect(i * pw, 0, 1.1, h);
+        for (let k = 0; k < 7; k++){
+          g.fillStyle = k % 2 ? 'rgba(255,248,225,.12)' : 'rgba(120,70,24,.08)';
+          g.fillRect(i * pw + 1.5 + k * 1.8, (i * 53 + k * 67) % h, 1.4, 95);
         }
       }
-      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 52, h);
-      g.fillStyle = '#0f172a'; g.fillRect(68, 0, 7, h);
-      g.fillStyle = '#dc2626'; g.fillRect(145, 0, 8, h);
-      g.fillStyle = '#1d4ed8'; g.fillRect(310, 0, 8, h);
-      g.fillStyle = '#f8fafc'; g.fillRect(w - 12, 0, 12, h);
+      // Subtle stadium overhead reflection sheen band
+      const sheen = g.createLinearGradient(0, 0, w, 0);
+      sheen.addColorStop(0.0, 'rgba(255,255,255,0)');
+      sheen.addColorStop(0.5, 'rgba(255,250,235,.16)');
+      sheen.addColorStop(1.0, 'rgba(255,255,255,0)');
+      g.fillStyle = sheen;
+      g.fillRect(0, 0, w, h);
+      // Côte d'Azur blue inner safety band + UCI black / red / blue lines
+      g.fillStyle = '#0ea5e9'; g.fillRect(0, 0, 48, h);
+      g.fillStyle = '#ffffff'; g.fillRect(48, 0, 4, h);
+      g.fillStyle = '#111827'; g.fillRect(70, 0, 6, h);
+      g.fillStyle = '#dc2626'; g.fillRect(148, 0, 8, h);
+      g.fillStyle = '#2563eb'; g.fillRect(306, 0, 8, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(w - 10, 0, 10, h);
     });
 
-    // 2.5 Gwangmyeong Speedom Keirin Track (Textured Concrete + Official Keirin Lines)
-    texKeirin = makeCanvasTex(512, 256, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, '#1e3a5f');
-      gr.addColorStop(0.18, '#3b4d68');
-      gr.addColorStop(0.65, '#465773');
-      gr.addColorStop(1, '#313f55');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 3200; i++){
-        const x = Math.floor(tileHash(i, 3, 19) * w);
-        const y = Math.floor(tileHash(i, 7, 23) * h);
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.07)';
-        g.fillRect(x, y, 2, 2);
+    // 2.5 Gwangmyeong Speedom Keirin Wooden Track (Warm Polished Timber + Blue Apron + Official Keirin Lines!)
+    texKeirin = makeCanvasTex(512, 512, (g, w, h) => {
+      const planks = 34;
+      const pw = w / planks;
+      for (let i = 0; i < planks; i++){
+        const shade = (i * 13) % 5;
+        const cols = ['#d8aa72', '#cda068', '#e0b782', '#c5955c', '#d3a56d'];
+        g.fillStyle = cols[shade];
+        g.fillRect(i * pw, 0, pw + 0.6, h);
+        g.fillStyle = 'rgba(95,58,24,.20)';
+        g.fillRect(i * pw, 0, 1.1, h);
+        for (let k = 0; k < 6; k++){
+          g.fillStyle = k % 2 ? 'rgba(255,245,224,.11)' : 'rgba(110,66,24,.07)';
+          g.fillRect(i * pw + 2 + k * 2.0, (i * 47 + k * 59) % h, 1.4, 90);
+        }
       }
-      g.fillStyle = '#0284c7'; g.fillRect(0, 0, 56, h);
-      g.fillStyle = '#0f172a'; g.fillRect(68, 0, 7, h);
-      g.fillStyle = '#ef4444'; g.fillRect(156, 0, 9, h);
-      g.fillStyle = '#facc15'; g.fillRect(326, 0, 8, h);
-      g.fillStyle = '#f8fafc'; g.fillRect(w - 14, 0, 14, h);
+      // Official Gwangmyeong Speedom inner blue band + black / red racing / yellow retreat lines
+      g.fillStyle = '#0284c7'; g.fillRect(0, 0, 52, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(52, 0, 4, h);
+      g.fillStyle = '#111827'; g.fillRect(72, 0, 6, h);
+      g.fillStyle = '#dc2626'; g.fillRect(154, 0, 8, h);
+      g.fillStyle = '#2563eb'; g.fillRect(318, 0, 7, h);
+      g.fillStyle = '#facc15'; g.fillRect(410, 0, 6, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(w - 10, 0, 10, h);
     });
 
     // 3. Realistic Ocean / River Water (Seamless Wave Ripples + Shallow-to-Deep Gradient & Shoreline Surf!)
@@ -3553,69 +3638,76 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 3, h);
     });
 
-    // 10. Indoor Velodrome / Keirin Tiered Spectator Grandstand Texture
+    // 10. Bright Stadium-Lit Tiered Spectator Grandstand Texture (with concourse fascia!)
     texCrowd = makeCanvasTex(512, 256, (g, w, h) => {
-      g.fillStyle = '#1e293b';
+      g.fillStyle = '#cbd5e1';
       g.fillRect(0, 0, w, h);
-      const rows = 8;
+      const rows = 9;
       const rh = h / rows;
-      const seatCols = ['#334155', '#1e40af', '#2563eb', '#475569', '#0f766e', '#dc2626', '#ca8a04'];
+      const seatCols = ['#2563eb', '#3b82f6', '#0ea5e9', '#475569', '#eab308', '#ef4444', '#e2e8f0'];
       for (let r = 0; r < rows; r++){
-        // Concrete tier riser
-        g.fillStyle = r % 2 === 0 ? '#273449' : '#1e293b';
+        // Upper white architectural stadium fascia band at top tier
+        if (r === 1){
+          g.fillStyle = '#e2e8f0';
+          g.fillRect(0, r * rh, w, rh);
+          g.fillStyle = '#1d4ed8';
+          g.fillRect(0, r * rh + rh * 0.65, w, 5);
+          continue;
+        }
+        g.fillStyle = r % 2 === 0 ? '#64748b' : '#475569';
         g.fillRect(0, r * rh, w, rh);
-        g.fillStyle = 'rgba(0,0,0,.35)';
-        g.fillRect(0, r * rh, w, 4);
-        // Individual stadium seats & spectators
-        for (let sx = 4; sx < w; sx += 14){
+        g.fillStyle = 'rgba(15,23,42,.35)';
+        g.fillRect(0, r * rh, w, 3);
+        for (let sx = 3; sx < w; sx += 12){
           const hVal = tileHash(sx, r, 601);
-          // Concrete stairs aisle every 128px
-          if ((sx % 128) < 16){
-            g.fillStyle = '#475569';
-            g.fillRect(sx, r * rh + 4, 12, rh - 5);
+          if ((sx % 120) < 14){
+            g.fillStyle = '#94a3b8';
+            g.fillRect(sx, r * rh + 3, 10, rh - 4);
             continue;
           }
           g.fillStyle = seatCols[Math.floor(hVal * seatCols.length)];
-          g.fillRect(sx, r * rh + 9, 10, rh - 11);
-          // Occasional spectator head
-          if (hVal > 0.38){
-            g.fillStyle = '#d6b296';
+          g.fillRect(sx, r * rh + 8, 9, rh - 10);
+          if (hVal > 0.30){
+            g.fillStyle = '#f1c7a6';
             g.beginPath();
-            g.arc(sx + 5, r * rh + 7, 3.2, 0, Math.PI * 2);
+            g.arc(sx + 4.5, r * rh + 6, 3.0, 0, Math.PI * 2);
             g.fill();
           }
         }
       }
-    }, 2, 1);
+    }, 1, 1);
 
-    // 11. Indoor Arena Acoustic Panel Roof Deck Texture
+    // 11. Bright Silver-Steel Space-Frame Dome Ceiling Texture (like Gwangmyeong Speedom!)
     texArenaRoof = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#182235';
+      g.fillStyle = '#b8c4d4';
       g.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 32){
-        g.fillStyle = y % 64 === 0 ? '#1e2a40' : '#151e30';
+        g.fillStyle = y % 64 === 0 ? '#c7d2e0' : '#aebbc9';
         g.fillRect(0, y, w, 30);
-        g.fillStyle = 'rgba(148,163,184,.12)';
+        g.fillStyle = '#64748b';
         g.fillRect(0, y + 30, w, 2);
       }
+      // Crisp silver-steel cross truss lattice lines
+      g.strokeStyle = '#e2e8f0';
+      g.lineWidth = 3;
       for (let x = 0; x < w; x += 64){
-        g.fillStyle = 'rgba(15,23,42,.55)';
-        g.fillRect(x, 0, 4, h);
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 64, h); g.stroke();
+        g.beginPath(); g.moveTo(x + 64, 0); g.lineTo(x, h); g.stroke();
       }
-    }, 4, 2);
+    }, 3, 1);
 
-    // 12. Indoor Velodrome / Speedom Textured Athletic Infield Floor
+    // 12. Bright Speedom / Olympic Sky-Blue Athletic Infield Floor Texture
     texInfield = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#1b4d6e';
+      g.fillStyle = '#3898d8';
       g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1600; i++){
+      for (let i = 0; i < 1200; i++){
         const x = Math.floor(tileHash(i, 5, 709) * w);
         const y = Math.floor(tileHash(i, 9, 709) * h);
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.06)';
-        g.fillRect(x, y, 3, 3);
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.07)' : 'rgba(14,80,130,.06)';
+        g.fillRect(x, y, 4, 4);
       }
-      // Subtle athletic court/infield boundary lines
-      g.strokeStyle = 'rgba(226,232,240,.24)';
+      g.strokeStyle = 'rgba(255,255,255,.42)';
       g.lineWidth = 3;
       g.strokeRect(18, 18, w - 36, h - 36);
       g.beginPath();
@@ -3884,14 +3976,51 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       buildProceduralTextures();
       buildSkyAndHorizon();
 
-      roadMesh = createRibbonMesh('#ffffff', texAsphalt, { bumpMap:texAsphaltBump, bumpScale:0.055, roughness:0.84, metalness:0.04 });
+      // Dedicated pre-compiled road & ground materials (prevents mobile WebGL black-track shader glitch!)
+      matRoadAsphalt   = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texAsphalt, bumpMap:texAsphaltBump, bumpScale:0.055, roughness:0.84, metalness:0.04, side:THREE.DoubleSide });
+      matRoadVelodrome = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVelodrome, side:THREE.DoubleSide });
+      matRoadKeirin    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texKeirin, side:THREE.DoubleSide });
+
+      matGroundInfield = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield, side:THREE.DoubleSide });
+      matGroundWater   = new THREE.MeshStandardMaterial({ color:'#1a7f96', map:texWater, bumpMap:texWaterBump, bumpScale:0.15, roughness:0.16, metalness:0.22, side:THREE.DoubleSide });
+      matGroundGrass   = new THREE.MeshStandardMaterial({ color:'#4c7a52', map:texGrass, bumpMap:texGrassBump, bumpScale:0.16, roughness:0.92, metalness:0.02, side:THREE.DoubleSide });
+      matGroundRock    = new THREE.MeshStandardMaterial({ color:'#64748b', map:texRock, bumpMap:texRockBump, bumpScale:0.18, roughness:0.88, metalness:0.02, side:THREE.DoubleSide });
+
+      matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
+      matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
+      matArenaRoofDay   = new THREE.MeshBasicMaterial({ color:'#d6e1ee', map:texArenaRoof, side:THREE.DoubleSide });
+      matArenaRoofNight = new THREE.MeshBasicMaterial({ color:'#4a5e7a', map:texArenaRoof, side:THREE.DoubleSide });
+
+      roadMesh = createRibbonMesh('#ffffff', texAsphalt);
+      roadMesh.material = matRoadAsphalt;
       curbLMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
       curbRMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
       seawallLMesh = createRibbonMesh('#78818c', texRock, { bumpMap:texRockBump, bumpScale:0.14, roughness:0.90, metalness:0.02 });
       seawallLMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
-      scene.add(roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh);
+
+      // Continuous curved indoor dome stadium ribbons (track outer wall, glass railing, LED strip, crowd stands, inner rail, dome roof!)
+      arenaWallMesh   = createRibbonMesh('#e2e8f0', null);
+      arenaWallMesh.material = new THREE.MeshLambertMaterial({ color:'#eef2f6', side:THREE.DoubleSide });
+      arenaGlassMesh  = createRibbonMesh('#bae6fd', null);
+      arenaGlassMesh.material = new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.32, side:THREE.DoubleSide, depthWrite:false });
+      arenaLedMesh    = createRibbonMesh('#0ea5e9', null);
+      arenaLedMesh.material = matLedVelodrome;
+      arenaStandMesh  = createRibbonMesh('#ffffff', texCrowd);
+      arenaStandMesh.material = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCrowd, side:THREE.DoubleSide });
+      arenaInRailMesh = createRibbonMesh('#94a3b8', null);
+      arenaInRailMesh.material = new THREE.MeshLambertMaterial({ color:'#cbd5e1', side:THREE.DoubleSide });
+      arenaRoofMesh   = createTerrainRibbonMesh('#d6e1ee', texArenaRoof, null, 0.9, 0.0);
+      arenaRoofMesh.material = matArenaRoofDay;
+      for (const m of [arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
+        m.visible = false;
+      }
+
+      scene.add(
+        roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh,
+        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh
+      );
 
       const dashGeo = new THREE.BoxGeometry(0.16, 0.035, 3.6);
       const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
@@ -4045,10 +4174,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (let i = 0; i < WIN_SLICES; i++){
       const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
       const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
-      const bank = useBank ? spineBank[i] : 0;
-      const sinB = Math.sin(bank), cosB = Math.cos(bank);
-      const lX = leftOff * cosB, rX = rightOff * cosB;
-      const lY = yLeft + leftOff * sinB, rY = yRight + rightOff * sinB;
+      let lX = leftOff, rX = rightOff, lY = yLeft, rY = yRight;
+      if (useBank){
+        const bank = spineBank[i];
+        const pL = trackBankOffset(leftOff, bank);
+        const pR = trackBankOffset(rightOff, bank);
+        lX = pL.x; lY = yLeft + pL.y;
+        rX = pR.x; rY = yRight + pR.y;
+      }
       const idx = i * 6;
       pos[idx]     = cx + cosY * lX;
       pos[idx + 1] = cy + lY;
@@ -4064,6 +4197,75 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       uv[uIdx + 1] = vCoord;
       uv[uIdx + 2] = 1;
       uv[uIdx + 3] = vCoord;
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+  }
+
+  // Curved continuous stadium architectural strip anchored to banked outer or inner track edge!
+  function updateArenaStrip(mesh, anchorU, dLat0, dY0, dLat1, dY1, texScale=24, swapUvAxes=false){
+    const pos = mesh.geometry.attributes.position.array;
+    const uv = mesh.geometry.attributes.uv.array;
+    for (let i = 0; i < WIN_SLICES; i++){
+      const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
+      const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
+      const baseP = trackBankOffset(anchorU, spineBank[i]);
+      const lX = baseP.x + dLat0, lY = baseP.y + dY0;
+      const rX = baseP.x + dLat1, rY = baseP.y + dY1;
+      const idx = i * 6;
+      pos[idx]     = cx + cosY * lX;
+      pos[idx + 1] = cy + lY;
+      pos[idx + 2] = cz - sinY * lX;
+      pos[idx + 3] = cx + cosY * rX;
+      pos[idx + 4] = cy + rY;
+      pos[idx + 5] = cz - sinY * rX;
+
+      const dWorld = spineBaseD + i * WIN_STEP;
+      const along = dWorld / texScale;
+      const uIdx = i * 4;
+      if (swapUvAxes){
+        // Horizontal band texture (like texCrowd rows running along track, rising bottom->top)
+        uv[uIdx]     = along; uv[uIdx + 1] = 0;
+        uv[uIdx + 2] = along; uv[uIdx + 3] = 1;
+      } else {
+        uv[uIdx]     = 0; uv[uIdx + 1] = along;
+        uv[uIdx + 2] = 1; uv[uIdx + 3] = along;
+      }
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+  }
+
+  // Smooth curved dome roof canopy spanning across the entire indoor arena overhead!
+  function updateArenaDomeRoof(mesh){
+    const pos = mesh.geometry.attributes.position.array;
+    const uv = mesh.geometry.attributes.uv.array;
+    // 5-column smooth arched ceiling cross-section (left infield sky-side -> high vault -> top of right grandstands)
+    const archPts = [
+      [-28.0, 10.5],
+      [-15.0, 19.2],
+      [  0.5, 22.0],
+      [ 11.0, 19.2],
+      [ 18.0, 12.8]
+    ];
+    for (let i = 0; i < WIN_SLICES; i++){
+      const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
+      const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
+      const dWorld = spineBaseD + i * WIN_STEP;
+      const vCoord = dWorld / 26;
+      for (let c = 0; c < TERRAIN_COLS; c++){
+        const lat = archPts[c][0];
+        const yOff = archPts[c][1];
+        const pIdx = (i * TERRAIN_COLS + c) * 3;
+        pos[pIdx]     = cx + cosY * lat;
+        pos[pIdx + 1] = cy + yOff;
+        pos[pIdx + 2] = cz - sinY * lat;
+        const uIdx = (i * TERRAIN_COLS + c) * 2;
+        uv[uIdx]     = c / (TERRAIN_COLS - 1);
+        uv[uIdx + 1] = vCoord;
+      }
     }
     mesh.geometry.attributes.position.needsUpdate = true;
     mesh.geometry.attributes.uv.needsUpdate = true;
@@ -4810,68 +5012,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Enclosed Olympic Indoor Velodrome Architectural Stadium Bay
+  // Bright Overhead Olympic Velodrome Steel Roof Truss + Stadium Floodlight Banks
   function createArenaArch3D(){
     const g = new THREE.Group();
-    const bayLen = 34;
-    const roofMat   = new THREE.MeshStandardMaterial({ color:'#24324a', map:texArenaRoof, roughness:0.82, metalness:0.18, side:THREE.BackSide });
-    const trussMat  = new THREE.MeshStandardMaterial({ color:'#475569', roughness:0.45, metalness:0.55 });
-    const wallMat   = new THREE.MeshStandardMaterial({ color:'#e2e8f0', roughness:0.50, metalness:0.12 });
-    const glassMat  = new THREE.MeshStandardMaterial({ color:'#bae6fd', transparent:true, opacity:0.32, roughness:0.12, metalness:0.25 });
-    const crowdMat  = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texCrowd, roughness:0.88 });
-    const ledMat    = new THREE.MeshBasicMaterial({ color:'#fffdf5' });
-    const ribbonMat = new THREE.MeshBasicMaterial({ color:'#0ea5e9' });
+    const trussMat = new THREE.MeshLambertMaterial({ color:'#dce5f0' });
+    const darkMat  = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const ledMat   = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    const glowMat  = new THREE.MeshBasicMaterial({ color:'#fffbeb', transparent:true, opacity:0.55 });
 
-    // Closed Curved Stadium Dome Roof Shell (eliminates open void!)
-    const domeGeo = new THREE.CylinderGeometry(17.5, 17.5, bayLen, 20, 1, true, 0, Math.PI);
-    domeGeo.rotateZ(Math.PI / 2);
-    domeGeo.rotateY(Math.PI / 2);
-    const dome = new THREE.Mesh(domeGeo, roofMat);
-    dome.position.set(1.5, 2.2, 0);
-    g.add(dome);
-
-    // Steel Roof Truss Rib + Cross Purlins
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(17.1, 0.36, 7, 22, Math.PI), trussMat);
-    arch.position.set(1.5, 2.2, 0);
+    // Bright Silver-Steel Space-Frame Dome Truss Rib overhead (well clear of track!)
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(20.5, 0.34, 6, 22, Math.PI * 0.78), trussMat);
+    arch.position.set(-2.5, 1.2, 0);
+    arch.rotation.z = Math.PI * 0.11;
     g.add(arch);
 
-    // Overhead Stadium Floodlight Banks
-    for (const ang of [0.30, 0.44, 0.56, 0.70]){
+    // Overhead Stadium Floodlight Arrays (bright white panels)
+    for (const ang of [0.32, 0.44, 0.56, 0.68]){
       const a = ang * Math.PI;
-      const lx = 1.5 + Math.cos(a) * 16.3;
-      const ly = 2.2 + Math.sin(a) * 16.3;
-      const housing = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.24, 1.4), trussMat);
+      const lx = -2.5 + Math.cos(a) * 19.6;
+      const ly = 1.2 + Math.sin(a) * 19.6;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.26, 1.4), darkMat);
       housing.position.set(lx, ly, 0);
       housing.rotation.z = a - Math.PI / 2;
       g.add(housing);
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.10, 1.1), ledMat);
-      lamp.position.set(lx, ly - 0.12, 0);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.1), ledMat);
+      lamp.position.set(lx, ly - 0.15, 0);
       lamp.rotation.z = a - Math.PI / 2;
       g.add(lamp);
+      const halo = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.06, 1.6), glowMat);
+      halo.position.set(lx, ly - 0.22, 0);
+      halo.rotation.z = a - Math.PI / 2;
+      g.add(halo);
     }
 
-    // Right-Side Outer Track Safety Balustrade Wall + Flush LED Perimeter Ribbon (no floating bars!)
-    const baseWall = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.45, bayLen), wallMat);
-    baseWall.position.set(5.45, 1.25, 0);
-    g.add(baseWall);
-    const glassRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, bayLen), glassMat);
-    glassRail.position.set(5.45, 2.34, 0);
-    g.add(glassRail);
-    const ledRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, bayLen), ribbonMat);
-    ledRibbon.position.set(5.22, 1.45, 0);
-    g.add(ledRibbon);
-
-    // Steep Tiered Spectator Grandstands Rising Behind Outer Track Wall
-    const stand = new THREE.Mesh(new THREE.PlaneGeometry(bayLen, 14.5), crowdMat);
-    stand.position.set(11.4, 6.8, 0);
-    stand.rotation.y = -Math.PI / 2;
-    stand.rotation.x = 0.72;
-    g.add(stand);
-
-    // Inner Track Left Safety Rail Padding
-    const inRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, bayLen), trussMat);
-    inRail.position.set(-5.45, 0.05, 0);
-    g.add(inRail);
+    // Hanging Stadium Jumbotron / Banner on upper right fascia
+    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 8.6), darkMat);
+    boardFrame.position.set(14.5, 13.8, 0);
+    g.add(boardFrame);
+    const boardScreen = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.7, 8.0), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+    boardScreen.position.set(14.25, 13.8, 0);
+    g.add(boardScreen);
     return g;
   }
 
@@ -5294,59 +5474,44 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Enclosed Gwangmyeong Speedom Keirin Dome Stadium Bay
+  // Bright Overhead Gwangmyeong Speedom Steel Dome Truss + Stadium Lights + Keirin Scoreboard
   function createKeirinArch3D(){
     const g = new THREE.Group();
-    const bayLen = 36;
-    const roofMat  = new THREE.MeshStandardMaterial({ color:'#1b263e', map:texArenaRoof, roughness:0.80, metalness:0.20, side:THREE.BackSide });
-    const trussMat = new THREE.MeshStandardMaterial({ color:'#334155', roughness:0.45, metalness:0.55 });
-    const wallMat  = new THREE.MeshStandardMaterial({ color:'#cbd5e1', roughness:0.48, metalness:0.15 });
-    const crowdMat = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texCrowd, roughness:0.88 });
-    const ledWhite = new THREE.MeshBasicMaterial({ color:'#f8fafc' });
-    const ledRed   = new THREE.MeshBasicMaterial({ color:'#dc2626' });
+    const trussMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const darkMat  = new THREE.MeshLambertMaterial({ color:'#475569' });
+    const ledWhite = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    const ledGold  = new THREE.MeshBasicMaterial({ color:'#fde047' });
     const ledBlue  = new THREE.MeshBasicMaterial({ color:'#2563eb' });
 
-    // Closed Speedom Dome Roof Shell
-    const domeGeo = new THREE.CylinderGeometry(18.2, 18.2, bayLen, 20, 1, true, 0, Math.PI);
-    domeGeo.rotateZ(Math.PI / 2);
-    domeGeo.rotateY(Math.PI / 2);
-    const dome = new THREE.Mesh(domeGeo, roofMat);
-    dome.position.set(1.8, 2.0, 0);
-    g.add(dome);
-
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(17.8, 0.40, 7, 22, Math.PI), trussMat);
-    arch.position.set(1.8, 2.0, 0);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(20.8, 0.38, 6, 22, Math.PI * 0.78), trussMat);
+    arch.position.set(-2.2, 1.2, 0);
+    arch.rotation.z = Math.PI * 0.11;
     g.add(arch);
 
-    for (const ang of [0.28, 0.44, 0.56, 0.72]){
+    for (const ang of [0.30, 0.42, 0.54, 0.66]){
       const a = ang * Math.PI;
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.24, 1.1), ledWhite);
-      lamp.position.set(1.8 + Math.cos(a) * 17.0, 2.0 + Math.sin(a) * 17.0, 0);
+      const lx = -2.2 + Math.cos(a) * 19.8;
+      const ly = 1.2 + Math.sin(a) * 19.8;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 1.4), darkMat);
+      housing.position.set(lx, ly, 0);
+      housing.rotation.z = a - Math.PI / 2;
+      g.add(housing);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.15, 1.1), ledWhite);
+      lamp.position.set(lx, ly - 0.15, 0);
       lamp.rotation.z = a - Math.PI / 2;
       g.add(lamp);
     }
 
-    // Outer Safety Fence Wall + Flush Red/Blue Keirin Scoreboard Ribbons
-    const fence = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.55, bayLen), wallMat);
-    fence.position.set(5.5, 1.35, 0);
-    g.add(fence);
-    const rBand = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, bayLen), ledRed);
-    rBand.position.set(5.24, 1.35, 0);
-    g.add(rBand);
-    const bBand = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.35, bayLen), ledBlue);
-    bBand.position.set(5.24, 1.85, 0);
-    g.add(bBand);
-
-    // Tiered Speedom Spectator Bowl
-    const stand = new THREE.Mesh(new THREE.PlaneGeometry(bayLen, 15.0), crowdMat);
-    stand.position.set(11.8, 7.0, 0);
-    stand.rotation.y = -Math.PI / 2;
-    stand.rotation.x = 0.74;
-    g.add(stand);
-
-    const inRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, bayLen), trussMat);
-    inRail.position.set(-5.45, 0.05, 0);
-    g.add(inRail);
+    // Gwangmyeong Speedom Hanging Grand Prix Scoreboard & Banners on Upper Fascia
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 10.2), darkMat);
+    board.position.set(14.8, 13.8, 0);
+    g.add(board);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.0, 9.5), ledBlue);
+    screen.position.set(14.55, 13.8, 0);
+    g.add(screen);
+    const headerBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 9.5), ledGold);
+    headerBar.position.set(14.52, 15.1, 0);
+    g.add(headerBar);
     return g;
   }
 
@@ -5625,30 +5790,39 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
     const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
-    // Switch road/ground PBR textures & bump maps when env changes
+    const rockRight = (env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
+
+    // Swap dedicated immutable materials when env changes (zero mobile WebGL black-shader glitches!)
     if (lastRoadEnv !== env){
       lastRoadEnv = env;
-      roadMesh.material.map = isKeirin ? texKeirin : (isVelodrome ? texVelodrome : texAsphalt);
-      roadMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? texAsphaltBump : null;
-      roadMesh.material.roughness = isVelodrome ? 0.52 : 0.84;
-      roadMesh.material.color.set('#ffffff');
-      roadMesh.material.needsUpdate = true;
-
-      groundLMesh.material.map = isIndoorTrack ? texInfield : (waterLeft ? texWater : texGrass);
-      groundLMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (waterLeft ? texWaterBump : texGrassBump) : null;
-      groundLMesh.material.bumpScale = waterLeft ? 0.16 : 0.18;
-      groundLMesh.material.roughness = isIndoorTrack ? 0.72 : (waterLeft ? 0.16 : 0.92);
-      groundLMesh.material.metalness = waterLeft ? 0.22 : 0.02;
-      groundLMesh.material.needsUpdate = true;
-
-      const rockRight = (isIndoorTrack || env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
-      groundRMesh.material.map = isIndoorTrack ? texCrowd : (rockRight ? texRock : texGrass);
-      groundRMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (rockRight ? texRockBump : texGrassBump) : null;
-      groundRMesh.material.bumpScale = rockRight ? 0.20 : 0.20;
-      groundRMesh.material.roughness = rockRight ? 0.88 : 0.92;
-      groundRMesh.material.metalness = 0.02;
-      groundRMesh.material.needsUpdate = true;
+      roadMesh.material = isKeirin ? matRoadKeirin : (isVelodrome ? matRoadVelodrome : matRoadAsphalt);
+      groundLMesh.material = isIndoorTrack ? matGroundInfield : (waterLeft ? matGroundWater : matGroundGrass);
+      groundRMesh.material = rockRight ? matGroundRock : matGroundGrass;
+      if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
+
+    // Resolve 24-Hour Clock & Active Lighting Phase (auto / day / sunset / night)
+    const timeMode = TIME_MODES[timeModeIdx] || 'auto';
+    const nowDate = new Date();
+    const realHour = nowDate.getHours() + nowDate.getMinutes() / 60;
+    let displayHour = realHour;
+    let phase = 'day';
+    if (timeMode === 'day'){
+      displayHour = 14.0;
+      phase = 'day';
+    } else if (timeMode === 'sunset'){
+      displayHour = 18.5;
+      phase = 'sunset';
+    } else if (timeMode === 'night'){
+      displayHour = 21.5;
+      phase = 'night';
+    } else {
+      // Auto mode: real 24h phone time!
+      if (realHour >= 17.2 && realHour < 19.3) phase = 'sunset';
+      else if (realHour >= 19.3 || realHour < 5.8) phase = 'night';
+      else phase = 'day';
+    }
+    const isDomeNightShow = isIndoorTrack && (timeMode === 'night');
 
     // 1. Dynamic Gradient Sky Dome, Fog, Lighting & Sculpted Terrain Profile
     let showHeadBeam = false;
@@ -5656,27 +5830,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     let lUvScroll = 0;
 
     if (isKeirin){
-      updateSkyPalette('#080d22', '#172554', '#1e1b4b', '#0f172a', false, 'urban');
-      scene.fog.color.set('#141c38'); scene.fog.density = 0.0020;
-      sunLight.intensity = 1.2;
-      hemiLight.intensity = 1.08;
-      groundLMesh.material.color.set('#38bdf8'); // Gwangmyeong Speedom textured blue infield
-      groundRMesh.material.color.set('#94a3b8'); // Arena spectator bowl
-      curbLMesh.material.color.set('#38bdf8');
+      // Gwangmyeong Speedom Indoor Dome Stadium: Bright Broadcast Floodlights ON (or Night Show when forced)
+      if (isDomeNightShow){
+        updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
+        scene.fog.color.set('#223047'); scene.fog.density = 0.0014;
+        sunLight.intensity = 1.05;
+        hemiLight.intensity = 0.95;
+        arenaRoofMesh.material = matArenaRoofNight;
+      } else {
+        updateSkyPalette('#b6c6d8', '#cdd9e6', '#dde6f0', '#64748b', false, 'urban');
+        scene.fog.color.set('#cfdbe8'); scene.fog.density = 0.0011;
+        sunLight.intensity = 1.35;
+        hemiLight.intensity = 1.25;
+        arenaRoofMesh.material = matArenaRoofDay;
+      }
+      groundLMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#0284c7');
       curbRMesh.material.color.set('#ef4444');
-      gLInY = -0.35; gLOutY = -0.35;
+      gLInY = -0.05; gLOutY = -0.05;
       gRInY = 1.5; gROutY = 18.0;
     } else if (isVelodrome){
-      updateSkyPalette('#0a1024', '#162547', '#1e3a5f', '#0f172a', false, 'urban');
-      scene.fog.color.set('#14203b'); scene.fog.density = 0.0020;
-      sunLight.intensity = 1.15;
-      hemiLight.intensity = 1.05;
-      groundLMesh.material.color.set('#38bdf8'); // Olympic textured blue infield
-      groundRMesh.material.color.set('#94a3b8'); // Tiered stadium seating
-      curbLMesh.material.color.set('#38bdf8');
+      // Olympic Indoor Wooden Velodrome Dome: Bright Broadcast Floodlights ON!
+      if (isDomeNightShow){
+        updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
+        scene.fog.color.set('#223047'); scene.fog.density = 0.0014;
+        sunLight.intensity = 1.05;
+        hemiLight.intensity = 0.95;
+        arenaRoofMesh.material = matArenaRoofNight;
+      } else {
+        updateSkyPalette('#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban');
+        scene.fog.color.set('#d2deeb'); scene.fog.density = 0.0011;
+        sunLight.intensity = 1.35;
+        hemiLight.intensity = 1.25;
+        arenaRoofMesh.material = matArenaRoofDay;
+      }
+      groundLMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#0ea5e9');
       curbRMesh.material.color.set('#f8fafc');
-      gLInY = -0.35; gLOutY = -0.35;
-      gRInY = 1.4; gROutY = 16.0; // Steep indoor stadium bowl!
+      gLInY = -0.05; gLOutY = -0.05;
+      gRInY = 1.4; gROutY = 16.0;
     } else if (env === 'hanriver'){
       const cDayTop = new THREE.Color('#0284c7'), cSunTop = new THREE.Color('#4c1d95'), cNgtTop = new THREE.Color('#020617');
       const cDayBot = new THREE.Color('#bae6fd'), cSunBot = new THREE.Color('#fb923c'), cNgtBot = new THREE.Color('#172554');
@@ -5848,6 +6040,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.3; gROutY = 19.0;
     }
 
+    // Outdoor 24-Hour Time-of-Day Lighting Override (Sunset / Night with stylish twilight & bright headlight!)
+    if (!isIndoorTrack){
+      const horStyle = (env === 'tdf_alps') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan') ? 'urban' : 'mountain'));
+      const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris');
+      const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
+      if (applyTimeOverride && phase === 'sunset'){
+        updateSkyPalette('#3b2c68', '#c25e6a', '#f7b277', '#3f2e4e', true, horStyle);
+        scene.fog.color.set('#e8a57a'); scene.fog.density = 0.0020;
+        sunLight.intensity = 1.05;
+        hemiLight.intensity = 0.85;
+        showHeadBeam = false;
+      } else if (applyTimeOverride && phase === 'night'){
+        updateSkyPalette('#060d24', '#13244a', '#1f3562', '#0b132b', false, horStyle);
+        scene.fog.color.set('#1a2b4f'); scene.fog.density = 0.0021;
+        sunLight.intensity = 0.58;
+        hemiLight.intensity = 0.72;
+        showHeadBeam = true;
+      }
+    }
+
     // Animate clouds & hide outdoor sky decor in indoor Velodrome
     if (cloudGroup){
       cloudGroup.visible = !isIndoorTrack && highQuality;
@@ -5911,6 +6123,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack, true);
     if (groundRMesh.visible){
       updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, env !== 'tdf_paris', false);
+    }
+
+    // Continuous smooth curved indoor dome walls, glass balustrade, LED ribbon, spectator stands & dome roof!
+    for (const m of [arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
+      if (m) m.visible = isIndoorTrack;
+    }
+    if (isIndoorTrack){
+      // Solid outer balustrade wall anchored right along the banked outer edge (+ROAD_HALF_W)
+      updateArenaStrip(arenaWallMesh,   ROAD_HALF_W, 0.05, 0.0, 0.05, 1.20, 16, false);
+      // Glowing flush LED perimeter strip along inner face of outer wall
+      updateArenaStrip(arenaLedMesh,    ROAD_HALF_W, 0.01, 0.56, 0.01, 0.96, 16, false);
+      // Translucent acrylic safety glass railing atop the outer wall
+      updateArenaStrip(arenaGlassMesh,  ROAD_HALF_W, 0.05, 1.20, 0.05, 1.98, 16, false);
+      // Steep curved tiered spectator grandstands sweeping up & outward smoothly!
+      updateArenaStrip(arenaStandMesh,  ROAD_HALF_W, 0.45, 1.75, 13.0, 11.2, 24, true);
+      // Inner infield low safety rail
+      updateArenaStrip(arenaInRailMesh, -ROAD_HALF_W, -0.50, -0.05, -0.50, 0.58, 16, false);
+      // Overhead curved silver-steel dome ceiling
+      updateArenaDomeRoof(arenaRoofMesh);
     }
 
     // 4. Center Dashed Lines (hidden on wooden Velodrome since UCI lines are baked in!)
@@ -6220,8 +6451,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const sp = sampleSpinePosition(r.d);
       const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
       const bRad = isIndoorTrack ? sp.bank : 0;
-      const latX = r.lane * Math.cos(bRad);
-      const latY = isIndoorTrack ? (r.lane * Math.sin(bRad)) : 0;
+      let latX = r.lane, latY = 0;
+      if (isIndoorTrack){
+        const bp = trackBankOffset(r.lane, bRad);
+        latX = bp.x; latY = bp.y;
+      }
       mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
       const rGrade = segAt(course, Math.max(0, r.d)).g;
       const targetPitch = Math.atan(rGrade / 100);
@@ -6239,8 +6473,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const sp = sampleSpinePosition(pc.d);
         const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
         const bRad = isIndoorTrack ? sp.bank : 0;
-        const latX = pc.lane * Math.cos(bRad);
-        const latY = isIndoorTrack ? (pc.lane * Math.sin(bRad)) : 0;
+        let latX = pc.lane, latY = 0;
+        if (isIndoorTrack){
+          const bp = trackBankOffset(pc.lane, bRad);
+          latX = bp.x; latY = bp.y;
+        }
         pacerMesh.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
         pacerMesh.rotation.set(0, -sp.yaw, 0);
         if (pacerMesh.userData.wRear){
@@ -6265,21 +6502,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 22);
+    const meBank = isIndoorTrack ? trackBankOffset(me.lane, pSp.bank) : { x:0, y:0 };
+    const lookBank = isIndoorTrack ? trackBankOffset(me.lane, lookSp.bank) : { x:0, y:0 };
+    const camRefX = pSp.x + meBank.x;
+    const camRefY = pSp.y + meBank.y;
+    const lookRefX = lookSp.x + Math.cos(lookSp.yaw) * lookBank.x;
+    const lookRefZ = lookSp.z - Math.sin(lookSp.yaw) * lookBank.x;
     // Clamp hill look offset so steep climbs/descents keep the cyclist nicely framed
-    const hillDy = Math.max(-2.2, Math.min(3.2, lookSp.y - pSp.y));
+    const hillDy = Math.max(-2.2, Math.min(3.2, (lookSp.y + lookBank.y) - camRefY));
 
     if (camModeIdx === 0){
       // 3인칭 (Fun-Ride larger follow cam — cyclist ~46% screen height, tires cleanly above dock)
-      camera.position.set(pSp.x, pSp.y + 1.50, pSp.z + 3.15);
-      camera.lookAt(lookSp.x, pSp.y + hillDy - 2.35, lookSp.z);
+      camera.position.set(camRefX, camRefY + 1.50, pSp.z + 3.15);
+      camera.lookAt(lookRefX, camRefY + hillDy - 2.35, lookRefZ);
     } else if (camModeIdx === 1){
       // 근접 (Dynamic low-angle aero close-up — cyclist ~60% screen height)
-      camera.position.set(pSp.x + 0.42, pSp.y + 1.28, pSp.z + 2.35);
-      camera.lookAt(lookSp.x, pSp.y + hillDy - 2.55, lookSp.z);
+      camera.position.set(camRefX + 0.42, camRefY + 1.28, pSp.z + 2.35);
+      camera.lookAt(lookRefX, camRefY + hillDy - 2.55, lookRefZ);
     } else {
       // 1인칭 (Cockpit view)
-      camera.position.set(pSp.x, pSp.y + 1.48, pSp.z - 0.35);
-      camera.lookAt(lookSp.x, lookSp.y + 1.15, lookSp.z);
+      camera.position.set(camRefX, camRefY + 1.48, pSp.z - 0.35);
+      camera.lookAt(lookRefX, lookSp.y + lookBank.y + 1.15, lookRefZ);
     }
 
     // Subtle Fun-Ride camera banking in turns
@@ -7235,6 +7478,65 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     toast(`카메라: ${CAM_MODES[camModeIdx]} 시점`, 1.4);
   }
 
+  function cycleTimeMode(){
+    timeModeIdx = (timeModeIdx + 1) % TIME_MODES.length;
+    const m = TIME_MODES[timeModeIdx];
+    const isIndoor = S && (S.course.env === 'velodrome' || S.course.env === 'keirin');
+    const msgMap = isIndoor
+      ? { auto:'🕒 실시간 24시 · 💡 돔 라이트 ON', day:'☀️ 14:00 · 💡 돔 라이트 ON', sunset:'🌅 18:30 · 💡 돔 라이트 ON', night:'🌙 21:30 · 🌃 돔 야간 레이스 조명' }
+      : { auto:'🕒 실시간 24시 자동 조명', day:'☀️ 낮 모드 고정 (14:00)', sunset:'🌅 노을 모드 고정 (18:30)', night:'🌙 야간 모드 고정 (21:30 · 전조등 ON)' };
+    toast(msgMap[m] || '조명 변경', 2.0);
+    updateClockHud();
+  }
+
+  function updateClockHud(){
+    const tb = $('timeBadge'), cEl = $('clockText'), mEl = $('lightModeText');
+    if (!tb || !cEl || !mEl) return;
+    const mode = TIME_MODES[timeModeIdx] || 'auto';
+    const isIndoor = S && (S.course.env === 'velodrome' || S.course.env === 'keirin');
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+
+    let hh = now.getHours(), mm = now.getMinutes();
+    if (mode === 'day'){ hh = 14; mm = 0; }
+    else if (mode === 'sunset'){ hh = 18; mm = 30; }
+    else if (mode === 'night'){ hh = 21; mm = 30; }
+    else if (S && !isIndoor && (S.course.env === 'hanriver' || S.course.env === 'eastsea' || S.course.env === 'tdf_paris')){
+      // Show live 24h real time cleanly while indicating scenic time-flow
+      hh = now.getHours(); mm = now.getMinutes();
+    }
+
+    cEl.textContent = `${pad(hh)}:${pad(mm)}`;
+    const hDec = hh + mm / 60;
+    const phase = (mode === 'day') ? 'day'
+      : (mode === 'sunset') ? 'sunset'
+      : (mode === 'night') ? 'night'
+      : ((hDec >= 17.2 && hDec < 19.3) ? 'sunset' : ((hDec >= 19.3 || hDec < 5.8) ? 'night' : 'day'));
+
+    if (isIndoor){
+      if (mode === 'night'){
+        mEl.textContent = '🌃 돔 야간조명';
+        tb.className = 'time-pill night';
+      } else {
+        const tag = phase === 'night' ? '밤' : (phase === 'sunset' ? '저녁' : '낮');
+        mEl.textContent = `💡 돔 라이트 (${tag})`;
+        tb.className = 'time-pill dome';
+      }
+    } else {
+      const suffix = mode === 'auto' ? ' · 자동' : '';
+      if (phase === 'sunset'){
+        mEl.textContent = `🌅 노을${suffix}`;
+        tb.className = 'time-pill sunset';
+      } else if (phase === 'night'){
+        mEl.textContent = `🌙 야간${suffix}`;
+        tb.className = 'time-pill night';
+      } else {
+        mEl.textContent = `☀️ 낮${suffix}`;
+        tb.className = 'time-pill';
+      }
+    }
+  }
+
   async function requestEarlyExit(){
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (S.state !== 'count' && S.state !== 'race') return;
@@ -7423,12 +7725,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('pauseBtn').onclick = () => togglePause();
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
+  $('timeBadge').onclick = () => cycleTimeMode();
   $('rideOnBtn').onclick = () => popRideOn('👍 펀라 화이팅! 힘내서 달려요!');
   $('gfxBtn').onclick = () => {
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
     $('gfxBtn').classList.toggle('on', highQuality);
-    lastRoadEnv = '';
     if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
     toast(highQuality ? '✨ 고화질 PBR 사실감 모드 적용' : '⚡ 저사양 경량 모드 적용 (프레임 우선)', 1.8);
   };
@@ -7464,6 +7766,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S || !$('setup').hidden || !$('result').hidden || dialogOpen) return;
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
+    if (e.key === 't' || e.key === 'T'){ cycleTimeMode(); return; }
     if (e.key === 's' || e.key === 'S'){ syncRecRes(); return; }
     if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 펀라 화이팅! 힘내서 달려요!'); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
@@ -8114,6 +8417,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   let hudT = 0;
   function hud(){
+    updateClockHud();
     const me = S.riders[0], g = segAt(S.course, Math.max(0, me.d)).g;
     const watt = Math.round(me.P || 0);
     const wkg = (me.P || 0) / Math.max(35, cfg.weight || 72);
