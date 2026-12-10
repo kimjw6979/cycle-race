@@ -139,6 +139,60 @@ body{
   transition:background .2s,color .2s,border-color .2s;
   white-space:nowrap;
 }
+.target-guide{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  background:rgba(15,23,42,.68);
+  border:1px solid rgba(56,189,248,.34);
+  border-radius:7px;
+  padding:3px 6px;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  transition:border-color .2s,background .2s;
+}
+.target-guide .tg-vals{
+  color:#e0f2fe;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.target-guide .tg-state{
+  font-size:9.5px;
+  padding:1px 5px;
+  border-radius:999px;
+  background:rgba(148,163,184,.2);
+  color:#cbd5e1;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.target-guide.ok{
+  border-color:rgba(74,222,128,.65);
+  background:rgba(20,83,45,.34);
+}
+.target-guide.ok .tg-state{
+  background:rgba(74,222,128,.24);
+  color:#86efac;
+}
+.target-guide.low{
+  border-color:rgba(251,146,60,.62);
+  background:rgba(124,45,18,.28);
+}
+.target-guide.low .tg-state{
+  background:rgba(251,146,60,.26);
+  color:#fed7aa;
+}
+.target-guide.high{
+  border-color:rgba(34,211,238,.65);
+  background:rgba(8,51,68,.36);
+}
+.target-guide.high .tg-state{
+  background:rgba(34,211,238,.24);
+  color:#bae6fd;
+}
 .tele-sub{
   display:grid;
   grid-template-columns:1fr 1fr 1fr;
@@ -643,6 +697,14 @@ body{
 }
 .ctl button.mid-sync.synced .rec{
   color:var(--good);
+}
+.ctl button.mid-sync.auto-on{
+  background:rgba(8,51,68,.55);
+  box-shadow:inset 0 0 0 1px rgba(34,211,238,.55);
+}
+.ctl button.mid-sync.auto-on .rec{
+  background:rgba(34,211,238,.2);
+  color:var(--blue-hi);
 }
 
 #tapBtn{
@@ -1382,6 +1444,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 }
 .ble-unpair-btn:hover{background:rgba(239,68,68,.35);color:#fff}
 
+.auto-res-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:rgba(14,24,48,.86);
+  border:1px solid rgba(56,189,248,.38);
+  border-radius:12px;
+  padding:11px 14px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.auto-res-box:hover{border-color:var(--blue-hi)}
+.auto-res-box:has(input:checked){
+  border-color:var(--blue-hi);
+  background:linear-gradient(155deg,rgba(37,99,235,.22),rgba(14,24,48,.94));
+}
+.auto-res-info{display:grid;gap:2px}
+.auto-res-info strong{font-size:13.5px;color:#fff}
+.auto-res-box:has(input:checked) .auto-res-info strong{color:var(--blue-hi)}
+.auto-res-info span{font-size:12px;color:var(--mute);line-height:1.4}
+.toggle-switch{
+  position:relative;
+  width:46px;
+  height:26px;
+  flex-shrink:0;
+}
+.toggle-switch input{position:absolute;opacity:0;pointer-events:none}
+.toggle-slider{
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+  background:#334155;
+  border:1px solid rgba(148,163,184,.4);
+  transition:background .18s,border-color .18s;
+}
+.toggle-slider::after{
+  content:'';
+  position:absolute;
+  left:3px;
+  top:2.5px;
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:#e2e8f0;
+  transition:transform .18s,background .18s;
+}
+.toggle-switch input:checked + .toggle-slider{
+  background:var(--blue);
+  border-color:var(--blue-hi);
+}
+.toggle-switch input:checked + .toggle-slider::after{
+  transform:translateX(20px);
+  background:#fff;
+}
+
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
 .field{display:grid;gap:6px;font-size:12.5px;color:var(--mute)}
 .field input,.field select{
@@ -1821,8 +1939,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .tele-card{padding:5px 7px;gap:4px}
   .pwr-main .v{font-size:28px}
   .wkg-tag{font-size:13.5px}
+  .target-guide{padding:2px 5px;font-size:9.5px}
+  .target-guide .tg-state{font-size:9px;padding:1px 4px}
   .tcell .tv{font-size:16px}
-  #pwrGraph{height:16px}
+  #pwrGraph{height:15px}
   .funra-card{padding:3px 6px;gap:2px;margin-top:3px}
   .yf-mission{font-size:9.5px}
   .coach-bubble{font-size:10px;padding:2.5px 9px;max-width:min(52vw,340px)}
@@ -1895,6 +2015,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             <span class="zone-pill" id="hZone">Z1 회복</span>
           </div>
         </div>
+        <div class="target-guide" id="hTargetGuide">
+          <span class="tg-vals" id="hTargetText">🎯 목표 165W · 85rpm</span>
+          <span class="tg-state" id="hTargetState">대기</span>
+        </div>
         <div class="tele-sub">
           <div class="tcell"><div class="tv" id="hSpeed">0.0</div><div class="tu">km/h</div></div>
           <div class="tcell"><div class="tv" id="hRpm">0</div><div class="tu">rpm</div></div>
@@ -1941,6 +2065,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="util-menu" id="utilMenu" hidden>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
+          <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
           <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
           <button type="button" class="pill-btn" id="topHistBtn">📊 운동 기록 <span id="topHistCount">0</span></button>
@@ -1971,7 +2096,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div class="controls" id="controlsDock">
       <div class="ctl" aria-label="저항">
         <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
-        <button type="button" class="mid mid-sync" id="resRecBtn" aria-label="권장 저항으로 원터치 맞추기" title="탭하면 권장 저항으로 바로 맞춰집니다 (단축키 S)">
+        <button type="button" class="mid mid-sync" id="resRecBtn" aria-label="권장 저항으로 원터치 맞추기" title="탭하여 권장 저항 맞춤 / 자동 저항 전환 (단축키 S · A)">
           <div class="v" id="cRes">10</div>
           <div class="u" id="cResMax">저항 / 32</div>
           <div class="rec" id="cRec">권장 10</div>
@@ -2116,6 +2241,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <label class="field">FTP 기준 파워 (W · 파워존 Z1–Z6)<input id="fFtp" type="number" min="80" max="450" value="180"></label>
     </div>
 
+    <label class="auto-res-box" for="fAutoRes">
+      <div class="auto-res-info">
+        <strong>🔄 코스 경사도 자동 저항 연동</strong>
+        <span>오르막·내리막에 맞춰 앱 권장 저항이 자동 변경되며, 목표 W·RPM 안내를 실시간으로 띄워줍니다.</span>
+      </div>
+      <span class="toggle-switch">
+        <input type="checkbox" id="fAutoRes" checked>
+        <span class="toggle-slider" aria-hidden="true"></span>
+      </span>
+    </label>
+
     <button class="go" type="submit">3D 레이스 시작</button>
     <div class="pb" id="pbLine"></div>
 
@@ -2124,7 +2260,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
       <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
       <li><b>펀라 코치 &amp; HUD</b>: 한국어 보이스 코치 · 실시간 미션 · <b>🔥 FEVER 타임</b> · <b>W/kg · Z1–Z6 파워존</b> · SPRINT/KOM 구간 측정 · <b>⚡ 응원 (R 키)</b></li>
-      <li><b>단축키</b>: P 일시정지 · C 카메라 · T 시간/조명 전환 · R 응원 · ESC 중도 종료</li>
+      <li><b>단축키</b>: A 자동 저항 ON/OFF · S 권장 맞춤 · P 일시정지 · C 카메라 · T 조명 전환 · R 응원 · ESC 종료</li>
     </ul>
   </form>
 </section>
@@ -7717,7 +7853,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       max,
       base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3))),
       weight: Math.min(150, Math.max(35, Math.round(+$('fWeight').value || 72))),
-      ftp: Math.min(450, Math.max(80, Math.round(+$('fFtp').value || 180)))
+      ftp: Math.min(450, Math.max(80, Math.round(+$('fFtp').value || 180))),
+      autoRes: $('fAutoRes') ? !!$('fAutoRes').checked : true
     };
   }
 
@@ -7746,6 +7883,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (saved.base) $('fBase').value = saved.base;
       if (saved.weight) $('fWeight').value = saved.weight;
       if (saved.ftp) $('fFtp').value = saved.ftp;
+      if ($('fAutoRes') && saved.autoRes !== undefined) $('fAutoRes').checked = !!saved.autoRes;
       for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode]]){
         const el = document.querySelector(`input[name=${n}][value=${v}]`);
         if (el) el.checked = true;
@@ -7821,6 +7959,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       t: resumeData ? (Number(resumeData.t) || 0) : 0,
       riders,
       res: resumeData ? Math.min(c.max, Math.max(1, Math.round(Number(resumeData.res) || c.base))) : Math.min(c.max, Math.max(1, Math.round(c.base + (DIFF_RES_OFF[c.diff] || 0) * c.max))),
+      autoRes: c.autoRes !== false,
       rpm: c.mode === 'console' ? 80 : 0,
       taps:[],
       state:'count', countT:3.2, goHide:0,
@@ -7854,20 +7993,66 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('hudStatusRow').hidden = !S.pacer;
     $('stage').classList.remove('fever-on');
     $('board').classList.toggle('keirin-board', isKeirinCourse);
+    if (S.autoRes && !resumeData){
+      S.res = recRes(segAt(course, startD).g);
+    }
+    updateAutoResUI();
     updateControls();
     buildBoard();
     updateBleUI();
   }
 
   function resStep(){ return cfg.max >= 50 ? 5 : 1; }
-  function setRes(v){
+  function updateAutoResUI(){
+    const on = S ? !!S.autoRes : (cfg ? cfg.autoRes !== false : true);
+    const btn = $('autoResBtn');
+    if (btn){
+      btn.textContent = on ? '🔄 자동 저항 ON' : '✋ 자동 저항 OFF';
+      btn.classList.toggle('on', on);
+    }
+    if ($('fAutoRes')) $('fAutoRes').checked = on;
+  }
+
+  function setAutoRes(on, silent=false){
     if (!S) return;
+    S.autoRes = !!on;
+    if (cfg){
+      cfg.autoRes = S.autoRes;
+      store.set('pr3d-setup', cfg);
+    }
+    updateAutoResUI();
+    if (S.autoRes){
+      const g = segAt(S.course, Math.max(0, S.riders[0].d)).g;
+      const tg = recTarget(g);
+      if (S.res !== tg.res){
+        SoundFX.shiftClick(tg.res > S.res);
+        S.res = tg.res;
+      }
+      if (!silent) toast(`🔄 자동 저항 ON · 저항 ${tg.res} · 목표 ${tg.w}W · ${tg.rpm}rpm`, 2.4);
+    } else if (!silent){
+      toast('✋ 수동 저항 모드 (자동 저항 OFF)', 2.0);
+    }
+    updateControls();
+  }
+
+  function setRes(v, isManual=false){
+    if (!S) return;
+    let turnedOffAuto = false;
+    if (isManual && S.autoRes){
+      S.autoRes = false;
+      if (cfg){ cfg.autoRes = false; store.set('pr3d-setup', cfg); }
+      updateAutoResUI();
+      turnedOffAuto = true;
+    }
     const next = Math.max(1, Math.min(cfg.max, v));
     if (next !== S.res){
       SoundFX.shiftClick(next > S.res);
       S.res = next;
-      updateControls();
     }
+    if (turnedOffAuto){
+      toast(`✋ 수동 저항 ${S.res} (자동 저항 OFF)`, 2.0);
+    }
+    updateControls();
   }
   function setRpm(v){ if (!S) return; S.rpm = Math.max(0, Math.min(140, v)); updateControls(); }
 
@@ -8127,19 +8312,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Controls
   function syncRecRes(){
     if (!S) return;
-    const g = segAt(S.course, Math.max(0, S.riders[0].d)).g;
-    const target = recRes(g);
-    if (S.res === target){
-      toast(`이미 권장 저항(${target}단)입니다`, 1.4);
+    if (S.autoRes){
+      setAutoRes(false);
       return;
     }
-    const dir = target > S.res ? '▲ 올림' : '▼ 내림';
-    setRes(target);
-    toast(`⚙️ 권장 저항 ${target}단 적용 (${dir}) · 자전거 다이얼도 맞춰주세요`, 2.2);
+    const g = segAt(S.course, Math.max(0, S.riders[0].d)).g;
+    const tg = recTarget(g);
+    if (S.res === tg.res){
+      setAutoRes(true);
+      return;
+    }
+    const feel = tg.res > S.res ? '조금 무겁게' : '조금 가볍게';
+    setRes(tg.res, false);
+    toast(`⚙️ 저항 ${tg.res} 적용 (${feel}) · 목표 ${tg.w}W · ${tg.rpm}rpm`, 2.6);
   }
-  $('resUp').onclick = () => setRes(S.res + resStep());
-  $('resDn').onclick = () => setRes(S.res - resStep());
+  $('resUp').onclick = () => setRes(S.res + resStep(), true);
+  $('resDn').onclick = () => setRes(S.res - resStep(), true);
   $('resRecBtn').onclick = () => syncRecRes();
+  $('autoResBtn').onclick = () => {
+    $('utilMenu').hidden = true;
+    setAutoRes(!S?.autoRes);
+  };
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
   $('rpmDn').onclick = () => setRpm(S.rpm - 5);
   $('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
@@ -8194,10 +8387,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (e.key === 'Escape'){ requestEarlyExit(); e.preventDefault(); return; }
     if (e.key === 'c' || e.key === 'C'){ cycleCamera(); return; }
     if (e.key === 't' || e.key === 'T'){ cycleTimeMode(); return; }
+    if (e.key === 'a' || e.key === 'A'){ setAutoRes(!S.autoRes); return; }
     if (e.key === 's' || e.key === 'S'){ syncRecRes(); return; }
     if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 펀라 화이팅! 힘내서 달려요!'); return; }
-    if (e.key === 'ArrowUp'){ setRes(S.res + resStep()); e.preventDefault(); }
-    else if (e.key === 'ArrowDown'){ setRes(S.res - resStep()); e.preventDefault(); }
+    if (e.key === 'ArrowUp'){ setRes(S.res + resStep(), true); e.preventDefault(); }
+    else if (e.key === 'ArrowDown'){ setRes(S.res - resStep(), true); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && cfg.mode === 'console'){ setRpm(S.rpm - 5); e.preventDefault(); }
     else if (e.key === ' ' || e.key === 'Enter'){ if (!e.repeat) tap(); e.preventDefault(); }
@@ -8210,6 +8404,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const diffOff = (DIFF_RES_OFF[cfg.diff] || 0) * cfg.max;
     return Math.max(1, Math.min(cfg.max, Math.round(cfg.base + diffOff + (g > 0 ? g * 0.5 : g * 0.3) * step)));
   }
+  function recRpm(g){
+    const env = S?.course?.env || '';
+    if (env === 'velodrome' || env === 'keirin') return 92;
+    if (g >= 8.0) return 68;
+    if (g >= 5.5) return 74;
+    if (g >= 3.0) return 78;
+    if (g >= 1.0) return 82;
+    if (g <= -4.0) return 92;
+    if (g <= -1.5) return 88;
+    return 85;
+  }
+  function recTarget(g){
+    const res = recRes(g);
+    const rpm = recRpm(g);
+    const f = Math.max(0.3, 1 + (res - cfg.base) / cfg.max * 2.0);
+    const w = Math.round(165 * (rpm / 85) * f);
+    return { res, rpm, w };
+  }
   function updateControls(){
     if (!S) return;
     $('cRes').textContent = S.res; $('cRpm').textContent = S.rpm;
@@ -8217,15 +8429,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const rec = recRes(g);
     const recEl = $('cRec');
     const btn = $('resRecBtn');
-    if (S.res === rec){
+    if (S.autoRes){
+      recEl.textContent = `🔄 자동 ${rec}`;
+      if (btn){ btn.classList.remove('need-sync', 'need-up', 'synced'); btn.classList.add('auto-on'); }
+    } else if (S.res === rec){
       recEl.textContent = `✓ 권장 ${rec}`;
-      if (btn){ btn.classList.remove('need-sync', 'need-up'); btn.classList.add('synced'); }
+      if (btn){ btn.classList.remove('need-sync', 'need-up', 'auto-on'); btn.classList.add('synced'); }
     } else if (rec > S.res){
       recEl.textContent = `권장 ${rec} ▲`;
-      if (btn){ btn.classList.remove('synced'); btn.classList.add('need-sync', 'need-up'); }
+      if (btn){ btn.classList.remove('synced', 'auto-on'); btn.classList.add('need-sync', 'need-up'); }
     } else {
       recEl.textContent = `권장 ${rec} ▼`;
-      if (btn){ btn.classList.remove('synced', 'need-up'); btn.classList.add('need-sync'); }
+      if (btn){ btn.classList.remove('synced', 'need-up', 'auto-on'); btn.classList.add('need-sync'); }
     }
   }
   function toast(text, secs=2.6){
@@ -8609,17 +8824,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     S.lastOrder = new Map(S.riders.filter(r => !r.me).map(r => [r, r.d > me.d]));
 
-    // Upcoming Climb & Grade Guidance
+    // Upcoming Climb & Grade Guidance (includes target W & RPM for dial-less spin bikes!)
     const nxt = nextClimb(S.course, me.d);
     if (nxt && nxt.start - me.d < 250 && !S.msgs.has('c' + nxt.i)){
       S.msgs.add('c' + nxt.i);
-      toast(`${Math.round(nxt.start - me.d)} m 앞 오르막 ${nxt.g}% · 저항 ${recRes(nxt.g)} 권장`, 3.4);
+      const ntg = recTarget(nxt.g);
+      toast(`${Math.round(nxt.start - me.d)}m 앞 오르막 ${nxt.g}% · 목표 ${ntg.w}W · ${ntg.rpm}rpm`, 3.6);
       SoundFX.beep(440, 0.1, 0.08);
     }
     const cur = segAt(S.course, Math.max(0, me.d));
+    let autoShifted = false;
+    if (S.autoRes){
+      const atg = recTarget(cur.g);
+      if (S.res !== atg.res){
+        const isUp = atg.res > S.res;
+        S.res = atg.res;
+        autoShifted = true;
+        SoundFX.shiftClick(isUp);
+        const feel = isUp ? '다이얼 조금 무겁게 ▲' : '다이얼 조금 가볍게 ▼';
+        toast(`🔄 자동 저항 ${atg.res} (${feel} · 목표 ${atg.w}W · ${atg.rpm}rpm)`, 3.2);
+      }
+    }
     if (cur.g <= -2.5 && !S.msgs.has('d' + cur.i)){
       S.msgs.add('d' + cur.i);
-      toast(`내리막 ${cur.g}% · 저항 ${recRes(cur.g)}로 내려 회복`, 2.8);
+      if (!autoShifted){
+        const dtg = recTarget(cur.g);
+        toast(`내리막 ${cur.g}% · 목표 ${dtg.w}W · ${dtg.rpm}rpm (가볍게 회복)`, 3.0);
+      }
     }
 
     // Checkpoints: Bridges, Booths, Truss Bridges, Tunnels, Lighthouses, Observatories
@@ -8883,6 +9114,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     zEl.style.background = zone.bg;
     zEl.style.borderColor = zone.color;
     $('pwrCard').style.borderColor = zone.color;
+    const tg = recTarget(g);
+    const tgBox = $('hTargetGuide'), tgTxt = $('hTargetText'), tgSt = $('hTargetState');
+    if (tgBox && tgTxt && tgSt){
+      tgTxt.textContent = `🎯 목표 ${tg.w}W · ${tg.rpm}rpm`;
+      const dw = watt - tg.w;
+      const dr = rpmR - tg.rpm;
+      if (rpmR < 10){
+        tgBox.className = 'target-guide';
+        tgSt.textContent = '페달 시작';
+      } else if (Math.abs(dw) <= 18 && Math.abs(dr) <= 7){
+        tgBox.className = 'target-guide ok';
+        tgSt.textContent = '✓ 적정';
+      } else if (dw < -18){
+        tgBox.className = 'target-guide low';
+        tgSt.textContent = `▲ +${Math.abs(dw)}W`;
+      } else if (dw > 22){
+        tgBox.className = 'target-guide high';
+        tgSt.textContent = `🔥 +${dw}W`;
+      } else if (dr < -7){
+        tgBox.className = 'target-guide low';
+        tgSt.textContent = '▲ RPM↑';
+      } else {
+        tgBox.className = 'target-guide high';
+        tgSt.textContent = '▼ RPM↓';
+      }
+    }
     drawPowerGraph();
 
     // Center Fun-Ride Route Progress Pill & Velodrome Lap Counter
