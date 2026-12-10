@@ -1720,15 +1720,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div class="hud-center">
       <div class="route-pill">
         <div class="route-pill-top">
-          <span class="rname" id="rCourseName">남한산성 업힐</span>
+          <span class="rname" id="rCourseName">TDF26 알프 뒤에즈</span>
           <span class="lap-badge" id="rLapBadge" hidden>LAP 1/40</span>
           <div class="route-stats">
             <span class="rtime" id="sTime">0:00.0</span>
-            <span id="sLeft">5.20 km</span>
+            <span id="sLeft">13.80 km</span>
           </div>
         </div>
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
-        <div class="route-meta"><span id="rProgDist">0.00 / 5.2 km</span><span id="rProgPct">0%</span></div>
+        <div class="route-meta"><span id="rProgDist">0.00 / 13.8 km</span><span id="rProgPct">0%</span></div>
       </div>
       <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
       <div class="pacer-banner" id="pacerBanner" hidden>🏍️ 유도원 선도 중</div>
@@ -1820,7 +1820,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (총 15종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 11종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <select id="fCourse" class="course-select" aria-label="3D 코스 선택"></select>
@@ -2251,15 +2251,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         [3500,  1.6,  0.10], [3500, -2.6, -0.08], [3000, -0.8,  0.04]
       ]
     },
-    keirin2: {
-      name:'광명 경륜 스피돔', env:'keirin', longBadge:'경륜 6랩',
-      desc:'333m 6랩 · 7인 경륜 · 유도원 선도 & 타종 승부',
-      lapLen:333, totalLaps:6, isKeirin:true, bellDist:1498,
-      segments:[
-        { name:'타종 최종 500m 승부', kind:'sprint', start:1498, end:1998 }
-      ],
-      segs:buildKeirinSegs(6)
-    },
     keirin10: {
       name:'광명 경륜 그랑프리', env:'keirin', longBadge:'경륜 10km',
       desc:'333m 30랩 · 7인 장거리 경륜 · 중간 스프린트 & 타종 승부',
@@ -2282,31 +2273,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { name:'파이널 벨 랩', kind:'sprint', start:9750, end:10000 }
       ],
       segs:buildVelodromeSegs(40)
-    },
-    namsan: {
-      name:'서울 남산 업힐', env:'namsan',
-      desc:'벚꽃 와인딩 · N서울타워 정상',
-      segments:[{ name:'남산 깔딱고개 KOM', kind:'kom', start:950, end:1450 }],
-      segs:[
-        [300, 4.5, 0.12], [350, 6.5, -0.24], [350, 5.0, 0.26], [450, 10.5, -0.28], [350, 7.5, 0.14]
-      ]
-    },
-    jeju: {
-      name:'제주 환상 해안도로', env:'coast',
-      desc:'에메랄드 바다 · 풍력발전기 · 유채꽃',
-      segments:[{ name:'해안 직선 SPRINT', kind:'sprint', start:1600, end:1950 }],
-      segs:[
-        [750, 1.5, 0.14], [850, 4.2, -0.18], [800, -3.2, 0.20], [850, 5.0, -0.16], [750, 0.5, 0.08]
-      ]
-    },
-    namhan: {
-      name:'남한산성 업힐', env:'mountain',
-      desc:'성곽 와인딩 · 남문 지화문 피니시',
-      segments:[{ name:'남한산성 성곽 KOM', kind:'kom', start:2300, end:3600 }],
-      segs:[
-        [500, 4.5, 0.08], [600, 7.2, -0.22], [650, 8.8, 0.28], [550, 6.0, -0.18],
-        [700, 10.5, 0.30], [600, 11.0, -0.32], [550, 7.5, 0.22], [550, 9.2, -0.24], [500, 6.5, 0.10]
-      ]
     },
     hangang10: {
       name:'한강 순환 코스', env:'hanriver',
@@ -3001,7 +2967,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   let threeReady = false;
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
-  let roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh, dashMesh;
+  let roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
   let cloudGroup = null, horizonRing = null;
@@ -3020,6 +2986,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texAsphalt = null, texAsphaltBump = null, texVelodrome = null, texKeirin = null;
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
+  let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
   let camBankSmooth = 0;
@@ -3401,6 +3368,104 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = rg;
       g.fillRect(0, 0, w, h);
     }, 1, 1, true);
+
+    // 9. Tour de France Official-Style Race Barrier Sponsor Banner Texture
+    texTdfBanner = makeCanvasTex(512, 128, (g, w, h) => {
+      g.fillStyle = '#eab308';
+      g.fillRect(0, 0, w, h);
+      // Top & bottom dark trim
+      g.fillStyle = '#111827';
+      g.fillRect(0, 0, w, 16);
+      g.fillRect(0, h - 14, w, 14);
+      // Crisp white & black racing chevron blocks
+      g.fillStyle = '#1e293b';
+      for (let x = 20; x < w; x += 128){
+        g.fillRect(x, 26, 76, 72);
+        g.fillStyle = '#facc15';
+        g.font = 'bold 34px sans-serif';
+        g.fillText('TDF', x + 7, 74);
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 86, 36, 26, 14);
+        g.fillStyle = '#2563eb';
+        g.fillRect(x + 86, 54, 26, 14);
+        g.fillStyle = '#dc2626';
+        g.fillRect(x + 86, 72, 26, 14);
+        g.fillStyle = '#1e293b';
+      }
+      // Subtle vertical seam lines
+      g.fillStyle = 'rgba(0,0,0,.22)';
+      for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 3, h);
+    });
+
+    // 10. Indoor Velodrome / Keirin Tiered Spectator Grandstand Texture
+    texCrowd = makeCanvasTex(512, 256, (g, w, h) => {
+      g.fillStyle = '#1e293b';
+      g.fillRect(0, 0, w, h);
+      const rows = 8;
+      const rh = h / rows;
+      const seatCols = ['#334155', '#1e40af', '#2563eb', '#475569', '#0f766e', '#dc2626', '#ca8a04'];
+      for (let r = 0; r < rows; r++){
+        // Concrete tier riser
+        g.fillStyle = r % 2 === 0 ? '#273449' : '#1e293b';
+        g.fillRect(0, r * rh, w, rh);
+        g.fillStyle = 'rgba(0,0,0,.35)';
+        g.fillRect(0, r * rh, w, 4);
+        // Individual stadium seats & spectators
+        for (let sx = 4; sx < w; sx += 14){
+          const hVal = tileHash(sx, r, 601);
+          // Concrete stairs aisle every 128px
+          if ((sx % 128) < 16){
+            g.fillStyle = '#475569';
+            g.fillRect(sx, r * rh + 4, 12, rh - 5);
+            continue;
+          }
+          g.fillStyle = seatCols[Math.floor(hVal * seatCols.length)];
+          g.fillRect(sx, r * rh + 9, 10, rh - 11);
+          // Occasional spectator head
+          if (hVal > 0.38){
+            g.fillStyle = '#d6b296';
+            g.beginPath();
+            g.arc(sx + 5, r * rh + 7, 3.2, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      }
+    }, 2, 1);
+
+    // 11. Indoor Arena Acoustic Panel Roof Deck Texture
+    texArenaRoof = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#182235';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 32){
+        g.fillStyle = y % 64 === 0 ? '#1e2a40' : '#151e30';
+        g.fillRect(0, y, w, 30);
+        g.fillStyle = 'rgba(148,163,184,.12)';
+        g.fillRect(0, y + 30, w, 2);
+      }
+      for (let x = 0; x < w; x += 64){
+        g.fillStyle = 'rgba(15,23,42,.55)';
+        g.fillRect(x, 0, 4, h);
+      }
+    }, 4, 2);
+
+    // 12. Indoor Velodrome / Speedom Textured Athletic Infield Floor
+    texInfield = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#1b4d6e';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1600; i++){
+        const x = Math.floor(tileHash(i, 5, 709) * w);
+        const y = Math.floor(tileHash(i, 9, 709) * h);
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.06)';
+        g.fillRect(x, y, 3, 3);
+      }
+      // Subtle athletic court/infield boundary lines
+      g.strokeStyle = 'rgba(226,232,240,.24)';
+      g.lineWidth = 3;
+      g.strokeRect(18, 18, w - 36, h - 36);
+      g.beginPath();
+      g.moveTo(0, h / 2); g.lineTo(w, h / 2);
+      g.stroke();
+    }, 4, 2);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -3415,38 +3480,41 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     );
     scene.add(skyDome);
 
-    // Soft Drifting Volumetric Cloud Billboards (replaces blocky dodecahedrons!)
+    skyDome.renderOrder = -2;
+
+    // Soft Drifting Volumetric Cloud Billboards positioned right inside visible +7°..+19° sky band!
     cloudGroup = new THREE.Group();
     const cloudMat = new THREE.MeshBasicMaterial({
-      map:texCloud, transparent:true, opacity:0.86, side:THREE.DoubleSide, fog:false, depthWrite:false
+      map:texCloud, transparent:true, opacity:0.84, side:THREE.DoubleSide, fog:false, depthWrite:false
     });
     for (let i = 0; i < 16; i++){
       const ang = (i / 16) * Math.PI * 2 + (i % 3) * 0.14;
-      const rad = 220 + (i % 4) * 42;
-      const cw = 68 + (i % 3) * 28;
-      const ch = cw * (0.42 + (i % 2) * 0.08);
+      const rad = 240 + (i % 4) * 35;
+      const cw = 72 + (i % 3) * 28;
+      const ch = cw * (0.40 + (i % 2) * 0.08);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), cloudMat);
-      m.position.set(Math.cos(ang) * rad, 64 + (i % 4) * 18, Math.sin(ang) * rad);
-      m.lookAt(0, m.position.y * 0.65, 0);
+      m.position.set(Math.cos(ang) * rad, 36 + (i % 4) * 14, Math.sin(ang) * rad);
+      m.lookAt(0, m.position.y * 0.72, 0);
       m.userData.ang = ang;
       m.userData.rad = rad;
-      m.userData.spd = 0.0025 + (i % 3) * 0.0014;
+      m.userData.spd = 0.0022 + (i % 3) * 0.0012;
       cloudGroup.add(m);
     }
     scene.add(cloudGroup);
 
-    // 360° Seamless Multi-Layer Mountain & Coastal Panorama Cylinder (replaces cartoon triangles!)
+    // 360° Seamless Multi-Layer Mountain & Coastal Panorama Cylinder (R=380, H=160 -> spans -28m..+132m!)
     horizonCanvas = document.createElement('canvas');
-    horizonCanvas.width = 2048; horizonCanvas.height = 320;
+    horizonCanvas.width = 2048; horizonCanvas.height = 384;
     horizonCtx = horizonCanvas.getContext('2d');
     horizonTex = new THREE.CanvasTexture(horizonCanvas);
     horizonTex.wrapS = THREE.RepeatWrapping;
     horizonTex.wrapT = THREE.ClampToEdgeWrapping;
-    const hGeo = new THREE.CylinderGeometry(390, 390, 128, 64, 1, true);
+    const hGeo = new THREE.CylinderGeometry(380, 380, 160, 64, 1, true);
     const hMat = new THREE.MeshBasicMaterial({
       map:horizonTex, transparent:true, side:THREE.BackSide, fog:false, depthWrite:false
     });
     horizonRing = new THREE.Mesh(hGeo, hMat);
+    horizonRing.renderOrder = -1;
     scene.add(horizonRing);
   }
 
@@ -3463,34 +3531,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isCoast = style === 'coast';
     const isUrban = style === 'urban';
 
+    // Horizon (0° elevation) is at y = 0.825 * H; mountains rise cleanly into 0.28..0.82 * H (+2°..+13°!)
     const layers = [
       {
-        amp: isAlps ? 128 : (isCoast ? 72 : 98),
-        baseY: H * 0.68,
+        amp: isAlps ? H * 0.56 : (isCoast ? H * 0.34 : H * 0.44),
+        baseY: H * 0.82,
         freq: isAlps ? 7 : 5,
         seed: 701,
-        sharp: isAlps ? 1.45 : (isCoast ? 0.72 : 1.05),
-        colTop: hexOf(cRidge.clone().lerp(cFog, 0.64)),
+        sharp: isAlps ? 1.38 : (isCoast ? 0.78 : 1.02),
+        colTop: hexOf(cRidge.clone().lerp(cFog, 0.52)),
         colBot: hexOf(cFog),
         snow: isAlps
       },
       {
-        amp: isAlps ? 96 : (isCoast ? 54 : 76),
-        baseY: H * 0.76,
+        amp: isAlps ? H * 0.42 : (isCoast ? H * 0.25 : H * 0.33),
+        baseY: H * 0.86,
         freq: isAlps ? 10 : 7,
         seed: 757,
-        sharp: isAlps ? 1.25 : (isCoast ? 0.68 : 0.95),
-        colTop: hexOf(cRidge.clone().lerp(cFog, 0.36)),
-        colBot: hexOf(cRidge.clone().lerp(cFog, 0.72)),
+        sharp: isAlps ? 1.22 : (isCoast ? 0.72 : 0.92),
+        colTop: hexOf(cRidge.clone().lerp(cFog, 0.26)),
+        colBot: hexOf(cRidge.clone().lerp(cFog, 0.65)),
         snow: isAlps
       },
       {
-        amp: isCoast ? 36 : 52,
-        baseY: H * 0.85,
+        amp: isCoast ? H * 0.16 : H * 0.22,
+        baseY: H * 0.90,
         freq: 11,
         seed: 823,
         sharp: 0.82,
-        colTop: hexOf(cRidge.clone().lerp(new THREE.Color('#0f1f1a'), 0.25)),
+        colTop: hexOf(cRidge.clone().lerp(new THREE.Color('#13241c'), 0.28)),
         colBot: hexOf(cFog),
         snow: false
       }
@@ -3499,7 +3568,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const L of layers){
       const gr = g.createLinearGradient(0, L.baseY - L.amp, 0, H);
       gr.addColorStop(0, L.colTop);
-      gr.addColorStop(0.75, L.colBot);
+      gr.addColorStop(0.76, L.colBot);
       gr.addColorStop(1, hexOf(cFog));
       g.fillStyle = gr;
       g.beginPath();
@@ -3509,14 +3578,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       for (let i = 0; i <= steps; i++){
         const u = i / steps;
         const a = u * Math.PI * 2;
-        // Seamless circular multi-octave ridge profile
         const n1 = Math.sin(a * L.freq + L.seed) * 0.45 + Math.cos(a * (L.freq * 2 - 1) + L.seed * 0.7) * 0.28;
         const n2 = Math.sin(a * (L.freq * 3 + 2) - L.seed * 1.3) * 0.16 + Math.cos(a * (L.freq * 5 + 1) + L.seed * 2.1) * 0.08;
         const n3 = Math.sin(a * (L.freq * 9 - 3) + L.seed * 3.2) * 0.04;
-        let hNorm = Math.max(0, (n1 + n2 + n3) * 0.5 + 0.5);
-        // Coastal Jeju / East Sea: lower open-sea gap on one side, volcanic Hallasan/mountain massif on the other
+        let hNorm = Math.max(0.06, (n1 + n2 + n3) * 0.5 + 0.52);
         if (isCoast){
-          const seaMask = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(a + 0.8), 1.4);
+          const seaMask = 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a + 0.8), 1.2);
           hNorm *= seaMask;
         }
         hNorm = Math.pow(hNorm, L.sharp);
@@ -3529,15 +3596,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.closePath();
       g.fill();
 
-      // Subtle sunlit snowcaps on high Alpine peaks
       if (L.snow){
-        g.fillStyle = 'rgba(248,252,255,.72)';
+        g.fillStyle = 'rgba(248,252,255,.78)';
         g.beginPath();
         for (let i = 0; i < ridgePts.length - 1; i++){
           const [x1, y1, h1] = ridgePts[i];
           const [x2, y2, h2] = ridgePts[i + 1];
-          if (h1 > 0.54 || h2 > 0.54){
-            const drop = Math.max(8, (Math.max(h1, h2) - 0.50) * 48);
+          if (h1 > 0.52 || h2 > 0.52){
+            const drop = Math.max(10, (Math.max(h1, h2) - 0.48) * 62);
             g.moveTo(x1, y1);
             g.lineTo(x2, y2);
             g.lineTo(x2, y2 + drop);
@@ -3548,23 +3614,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Subtle distant city skyline silhouettes for Han River / Paris
     if (isUrban){
-      g.fillStyle = hexOf(cRidge.clone().lerp(cFog, 0.30));
-      for (let b = 0; b < 90; b++){
+      g.fillStyle = hexOf(cRidge.clone().lerp(cFog, 0.25));
+      for (let b = 0; b < 95; b++){
         const bx = tileHash(b, 1, 907) * W;
-        const bw = 8 + tileHash(b, 2, 907) * 18;
-        const bh = 16 + Math.pow(tileHash(b, 3, 907), 2) * 58;
-        g.fillRect(bx, H * 0.88 - bh, bw, bh + 40);
+        const bw = 9 + tileHash(b, 2, 907) * 18;
+        const bh = 20 + Math.pow(tileHash(b, 3, 907), 2) * 74;
+        g.fillRect(bx, H * 0.88 - bh, bw, bh + 50);
       }
     }
 
-    // Soft atmospheric fade at the very bottom so panorama merges seamlessly with ground & fog
-    const fade = g.createLinearGradient(0, H * 0.78, 0, H);
+    const fade = g.createLinearGradient(0, H * 0.84, 0, H);
     fade.addColorStop(0, 'rgba(0,0,0,0)');
     fade.addColorStop(1, hexOf(cFog));
     g.fillStyle = fade;
-    g.fillRect(0, H * 0.78, W, H * 0.22);
+    g.fillRect(0, H * 0.84, W, H * 0.16);
 
     horizonTex.needsUpdate = true;
   }
@@ -3574,44 +3638,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (key === lastSkyKey) return;
     lastSkyKey = key;
     const g = skyCtx, w = skyCanvas.width, h = skyCanvas.height;
+    // Camera sees elevation 0°..+30° -> canvas y = 0.500 (horizon) up to 0.333 (top of screen)!
+    // Put rich blue sky gradient right inside 0.32..0.50 so sky is NEVER flat gray!
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0.00, topHex);
-    gr.addColorStop(0.32, midHex);
-    gr.addColorStop(0.49, botHex);
-    gr.addColorStop(0.55, botHex);
+    gr.addColorStop(0.35, topHex);
+    gr.addColorStop(0.445, midHex);
+    gr.addColorStop(0.502, botHex);
     gr.addColorStop(1.00, botHex);
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
 
     if (sunGlow){
-      // Warm Mie scattering band near horizon
-      const hz = g.createLinearGradient(0, h * 0.34, 0, h * 0.56);
-      hz.addColorStop(0, 'rgba(255,248,232,0)');
-      hz.addColorStop(0.62, 'rgba(255,246,222,.34)');
-      hz.addColorStop(1, 'rgba(255,248,232,0)');
+      // Subtle horizon atmospheric glow right at 0°..+4°
+      const hz = g.createLinearGradient(0, h * 0.465, 0, h * 0.52);
+      hz.addColorStop(0, 'rgba(255,250,238,0)');
+      hz.addColorStop(0.65, 'rgba(255,248,230,.24)');
+      hz.addColorStop(1, 'rgba(255,250,238,0)');
       g.fillStyle = hz;
-      g.fillRect(0, h * 0.34, w, h * 0.22);
+      g.fillRect(0, h * 0.465, w, h * 0.055);
 
-      // Radiant Sun Orb + Multi-Ring Solar Bloom
-      const sx = w * 0.72, sy = h * 0.33;
-      const bloom = g.createRadialGradient(sx, sy, 4, sx, sy, 145);
-      bloom.addColorStop(0.00, 'rgba(255,254,242,.98)');
-      bloom.addColorStop(0.09, 'rgba(255,248,215,.72)');
-      bloom.addColorStop(0.32, 'rgba(255,235,190,.24)');
-      bloom.addColorStop(1.00, 'rgba(255,235,190,0)');
+      // Radiant Sun Orb positioned at +15° elevation (visible in both 1st & 3rd person!)
+      const sx = w * 0.68, sy = h * 0.415;
+      const bloom = g.createRadialGradient(sx, sy, 3, sx, sy, 96);
+      bloom.addColorStop(0.00, 'rgba(255,255,245,.98)');
+      bloom.addColorStop(0.11, 'rgba(255,250,224,.75)');
+      bloom.addColorStop(0.36, 'rgba(255,240,200,.22)');
+      bloom.addColorStop(1.00, 'rgba(255,240,200,0)');
       g.fillStyle = bloom;
-      g.fillRect(sx - 150, sy - 150, 300, 300);
+      g.fillRect(sx - 100, sy - 100, 200, 200);
 
-      // Painted High-Altitude Wispy Cirrus & Soft Distant Cumulus Clouds
-      for (let i = 0; i < 34; i++){
+      // Wispy high-altitude cirrus clouds right in visible +6°..+22° band
+      for (let i = 0; i < 38; i++){
         const cx = tileHash(i, 1, 613) * w;
-        const cy = h * (0.14 + tileHash(i, 2, 613) * 0.28);
-        const rx = 38 + tileHash(i, 3, 613) * 95;
-        const ry = 8 + tileHash(i, 4, 613) * 18;
+        const cy = h * (0.365 + tileHash(i, 2, 613) * 0.105);
+        const rx = 32 + tileHash(i, 3, 613) * 85;
+        const ry = 4.5 + tileHash(i, 4, 613) * 10;
         const cg = g.createRadialGradient(cx, cy - ry * 0.25, rx * 0.08, cx, cy, rx);
-        cg.addColorStop(0, 'rgba(255,253,248,.34)');
-        cg.addColorStop(0.55, 'rgba(235,244,255,.16)');
-        cg.addColorStop(1, 'rgba(235,244,255,0)');
+        cg.addColorStop(0, 'rgba(255,254,250,.38)');
+        cg.addColorStop(0.55, 'rgba(235,245,255,.16)');
+        cg.addColorStop(1, 'rgba(235,245,255,0)');
         g.save();
         g.translate(cx, cy);
         g.scale(1, ry / rx);
@@ -3665,9 +3731,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       roadMesh = createRibbonMesh('#ffffff', texAsphalt, { bumpMap:texAsphaltBump, bumpScale:0.055, roughness:0.84, metalness:0.04 });
       curbLMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
       curbRMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
+      seawallLMesh = createRibbonMesh('#78818c', texRock, { bumpMap:texRockBump, bumpScale:0.14, roughness:0.90, metalness:0.02 });
+      seawallLMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
-      scene.add(roadMesh, curbLMesh, curbRMesh, groundLMesh, groundRMesh);
+      scene.add(roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh);
 
       const dashGeo = new THREE.BoxGeometry(0.16, 0.035, 3.6);
       const dashMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
@@ -4586,28 +4654,68 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Velodrome Overhead Stadium Roof Rib + Arena LED Lights
+  // Enclosed Olympic Indoor Velodrome Architectural Stadium Bay
   function createArenaArch3D(){
     const g = new THREE.Group();
-    const trussMat = new THREE.MeshLambertMaterial({ color:'#334155' });
-    const ledMat = new THREE.MeshBasicMaterial({ color:'#f0f9ff' });
-    const accentMat = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const bayLen = 34;
+    const roofMat   = new THREE.MeshStandardMaterial({ color:'#24324a', map:texArenaRoof, roughness:0.82, metalness:0.18, side:THREE.BackSide });
+    const trussMat  = new THREE.MeshStandardMaterial({ color:'#475569', roughness:0.45, metalness:0.55 });
+    const wallMat   = new THREE.MeshStandardMaterial({ color:'#e2e8f0', roughness:0.50, metalness:0.12 });
+    const glassMat  = new THREE.MeshStandardMaterial({ color:'#bae6fd', transparent:true, opacity:0.32, roughness:0.12, metalness:0.25 });
+    const crowdMat  = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texCrowd, roughness:0.88 });
+    const ledMat    = new THREE.MeshBasicMaterial({ color:'#fffdf5' });
+    const ribbonMat = new THREE.MeshBasicMaterial({ color:'#0ea5e9' });
 
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.35, 6, 18, Math.PI), trussMat);
-    arch.position.set(1.5, 2.0, 0);
+    // Closed Curved Stadium Dome Roof Shell (eliminates open void!)
+    const domeGeo = new THREE.CylinderGeometry(17.5, 17.5, bayLen, 20, 1, true, 0, Math.PI);
+    domeGeo.rotateZ(Math.PI / 2);
+    domeGeo.rotateY(Math.PI / 2);
+    const dome = new THREE.Mesh(domeGeo, roofMat);
+    dome.position.set(1.5, 2.2, 0);
+    g.add(dome);
+
+    // Steel Roof Truss Rib + Cross Purlins
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(17.1, 0.36, 7, 22, Math.PI), trussMat);
+    arch.position.set(1.5, 2.2, 0);
     g.add(arch);
 
-    for (const ang of [0.35, 0.5, 0.65]){
+    // Overhead Stadium Floodlight Banks
+    for (const ang of [0.30, 0.44, 0.56, 0.70]){
       const a = ang * Math.PI;
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 0.8), ledMat);
-      lamp.position.set(1.5 + Math.cos(a) * 13.0, 2.0 + Math.sin(a) * 13.0, 0);
+      const lx = 1.5 + Math.cos(a) * 16.3;
+      const ly = 2.2 + Math.sin(a) * 16.3;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.24, 1.4), trussMat);
+      housing.position.set(lx, ly, 0);
+      housing.rotation.z = a - Math.PI / 2;
+      g.add(housing);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.10, 1.1), ledMat);
+      lamp.position.set(lx, ly - 0.12, 0);
       lamp.rotation.z = a - Math.PI / 2;
       g.add(lamp);
     }
-    // Stadium outer neon ribbon banner
-    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 26), accentMat);
-    ribbon.position.set(8.2, 3.8, 0);
-    g.add(ribbon);
+
+    // Right-Side Outer Track Safety Balustrade Wall + Flush LED Perimeter Ribbon (no floating bars!)
+    const baseWall = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.45, bayLen), wallMat);
+    baseWall.position.set(5.45, 1.25, 0);
+    g.add(baseWall);
+    const glassRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, bayLen), glassMat);
+    glassRail.position.set(5.45, 2.34, 0);
+    g.add(glassRail);
+    const ledRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, bayLen), ribbonMat);
+    ledRibbon.position.set(5.22, 1.45, 0);
+    g.add(ledRibbon);
+
+    // Steep Tiered Spectator Grandstands Rising Behind Outer Track Wall
+    const stand = new THREE.Mesh(new THREE.PlaneGeometry(bayLen, 14.5), crowdMat);
+    stand.position.set(11.4, 6.8, 0);
+    stand.rotation.y = -Math.PI / 2;
+    stand.rotation.x = 0.72;
+    g.add(stand);
+
+    // Inner Track Left Safety Rail Padding
+    const inRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, bayLen), trussMat);
+    inRail.position.set(-5.45, 0.05, 0);
+    g.add(inRail);
     return g;
   }
 
@@ -4635,9 +4743,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     addPropShadow(g, 1.8);
     const matWhite = new THREE.MeshStandardMaterial({ color:'#f1f5f9', roughness:0.35, metalness:0.18 });
     const matBase  = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.65, metalness:0.25 });
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.76, 0.7, 10), matBase);
-    plinth.position.y = 0.35;
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.92, 3.6, 10), matBase);
+    plinth.position.y = -1.1;
     g.add(plinth);
+    const collarYel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.65, 10), new THREE.MeshStandardMaterial({ color:'#eab308', roughness:0.45 }));
+    collarYel.position.y = 0.35;
+    g.add(collarYel);
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.44, 13.5, 10), matWhite);
     tower.position.y = 7.1;
     g.add(tower);
@@ -4791,6 +4902,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const darkMat = new THREE.MeshLambertMaterial({ color:'#1e293b' });
     const lampMat = new THREE.MeshBasicMaterial({ color:'#fef08a' });
 
+    const rockyBase = new THREE.Mesh(new THREE.IcosahedronGeometry(4.2, 1), new THREE.MeshStandardMaterial({ color:'#525a66', map:texRock, roughness:0.94 }));
+    rockyBase.scale.set(1.25, 0.68, 1.35);
+    rockyBase.position.y = -1.2;
+    g.add(rockyBase);
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.1, 14, 10), baseMat);
     tower.position.y = 7;
     g.add(tower);
@@ -4834,9 +4949,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     deck.position.set(0, 0.9, 0);
     g.add(deck);
     for (const pz of [-5.2, 0, 5.2]){
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.8, 6), railMat);
-      pillar.position.set(-2.4, 0, pz);
-      g.add(pillar);
+      for (const px of [-2.4, 2.2]){
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.4, 7), railMat);
+        pillar.position.set(px, -1.3, pz);
+        g.add(pillar);
+      }
     }
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.1, 11.8), glassMat);
     rail.position.set(-2.75, 1.65, 0);
@@ -5021,32 +5138,59 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Gwangmyeong Speedom Dome Arch + Red/Blue Stadium LED Boards
+  // Enclosed Gwangmyeong Speedom Keirin Dome Stadium Bay
   function createKeirinArch3D(){
     const g = new THREE.Group();
-    const domeMat = new THREE.MeshLambertMaterial({ color:'#1e293b' });
+    const bayLen = 36;
+    const roofMat  = new THREE.MeshStandardMaterial({ color:'#1b263e', map:texArenaRoof, roughness:0.80, metalness:0.20, side:THREE.BackSide });
+    const trussMat = new THREE.MeshStandardMaterial({ color:'#334155', roughness:0.45, metalness:0.55 });
+    const wallMat  = new THREE.MeshStandardMaterial({ color:'#cbd5e1', roughness:0.48, metalness:0.15 });
+    const crowdMat = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texCrowd, roughness:0.88 });
     const ledWhite = new THREE.MeshBasicMaterial({ color:'#f8fafc' });
-    const ledRed = new THREE.MeshBasicMaterial({ color:'#ef4444' });
-    const ledBlue = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const ledRed   = new THREE.MeshBasicMaterial({ color:'#dc2626' });
+    const ledBlue  = new THREE.MeshBasicMaterial({ color:'#2563eb' });
 
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(15.2, 0.42, 6, 20, Math.PI), domeMat);
-    arch.position.set(1.8, 1.8, 0);
+    // Closed Speedom Dome Roof Shell
+    const domeGeo = new THREE.CylinderGeometry(18.2, 18.2, bayLen, 20, 1, true, 0, Math.PI);
+    domeGeo.rotateZ(Math.PI / 2);
+    domeGeo.rotateY(Math.PI / 2);
+    const dome = new THREE.Mesh(domeGeo, roofMat);
+    dome.position.set(1.8, 2.0, 0);
+    g.add(dome);
+
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(17.8, 0.40, 7, 22, Math.PI), trussMat);
+    arch.position.set(1.8, 2.0, 0);
     g.add(arch);
 
     for (const ang of [0.28, 0.44, 0.56, 0.72]){
       const a = ang * Math.PI;
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 0.9), ledWhite);
-      lamp.position.set(1.8 + Math.cos(a) * 14.5, 1.8 + Math.sin(a) * 14.5, 0);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.24, 1.1), ledWhite);
+      lamp.position.set(1.8 + Math.cos(a) * 17.0, 2.0 + Math.sin(a) * 17.0, 0);
       lamp.rotation.z = a - Math.PI / 2;
       g.add(lamp);
     }
-    // Keirin Stadium Scoreboard Ribbons (Red + Blue)
-    const rBand = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.8, 28), ledRed);
-    rBand.position.set(8.6, 3.6, 0);
+
+    // Outer Safety Fence Wall + Flush Red/Blue Keirin Scoreboard Ribbons
+    const fence = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.55, bayLen), wallMat);
+    fence.position.set(5.5, 1.35, 0);
+    g.add(fence);
+    const rBand = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, bayLen), ledRed);
+    rBand.position.set(5.24, 1.35, 0);
     g.add(rBand);
-    const bBand = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 28), ledBlue);
-    bBand.position.set(8.6, 4.7, 0);
+    const bBand = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.35, bayLen), ledBlue);
+    bBand.position.set(5.24, 1.85, 0);
     g.add(bBand);
+
+    // Tiered Speedom Spectator Bowl
+    const stand = new THREE.Mesh(new THREE.PlaneGeometry(bayLen, 15.0), crowdMat);
+    stand.position.set(11.8, 7.0, 0);
+    stand.rotation.y = -Math.PI / 2;
+    stand.rotation.x = 0.74;
+    g.add(stand);
+
+    const inRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, bayLen), trussMat);
+    inRail.position.set(-5.45, 0.05, 0);
+    g.add(inRail);
     return g;
   }
 
@@ -5064,35 +5208,38 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Tour de France Yellow Race Barrier + French Tricolor Pennant Flags
+  // Realistic Tour de France Metal Crowd Barrier + Printed Sponsor Banner + Tall Flag
   function createTdfBarrier3D(){
     const g = new THREE.Group();
-    const matYel = new THREE.MeshLambertMaterial({ color:'#facc15' });
-    const matBlk = new THREE.MeshLambertMaterial({ color:'#0f172a' });
-    const matWht = new THREE.MeshBasicMaterial({ color:'#ffffff' });
-    // Main barrier panel (10m run)
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.92, 10.5), matYel);
+    const steel = new THREE.MeshStandardMaterial({ color:'#cbd5e1', roughness:0.36, metalness:0.62 });
+    const banMat = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texTdfBanner, roughness:0.55, metalness:0.05 });
+    // Slim metal-framed sponsor board (10m run)
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.84, 10.2), banMat);
     panel.position.y = 0.56;
     g.add(panel);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 10.5), matBlk);
-    stripe.position.y = 0.88;
-    g.add(stripe);
-    // Legs
-    for (const pz of [-4.2, 0, 4.2]){
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.14), matBlk);
-      leg.position.set(0, 0.07, pz);
-      g.add(leg);
+    // Top & bottom tubular steel rails
+    const topRail = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 10.4, 6), steel);
+    topRail.rotation.x = Math.PI / 2;
+    topRail.position.y = 1.02;
+    g.add(topRail);
+    for (const pz of [-4.6, -1.5, 1.5, 4.6]){
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.04, 6), steel);
+      post.position.set(0, 0.52, pz);
+      g.add(post);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.06, 0.08), steel);
+      foot.position.set(0, 0.03, pz);
+      g.add(foot);
     }
-    // Waving Tricolor Flag Pole
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.9, 5), matWht);
-    pole.position.set(0, 1.45, 0);
+    // Tall slender race banner flagpole
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 3.2, 6), steel);
+    pole.position.set(0.08, 1.6, 0);
     g.add(pole);
-    const fBlue = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), new THREE.MeshBasicMaterial({ color:'#2563eb' }));
-    fBlue.position.set(0, 2.62, -0.18);
-    const fWht = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), matWht);
-    fWht.position.set(0, 2.62, -0.46);
-    const fRed = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.28), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
-    fRed.position.set(0, 2.62, -0.74);
+    const fBlue = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#1d4ed8', roughness:0.85 }));
+    fBlue.position.set(0.08, 2.95, -0.16);
+    const fWht = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#f8fafc', roughness:0.85 }));
+    fWht.position.set(0.08, 2.95, -0.42);
+    const fRed = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#dc2626', roughness:0.85 }));
+    fRed.position.set(0.08, 2.95, -0.68);
     g.add(fBlue, fWht, fRed);
     return g;
   }
@@ -5117,33 +5264,51 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Mediterranean Curved Palm Tree (Barcelona Grand Départ)
+  // Mediterranean Curved Palm Tree with Arching Tapered Fronds (Barcelona Grand Départ)
   function createPalmTree3D(){
     const g = new THREE.Group();
-    addPropShadow(g, 2.2);
-    const barkMat = new THREE.MeshStandardMaterial({ color:'#7c5338', map:texBark, roughness:0.94 });
-    const leafMat = new THREE.MeshStandardMaterial({ color:'#2d6a36', map:texFoliage, roughness:0.84, side:THREE.DoubleSide });
-    // Segmented naturally leaning palm trunk
-    for (let s = 0; s < 4; s++){
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.28 - s * 0.03, 0.32 - s * 0.03, 1.5, 7), barkMat);
-      seg.position.set(-s * s * 0.05, 0.72 + s * 1.38, 0);
-      seg.rotation.z = 0.04 + s * 0.03;
+    addPropShadow(g, 2.5);
+    const barkMat = new THREE.MeshStandardMaterial({ color:'#7a5942', map:texBark, roughness:0.94 });
+    const leafMat1 = new THREE.MeshStandardMaterial({ color:'#346936', map:texFoliage, roughness:0.84, side:THREE.DoubleSide });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color:'#457e42', map:texFoliage, roughness:0.82, side:THREE.DoubleSide });
+    // Segmented gently curving trunk
+    for (let s = 0; s < 5; s++){
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - s * 0.025, 0.28 - s * 0.025, 1.32, 8), barkMat);
+      seg.position.set(-s * s * 0.032, 0.64 + s * 1.22, 0);
+      seg.rotation.z = 0.03 + s * 0.022;
       g.add(seg);
     }
-    const crownX = -0.45, crownY = 5.6;
-    for (let i = 0; i < 9; i++){
-      const ang = (i / 9) * Math.PI * 2;
-      const fg = new THREE.Group();
-      fg.position.set(crownX, crownY, 0);
-      fg.rotation.y = ang;
-      const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 1.55), leafMat);
-      f1.position.set(0, 0.14, 0.75);
-      f1.rotation.x = -0.18;
-      const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 1.45), leafMat);
-      f2.position.set(0, -0.18, 2.05);
-      f2.rotation.x = 0.44;
-      fg.add(f1, f2);
-      g.add(fg);
+    const crownX = -0.52, crownY = 6.2;
+    const crownCore = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), barkMat);
+    crownCore.position.set(crownX, crownY - 0.15, 0);
+    g.add(crownCore);
+
+    // Two tiers of arching, tapered natural palm fronds (14 total)
+    const tiers = [
+      { count:8, yOff:0.0, pitch0:-0.26, pitch1:0.22, pitch2:0.68, mat:leafMat1, sc:1.05 },
+      { count:6, yOff:0.25, pitch0:-0.58, pitch1:-0.12, pitch2:0.35, mat:leafMat2, sc:0.86 }
+    ];
+    for (const tr of tiers){
+      for (let i = 0; i < tr.count; i++){
+        const ang = (i / tr.count) * Math.PI * 2 + tr.yOff * 2.1;
+        const fg = new THREE.Group();
+        fg.position.set(crownX, crownY + tr.yOff, 0);
+        fg.rotation.y = ang;
+        const seg1 = new THREE.Mesh(new THREE.ConeGeometry(0.38 * tr.sc, 1.35 * tr.sc, 4), tr.mat);
+        seg1.scale.set(1.0, 1.0, 0.14);
+        seg1.rotation.x = Math.PI / 2 + tr.pitch0;
+        seg1.position.set(0, 0.18 * tr.sc, 0.62 * tr.sc);
+        const seg2 = new THREE.Mesh(new THREE.ConeGeometry(0.34 * tr.sc, 1.45 * tr.sc, 4), tr.mat);
+        seg2.scale.set(1.0, 1.0, 0.12);
+        seg2.rotation.x = Math.PI / 2 + tr.pitch1;
+        seg2.position.set(0, 0.12 * tr.sc, 1.65 * tr.sc);
+        const seg3 = new THREE.Mesh(new THREE.ConeGeometry(0.24 * tr.sc, 1.25 * tr.sc, 4), tr.mat);
+        seg3.scale.set(1.0, 1.0, 0.10);
+        seg3.rotation.x = Math.PI / 2 + tr.pitch2;
+        seg3.position.set(0, -0.32 * tr.sc, 2.55 * tr.sc);
+        fg.add(seg1, seg2, seg3);
+        g.add(fg);
+      }
     }
     return g;
   }
@@ -5313,17 +5478,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       roadMesh.material.color.set('#ffffff');
       roadMesh.material.needsUpdate = true;
 
-      groundLMesh.material.map = isIndoorTrack ? null : (waterLeft ? texWater : texGrass);
+      groundLMesh.material.map = isIndoorTrack ? texInfield : (waterLeft ? texWater : texGrass);
       groundLMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (waterLeft ? texWaterBump : texGrassBump) : null;
-      groundLMesh.material.bumpScale = waterLeft ? 0.14 : 0.09;
-      groundLMesh.material.roughness = waterLeft ? 0.16 : 0.90;
-      groundLMesh.material.metalness = waterLeft ? 0.24 : 0.02;
+      groundLMesh.material.bumpScale = waterLeft ? 0.16 : 0.18;
+      groundLMesh.material.roughness = isIndoorTrack ? 0.72 : (waterLeft ? 0.16 : 0.92);
+      groundLMesh.material.metalness = waterLeft ? 0.22 : 0.02;
       groundLMesh.material.needsUpdate = true;
 
       const rockRight = (isIndoorTrack || env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
-      groundRMesh.material.map = rockRight ? texRock : texGrass;
+      groundRMesh.material.map = isIndoorTrack ? texCrowd : (rockRight ? texRock : texGrass);
       groundRMesh.material.bumpMap = (!isIndoorTrack && highQuality) ? (rockRight ? texRockBump : texGrassBump) : null;
-      groundRMesh.material.bumpScale = rockRight ? 0.16 : 0.09;
+      groundRMesh.material.bumpScale = rockRight ? 0.20 : 0.20;
       groundRMesh.material.roughness = rockRight ? 0.88 : 0.92;
       groundRMesh.material.metalness = 0.02;
       groundRMesh.material.needsUpdate = true;
@@ -5339,8 +5504,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#141c38'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.2;
       hemiLight.intensity = 1.08;
-      groundLMesh.material.color.set('#0369a1'); // Gwangmyeong Speedom vibrant blue infield
-      groundRMesh.material.color.set('#1e293b'); // Arena spectator bowl
+      groundLMesh.material.color.set('#38bdf8'); // Gwangmyeong Speedom textured blue infield
+      groundRMesh.material.color.set('#94a3b8'); // Arena spectator bowl
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#ef4444');
       gLInY = -0.35; gLOutY = -0.35;
@@ -5350,8 +5515,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#14203b'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.15;
       hemiLight.intensity = 1.05;
-      groundLMesh.material.color.set('#0c4a6e'); // Olympic blue infield
-      groundRMesh.material.color.set('#334155'); // Tiered stadium seating
+      groundLMesh.material.color.set('#38bdf8'); // Olympic textured blue infield
+      groundRMesh.material.color.set('#94a3b8'); // Tiered stadium seating
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#f8fafc');
       gLInY = -0.35; gLOutY = -0.35;
@@ -5408,8 +5573,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#cde4f7'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.1;
       hemiLight.intensity = 0.96;
-      groundLMesh.material.color.set('#0284c7');
-      groundRMesh.material.color.set('#15803d');
+      groundLMesh.material.color.set('#22749e');
+      groundRMesh.material.color.set('#4f6d42');
       curbLMesh.material.color.set('#f1f5f9');
       curbRMesh.material.color.set('#f1f5f9');
       gLInY = -1.2; gLOutY = -1.3;
@@ -5420,8 +5585,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#cce3f7'); scene.fog.density = 0.0021;
       sunLight.intensity = 1.08;
       hemiLight.intensity = 0.95;
-      groundLMesh.material.color.set('#0369a1');
-      groundRMesh.material.color.set('#166534');
+      groundLMesh.material.color.set('#1f688f');
+      groundRMesh.material.color.set('#45633c');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#e2e8f0');
       gLInY = -1.4; gLOutY = -1.5;
@@ -5454,15 +5619,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.6; gROutY = 22.0;
       lUvScroll = waterAnimOffset;
     } else if (env === 'tdf_bcn'){
-      // Barcelona Mediterranean Grand Départ: warm golden-blue coastal sun
-      updateSkyPalette('#1c6ca8', '#62aad6', '#f2e6cc', '#3b586e', true, 'coast');
-      scene.fog.color.set('#e8dfc8'); scene.fog.density = 0.0019;
-      sunLight.intensity = 1.18;
-      hemiLight.intensity = 1.0;
-      groundLMesh.material.color.set('#0284c7'); // Mediterranean Sea on left
-      groundRMesh.material.color.set('#65a30d'); // Montjuïc hillside parks
-      curbLMesh.material.color.set('#facc15');
-      curbRMesh.material.color.set('#ef4444');
+      // Barcelona Mediterranean Grand Départ: crisp azure sky & natural olive-sage Montjuïc hills
+      updateSkyPalette('#12599e', '#4f9bd4', '#d8ecfb', '#365870', true, 'coast');
+      scene.fog.color.set('#cde4f5'); scene.fog.density = 0.0018;
+      sunLight.intensity = 1.24;
+      hemiLight.intensity = 0.92;
+      groundLMesh.material.color.set('#18749e'); // Deep Mediterranean Sea on left
+      groundRMesh.material.color.set('#5e7244'); // Natural Mediterranean olive-sage hillside
+      curbLMesh.material.color.set('#d4d0c5');
+      curbRMesh.material.color.set('#d4d0c5');
       gLInY = -1.4; gLOutY = -1.6;
       gRInY = 0.2; gROutY = 12.0;
       lUvScroll = waterAnimOffset;
@@ -5472,8 +5637,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#d5e6f5'); scene.fog.density = 0.0018;
       sunLight.intensity = 1.15;
       hemiLight.intensity = 1.0;
-      groundLMesh.material.color.set('#15803d'); // Alpine valley drop-off
-      groundRMesh.material.color.set('#64748b'); // Steep granite mountainside
+      groundLMesh.material.color.set('#4a6640'); // Alpine valley drop-off
+      groundRMesh.material.color.set('#747e8c'); // Steep granite mountainside
       curbLMesh.material.color.set('#facc15');   // TDF Yellow curb line
       curbRMesh.material.color.set('#f8fafc');
       gLInY = -0.4; gLOutY = -14.0;
@@ -5507,8 +5672,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.copy(bCol); scene.fog.density = 0.0019;
       sunLight.intensity = 1.12;
       hemiLight.intensity = 0.98;
-      groundLMesh.material.color.set('#15803d'); // Deep Gangwon mountain forest valley
-      groundRMesh.material.color.set('#166534'); // Taebaek highland slope
+      groundLMesh.material.color.set('#46633c'); // Deep Gangwon mountain forest valley
+      groundRMesh.material.color.set('#4e6b42'); // Taebaek highland slope
       curbLMesh.material.color.set('#f8fafc');
       curbRMesh.material.color.set('#34d399');
       gLInY = -0.35; gLOutY = -12.0;
@@ -5519,8 +5684,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.fog.color.set('#cfe5f5'); scene.fog.density = 0.0020;
       sunLight.intensity = 1.1;
       hemiLight.intensity = 0.95;
-      groundLMesh.material.color.set('#15803d');
-      groundRMesh.material.color.set('#166534');
+      groundLMesh.material.color.set('#48663e');
+      groundRMesh.material.color.set('#4f6c43');
       curbLMesh.material.color.set('#f8fafc');
       curbRMesh.material.color.set('#f8fafc');
       gLInY = -0.3; gLOutY = -8.0;
@@ -5579,8 +5744,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isIndoorTrack ? 10 : 12, isIndoorTrack, 0);
     updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04, 0.04, 12, isIndoorTrack, 0);
     updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04, 0.04, 12, isIndoorTrack, 0);
+    // Solid coastal/riverfront stone seawall connecting road curb down into water (no floating curb gap!)
+    if (seawallLMesh){
+      seawallLMesh.visible = waterLeft && !isIndoorTrack;
+      if (seawallLMesh.visible){
+        updateRibbon(seawallLMesh, -ROAD_HALF_W - CURB_W - 0.12, -ROAD_HALF_W - CURB_W + 0.02, gLInY - 0.35, 0.05, 10, false, 0);
+      }
+    }
+    groundRMesh.visible = !isIndoorTrack;
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack, true);
-    updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, !isIndoorTrack && env !== 'tdf_paris', false);
+    if (groundRMesh.visible){
+      updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, env !== 'tdf_paris', false);
+    }
 
     // 4. Center Dashed Lines (hidden on wooden Velodrome since UCI lines are baked in!)
     dashMesh.visible = !isIndoorTrack;
@@ -5607,8 +5782,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     hideAllProps();
     const maxVisibleD = spineBaseD + (WIN_SLICES - 3) * WIN_STEP;
     const densityMult = highQuality ? 1 : 1.65;
-    const placeAlong = (pool, spacing, sideOffset, spinRotor=false) => {
-      const effSpace = Math.round(spacing * densityMult);
+    const slopeYAt = (side) => {
+      if (isIndoorTrack) return 0;
+      const edge = ROAD_HALF_W + CURB_W;
+      if (side > edge + 0.4){
+        const t = Math.min(1, (side - edge) / TERRAIN_W);
+        return gRInY + (gROutY - gRInY) * t - 0.15;
+      }
+      if (side < -edge - 0.4){
+        if (waterLeft) return gLInY;
+        const t = Math.min(1, (-side - edge) / TERRAIN_W);
+        return gLInY + (gLOutY - gLInY) * t - 0.15;
+      }
+      return 0;
+    };
+
+    const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false) => {
+      const effSpace = (isIndoorTrack ? spacing : Math.round(spacing * densityMult));
       const startSlot = Math.max(0, Math.floor(spineBaseD / effSpace));
       let used = 0;
       for (let s = startSlot; used < pool.length; s++){
@@ -5620,16 +5810,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
         const m = pool[used++];
         m.visible = true;
-        m.position.set(sp.x + cosY * side, sp.y, sp.z - sinY * side);
+        const yExtra = matchSlope ? slopeYAt(side) : 0;
+        m.position.set(sp.x + cosY * side, sp.y + yExtra, sp.z - sinY * side);
         m.rotation.set(0, -sp.yaw, 0);
         if (spinRotor && m.userData.rotor) m.userData.rotor.rotation.z += dt * 1.9;
       }
     };
 
     if (isKeirin){
-      placeAlong(propPools.keirinArch, 34, 0);
+      placeAlong(propPools.keirinArch, 35, 0);
     } else if (isVelodrome){
-      placeAlong(propPools.arenaArch, 32, 0);
+      placeAlong(propPools.arenaArch, 33, 0);
     } else if (env === 'mountain'){
       placeAlong(propPools.wall, 15, -6.5);
       placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.8 : -10.2));
@@ -5646,7 +5837,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'hanriver'){
       placeAlong(propPools.lamp, 20, 6.3);
       placeAlong(propPools.pine, 28, 10.8);
-      placeAlong(propPools.guardrail, 24, -5.5);
+      placeAlong(propPools.guardrail, 24, -5.05);
       if (course.bridges){
         course.bridges.forEach((br, bi) => {
           if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[bi]){
@@ -5659,8 +5850,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'cross'){
-      placeAlong(propPools.pine, 22, 9.0);
-      placeAlong(propPools.lamp, 34, -6.3);
+      placeAlong(propPools.guardrail, 24, -5.05);
+      placeAlong(propPools.lamp, 34, 6.2);
+      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 9.0 : 13.5), false, true);
       if (course.booths){
         course.booths.forEach((bt, bi) => {
           if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
@@ -5674,10 +5866,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'bukhan'){
-      placeAlong(propPools.pine, 20, 9.5);
-      placeAlong(propPools.autumn, 36, 13.8);
-      placeAlong(propPools.lamp, 38, -5.9);
-      placeAlong(propPools.guardrail, 28, -5.5);
+      placeAlong(propPools.pine, 20, 9.5, false, true);
+      placeAlong(propPools.autumn, 36, 14.2, false, true);
+      placeAlong(propPools.lamp, 38, 6.1);
+      placeAlong(propPools.guardrail, 28, -5.05);
       if (course.trussBridges){
         course.trussBridges.forEach((tb, ti) => {
           if (tb.d + 26 >= spineBaseD && tb.d - 26 <= maxVisibleD && propPools.trussBridge[ti]){
@@ -5713,9 +5905,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'eastsea'){
-      placeAlong(propPools.cliff, 24, 15.0);
-      placeAlong(propPools.pine, 20, 9.2);
-      placeAlong(propPools.guardrail, 24, -5.5);
+      placeAlong(propPools.cliff, 24, 15.0, false, true);
+      placeAlong(propPools.pine, 20, 9.2, false, true);
+      placeAlong(propPools.guardrail, 24, -5.05);
       if (course.lighthouses){
         let rIdx = 0, wIdx = 0;
         course.lighthouses.forEach(lh => {
@@ -5743,17 +5935,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'coast'){
-      placeAlong(propPools.turbine, 42, -11.5, true);
-      placeAlong(propPools.canola, 18, 6.6);
-      placeAlong(propPools.pine, 30, 10.8);
+      placeAlong(propPools.guardrail, 24, -5.05);
+      placeAlong(propPools.turbine, 44, -14.5, true, false);
+      placeAlong(propPools.canola, 16, 6.4, false, false);
+      placeAlong(propPools.pine, 26, s => (s % 2 === 0 ? 10.8 : 15.5), false, true);
     } else if (env === 'tdf_bcn'){
-      placeAlong(propPools.palm, 20, s => (s % 2 === 0 ? -7.2 : 8.2));
-      placeAlong(propPools.tdfBarrier, 22, s => (s % 2 === 0 ? 5.6 : -5.6));
-      placeAlong(propPools.lamp, 34, 6.4);
+      placeAlong(propPools.guardrail, 20, -5.05);
+      placeAlong(propPools.tdfBarrier, 22, 5.35);
+      placeAlong(propPools.lamp, 34, 6.2);
+      placeAlong(propPools.palm, 18, s => (s % 2 === 0 ? 7.6 : 11.4), false, true);
+      placeAlong(propPools.pine, 26, s => (s % 2 === 0 ? 15.2 : 19.5), false, true);
     } else if (env === 'tdf_alps'){
-      placeAlong(propPools.tdfBarrier, 24, s => (s % 2 === 0 ? -5.6 : 5.6));
-      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 9.5 : -10.5));
-      placeAlong(propPools.alpinePeak, 46, s => (s % 2 === 0 ? 22.0 : -24.0));
+      placeAlong(propPools.tdfBarrier, 24, s => (s % 2 === 0 ? -5.35 : 5.35));
+      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 9.5 : -10.5), false, true);
+      placeAlong(propPools.alpinePeak, 46, s => (s % 2 === 0 ? 22.0 : -24.0), false, true);
     } else if (env === 'tdf_paris'){
       placeAlong(propPools.tdfBarrier, 16, s => (s % 2 === 0 ? -5.6 : 5.6));
       placeAlong(propPools.lamp, 24, s => (s % 2 === 0 ? -6.8 : 6.8));
@@ -5776,10 +5971,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     } else if (env === 'taebaek'){
       // Taebaek Highland: Pine + Autumn Foliage + Guardrails + Maebongsan Wind Turbines + Aid Booths!
-      placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? 8.8 : -10.0));
-      placeAlong(propPools.autumn, 32, s => (s % 2 === 0 ? -12.2 : 12.6));
-      placeAlong(propPools.guardrail, 26, -5.5);
-      placeAlong(propPools.turbine, 76, 17.5, true);
+      placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? 9.0 : -10.2), false, true);
+      placeAlong(propPools.autumn, 32, s => (s % 2 === 0 ? -12.8 : 13.0), false, true);
+      placeAlong(propPools.guardrail, 26, -5.15);
+      placeAlong(propPools.turbine, 72, 18.5, true, true);
       if (course.booths){
         course.booths.forEach((bt, bi) => {
           if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
@@ -5938,7 +6133,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     if (skyDome) skyDome.position.copy(camera.position);
     if (horizonRing){
-      horizonRing.position.set(camera.position.x, camera.position.y + 18, camera.position.z);
+      horizonRing.position.set(camera.position.x, camera.position.y + 52, camera.position.z);
       horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.002;
     }
 
@@ -6452,7 +6647,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.namhan;
+    const c = COURSES[courseId] || COURSES.tdf26_alpe || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -6529,7 +6724,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     sel.textContent = '';
-    const valid = COURSES[selectedId] ? selectedId : 'namhan';
+    const valid = COURSES[selectedId] ? selectedId : 'tdf26_alpe';
     const allEntries = Object.entries(COURSES);
     let customCount = 0;
     let builtinCount = 0;
@@ -6572,7 +6767,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('namhan');
+    renderCourseChoices('tdf26_alpe');
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -6615,7 +6810,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'yellow',
-      course: (cVal && COURSES[cVal]) ? cVal : 'namhan',
+      course: (cVal && COURSES[cVal]) ? cVal : 'tdf26_alpe',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -6643,7 +6838,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     loadAllCourses();
     const saved = store.get('pr3d-setup');
     renderKitChoices(saved?.kit || 'yellow');
-    renderCourseChoices(saved?.course || 'namhan');
+    renderCourseChoices(saved?.course || 'tdf26_alpe');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -6683,7 +6878,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function newRace(c, resumeData=null){
     cfg = c;
-    const course = COURSES[c.course] || COURSES.namhan;
+    const course = COURSES[c.course] || COURSES.tdf26_alpe || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.yellow;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
