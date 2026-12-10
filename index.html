@@ -751,14 +751,14 @@ body{
 }
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
-#board.keirin-board{gap:1px}
-#board.keirin-board li{font-size:10px;padding:1px 3px}
+#board.keirin-board{gap:1.5px}
+#board.keirin-board li{grid-template-columns:13px 16px 1fr auto auto;font-size:10.5px;padding:1.5px 4px}
 #board.keirin-board .pos{font-size:12.5px}
 .knum{
   display:inline-grid;
   place-items:center;
-  width:14px;
-  height:14px;
+  width:15px;
+  height:15px;
   border-radius:4px;
   font-size:9.5px;
   font-weight:900;
@@ -2279,12 +2279,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   // Official Korean Keirin (경륜) 7-Color Numbered Lineup (Player = 1번 백, AI = 2~7번)
   const KEIRIN_RIVALS = [
-    { num:2, numBg:'#111827', numFg:'#ffffff', name:'2번 손흥민', tactic:'선행',   style:'attacker', color:'#1f2937', accent:'#f8fafc', helmet:'#111827', lane:-1.75 },
-    { num:3, numBg:'#dc2626', numFg:'#ffffff', name:'3번 이강인', tactic:'젖히기', style:'sprinter', color:'#dc2626', accent:'#fef08a', helmet:'#dc2626', lane: 1.35 },
-    { num:4, numBg:'#2563eb', numFg:'#ffffff', name:'4번 김민재', tactic:'마크',   style:'steady',   color:'#2563eb', accent:'#bae6fd', helmet:'#2563eb', lane:-0.95 },
-    { num:5, numBg:'#eab308', numFg:'#0f172a', name:'5번 이동경', tactic:'추입',   style:'sprinter', color:'#eab308', accent:'#0f172a', helmet:'#facc15', lane: 0.65 },
-    { num:6, numBg:'#16a34a', numFg:'#ffffff', name:'6번 황희찬', tactic:'지구력', style:'climber',  color:'#16a34a', accent:'#ffffff', helmet:'#16a34a', lane:-2.35 },
-    { num:7, numBg:'#ec4899', numFg:'#ffffff', name:'7번 이승우', tactic:'역전',   style:'attacker', color:'#ec4899', accent:'#fbcfe8', helmet:'#ec4899', lane: 2.05 }
+    { num:2, numBg:'#111827', numFg:'#ffffff', name:'손흥민', tactic:'선행',   style:'attacker', color:'#1f2937', accent:'#f8fafc', helmet:'#111827', lane:-1.75 },
+    { num:3, numBg:'#dc2626', numFg:'#ffffff', name:'이강인', tactic:'젖히기', style:'sprinter', color:'#dc2626', accent:'#fef08a', helmet:'#dc2626', lane: 1.35 },
+    { num:4, numBg:'#2563eb', numFg:'#ffffff', name:'김민재', tactic:'마크',   style:'steady',   color:'#2563eb', accent:'#bae6fd', helmet:'#2563eb', lane:-0.95 },
+    { num:5, numBg:'#eab308', numFg:'#0f172a', name:'이동경', tactic:'추입',   style:'sprinter', color:'#eab308', accent:'#0f172a', helmet:'#facc15', lane: 0.65 },
+    { num:6, numBg:'#16a34a', numFg:'#ffffff', name:'황희찬', tactic:'지구력', style:'climber',  color:'#16a34a', accent:'#ffffff', helmet:'#16a34a', lane:-2.35 },
+    { num:7, numBg:'#ec4899', numFg:'#ffffff', name:'이승우', tactic:'역전',   style:'attacker', color:'#ec4899', accent:'#fbcfe8', helmet:'#ec4899', lane: 2.05 }
   ];
 
   /* =========================================================================
@@ -2591,16 +2591,74 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return null;
   }
 
-  // C-infinity smooth oval turn factor for Indoor Velodrome (250m) & Keirin (333m) — eliminates bumpy track transitions!
-  function indoorTurnFactor(c, d){
+  /* ---------- True Closed 3D Oval Velodrome (250m) & Gwangmyeong Speedom (333m) Geometry ---------- */
+  const OVAL_TRACK_W = 9.2;
+
+  function getOvalSpec(c){
     const lap = c.lapLen || (c.env === 'keirin' ? 333 : 250);
-    const phase = (((d % lap) + lap) % lap) / lap;
-    return 0.5 - 0.5 * Math.cos(phase * Math.PI * 4);
+    const R = lap >= 300 ? 36.0 : 27.0;
+    const S = Math.max(10, (lap - 2 * Math.PI * R) / 2);
+    return { lap, R, S, tlen:Math.PI * R };
+  }
+
+  function ovalSmoothstep(e0, e1, x){
+    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.001, e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  // Sample exact point on the rigid closed 3D stadium oval (s=0 is Start/Finish at midpoint of Home Straight!)
+  function sampleClosedOval(c, d){
+    const { lap, R, S, tlen } = getOvalSpec(c);
+    // Shift by +S/2 so d=0 starts cleanly in the middle of the home straight (yaw=0, facing -Z)
+    const s = (((d + S * 0.5) % lap) + lap) % lap;
+    let x, z, tx, tz, nx, nz;
+    if (s < S){
+      x = R; z = S * 0.5 - s;
+      tx = 0; tz = -1; nx = 1; nz = 0;
+    } else if (s < S + tlen){
+      const th = (s - S) / R;
+      const cs = Math.cos(th), sn = Math.sin(th);
+      x = R * cs; z = -S * 0.5 - R * sn;
+      tx = -sn; tz = -cs; nx = cs; nz = -sn;
+    } else if (s < 2 * S + tlen){
+      const u = s - (S + tlen);
+      x = -R; z = -S * 0.5 + u;
+      tx = 0; tz = 1; nx = -1; nz = 0;
+    } else {
+      const th = (s - (2 * S + tlen)) / R;
+      const cs = Math.cos(th), sn = Math.sin(th);
+      x = -R * cs; z = S * 0.5 + R * sn;
+      tx = sn; tz = cs; nx = -cs; nz = sn;
+    }
+    const yaw = Math.atan2(tx, -tz);
+    // Smooth periodic banking: 6.5 deg gentle straight -> 16.5 deg sweeping turn bowl (C2 smooth, zero ripple!)
+    const half = lap * 0.5;
+    const h = s % half;
+    const midTurn = S + tlen * 0.5;
+    const dTurn = Math.abs((((h - midTurn + half * 0.5) % half) + half) % half - half * 0.5);
+    const turnBlend = 1 - ovalSmoothstep(tlen * 0.5 - 16, tlen * 0.5 + 16, dTurn);
+    const bank = (6.5 + 10.0 * turnBlend) * (Math.PI / 180);
+    return { x, z, tx, tz, nx, nz, yaw, bank, turnBlend };
+  }
+
+  // Exact 3D world position on the banked wooden oval at distance d and rider lane (-2.8..+2.8)
+  function sampleOvalWorld(c, d, lane=0){
+    const sp = sampleClosedOval(c, d);
+    const u = Math.max(0.8, Math.min(OVAL_TRACK_W - 0.8, OVAL_TRACK_W * 0.5 + lane));
+    const rHoriz = u * Math.cos(sp.bank);
+    const y = u * Math.sin(sp.bank);
+    return {
+      x: sp.x + sp.nx * rHoriz,
+      y,
+      z: sp.z + sp.nz * rHoriz,
+      tx: sp.tx, tz: sp.tz, nx: sp.nx, nz: sp.nz,
+      yaw: sp.yaw, bank: sp.bank, turnBlend: sp.turnBlend
+    };
   }
 
   function curveAt(c, d){
     if (c.env === 'velodrome' || c.env === 'keirin'){
-      return -0.36 * indoorTurnFactor(c, d);
+      return -0.28 * sampleClosedOval(c, d).turnBlend;
     }
     const clamped = Math.max(0, Math.min(c.len, d));
     const cur = segAt(c, clamped);
@@ -2620,12 +2678,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function bankAt(c, d){
     if (c.env !== 'velodrome' && c.env !== 'keirin') return 0;
-    const tf = indoorTurnFactor(c, d);
-    // Smooth continuous bank: 6.3 deg on straights -> 20.6 deg at banked turn apexes
-    return 0.11 + 0.25 * tf;
+    return sampleClosedOval(c, d).bank;
   }
 
-  // Pivot indoor track banking cleanly from the INNER apron (-ROAD_HALF_W, y=0) upward to the outer wall!
   function trackBankOffset(u, bank){
     const du = u + ROAD_HALF_W;
     return { x: -ROAD_HALF_W + du * Math.cos(bank), y: du * Math.sin(bank) };
@@ -3190,7 +3245,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let threeReady = false;
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
   let roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh;
-  // Continuous curved indoor dome stadium ribbons (never jagged on banked turns!)
+  // True Closed 360-degree 3D Oval Indoor Stadium (Velodrome 250m & Gwangmyeong Speedom 333m)
+  let indoorStadiumGroup = null, indoorStadiumEnv = '', indoorRoofDomeMesh = null;
+  let camSmoothPos = null, camSmoothLook = null;
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadVelodrome = null, matRoadKeirin = null;
@@ -4272,6 +4329,246 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     mesh.geometry.computeVertexNormals();
   }
 
+  /* ---------- True Closed 360° 3D Oval Velodrome / Gwangmyeong Speedom Dome Stadium ---------- */
+  function makeJumbotronTex(title, subtitle, accent){
+    return makeCanvasTex(512, 192, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, h);
+      gr.addColorStop(0, '#0f172a');
+      gr.addColorStop(0.5, '#1e3a8a');
+      gr.addColorStop(1, '#0f172a');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = accent;
+      g.fillRect(0, 0, w, 16);
+      g.fillRect(0, h - 12, w, 12);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 40px sans-serif';
+      g.textAlign = 'center';
+      g.fillText(title, w / 2, 86);
+      g.fillStyle = '#bae6fd';
+      g.font = 'bold 24px sans-serif';
+      g.fillText(subtitle, w / 2, 138);
+    }, 1, 1, true);
+  }
+
+  function makeClosedOvalStripMesh(course, segs, getEdge0, getEdge1, mat, texRepeatAlong=18, swapUv=false){
+    const verts = new Float32Array((segs + 1) * 2 * 3);
+    const uvs = new Float32Array((segs + 1) * 2 * 2);
+    const indices = [];
+    const { lap } = getOvalSpec(course);
+    for (let i = 0; i <= segs; i++){
+      const s = (i / segs) * lap;
+      const sp = sampleClosedOval(course, s);
+      const p0 = getEdge0(sp);
+      const p1 = getEdge1(sp);
+      const idx = i * 6;
+      verts[idx]     = p0.x; verts[idx + 1] = p0.y; verts[idx + 2] = p0.z;
+      verts[idx + 3] = p1.x; verts[idx + 4] = p1.y; verts[idx + 5] = p1.z;
+      const along = (i / segs) * texRepeatAlong;
+      const uIdx = i * 4;
+      if (swapUv){
+        uvs[uIdx]     = along; uvs[uIdx + 1] = 0;
+        uvs[uIdx + 2] = along; uvs[uIdx + 3] = 1;
+      } else {
+        uvs[uIdx]     = 0; uvs[uIdx + 1] = along;
+        uvs[uIdx + 2] = 1; uvs[uIdx + 3] = along;
+      }
+      if (i < segs){
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat);
+    m.frustumCulled = false;
+    return m;
+  }
+
+  function buildIndoorStadium(course){
+    if (indoorStadiumGroup){
+      scene.remove(indoorStadiumGroup);
+      indoorStadiumGroup = null;
+      indoorRoofDomeMesh = null;
+    }
+    const isKeirin = course.env === 'keirin';
+    const { lap, R, S } = getOvalSpec(course);
+    const g = new THREE.Group();
+    const N = 180; // 180 smooth segments around the closed oval (~1.4m each — glass smooth!)
+
+    // 1. Glass-Smooth 360° Closed Banked Wooden Track
+    const trackMat = isKeirin ? matRoadKeirin : matRoadVelodrome;
+    const trackMesh = makeClosedOvalStripMesh(
+      course, N,
+      sp => ({ x: sp.x, y: 0, z: sp.z }),
+      sp => ({
+        x: sp.x + sp.nx * OVAL_TRACK_W * Math.cos(sp.bank),
+        y: OVAL_TRACK_W * Math.sin(sp.bank),
+        z: sp.z + sp.nz * OVAL_TRACK_W * Math.cos(sp.bank)
+      }),
+      trackMat, isKeirin ? 34 : 26, false
+    );
+    g.add(trackMesh);
+
+    // 2. Crisp Flat Sky-Blue Oval Infield Floor (exact closed interior polygon)
+    const infPts = [];
+    for (let i = 0; i < N; i++){
+      const sp = sampleClosedOval(course, (i / N) * lap);
+      infPts.push(new THREE.Vector2(sp.x, -sp.z));
+    }
+    const infShape = new THREE.Shape(infPts);
+    const infGeo = new THREE.ShapeGeometry(infShape);
+    // Normalize UVs across infield so athletic court texture tiles cleanly
+    const posArr = infGeo.attributes.position.array;
+    const uvArr = new Float32Array((posArr.length / 3) * 2);
+    for (let i = 0; i < posArr.length / 3; i++){
+      uvArr[i * 2]     = (posArr[i * 3] + R) / 14;
+      uvArr[i * 2 + 1] = (posArr[i * 3 + 1] + R + S * 0.5) / 14;
+    }
+    infGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    const infMesh = new THREE.Mesh(infGeo, matGroundInfield);
+    infMesh.rotation.x = -Math.PI / 2;
+    infMesh.position.y = -0.04;
+    g.add(infMesh);
+
+    // 3. Inner Infield Safety Apron Fence (clean low metallic handrail all around inner blue line)
+    const matRail = new THREE.MeshLambertMaterial({ color:'#cbd5e1', side:THREE.DoubleSide });
+    const matGlass = new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.30, side:THREE.DoubleSide, depthWrite:false });
+    g.add(makeClosedOvalStripMesh(
+      course, N,
+      sp => ({ x: sp.x - sp.nx * 0.45, y: -0.04, z: sp.z - sp.nz * 0.45 }),
+      sp => ({ x: sp.x - sp.nx * 0.45, y: 0.62,  z: sp.z - sp.nz * 0.45 }),
+      matGlass, 20, false
+    ));
+    g.add(makeClosedOvalStripMesh(
+      course, N,
+      sp => ({ x: sp.x - sp.nx * 0.45, y: 0.58, z: sp.z - sp.nz * 0.45 }),
+      sp => ({ x: sp.x - sp.nx * 0.45, y: 0.68, z: sp.z - sp.nz * 0.45 }),
+      matRail, 20, false
+    ));
+
+    // 4. Outer Banked Track Concrete Wall + LED Perimeter Board + Acrylic Glass Safety Railing
+    const outerAt = (sp, dR, dY) => {
+      const baseR = OVAL_TRACK_W * Math.cos(sp.bank) + dR;
+      const baseY = OVAL_TRACK_W * Math.sin(sp.bank) + dY;
+      return { x: sp.x + sp.nx * baseR, y: baseY, z: sp.z + sp.nz * baseR };
+    };
+    const matWall = new THREE.MeshLambertMaterial({ color:'#f1f5f9', side:THREE.DoubleSide });
+    const matLed  = isKeirin ? matLedKeirin : matLedVelodrome;
+    g.add(makeClosedOvalStripMesh(course, N, sp => outerAt(sp, 0.04, -0.05), sp => outerAt(sp, 0.04, 1.12), matWall, 24, false));
+    g.add(makeClosedOvalStripMesh(course, N, sp => outerAt(sp, -0.01, 0.48), sp => outerAt(sp, -0.01, 0.90), matLed, 24, false));
+    g.add(makeClosedOvalStripMesh(course, N, sp => outerAt(sp, 0.04, 1.12),  sp => outerAt(sp, 0.04, 1.88), matGlass, 24, false));
+
+    // 5. Continuous 360° Curved Tiered Spectator Grandstands wrapping around the entire arena!
+    const matStand = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCrowd, side:THREE.DoubleSide });
+    g.add(makeClosedOvalStripMesh(
+      course, N,
+      sp => outerAt(sp, 0.45, 1.45),
+      sp => outerAt(sp, 16.5, 11.4),
+      matStand, isKeirin ? 22 : 17, true
+    ));
+    // Crisp Upper Stadium Concourse White Fascia Ring above the grandstands
+    const matFascia = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
+    g.add(makeClosedOvalStripMesh(
+      course, N,
+      sp => outerAt(sp, 16.5, 11.4),
+      sp => outerAt(sp, 16.5, 13.4),
+      matFascia, 20, false
+    ));
+
+    // 6. Grand Elliptical Silver-Steel Space-Frame Dome Roof Canopy (Bright & Seamless 360°!)
+    const rx = R + OVAL_TRACK_W + 17.5;
+    const rz = S * 0.5 + R + OVAL_TRACK_W + 17.5;
+    const rings = 10, azSegs = 48;
+    const dVerts = [], dUvs = [], dIdx = [];
+    for (let r = 0; r <= rings; r++){
+      const phi = (r / rings) * (Math.PI * 0.48); // 0 = rim (y=13.0), pi/2 = center crown (y=29.5)
+      const radScale = Math.cos(phi);
+      const y = 13.0 + Math.sin(phi) * 16.5;
+      for (let a = 0; a <= azSegs; a++){
+        const th = (a / azSegs) * Math.PI * 2;
+        dVerts.push(Math.cos(th) * rx * radScale, y, Math.sin(th) * rz * radScale);
+        dUvs.push((a / azSegs) * 8, (r / rings) * 4);
+      }
+    }
+    for (let r = 0; r < rings; r++){
+      for (let a = 0; a < azSegs; a++){
+        const i0 = r * (azSegs + 1) + a;
+        const i1 = i0 + 1;
+        const i2 = i0 + (azSegs + 1);
+        const i3 = i2 + 1;
+        dIdx.push(i0, i2, i1, i1, i2, i3);
+      }
+    }
+    const domeGeo = new THREE.BufferGeometry();
+    domeGeo.setAttribute('position', new THREE.Float32BufferAttribute(dVerts, 3));
+    domeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(dUvs, 2));
+    domeGeo.setIndex(dIdx);
+    domeGeo.computeVertexNormals();
+    indoorRoofDomeMesh = new THREE.Mesh(domeGeo, matArenaRoofDay);
+    indoorRoofDomeMesh.frustumCulled = false;
+    g.add(indoorRoofDomeMesh);
+
+    // 7. Overhead Broadcast Stadium Floodlight Ring (20 bright lamps suspended beneath dome!)
+    const lampHousingMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const lampGlowMat = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    for (let k = 0; k < 20; k++){
+      const th = (k / 20) * Math.PI * 2;
+      const lx = Math.cos(th) * (rx * 0.62);
+      const lz = Math.sin(th) * (rz * 0.62);
+      const ly = 21.8;
+      const fix = new THREE.Group();
+      fix.position.set(lx, ly, lz);
+      fix.lookAt(0, 0, 0);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.35, 1.4), lampHousingMat);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 1.1), lampGlowMat);
+      panel.position.y = -0.22;
+      fix.add(box, panel);
+      g.add(fix);
+    }
+
+    // 8. Two Giant Glowing Jumbotron Scoreboards mounted at North & South Turns!
+    const jTex = isKeirin
+      ? makeJumbotronTex('2026 광명 경륜 그랑프리', 'GWANGMYEONG SPEEDOM · 333M OVAL', '#facc15')
+      : makeJumbotronTex('OLYMPIC VELODROME', 'INDOOR WOODEN TRACK · 250M OVAL', '#22d3ee');
+    const jMat = new THREE.MeshBasicMaterial({ map:jTex });
+    const jFrameMat = new THREE.MeshLambertMaterial({ color:'#1e293b' });
+    for (const dir of [-1, 1]){
+      const jb = new THREE.Group();
+      jb.position.set(0, 15.2, dir * (S * 0.5 + R + OVAL_TRACK_W + 13.8));
+      jb.rotation.y = dir === -1 ? 0 : Math.PI;
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(20.6, 7.6, 0.8), jFrameMat);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 6.8), jMat);
+      screen.position.z = 0.44;
+      jb.add(frame, screen);
+      g.add(jb);
+    }
+
+    // 9. Crisp Start/Finish Line Strip on Home Straight (d = 0)
+    const sfSp = sampleClosedOval(course, 0);
+    const sfMat = new THREE.MeshBasicMaterial({ color:'#ffffff', side:THREE.DoubleSide });
+    const sfLine = new THREE.Mesh(new THREE.PlaneGeometry(OVAL_TRACK_W, 0.75), sfMat);
+    const sfMid = sampleOvalWorld(course, 0, 0);
+    sfLine.position.set(sfMid.x, sfMid.y + 0.03, sfMid.z);
+    sfLine.rotation.order = 'YXZ';
+    sfLine.rotation.set(-Math.PI / 2, 0, sfSp.bank);
+    g.add(sfLine);
+
+    // 10. Subtle Infield Center Timing Tower & Blue Safety Barriers (gives depth across infield!)
+    const towerBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 3.2), new THREE.MeshLambertMaterial({ color:'#e2e8f0' }));
+    towerBase.position.set(0, 1.15, 0);
+    const towerTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 2.6), new THREE.MeshBasicMaterial({ color:'#0ea5e9' }));
+    towerTop.position.set(0, 3.0, 0);
+    g.add(towerBase, towerTop);
+
+    scene.add(g);
+    indoorStadiumGroup = g;
+    indoorStadiumEnv = course.env;
+  }
+
   /* ---------- 3D Pro-Grade Aero Road Bike & Analytical 2-Bone IK Human Cyclist ---------- */
   // Reusable scratch vectors for zero-GC per-frame IK limb alignment
   let _ikA = null, _ikB = null, _ikDir = null, _ikUp = null;
@@ -4759,7 +5056,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Left foot pushes down at phase = pi/2 (sin(phase) = +1) -> bike leans right (-Z rot)
     const danceRock = da * Math.sin(r.phase) * 0.13 * pedaling;
     const seatedMicroSway = (1 - da) * Math.sin(r.phase) * 0.016 * pedaling;
-    const leanTarget = -(danceRock + seatedMicroSway) - curveVal * 0.62 + bankRad * 0.75;
+    // On banked indoor tracks, lean cleanly perpendicular to the banked wood (no double-counting with curveVal!)
+    const leanTarget = bankRad > 0.001
+      ? (bankRad * 0.88 - (danceRock + seatedMicroSway))
+      : (-(danceRock + seatedMicroSway) - curveVal * 0.50);
     meshObj.bikeGroup.rotation.z += (leanTarget - meshObj.bikeGroup.rotation.z) * Math.min(1, dt * 8);
 
     // Pelvis position (lifts slightly & moves forward when dancing, subtle rhythmic bounce)
@@ -5829,46 +6129,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     let gLInY = -0.1, gLOutY = -0.1, gRInY = -0.1, gROutY = -0.1;
     let lUvScroll = 0;
 
-    if (isKeirin){
-      // Gwangmyeong Speedom Indoor Dome Stadium: Bright Broadcast Floodlights ON (or Night Show when forced)
-      if (isDomeNightShow){
-        updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
-        scene.fog.color.set('#223047'); scene.fog.density = 0.0014;
-        sunLight.intensity = 1.05;
-        hemiLight.intensity = 0.95;
-        arenaRoofMesh.material = matArenaRoofNight;
-      } else {
-        updateSkyPalette('#b6c6d8', '#cdd9e6', '#dde6f0', '#64748b', false, 'urban');
-        scene.fog.color.set('#cfdbe8'); scene.fog.density = 0.0011;
-        sunLight.intensity = 1.35;
-        hemiLight.intensity = 1.25;
-        arenaRoofMesh.material = matArenaRoofDay;
+    if (isIndoorTrack){
+      if (!indoorStadiumGroup || indoorStadiumEnv !== env){
+        buildIndoorStadium(course);
       }
-      groundLMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#0284c7');
-      curbRMesh.material.color.set('#ef4444');
-      gLInY = -0.05; gLOutY = -0.05;
-      gRInY = 1.5; gROutY = 18.0;
-    } else if (isVelodrome){
-      // Olympic Indoor Wooden Velodrome Dome: Bright Broadcast Floodlights ON!
+      indoorStadiumGroup.visible = true;
       if (isDomeNightShow){
         updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
-        scene.fog.color.set('#223047'); scene.fog.density = 0.0014;
+        scene.fog.color.set('#1e293b'); scene.fog.density = 0.0009;
         sunLight.intensity = 1.05;
         hemiLight.intensity = 0.95;
-        arenaRoofMesh.material = matArenaRoofNight;
+        if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofNight;
       } else {
         updateSkyPalette('#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban');
-        scene.fog.color.set('#d2deeb'); scene.fog.density = 0.0011;
+        scene.fog.color.set('#d6e1ec'); scene.fog.density = 0.0007;
         sunLight.intensity = 1.35;
-        hemiLight.intensity = 1.25;
-        arenaRoofMesh.material = matArenaRoofDay;
+        hemiLight.intensity = 1.28;
+        if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofDay;
       }
-      groundLMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#0ea5e9');
-      curbRMesh.material.color.set('#f8fafc');
-      gLInY = -0.05; gLOutY = -0.05;
-      gRInY = 1.4; gROutY = 16.0;
     } else if (env === 'hanriver'){
       const cDayTop = new THREE.Color('#0284c7'), cSunTop = new THREE.Color('#4c1d95'), cNgtTop = new THREE.Color('#020617');
       const cDayBot = new THREE.Color('#bae6fd'), cSunBot = new THREE.Color('#fb923c'), cNgtBot = new THREE.Color('#172554');
@@ -6074,6 +6352,124 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     if (horizonRing) horizonRing.visible = !isIndoorTrack;
+
+    // =========================================================================
+    // TRUE CLOSED 3D OVAL STADIUM RENDER PATH (Velodrome 250m & Gwangmyeong Keirin 333m)
+    // Rigid 360° stadium + rock-solid level horizon camera = ZERO bumpiness & ZERO dizziness!
+    // =========================================================================
+    if (isIndoorTrack){
+      for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
+                       arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
+        if (m) m.visible = false;
+      }
+      hideAllProps();
+
+      // Place next upcoming Fun-Ride Neon Energy Ring on the closed oval!
+      if (propPools.funraRing && propPools.funraRing[0]){
+        const nextRingD = (Math.floor(me.d / 250) + 1) * 250;
+        if (nextRingD < course.len - 40 && nextRingD - me.d < 130){
+          const rm = propPools.funraRing[0];
+          const rp = sampleOvalWorld(course, nextRingD, 0);
+          rm.visible = true;
+          rm.position.set(rp.x, rp.y, rp.z);
+          rm.rotation.set(0, -rp.yaw, 0);
+        }
+      }
+
+      // Position & animate all cyclists cleanly on the rigid closed banked oval!
+      S.riders.forEach((r, idx) => {
+        const mObj = riderMeshes[idx];
+        if (!mObj) return;
+        mObj.root.visible = !(r.me && camModeIdx === 2);
+        const rp = sampleOvalWorld(course, r.d, r.lane);
+        mObj.root.position.set(rp.x, rp.y, rp.z);
+        mObj.root.rotation.order = 'YXZ';
+        mObj.root.rotation.set(0, -rp.yaw, 0);
+        animateCyclist3D(mObj, r, dt, 0, 0, rp.bank, false);
+      });
+
+      // Position & animate Keirin Derny Pacer on the closed oval!
+      if (pacerMesh && S.pacer){
+        const pc = S.pacer;
+        pacerMesh.visible = true;
+        const pp = sampleOvalWorld(course, pc.d, pc.lane);
+        pacerMesh.position.set(pp.x, pp.y, pp.z);
+        pacerMesh.rotation.set(0, -pp.yaw, 0);
+        if (pacerMesh.userData.wRear){
+          const rot = (pc.v / 0.32) * dt;
+          pacerMesh.userData.wRear.rotation.x -= rot;
+          pacerMesh.userData.wFront.rotation.x -= rot;
+        }
+        if (pacerMesh.userData.beacon){
+          const flash = Math.sin(performance.now() * 0.022) > 0;
+          pacerMesh.userData.beacon.material.color.set(flash ? '#facc15' : '#ef4444');
+        }
+      }
+
+      // Rock-Solid Broadcast Steadicam (Strictly Level Horizon — ZERO camera roll, ZERO nausea!)
+      const baseFov = camModeIdx === 0 ? 54 : (camModeIdx === 1 ? 56 : 62);
+      const targetFov = baseFov + Math.min(10, Math.max(0, ((me.rpm || 0) - 85) * 0.35));
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+      camera.updateProjectionMatrix();
+
+      const meP = sampleOvalWorld(course, me.d, me.lane);
+      const lookP = sampleOvalWorld(course, me.d + 20, me.lane);
+      let tCamX, tCamY, tCamZ, tLookX, tLookY, tLookZ;
+      if (camModeIdx === 0){
+        // 3인칭: Clean steady chase behind cyclist, tires just above dock, sweeping banked turn ahead
+        tCamX = meP.x - meP.tx * 3.25;
+        tCamY = meP.y + 1.52;
+        tCamZ = meP.z - meP.tz * 3.25;
+        tLookX = lookP.x;
+        tLookY = meP.y - 1.95;
+        tLookZ = lookP.z;
+      } else if (camModeIdx === 1){
+        // 근접: Dynamic low aero close-up
+        tCamX = meP.x - meP.tx * 2.40 + meP.nx * 0.38;
+        tCamY = meP.y + 1.30;
+        tCamZ = meP.z - meP.tz * 2.40 + meP.nz * 0.38;
+        tLookX = lookP.x;
+        tLookY = meP.y - 2.15;
+        tLookZ = lookP.z;
+      } else {
+        // 1인칭: Cockpit view looking down the banked track
+        tCamX = meP.x + meP.tx * 0.35;
+        tCamY = meP.y + 1.48;
+        tCamZ = meP.z + meP.tz * 0.35;
+        tLookX = lookP.x;
+        tLookY = lookP.y + 1.10;
+        tLookZ = lookP.z;
+      }
+
+      if (!camSmoothPos || Math.hypot(tCamX - camSmoothPos.x, tCamZ - camSmoothPos.z) > 15){
+        camSmoothPos = new THREE.Vector3(tCamX, tCamY, tCamZ);
+        camSmoothLook = new THREE.Vector3(tLookX, tLookY, tLookZ);
+      } else {
+        const kPos = 1 - Math.exp(-dt * 12);
+        const kLook = 1 - Math.exp(-dt * 9);
+        camSmoothPos.x += (tCamX - camSmoothPos.x) * kPos;
+        camSmoothPos.y += (tCamY - camSmoothPos.y) * (1 - Math.exp(-dt * 6));
+        camSmoothPos.z += (tCamZ - camSmoothPos.z) * kPos;
+        camSmoothLook.x += (tLookX - camSmoothLook.x) * kLook;
+        camSmoothLook.y += (tLookY - camSmoothLook.y) * (1 - Math.exp(-dt * 6));
+        camSmoothLook.z += (tLookZ - camSmoothLook.z) * kLook;
+      }
+
+      camera.up.set(0, 1, 0);
+      camera.position.copy(camSmoothPos);
+      camera.lookAt(camSmoothLook);
+      if (skyDome) skyDome.position.copy(camera.position);
+
+      renderer.render(scene, camera);
+      updateRivalTags();
+      drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
+      return;
+    }
+
+    // Outdoor courses: hide closed indoor stadium & ensure outdoor road meshes are visible
+    if (indoorStadiumGroup) indoorStadiumGroup.visible = false;
+    camSmoothPos = null; camSmoothLook = null;
+    roadMesh.visible = true; curbLMesh.visible = true; curbRMesh.visible = true; groundLMesh.visible = true;
 
     // 2. Compute Floating-Origin Spine around player's d
     spineBaseD = me.d - WIN_BACK;
@@ -6525,10 +6921,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       camera.lookAt(lookRefX, lookSp.y + lookBank.y + 1.15, lookRefZ);
     }
 
-    // Subtle Fun-Ride camera banking in turns
-    const targetCamBank = isIndoorTrack ? (pSp.bank * 0.38) : (-curCurve * 0.16);
-    camBankSmooth += (targetCamBank - camBankSmooth) * Math.min(1, dt * 4);
-    camera.rotation.z += camBankSmooth;
+    // Keep camera horizon strictly level for zero-dizziness comfort
+    camera.up.set(0, 1, 0);
 
     if (skyDome) skyDome.position.copy(camera.position);
     if (horizonRing){
@@ -6563,15 +6957,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const me = S.riders[0];
     // Collect visible ahead rivals and display only the closest 5 tags to keep the road clear
     const candidates = [];
+    const isIndoor = S && (S.course.env === 'velodrome' || S.course.env === 'keirin');
     for (const item of tagEls){
       if (!item) continue;
       const mObj = riderMeshes[item.idx];
-      const dz = item.r.d - me.d;
-      if (!mObj || !mObj.root.visible || dz < 1.2 || dz > 95){
+      if (!mObj || !mObj.root.visible){
         item.el.hidden = true;
         continue;
       }
-      candidates.push({ item, mObj, dz });
+      const dz = item.r.d - me.d;
+      if (isIndoor){
+        const wDist = mObj.root.position.distanceTo(camera.position);
+        if (wDist < 3.5 || wDist > 68){ item.el.hidden = true; continue; }
+        candidates.push({ item, mObj, dz:wDist, gapM:dz });
+      } else {
+        if (dz < 1.2 || dz > 95){ item.el.hidden = true; continue; }
+        candidates.push({ item, mObj, dz, gapM:dz });
+      }
     }
     candidates.sort((a, b) => a.dz - b.dz);
     let shown = 0;
@@ -6591,7 +6993,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       c.item.el.style.left = `${sx.toFixed(1)}px`;
       c.item.el.style.top = `${sy.toFixed(1)}px`;
       const rwkg = ((c.item.r.P || 0) / 72).toFixed(1);
-      c.item.el.innerHTML = `${c.item.r.name}<small>${rwkg}w/kg · +${Math.round(c.dz)}m</small>`;
+      const gm = Math.round(c.gapM !== undefined ? c.gapM : c.dz);
+      c.item.el.innerHTML = `${c.item.r.name}<small>${rwkg}w/kg · ${gm >= 0 ? '+' : ''}${gm}m</small>`;
       shown++;
     }
   }
@@ -7362,7 +7765,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const riders = [
       {
-        name:isKeirinCourse ? `1번 ${c.name}` : c.name,
+        name:c.name,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
         color:kit.jersey, lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
