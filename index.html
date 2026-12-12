@@ -140,19 +140,23 @@ body{
   white-space:nowrap;
 }
 .target-guide{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+  display:grid;
   gap:4px;
-  background:rgba(15,23,42,.68);
+  background:rgba(15,23,42,.72);
   border:1px solid rgba(56,189,248,.34);
   border-radius:7px;
-  padding:3px 6px;
+  padding:4px 6px 5px;
   font-size:10.5px;
   font-weight:700;
   line-height:1.15;
   font-variant-numeric:tabular-nums;
   transition:border-color .2s,background .2s;
+}
+.target-guide .tg-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
 }
 .target-guide .tg-vals{
   color:#e0f2fe;
@@ -169,6 +173,37 @@ body{
   white-space:nowrap;
   flex-shrink:0;
 }
+.rpm-meter{
+  position:relative;
+  height:6px;
+  border-radius:999px;
+  background:rgba(148,163,184,.22);
+  overflow:visible;
+}
+.rpm-zone-band{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:43%;
+  width:34%;
+  border-radius:999px;
+  background:rgba(74,222,128,.55);
+  border:1px solid rgba(134,239,172,.8);
+  transition:left .2s,width .2s;
+}
+.rpm-needle{
+  position:absolute;
+  top:50%;
+  left:0%;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#ffffff;
+  border:1.5px solid #0f172a;
+  box-shadow:0 0 6px rgba(255,255,255,.9);
+  transform:translate(-50%,-50%);
+  transition:left .12s linear,background .15s;
+}
 .target-guide.ok{
   border-color:rgba(74,222,128,.65);
   background:rgba(20,83,45,.34);
@@ -177,14 +212,26 @@ body{
   background:rgba(74,222,128,.24);
   color:#86efac;
 }
+.target-guide.ok .rpm-needle{background:#4ade80}
 .target-guide.low{
-  border-color:rgba(251,146,60,.62);
-  background:rgba(124,45,18,.28);
+  border-color:rgba(251,146,60,.7);
+  background:rgba(124,45,18,.32);
 }
 .target-guide.low .tg-state{
-  background:rgba(251,146,60,.26);
+  background:rgba(251,146,60,.28);
   color:#fed7aa;
 }
+.target-guide.low .rpm-needle{background:#fb923c}
+.target-guide.slip{
+  border-color:rgba(248,113,113,.9);
+  background:rgba(127,29,29,.48);
+  animation:slipFlash .65s ease-in-out infinite alternate;
+}
+.target-guide.slip .tg-state{
+  background:rgba(239,68,68,.42);
+  color:#fecaca;
+}
+.target-guide.slip .rpm-needle{background:#f87171;box-shadow:0 0 9px #f87171}
 .target-guide.high{
   border-color:rgba(34,211,238,.65);
   background:rgba(8,51,68,.36);
@@ -192,6 +239,29 @@ body{
 .target-guide.high .tg-state{
   background:rgba(34,211,238,.24);
   color:#bae6fd;
+}
+@keyframes slipFlash{
+  from{box-shadow:0 0 0 rgba(239,68,68,0)}
+  to{box-shadow:0 0 12px rgba(239,68,68,.55)}
+}
+.slip-banner{
+  background:rgba(127,29,29,.94);
+  border:1px solid #f87171;
+  color:#fee2e2;
+  font-size:11.5px;
+  font-weight:700;
+  padding:3px 11px;
+  border-radius:999px;
+  box-shadow:0 4px 16px rgba(239,68,68,.45);
+  white-space:nowrap;
+  animation:slipFlash .65s ease-in-out infinite alternate;
+}
+.slip-banner.lug{
+  background:rgba(124,45,18,.92);
+  border-color:#fb923c;
+  color:#ffedd5;
+  box-shadow:0 4px 14px rgba(249,115,22,.4);
+  animation:none;
 }
 .tele-sub{
   display:grid;
@@ -823,6 +893,18 @@ body{
   color:#6ee7b7;
   border-color:rgba(52,211,153,.7);
   box-shadow:0 0 10px rgba(16,185,129,.18);
+}
+.tag.snow{
+  background:linear-gradient(135deg,rgba(224,242,254,.26),rgba(125,211,252,.18));
+  color:#e0f2fe;
+  border-color:rgba(186,230,253,.75);
+  box-shadow:0 0 10px rgba(186,230,253,.22);
+}
+.tag.city{
+  background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(34,211,238,.20));
+  color:#ddd6fe;
+  border-color:rgba(167,139,250,.75);
+  box-shadow:0 0 10px rgba(139,92,246,.22);
 }
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
@@ -1946,7 +2028,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .funra-card{padding:3px 6px;gap:2px;margin-top:3px}
   .yf-mission{font-size:9.5px}
   .coach-bubble{font-size:10px;padding:2.5px 9px;max-width:min(52vw,340px)}
-  .seg-banner,.pacer-banner{font-size:10px;padding:2px 8px}
+  .seg-banner,.pacer-banner,.slip-banner{font-size:10px;padding:2px 8px}
+  .rpm-meter{height:5px}
+  .rpm-needle{width:7px;height:7px}
   .hud-center{width:clamp(175px,33vw,270px);gap:3px}
   .route-pill{padding:4px 8px;gap:3px}
   .route-pill-top{font-size:10.5px}
@@ -2016,8 +2100,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </div>
         </div>
         <div class="target-guide" id="hTargetGuide">
-          <span class="tg-vals" id="hTargetText">🎯 목표 165W · 85rpm</span>
-          <span class="tg-state" id="hTargetState">대기</span>
+          <div class="tg-top">
+            <span class="tg-vals" id="hTargetText">🎯 75~102rpm · 165W</span>
+            <span class="tg-state" id="hTargetState">대기</span>
+          </div>
+          <div class="rpm-meter" aria-label="적정 RPM 다이얼 존 게이지">
+            <div class="rpm-zone-band" id="hRpmZoneBand"></div>
+            <div class="rpm-needle" id="hRpmNeedle"></div>
+          </div>
         </div>
         <div class="tele-sub">
           <div class="tcell"><div class="tv" id="hSpeed">0.0</div><div class="tu">km/h</div></div>
@@ -2049,6 +2139,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="route-meta"><span id="rProgDist">0.00 / 13.8 km</span><span id="rProgPct">0%</span></div>
       </div>
       <div class="hud-status-row" id="hudStatusRow" hidden>
+        <div class="slip-banner" id="slipBanner" hidden>⚠️ 헛돌기! 다이얼을 조이세요 ▲</div>
         <div class="seg-banner" id="segBanner" hidden>⚡ SPRINT · 0:00.0</div>
         <div class="pacer-banner" id="pacerBanner" hidden>🏍️ 유도원 선도 중</div>
       </div>
@@ -2066,6 +2157,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
           <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
+          <button type="button" class="pill-btn on" id="rpmLockBtn">🔒 다이얼 존 강제 ON</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
           <button type="button" class="pill-btn on" id="soundBtn">🔊 사운드 ON</button>
           <button type="button" class="pill-btn" id="topHistBtn">📊 운동 기록 <span id="topHistCount">0</span></button>
@@ -2146,7 +2238,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 11종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 13종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="tdf26_alpe">
@@ -2185,6 +2277,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="tdf_alps">TDF26 알프스 설산 (알프 뒤에즈)</option>
               <option value="tdf_paris">TDF26 파리 샹젤리제 (개선문·에펠탑)</option>
               <option value="taebaek">태백 고원 산악 (풍력·고갯길)</option>
+              <option value="snow">눈길 · 겨울 설원 (실시간 눈발)</option>
+              <option value="city">도심 빌딩 숲 · 네온 시티</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -2248,6 +2342,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </div>
       <span class="toggle-switch">
         <input type="checkbox" id="fAutoRes" checked>
+        <span class="toggle-slider" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <label class="auto-res-box" for="fRpmLock">
+      <div class="auto-res-info">
+        <strong>🔒 다이얼 저항 존 강제 (오버 RPM 헛돌기 페널티)</strong>
+        <span>오르막에서 다이얼을 안 조여 회전수가 목표 존을 넘어가면 헛돌기 페널티로 속도가 제한되고, 적정 RPM 존에 맞추면 100% 추진력이 나옵니다.</span>
+      </div>
+      <span class="toggle-switch">
+        <input type="checkbox" id="fRpmLock" checked>
         <span class="toggle-slider" aria-hidden="true"></span>
       </span>
     </label>
@@ -2457,7 +2562,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     tdf_bcn:  { label:'TDF26 개막',  tagClass:'tdf' },
     tdf_alps: { label:'TDF26 산악',  tagClass:'tdf' },
     tdf_paris:{ label:'TDF26 파리',  tagClass:'tdf' },
-    taebaek:  { label:'태백 고원',   tagClass:'taebaek' }
+    taebaek:  { label:'태백 고원',   tagClass:'taebaek' },
+    snow:     { label:'겨울 눈길',   tagClass:'snow' },
+    city:     { label:'도심 시티',   tagClass:'city' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -2480,6 +2587,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       segs.push([91, 0, -0.34]);   // Turn 1-2 (Banked Keirin oval)
       segs.push([76, 0, 0]);       // Back straight
       segs.push([90, 0, -0.34]);   // Turn 3-4 (Banked Keirin oval)
+    }
+    return segs;
+  }
+
+  // Build 5 Laps x 2.0km Seoul City Criterium Circuit (10.0 km)
+  function buildCityCircuitSegs(laps){
+    const segs = [];
+    for (let i = 0; i < laps; i++){
+      segs.push([520,  0.4,  0.02]);  // Main neon boulevard straight
+      segs.push([280,  1.6, -0.22]);  // Downtown corner overpass climb
+      segs.push([460, -1.2,  0.04]);  // Fast skyscraper straightaway
+      segs.push([300,  0.0,  0.24]);  // City plaza sweeping turn
+      segs.push([440,  0.2, -0.04]);  // Finish avenue sprint straight
     }
     return segs;
   }
@@ -2629,6 +2749,49 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { name:'파이널 벨 랩', kind:'sprint', start:9750, end:10000 }
       ],
       segs:buildVelodromeSegs(40)
+    },
+    snow30: {
+      name:'대관령 겨울 눈길', env:'snow', longBadge:'❄️ 눈길 30km', badgeClass:'snow',
+      desc:'눈발 흩날리는 30km 대관령 대장정 · 전나무 설원 · 선자령 · 풍력 능선',
+      segments:[
+        { name:'전나무 눈꽃 SPRINT',   kind:'sprint', start:4000,  end:5000 },
+        { name:'설원 고원 SPRINT',     kind:'sprint', start:13000, end:14000 },
+        { name:'대관령 설산 메인 KOM', kind:'kom',    start:17500, end:22000 },
+        { name:'대관령 정상 SPRINT',   kind:'sprint', start:28500, end:30000 }
+      ],
+      booths:[
+        { d:10000, name:'10km 선자령 쉼터' },
+        { d:20000, name:'20km 대관령 눈꽃 보급소' }
+      ],
+      tdfMarks:[
+        { d:5000,  text:'❄️ 눈 덮인 대관령 전나무 숲길 진입!' },
+        { d:16000, text:'⛄ 대관령 설산 메인 업힐 구간 시작! 다이얼을 조여주세요!' },
+        { d:22000, text:'🌬️ 대관령 정상 풍력 능선 정복! 장쾌한 설원 다운힐!' },
+        { d:27000, text:'🔥 대관령 겨울 눈길 마지막 3km! 정상 피니시가 눈앞입니다!' }
+      ],
+      segs:[
+        [1500,  0.8,  0.07], [1200,  2.2, -0.11], [1300, -1.4,  0.09], [1000,  1.6, -0.08],
+        [1200,  3.4,  0.14], [1300,  4.8, -0.18], [1200,  5.8,  0.20], [1300, -2.5, -0.14],
+        [1500, -3.2,  0.12], [1500,  0.6, -0.06], [1500,  0.4,  0.05], [1500,  2.0, -0.12],
+        [1500,  3.8,  0.16], [1500,  5.6, -0.20], [1500,  7.2,  0.24], [1500,  8.6, -0.26],
+        [1500, -5.8,  0.18], [1200, -4.2, -0.15], [1300,  2.6,  0.12], [1000, -2.0, -0.10],
+        [1000,  3.5,  0.14], [1000, -1.2, -0.08], [1000,  0.8,  0.04]
+      ]
+    },
+    city10: {
+      name:'서울 시티 크리테리움', env:'city', longBadge:'🌆 도심 5랩', badgeClass:'city',
+      desc:'고층 빌딩 숲 & 네온 사인 · 2km 5랩 도심 고속 서킷',
+      lapLen:2000, totalLaps:5,
+      segments:[
+        { name:'테헤란로 네온 SPRINT', kind:'sprint', start:3400, end:3900 },
+        { name:'시티 파이널 SPRINT',   kind:'sprint', start:9400, end:10000 }
+      ],
+      tdfMarks:[
+        { d:2000, text:'🌆 시티 서킷 1랩 통과! 마천루 빌딩 숲 질주!' },
+        { d:6000, text:'✨ 도심 네온 구간 3랩 돌파! 코너 가속!' },
+        { d:9000, text:'🔥 파이널 랩 진입! 도심 마지막 1km 스프린트!' }
+      ],
+      segs:buildCityCircuitSegs(5)
     },
     hangang10: {
       name:'한강 순환 코스', env:'hanriver',
@@ -3406,8 +3569,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let camSmoothPos = null, camSmoothLook = null;
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
-  let matRoadAsphalt = null, matRoadVelodrome = null, matRoadKeirin = null;
-  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null;
+  let matRoadAsphalt = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null;
+  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -3428,6 +3591,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
+  let texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texCityWinA = null, texCityWinB = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
   let camBankSmooth = 0;
@@ -3927,6 +4091,133 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.moveTo(0, h / 2); g.lineTo(w, h / 2);
       g.stroke();
     }, 4, 2);
+
+    // 13. Winter Plowed Snowy Mountain Road (crisp snowbanks on shoulders + twin dark tire tracks!)
+    texSnowRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const n1 = tileFbm(u, v, 8, 8, 3, 811);
+          const n2 = tileFbm(u, v, 32, 32, 2, 829);
+          const fine = tileHash(x, y, 853);
+          // Cleared twin tire ruts at u=0.28 and u=0.72, snowy shoulders & soft center snow dusting
+          const rutL = Math.exp(-Math.pow((u - 0.28) / 0.14, 2));
+          const rutR = Math.exp(-Math.pow((u - 0.72) / 0.14, 2));
+          const edgeSnow = Math.max(0, 1 - Math.min(u, 1 - u) / 0.16);
+          const centerSnow = Math.exp(-Math.pow((u - 0.5) / 0.10, 2)) * 0.55;
+          let snowAmt = Math.min(1, edgeSnow * 1.15 + centerSnow + (n1 - 0.42) * 0.65 - (rutL + rutR) * 0.72);
+          snowAmt = Math.max(0, Math.min(1, snowAmt));
+          // Base damp dark winter asphalt
+          const asp = 56 + (n2 - 0.5) * 20 + (fine - 0.5) * 14;
+          // Crisp sunlit snow (bright icy white-blue)
+          const snR = 232 + (n1 - 0.5) * 18 + (fine - 0.5) * 10;
+          const snG = 240 + (n1 - 0.5) * 16 + (fine - 0.5) * 10;
+          const snB = 250 + (n1 - 0.5) * 10 + (fine - 0.5) * 8;
+          const idx = (y * w + x) * 4;
+          d[idx]     = Math.max(0, Math.min(255, asp + (snR - asp) * snowAmt));
+          d[idx + 1] = Math.max(0, Math.min(255, asp + 4 + (snG - asp - 4) * snowAmt));
+          d[idx + 2] = Math.max(0, Math.min(255, asp + 10 + (snB - asp - 10) * snowAmt));
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      // Subtle winter edge guide lines peeking through snow
+      g.fillStyle = 'rgba(253,224,71,.75)';
+      g.fillRect(22, 0, 7, h);
+      g.fillRect(w - 29, 0, 7, h);
+    });
+
+    // 14. Sparkling Pure Winter Snowfield Terrain Texture
+    texSnow = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const drift = tileFbm(u, v, 5, 5, 3, 911);
+          const grain = tileHash(x, y, 937);
+          const sparkle = grain > 0.992 ? 22 : 0;
+          const idx = (y * w + x) * 4;
+          d[idx]     = Math.min(255, 224 + (drift - 0.5) * 26 + sparkle);
+          d[idx + 1] = Math.min(255, 234 + (drift - 0.5) * 22 + sparkle);
+          d[idx + 2] = Math.min(255, 248 + (drift - 0.5) * 14 + sparkle);
+          d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }, 3, 1);
+
+    // 15. Clean Urban Boulevard Road (asphalt + vivid blue/coral urban bike lane markings)
+    texCityRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++){
+        const v = y / h;
+        for (let x = 0; x < w; x++){
+          const u = x / w;
+          const macro = tileFbm(u, v, 6, 6, 2, 1009);
+          const fine = tileHash(x, y, 1031);
+          let base = 48 + (macro - 0.5) * 14 + (fine - 0.5) * 12;
+          const idx = (y * w + x) * 4;
+          d[idx] = base; d[idx + 1] = base + 3; d[idx + 2] = base + 9; d[idx + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      // Crisp white urban lane borders + Seoul crimson/cyan bike-lane shoulder stripe
+      g.fillStyle = 'rgba(241,245,249,.92)';
+      g.fillRect(14, 0, 9, h);
+      g.fillRect(w - 23, 0, 9, h);
+      g.fillStyle = 'rgba(34,211,238,.62)';
+      g.fillRect(28, 0, 8, h);
+      g.fillRect(w - 36, 0, 8, h);
+      // Subtle crosswalk zebra bars every tile
+      g.fillStyle = 'rgba(226,232,240,.22)';
+      for (let bx = 64; bx < w - 64; bx += 42){
+        g.fillRect(bx, 18, 22, 46);
+      }
+    });
+
+    // 16. Urban Paved Sidewalk Block Texture
+    texSidewalk = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#64748b';
+      g.fillRect(0, 0, w, h);
+      const step = 32;
+      for (let y = 0; y < h; y += step){
+        for (let x = 0; x < w; x += step){
+          const sh = Math.floor(tileHash(x, y, 1103) * 18);
+          g.fillStyle = `rgb(${84 + sh},${94 + sh},${112 + sh})`;
+          g.fillRect(x + 1, y + 1, step - 2, step - 2);
+        }
+      }
+    }, 6, 2);
+
+    // 17. Glowing Modern City Skyscraper Window Facades (Variant A: Cool Glass & Cyan, Variant B: Warm Gold & Slate)
+    const makeFacadeTex = (baseHex, winCols, seed) => makeCanvasTex(256, 512, (g, w, h) => {
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, w, h);
+      const cols = 8, rows = 20;
+      const cw = w / cols, rh = h / rows;
+      for (let r = 0; r < rows; r++){
+        // Structural floor slab divider
+        g.fillStyle = 'rgba(15,23,42,.55)';
+        g.fillRect(0, r * rh, w, 3);
+        for (let c = 0; c < cols; c++){
+          const hVal = tileHash(c, r, seed);
+          if (hVal > 0.24){
+            g.fillStyle = winCols[Math.floor(tileHash(c + 9, r + 3, seed) * winCols.length)];
+          } else {
+            g.fillStyle = 'rgba(15,23,42,.75)';
+          }
+          g.fillRect(c * cw + 4, r * rh + 5, cw - 8, rh - 9);
+        }
+      }
+    }, 1, 1);
+    texCityWinA = makeFacadeTex('#1e293b', ['#bae6fd', '#38bdf8', '#e0f2fe', '#fef08a', '#64748b'], 1201);
+    texCityWinB = makeFacadeTex('#27272a', ['#fde68a', '#fbbf24', '#f8fafc', '#93c5fd', '#52525b'], 1297);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -4193,11 +4484,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadAsphalt   = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texAsphalt, bumpMap:texAsphaltBump, bumpScale:0.055, roughness:0.84, metalness:0.04, side:THREE.DoubleSide });
       matRoadVelodrome = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVelodrome, side:THREE.DoubleSide });
       matRoadKeirin    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texKeirin, side:THREE.DoubleSide });
+      matRoadSnow      = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texSnowRoad, bumpMap:texAsphaltBump, bumpScale:0.045, roughness:0.78, metalness:0.04, side:THREE.DoubleSide });
+      matRoadCity      = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texCityRoad, bumpMap:texAsphaltBump, bumpScale:0.04, roughness:0.76, metalness:0.08, side:THREE.DoubleSide });
 
-      matGroundInfield = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield, side:THREE.DoubleSide });
-      matGroundWater   = new THREE.MeshStandardMaterial({ color:'#1a7f96', map:texWater, bumpMap:texWaterBump, bumpScale:0.15, roughness:0.16, metalness:0.22, side:THREE.DoubleSide });
-      matGroundGrass   = new THREE.MeshStandardMaterial({ color:'#4c7a52', map:texGrass, bumpMap:texGrassBump, bumpScale:0.16, roughness:0.92, metalness:0.02, side:THREE.DoubleSide });
-      matGroundRock    = new THREE.MeshStandardMaterial({ color:'#64748b', map:texRock, bumpMap:texRockBump, bumpScale:0.18, roughness:0.88, metalness:0.02, side:THREE.DoubleSide });
+      matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield, side:THREE.DoubleSide });
+      matGroundWater    = new THREE.MeshStandardMaterial({ color:'#1a7f96', map:texWater, bumpMap:texWaterBump, bumpScale:0.15, roughness:0.16, metalness:0.22, side:THREE.DoubleSide });
+      matGroundGrass    = new THREE.MeshStandardMaterial({ color:'#4c7a52', map:texGrass, bumpMap:texGrassBump, bumpScale:0.16, roughness:0.92, metalness:0.02, side:THREE.DoubleSide });
+      matGroundRock     = new THREE.MeshStandardMaterial({ color:'#64748b', map:texRock, bumpMap:texRockBump, bumpScale:0.18, roughness:0.88, metalness:0.02, side:THREE.DoubleSide });
+      matGroundSnow     = new THREE.MeshStandardMaterial({ color:'#eef6ff', map:texSnow, bumpMap:texGrassBump, bumpScale:0.08, roughness:0.82, metalness:0.04, side:THREE.DoubleSide });
+      matGroundSidewalk = new THREE.MeshStandardMaterial({ color:'#cbd5e1', map:texSidewalk, roughness:0.88, metalness:0.05, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -6175,6 +6470,89 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Winter Snow-Laden Pine Tree (heavy white snow caps over dark winter evergreen!)
+  function createSnowPine3D(){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.3);
+    const barkMat = new THREE.MeshStandardMaterial({ color:'#4a3b32', map:texBark, roughness:0.95 });
+    const leafMat = new THREE.MeshStandardMaterial({ color:'#14432a', map:texFoliage, roughness:0.90 });
+    const snowMat = new THREE.MeshStandardMaterial({ color:'#f1f7ff', roughness:0.75 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 2.4, 7), barkMat);
+    trunk.position.y = 1.2;
+    g.add(trunk);
+    const tiers = [
+      { y:2.5, r:1.95, h:2.2 },
+      { y:4.0, r:1.50, h:2.0 },
+      { y:5.3, r:1.05, h:1.7 }
+    ];
+    for (const tr of tiers){
+      const foliage = new THREE.Mesh(new THREE.ConeGeometry(tr.r, tr.h, 8), leafMat);
+      foliage.position.y = tr.y;
+      g.add(foliage);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(tr.r * 0.86, tr.h * 0.62, 8), snowMat);
+      cap.position.y = tr.y + tr.h * 0.24;
+      g.add(cap);
+    }
+    return g;
+  }
+
+  // Modern Urban High-Rise Skyscraper with Illuminated Windows, Street-Level Storefront & Neon Roof Trim
+  function createCityBuilding3D(variant=0){
+    const g = new THREE.Group();
+    const specs = [
+      { w:11.5, d:11.5, h:26, tex:texCityWinA, neon:'#22d3ee', top:'#1e293b' },
+      { w:13.0, d:12.0, h:36, tex:texCityWinB, neon:'#fde047', top:'#27272a' },
+      { w:10.5, d:10.5, h:19, tex:texCityWinA, neon:'#f472b6', top:'#1e293b' },
+      { w:14.0, d:13.0, h:31, tex:texCityWinB, neon:'#38bdf8', top:'#1e293b' }
+    ];
+    const sp = specs[variant % specs.length];
+    const wallMat = new THREE.MeshStandardMaterial({ color:'#ffffff', map:sp.tex, emissive:'#ffffff', emissiveMap:sp.tex, emissiveIntensity:0.42, roughness:0.35, metalness:0.35 });
+    const roofMat = new THREE.MeshLambertMaterial({ color:sp.top });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(sp.w, sp.h, sp.d), [wallMat, wallMat, roofMat, roofMat, wallMat, wallMat]);
+    body.position.y = sp.h * 0.5;
+    g.add(body);
+    // Glowing Rooftop Crown Neon Band
+    const neonMat = new THREE.MeshBasicMaterial({ color:sp.neon });
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(sp.w + 0.3, 0.55, sp.d + 0.3), neonMat);
+    crown.position.y = sp.h - 0.5;
+    g.add(crown);
+    // Ground-Floor Lit Cafe / Storefront Signboard
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(sp.w + 0.25, 1.35, sp.d + 0.25), neonMat);
+    sign.position.y = 3.6;
+    g.add(sign);
+    // Rooftop Mechanical Penthouse + Red Aviation Beacon
+    const pent = new THREE.Mesh(new THREE.BoxGeometry(sp.w * 0.48, 2.4, sp.d * 0.48), roofMat);
+    pent.position.y = sp.h + 1.2;
+    g.add(pent);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 6), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
+    beacon.position.y = sp.h + 2.7;
+    g.add(beacon);
+    return g;
+  }
+
+  // Korean Urban Traffic Light Pole
+  function createTrafficLight3D(){
+    const g = new THREE.Group();
+    const poleMat = new THREE.MeshStandardMaterial({ color:'#475569', roughness:0.45, metalness:0.5 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 6.2, 8), poleMat);
+    pole.position.y = 3.1;
+    g.add(pole);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 4.4, 6), poleMat);
+    arm.rotation.z = Math.PI / 2;
+    arm.position.set(-2.1, 5.8, 0);
+    g.add(arm);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.52, 0.35), new THREE.MeshLambertMaterial({ color:'#0f172a' }));
+    box.position.set(-2.6, 5.8, 0.18);
+    g.add(box);
+    const cols = ['#ef4444', '#facc15', '#22c55e'];
+    cols.forEach((c, i) => {
+      const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.14, 10), new THREE.MeshBasicMaterial({ color:c }));
+      bulb.position.set(-3.1 + i * 0.5, 5.8, 0.37);
+      g.add(bulb);
+    });
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n) => {
       const arr = [];
@@ -6207,7 +6585,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       observatory:     makePool(() => createObservatory3D(), 3),
       tdfBarrier:      makePool(() => createTdfBarrier3D(), 24),
       alpinePeak:      makePool(() => createAlpinePeak3D(), 16),
-      palm:            makePool(() => createPalmTree3D(), 20)
+      palm:            makePool(() => createPalmTree3D(), 20),
+      snowPine:        makePool(() => createSnowPine3D(), 30),
+      cityBldgA:       makePool(() => createCityBuilding3D(0), 12),
+      cityBldgB:       makePool(() => createCityBuilding3D(1), 12),
+      cityBldgC:       makePool(() => createCityBuilding3D(2), 12),
+      cityBldgD:       makePool(() => createCityBuilding3D(3), 12),
+      trafficLight:    makePool(() => createTrafficLight3D(), 8)
     };
   }
 
@@ -6254,9 +6638,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Swap dedicated immutable materials when env changes (zero mobile WebGL black-shader glitches!)
     if (lastRoadEnv !== env){
       lastRoadEnv = env;
-      roadMesh.material = isKeirin ? matRoadKeirin : (isVelodrome ? matRoadVelodrome : matRoadAsphalt);
-      groundLMesh.material = isIndoorTrack ? matGroundInfield : (waterLeft ? matGroundWater : matGroundGrass);
-      groundRMesh.material = rockRight ? matGroundRock : matGroundGrass;
+      roadMesh.material = isKeirin ? matRoadKeirin : (isVelodrome ? matRoadVelodrome : (env === 'snow' ? matRoadSnow : (env === 'city' ? matRoadCity : matRoadAsphalt)));
+      groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : (env === 'city' ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass)));
+      groundRMesh.material = env === 'snow' ? matGroundSnow : (env === 'city' ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -6463,6 +6847,36 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#34d399');
       gLInY = -0.35; gLOutY = -12.0;
       gRInY = 0.45; gROutY = 24.0;
+    } else if (env === 'snow'){
+      // Daegwallyeong Winter Snowfield: crisp winter sky + snow-covered slopes!
+      updateSkyPalette('#1e4e8c', '#7ab4e0', '#eaf4fc', '#94b3cf', true, 'alps');
+      scene.fog.color.set('#dfeefb'); scene.fog.density = 0.0024;
+      sunLight.intensity = 1.22;
+      hemiLight.intensity = 1.08;
+      groundLMesh.material.color.set('#eef6ff');
+      groundRMesh.material.color.set('#e6f1fc');
+      curbLMesh.material.color.set('#f8fafc');
+      curbRMesh.material.color.set('#f8fafc');
+      gLInY = -0.25; gLOutY = -7.5;
+      gRInY = 0.35; gROutY = 20.0;
+    } else if (env === 'city'){
+      // Seoul Neon City Criterium: stylish urban dusk -> glowing night skyline!
+      const cDTop = new THREE.Color('#1d4ed8'), cNTop = new THREE.Color('#090d24');
+      const cDBot = new THREE.Color('#93c5fd'), cNBot = new THREE.Color('#1e2b58');
+      const tCol = new THREE.Color().lerpColors(cDTop, cNTop, 0.35 + progress * 0.65);
+      const bCol = new THREE.Color().lerpColors(cDBot, cNBot, 0.35 + progress * 0.65);
+      const mCol = tCol.clone().lerp(bCol, 0.5);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e293b', progress < 0.35, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0020;
+      sunLight.intensity = Math.max(0.55, 1.05 - progress * 0.45);
+      hemiLight.intensity = Math.max(0.68, 0.96 - progress * 0.22);
+      showHeadBeam = progress > 0.35;
+      groundLMesh.material.color.set('#cbd5e1');
+      groundRMesh.material.color.set('#cbd5e1');
+      curbLMesh.material.color.set('#e2e8f0');
+      curbRMesh.material.color.set('#e2e8f0');
+      gLInY = 0.10; gLOutY = 0.14;
+      gRInY = 0.10; gROutY = 0.14;
     } else {
       // Namhansanseong crisp mountain daylight (crisp alpine daylight)
       updateSkyPalette('#1e6aa5', '#68acd6', '#dceefb', '#325266', true, 'mountain');
@@ -6479,8 +6893,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Sunset / Night with stylish twilight & bright headlight!)
     if (!isIndoorTrack){
-      const horStyle = (env === 'tdf_alps') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan') ? 'urban' : 'mountain'));
-      const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris');
+      const horStyle = (env === 'tdf_alps' || env === 'snow') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan' || env === 'city') ? 'urban' : 'mountain'));
+      const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris' || env === 'city');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
         updateSkyPalette('#3b2c68', '#c25e6a', '#f7b277', '#3f2e4e', true, horStyle);
@@ -6675,9 +7089,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack, true);
+    const flatSide = (env === 'city' || env === 'tdf_paris');
+    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true);
     if (groundRMesh.visible){
-      updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, env !== 'tdf_paris', false);
+      updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, !flatSide, false);
     }
 
     // Continuous smooth curved indoor dome walls, glass balustrade, LED ribbon, spectator stands & dome roof!
@@ -6739,12 +7154,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return 0;
     };
 
-    const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false) => {
+    const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0) => {
       const effSpace = (isIndoorTrack ? spacing : Math.round(spacing * densityMult));
-      const startSlot = Math.max(0, Math.floor(spineBaseD / effSpace));
+      const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
       let used = 0;
       for (let s = startSlot; used < pool.length; s++){
-        const dPos = s * effSpace;
+        const dPos = s * effSpace + phaseShift;
         if (dPos > maxVisibleD) break;
         if (dPos < spineBaseD + 4) continue;
         const sp = sampleSpinePosition(dPos);
@@ -6929,6 +7344,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           }
         });
       }
+    } else if (env === 'snow'){
+      // Winter Snowfield: Snow-laden pine forest + snowy peaks + highland wind turbines + guardrails + winter rest booths!
+      placeAlong(propPools.snowPine, 16, s => (s % 2 === 0 ? 8.4 : -8.8), false, true);
+      placeAlong(propPools.alpinePeak, 48, s => (s % 2 === 0 ? 24.0 : -24.0), false, true);
+      placeAlong(propPools.guardrail, 26, -5.15);
+      placeAlong(propPools.lamp, 44, 6.1);
+      placeAlong(propPools.turbine, 84, 18.0, true, true);
+      if (course.booths){
+        course.booths.forEach((bt, bi) => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[bi];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+    } else if (env === 'city'){
+      // Urban Neon City: Dense skyscrapers lining both avenues + street lamps + traffic lights + urban trees!
+      placeAlong(propPools.cityBldgA, 48,  13.4, false, false, 0);
+      placeAlong(propPools.cityBldgC, 48,  14.2, false, false, 24);
+      placeAlong(propPools.cityBldgB, 48, -13.8, false, false, 12);
+      placeAlong(propPools.cityBldgD, 48, -14.6, false, false, 36);
+      placeAlong(propPools.lamp, 24, s => (s % 2 === 0 ? 6.2 : -6.2));
+      placeAlong(propPools.trafficLight, 95, 6.0);
+      placeAlong(propPools.pine, 34, s => (s % 2 === 0 ? -7.2 : 7.2));
     }
 
     // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
@@ -7158,13 +7601,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  /* ---------- 2D Speedlines Overlay (95+ RPM Overdrive) ---------- */
+  /* ---------- 2D Speedlines + Winter Snowfall Overlay ---------- */
   const fxCanvas = $('fx2d'), fxCtx = fxCanvas.getContext('2d');
+  const SNOW_FLAKES = Array.from({ length: 68 }, (_, i) => ({
+    x: (i * 0.6180339887) % 1,
+    y: (i * 0.3819660113) % 1,
+    r: 1.4 + (i % 4) * 0.85,
+    spd: 0.14 + (i % 5) * 0.055,
+    drift: (i % 2 === 0 ? 1 : -1) * (0.04 + (i % 3) * 0.025)
+  }));
+  let lastSnowMs = performance.now();
+
   function drawFx2DOverlay(rpm, speedKmh){
     const W = fxCanvas.clientWidth, H = fxCanvas.clientHeight;
     if (!W || !H) return;
     fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fxCtx.clearRect(0, 0, W, H);
+
+    // Gentle speed-reactive winter snowfall when riding the Snow theme!
+    if (S && S.course && S.course.env === 'snow'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const spdBoost = 1 + Math.min(2.2, (speedKmh || 0) / 28);
+      const count = highQuality ? SNOW_FLAKES.length : 36;
+      fxCtx.fillStyle = 'rgba(248,252,255,0.82)';
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * spdBoost * sDt) % 1;
+        f.x = (f.x + (f.drift + Math.sin(nowMs * 0.0012 + i) * 0.035) * sDt + 1) % 1;
+        fxCtx.beginPath();
+        fxCtx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+    }
 
     const intensity = Math.max((rpm - 92) / 26, (speedKmh - 44) / 18);
     if (intensity <= 0) return;
@@ -7559,7 +8029,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     { key:'tdf',       label:'🇫🇷 투르 드 프랑스 2026',      test:c => !c.custom && !!c.isTdf },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리',    test:c => !c.custom && !c.isTdf && (c.group === 'granfondo' || c.env === 'eastsea' || c.env === 'bukhan' || c.env === 'cross') },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',      test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
-    { key:'korea',     label:'🇰🇷 한국 명소 코스',            test:c => !c.custom && !c.isTdf && c.group !== 'granfondo' && c.env !== 'eastsea' && c.env !== 'bukhan' && c.env !== 'cross' && c.env !== 'keirin' && c.env !== 'velodrome' },
+    { key:'korea',     label:'🇰🇷 한국 명소 · 테마 코스',      test:c => !c.custom && !c.isTdf && c.group !== 'granfondo' && c.env !== 'eastsea' && c.env !== 'bukhan' && c.env !== 'cross' && c.env !== 'keirin' && c.env !== 'velodrome' },
     { key:'custom',    label:'📍 내 동네 GPX 코스',          test:c => !!c.custom }
   ];
 
@@ -7854,7 +8324,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       base: Math.min(max, Math.max(1, Math.round(+$('fBase').value || max * 0.3))),
       weight: Math.min(150, Math.max(35, Math.round(+$('fWeight').value || 72))),
       ftp: Math.min(450, Math.max(80, Math.round(+$('fFtp').value || 180))),
-      autoRes: $('fAutoRes') ? !!$('fAutoRes').checked : true
+      autoRes: $('fAutoRes') ? !!$('fAutoRes').checked : true,
+      rpmLock: $('fRpmLock') ? !!$('fRpmLock').checked : true
     };
   }
 
@@ -7875,6 +8346,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function initSetup(){
     loadAllCourses();
     const saved = store.get('pr3d-setup');
+    if (saved && saved.course === 'snow12') saved.course = 'snow30';
     renderKitChoices(saved?.kit || 'yellow');
     renderCourseChoices(saved?.course || 'tdf26_alpe');
     if (saved){
@@ -7884,6 +8356,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (saved.weight) $('fWeight').value = saved.weight;
       if (saved.ftp) $('fFtp').value = saved.ftp;
       if ($('fAutoRes') && saved.autoRes !== undefined) $('fAutoRes').checked = !!saved.autoRes;
+      if ($('fRpmLock') && saved.rpmLock !== undefined) $('fRpmLock').checked = !!saved.rpmLock;
       for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode]]){
         const el = document.querySelector(`input[name=${n}][value=${v}]`);
         if (el) el.checked = true;
@@ -7909,10 +8382,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   });
 
   const FUNRA_MISSIONS = [
-    { label:'80+ RPM 리듬 10초 유지',    target:10, check:(me) => (me.rpm || 0) >= 80, reward:120 },
-    { label:'150W+ 파워 10초 유지',      target:10, check:(me) => (me.P || 0) >= 150,  reward:140 },
-    { label:'90+ RPM 스프린트 8초 도전', target:8,  check:(me) => (me.rpm || 0) >= 90, reward:180 },
-    { label:'28km/h+ 쾌속 질주 12초',    target:12, check:(me) => (me.v * 3.6) >= 28,  reward:130 }
+    { label:'적정 다이얼 RPM 존 10초 유지', target:10, check:(me) => me.zoneState === 'ok', reward:140 },
+    { label:'160W+ 파워 10초 유지',         target:10, check:(me) => (me.P || 0) >= 160 && me.zoneState !== 'slip', reward:150 },
+    { label:'적정 RPM 존 15초 완벽 페이스', target:15, check:(me) => me.zoneState === 'ok', reward:190 },
+    { label:'26km/h+ 쾌속 질주 12초',       target:12, check:(me) => (me.v * 3.6) >= 26 && me.zoneState !== 'slip', reward:140 }
   ];
 
   function newRace(c, resumeData=null){
@@ -7960,6 +8433,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       riders,
       res: resumeData ? Math.min(c.max, Math.max(1, Math.round(Number(resumeData.res) || c.base))) : Math.min(c.max, Math.max(1, Math.round(c.base + (DIFF_RES_OFF[c.diff] || 0) * c.max))),
       autoRes: c.autoRes !== false,
+      rpmLock: c.rpmLock !== false,
+      slipWarnCd: 0,
       rpm: c.mode === 'console' ? 80 : 0,
       taps:[],
       state:'count', countT:3.2, goHide:0,
@@ -7996,7 +8471,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (S.autoRes && !resumeData){
       S.res = recRes(segAt(course, startD).g);
     }
+    $('slipBanner').hidden = true;
     updateAutoResUI();
+    updateRpmLockUI();
     updateControls();
     buildBoard();
     updateBleUI();
@@ -8011,6 +8488,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       btn.classList.toggle('on', on);
     }
     if ($('fAutoRes')) $('fAutoRes').checked = on;
+  }
+
+  function updateRpmLockUI(){
+    const on = S ? !!S.rpmLock : (cfg ? cfg.rpmLock !== false : true);
+    const btn = $('rpmLockBtn');
+    if (btn){
+      btn.textContent = on ? '🔒 다이얼 존 강제 ON' : '🔓 다이얼 존 강제 OFF';
+      btn.classList.toggle('on', on);
+    }
+    if ($('fRpmLock')) $('fRpmLock').checked = on;
+  }
+
+  function setRpmLock(on, silent=false){
+    if (!S) return;
+    S.rpmLock = !!on;
+    if (cfg){
+      cfg.rpmLock = S.rpmLock;
+      store.set('pr3d-setup', cfg);
+    }
+    updateRpmLockUI();
+    if (!S.rpmLock) $('slipBanner').hidden = true;
+    if (!silent){
+      toast(S.rpmLock ? '🔒 다이얼 저항 존 강제 ON (오버 RPM 헛돌기 제한)' : '🔓 다이얼 저항 존 강제 OFF (자유 주행)', 2.4);
+    }
   }
 
   function setAutoRes(on, silent=false){
@@ -8333,6 +8834,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('utilMenu').hidden = true;
     setAutoRes(!S?.autoRes);
   };
+  $('rpmLockBtn').onclick = () => {
+    $('utilMenu').hidden = true;
+    setRpmLock(!S?.rpmLock);
+  };
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
   $('rpmDn').onclick = () => setRpm(S.rpm - 5);
   $('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
@@ -8404,23 +8909,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const diffOff = (DIFF_RES_OFF[cfg.diff] || 0) * cfg.max;
     return Math.max(1, Math.min(cfg.max, Math.round(cfg.base + diffOff + (g > 0 ? g * 0.5 : g * 0.3) * step)));
   }
-  function recRpm(g){
+  function recRpmZone(g){
     const env = S?.course?.env || '';
-    if (env === 'velodrome' || env === 'keirin') return 92;
-    if (g >= 8.0) return 68;
-    if (g >= 5.5) return 74;
-    if (g >= 3.0) return 78;
-    if (g >= 1.0) return 82;
-    if (g <= -4.0) return 92;
-    if (g <= -1.5) return 88;
-    return 85;
+    if (env === 'velodrome' || env === 'keirin') return { target:92, min:80, max:112 };
+    if (g >= 8.0)  return { target:68, min:60, max:76 };
+    if (g >= 5.5)  return { target:74, min:66, max:82 };
+    if (g >= 3.0)  return { target:78, min:70, max:86 };
+    if (g >= 1.5)  return { target:82, min:74, max:90 };
+    if (g <= -4.0) return { target:92, min:78, max:112 };
+    if (g <= -1.5) return { target:88, min:76, max:108 };
+    return { target:85, min:75, max:102 };
+  }
+  function recRpm(g){
+    return recRpmZone(g).target;
   }
   function recTarget(g){
     const res = recRes(g);
-    const rpm = recRpm(g);
+    const z = recRpmZone(g);
     const f = Math.max(0.3, 1 + (res - cfg.base) / cfg.max * 2.0);
-    const w = Math.round(165 * (rpm / 85) * f);
-    return { res, rpm, w };
+    const w = Math.round(165 * (z.target / 85) * f);
+    return { res, rpm:z.target, minRpm:z.min, maxRpm:z.max, w };
   }
   function updateControls(){
     if (!S) return;
@@ -8509,7 +9017,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function playerPower(bleRpm){
     const rpm = cfg.mode === 'ble' ? bleRpm : cfg.mode === 'tap' ? tapRpm() : S.rpm;
     const f = Math.max(0.3, 1 + (S.res - cfg.base) / cfg.max * 2.0);
-    return { rpm, P:165 * (rpm / 85) * f };
+    const rawP = 165 * (rpm / 85) * f;
+    const g = S ? segAt(S.course, Math.max(0, S.riders[0].d)).g : 0;
+    const z = recRpmZone(g);
+
+    if (!S || !S.rpmLock || rpm < 8){
+      return { rpm, P:rawP, eff:1.0, zoneState:rpm < 8 ? 'idle' : 'ok', z };
+    }
+    if (rpm > z.max){
+      // Over-RPM Slip: bike dial is too light and spinning freely without load!
+      const over = rpm - z.max;
+      const eff = Math.max(0.40, 1.0 - over * 0.032);
+      const capP = 165 * (z.max / 85) * f;
+      return { rpm, P:capP * eff, eff, zoneState:'slip', z };
+    }
+    if (rpm < z.min && S.t > 4){
+      // Under-RPM Lug: bike dial is too tight or cadence dropped below target climb zone
+      const under = z.min - rpm;
+      const eff = Math.max(0.58, 1.0 - under * 0.018);
+      return { rpm, P:rawP * eff, eff, zoneState:'lug', z };
+    }
+    return { rpm, P:rawP, eff:1.0, zoneState:'ok', z };
   }
 
   function rivalPower(r, dt){
@@ -8574,16 +9102,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function step(dt, bleRpm){
     S.t += dt;
     const me = S.riders[0];
-    const { rpm, P } = playerPower(bleRpm);
+    const pwr = playerPower(bleRpm);
+    const { rpm, P, eff, zoneState, z } = pwr;
+    const prevZoneState = me.zoneState || 'idle';
     me.rpm = rpm;
     me.P = P;
+    me.eff = eff;
+    me.zoneState = zoneState;
 
-    // 95+ RPM Overdrive trigger
-    if (rpm >= 95 && !S.overdrive){
+    // Alert once when entering Over-RPM Slip (dial too loose for climb!)
+    if (S.slipWarnCd > 0) S.slipWarnCd -= dt;
+    if (zoneState === 'slip' && prevZoneState !== 'slip' && S.slipWarnCd <= 0){
+      S.slipWarnCd = 5.5;
+      toast(`⚠️ 헛돌기! 다이얼을 조여 ${z.min}~${z.max}rpm에 맞추세요 ▲`, 3.0);
+      SoundFX.beep(290, 0.14, 0.09, 'sawtooth');
+    }
+
+    // 95+ RPM Overdrive trigger (only when NOT slipping!)
+    if (rpm >= 95 && zoneState !== 'slip' && !S.overdrive){
       S.overdrive = true;
       toast('⚡ OVERDRIVE! 95+ RPM 최고 출력 질주!', 2.2);
       SoundFX.overdrive();
-    } else if (rpm < 85){
+    } else if (rpm < 85 || zoneState === 'slip'){
       S.overdrive = false;
     }
 
@@ -8860,8 +9400,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         S.res = atg.res;
         autoShifted = true;
         SoundFX.shiftClick(isUp);
-        const feel = isUp ? '다이얼 조금 무겁게 ▲' : '다이얼 조금 가볍게 ▼';
-        toast(`🔄 자동 저항 ${atg.res} (${feel} · 목표 ${atg.w}W · ${atg.rpm}rpm)`, 3.2);
+        const feel = isUp ? '다이얼 조이기 ▲' : '다이얼 풀기 ▼';
+        toast(`🔄 저항 ${atg.res} (${feel} · 존 ${atg.minRpm}~${atg.maxRpm}rpm · ${atg.w}W)`, 3.2);
       }
     }
     if (cur.g <= -2.5 && !S.msgs.has('d' + cur.i)){
@@ -9123,7 +9663,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('sLeft').textContent = `${Math.max(0, (S.len - me.d) / 1000).toFixed(2)} km`;
     $('hSpeed').textContent = (me.v * 3.6).toFixed(1);
     const rpmR = Math.round(me.rpm || 0);
-    $('hRpm').textContent = rpmR; $('hRpm').classList.toggle('overdrive', rpmR >= 95);
+    $('hRpm').textContent = rpmR; $('hRpm').classList.toggle('overdrive', rpmR >= 95 && zState !== 'slip');
     $('hWatt').textContent = watt;
     $('hWatt').style.color = zone.color;
     $('hWkg').textContent = `${wkg.toFixed(1)} W/kg`;
@@ -9135,28 +9675,51 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('pwrCard').style.borderColor = zone.color;
     const tg = recTarget(g);
     const tgBox = $('hTargetGuide'), tgTxt = $('hTargetText'), tgSt = $('hTargetState');
+    const bandEl = $('hRpmZoneBand'), needleEl = $('hRpmNeedle');
+    const slipEl = $('slipBanner');
+    const zState = me.zoneState || 'idle';
+    const effPct = Math.round((me.eff !== undefined ? me.eff : 1) * 100);
+
+    if (bandEl && needleEl){
+      // Map 40..120 RPM onto 0..100% meter width
+      const toPct = v => Math.max(0, Math.min(100, ((v - 40) / 80) * 100));
+      const minP = toPct(tg.minRpm), maxP = toPct(tg.maxRpm);
+      bandEl.style.left = `${minP.toFixed(1)}%`;
+      bandEl.style.width = `${Math.max(8, maxP - minP).toFixed(1)}%`;
+      needleEl.style.left = `${toPct(rpmR).toFixed(1)}%`;
+    }
+
     if (tgBox && tgTxt && tgSt){
-      tgTxt.textContent = `🎯 목표 ${tg.w}W · ${tg.rpm}rpm`;
-      const dw = watt - tg.w;
-      const dr = rpmR - tg.rpm;
-      if (rpmR < 10){
+      tgTxt.textContent = `🎯 ${tg.minRpm}~${tg.maxRpm}rpm · ${tg.w}W`;
+      if (rpmR < 8){
         tgBox.className = 'target-guide';
         tgSt.textContent = '페달 시작';
-      } else if (Math.abs(dw) <= 18 && Math.abs(dr) <= 7){
-        tgBox.className = 'target-guide ok';
-        tgSt.textContent = '✓ 적정';
-      } else if (dw < -18){
+      } else if (zState === 'slip'){
+        tgBox.className = 'target-guide slip';
+        tgSt.textContent = `헛돌기 ${effPct}%`;
+      } else if (zState === 'lug'){
         tgBox.className = 'target-guide low';
-        tgSt.textContent = `▲ +${Math.abs(dw)}W`;
-      } else if (dw > 22){
+        tgSt.textContent = `무거움 ${effPct}%`;
+      } else if (watt > tg.w + 22){
         tgBox.className = 'target-guide high';
-        tgSt.textContent = `🔥 +${dw}W`;
-      } else if (dr < -7){
-        tgBox.className = 'target-guide low';
-        tgSt.textContent = '▲ RPM↑';
+        tgSt.textContent = `🔥 +${watt - tg.w}W`;
       } else {
-        tgBox.className = 'target-guide high';
-        tgSt.textContent = '▼ RPM↓';
+        tgBox.className = 'target-guide ok';
+        tgSt.textContent = '✓ 존 적정';
+      }
+    }
+
+    if (slipEl){
+      if (S.rpmLock && zState === 'slip'){
+        slipEl.hidden = false;
+        slipEl.className = 'slip-banner';
+        slipEl.textContent = `⚠️ 헛돌기(${effPct}%)! 다이얼 조여 ${tg.minRpm}~${tg.maxRpm}rpm 맞추세요 ▲`;
+      } else if (S.rpmLock && zState === 'lug' && effPct <= 88){
+        slipEl.hidden = false;
+        slipEl.className = 'slip-banner lug';
+        slipEl.textContent = `⚠️ 너무 무거움(${effPct}%)! 다이얼 살짝 풀어 ${tg.minRpm}rpm+ 유지 ▼`;
+      } else {
+        slipEl.hidden = true;
       }
     }
     drawPowerGraph();
@@ -9208,7 +9771,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pb.hidden = true;
     }
     const sr = $('hudStatusRow');
-    if (sr) sr.hidden = sb.hidden && pb.hidden;
+    if (sr) sr.hidden = sb.hidden && pb.hidden && (!slipEl || slipEl.hidden);
 
     // Fun-Ride Mission & Fever Card
     if (S.arcade){
@@ -9331,7 +9894,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.isTdf ? `투르 드 프랑스 2026 ${S.course.name} 스테이지 출발! 마요 존을 향해 힘차게 페달을 밟아볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'));
+          : (S.course.isTdf ? `투르 드 프랑스 2026 ${S.course.name} 스테이지 출발! 마요 존을 향해 힘차게 페달을 밟아볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '서울 시티 크리테리움 출발! 화려한 빌딩 숲 사이를 고속으로 질주해 볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))));
         Coach.say(greet, true);
       }
     }, 3400);
