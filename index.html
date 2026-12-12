@@ -240,6 +240,26 @@ body{
   background:rgba(34,211,238,.24);
   color:#bae6fd;
 }
+.target-guide.free{
+  border-color:rgba(250,204,21,.88);
+  background:linear-gradient(135deg,rgba(161,98,7,.38),rgba(8,51,68,.42));
+  box-shadow:0 0 12px rgba(250,204,21,.28);
+}
+.target-guide.free .tg-vals{
+  color:#fef08a;
+}
+.target-guide.free .tg-state{
+  background:rgba(250,204,21,.26);
+  color:#fde047;
+}
+.target-guide.free .rpm-zone-band{
+  background:linear-gradient(90deg,rgba(34,211,238,.62),rgba(250,204,21,.72));
+  border-color:rgba(253,224,71,.9);
+}
+.target-guide.free .rpm-needle{
+  background:#fde047;
+  box-shadow:0 0 8px #fde047;
+}
 @keyframes slipFlash{
   from{box-shadow:0 0 0 rgba(239,68,68,0)}
   to{box-shadow:0 0 12px rgba(239,68,68,.55)}
@@ -2349,7 +2369,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <label class="auto-res-box" for="fRpmLock">
       <div class="auto-res-info">
         <strong>🔒 다이얼 저항 존 강제 (오버 RPM 헛돌기 페널티)</strong>
-        <span>오르막에서 다이얼을 안 조여 회전수가 목표 존을 넘어가면 헛돌기 페널티로 속도가 제한되고, 적정 RPM 존에 맞추면 100% 추진력이 나옵니다.</span>
+        <span>오르막에서 다이얼을 안 조여 회전수가 목표 존을 넘어가면 헛돌기 페널티로 속도가 제한됩니다. 마지막 2km 구간은 페널티가 자동 해제되어 자유롭게 전력 스퍼트할 수 있습니다.</span>
       </div>
       <span class="toggle-switch">
         <input type="checkbox" id="fRpmLock" checked>
@@ -8432,9 +8452,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   });
 
   const FUNRA_MISSIONS = [
-    { label:'적정 다이얼 RPM 존 10초 유지', target:10, check:(me) => me.zoneState === 'ok', reward:140 },
+    { label:'적정 다이얼 RPM 존 10초 유지', target:10, check:(me) => me.zoneState === 'ok' || me.zoneState === 'free', reward:140 },
     { label:'160W+ 파워 10초 유지',         target:10, check:(me) => (me.P || 0) >= 160 && me.zoneState !== 'slip', reward:150 },
-    { label:'적정 RPM 존 15초 완벽 페이스', target:15, check:(me) => me.zoneState === 'ok', reward:190 },
+    { label:'적정 RPM 존 15초 완벽 페이스', target:15, check:(me) => me.zoneState === 'ok' || me.zoneState === 'free', reward:190 },
     { label:'26km/h+ 쾌속 질주 12초',       target:12, check:(me) => (me.v * 3.6) >= 26 && me.zoneState !== 'slip', reward:140 }
   ];
 
@@ -8473,6 +8493,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       (course.lighthouses || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('lh' + i); });
       (course.observatories || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('ob' + i); });
       (course.tdfMarks || []).forEach((b, i) => { if (startD >= b.d) preMsgs.add('tm' + i); });
+      if (course.len - startD < 1950) preMsgs.add('2k_free');
       if (course.len - startD < 1000) preMsgs.add('1k');
       if (course.len - startD < 400) preMsgs.add('400');
     }
@@ -9064,6 +9085,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
+  const FINAL_FREE_DIST = 2000;
+
+  function isFinalFreeSprint(){
+    return !!S && S.riders && S.riders[0] && (S.len - S.riders[0].d) <= FINAL_FREE_DIST;
+  }
+
   function playerPower(bleRpm){
     const rpm = cfg.mode === 'ble' ? bleRpm : cfg.mode === 'tap' ? tapRpm() : S.rpm;
     const f = Math.max(0.3, 1 + (S.res - cfg.base) / cfg.max * 2.0);
@@ -9071,8 +9098,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const g = S ? segAt(S.course, Math.max(0, S.riders[0].d)).g : 0;
     const z = recRpmZone(g);
 
-    if (!S || !S.rpmLock || rpm < 8){
-      return { rpm, P:rawP, eff:1.0, zoneState:rpm < 8 ? 'idle' : 'ok', z };
+    if (!S || rpm < 8){
+      return { rpm, P:rawP, eff:1.0, zoneState:'idle', z };
+    }
+    if (isFinalFreeSprint()){
+      // Final 2km Free Sprint Zone: ZERO RPM penalties — unleash full all-out sprint!
+      return { rpm, P:rawP, eff:1.0, zoneState:'free', z };
+    }
+    if (!S.rpmLock){
+      return { rpm, P:rawP, eff:1.0, zoneState:'ok', z };
     }
     if (rpm > z.max){
       // Over-RPM Slip: bike dial is too light and spinning freely without load!
@@ -9531,6 +9565,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     const left = S.len - me.d;
+    if (left <= FINAL_FREE_DIST && S.len > 2200 && !S.msgs.has('2k_free')){
+      S.msgs.add('2k_free');
+      toast('🔥 마지막 2km! RPM 페널티 해제 — 자유 전력 스퍼트!', 3.6);
+      SoundFX.bellChime();
+      Coach.say('마지막 2킬로미터! 지금부터 RPM 페널티 해제! 원하는 만큼 전력 스퍼트하세요!', true);
+    }
     if (left < 1000 && S.len > 1500 && !S.msgs.has('1k')){ S.msgs.add('1k'); toast('남은 거리 1 km!', 2.5); SoundFX.beep(600, 0.1, 0.08); }
     if (left < 400 && !S.msgs.has('400')){ S.msgs.add('400'); toast('마지막 400 m! 스프린트!', 3); SoundFX.beep(760, 0.1, 0.1); }
     if (me.fin !== null) finish();
@@ -9730,32 +9770,44 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const bandEl = $('hRpmZoneBand'), needleEl = $('hRpmNeedle');
     const slipEl = $('slipBanner');
 
+    const inFinalFree = isFinalFreeSprint();
     if (bandEl && needleEl){
       // Map 40..120 RPM onto 0..100% meter width
       const toPct = v => Math.max(0, Math.min(100, ((v - 40) / 80) * 100));
-      const minP = toPct(tg.minRpm), maxP = toPct(tg.maxRpm);
-      bandEl.style.left = `${minP.toFixed(1)}%`;
-      bandEl.style.width = `${Math.max(8, maxP - minP).toFixed(1)}%`;
+      if (inFinalFree){
+        bandEl.style.left = '0%';
+        bandEl.style.width = '100%';
+      } else {
+        const minP = toPct(tg.minRpm), maxP = toPct(tg.maxRpm);
+        bandEl.style.left = `${minP.toFixed(1)}%`;
+        bandEl.style.width = `${Math.max(8, maxP - minP).toFixed(1)}%`;
+      }
       needleEl.style.left = `${toPct(rpmR).toFixed(1)}%`;
     }
 
     if (tgBox && tgTxt && tgSt){
-      tgTxt.textContent = `🎯 ${tg.minRpm}~${tg.maxRpm}rpm · ${tg.w}W`;
-      if (rpmR < 8){
-        tgBox.className = 'target-guide';
-        tgSt.textContent = '페달 시작';
-      } else if (zState === 'slip'){
-        tgBox.className = 'target-guide slip';
-        tgSt.textContent = `헛돌기 ${effPct}%`;
-      } else if (zState === 'lug'){
-        tgBox.className = 'target-guide low';
-        tgSt.textContent = `무거움 ${effPct}%`;
-      } else if (watt > tg.w + 22){
-        tgBox.className = 'target-guide high';
-        tgSt.textContent = `🔥 +${watt - tg.w}W`;
+      if (inFinalFree){
+        tgBox.className = 'target-guide free';
+        tgTxt.textContent = '🔥 마지막 2km 자유 스퍼트!';
+        tgSt.textContent = '페널티 해제';
       } else {
-        tgBox.className = 'target-guide ok';
-        tgSt.textContent = '✓ 존 적정';
+        tgTxt.textContent = `🎯 ${tg.minRpm}~${tg.maxRpm}rpm · ${tg.w}W`;
+        if (rpmR < 8){
+          tgBox.className = 'target-guide';
+          tgSt.textContent = '페달 시작';
+        } else if (zState === 'slip'){
+          tgBox.className = 'target-guide slip';
+          tgSt.textContent = `헛돌기 ${effPct}%`;
+        } else if (zState === 'lug'){
+          tgBox.className = 'target-guide low';
+          tgSt.textContent = `무거움 ${effPct}%`;
+        } else if (watt > tg.w + 22){
+          tgBox.className = 'target-guide high';
+          tgSt.textContent = `🔥 +${watt - tg.w}W`;
+        } else {
+          tgBox.className = 'target-guide ok';
+          tgSt.textContent = '✓ 존 적정';
+        }
       }
     }
 
