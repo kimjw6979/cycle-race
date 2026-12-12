@@ -2305,7 +2305,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml">
           </label>
         </div>
-        <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브를 추출해 브라우저에 영구 저장합니다.</div>
+        <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브와 거리(km)별 중간·피니시 SPRINT 및 업힐 KOM 구간을 자동 생성해 저장합니다.</div>
       </div>
     </fieldset>
 
@@ -2369,7 +2369,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <label class="auto-res-box" for="fRpmLock">
       <div class="auto-res-info">
         <strong>🔒 다이얼 저항 존 강제 (오버 RPM 헛돌기 페널티)</strong>
-        <span>오르막에서 다이얼을 안 조여 회전수가 목표 존을 넘어가면 헛돌기 페널티로 속도가 제한됩니다. 마지막 2km 구간은 페널티가 자동 해제되어 자유롭게 전력 스퍼트할 수 있습니다.</span>
+        <span>오르막에서 다이얼을 안 조여 회전수가 목표 존을 넘어가면 헛돌기 페널티로 속도가 제한됩니다. 중간 SPRINT 구간과 마지막 2km 구간은 페널티가 자동 해제되어 자유롭게 전력 스퍼트할 수 있습니다.</span>
       </div>
       <span class="toggle-switch">
         <input type="checkbox" id="fRpmLock" checked>
@@ -2892,7 +2892,83 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     c.km = Number((d / 1000).toFixed(1));
     c.ascent = Math.round(up);
     c.maxGrade = Math.max(...c.segs.map(s => Number(s[1]) || 0));
+    if (c.custom && (!Array.isArray(c.segments) || !c.segments.length)){
+      c.segments = buildAutoGpxSegments(c);
+    }
     return c;
+  }
+
+  function buildAutoGpxSegments(c){
+    const L = c.len || 0;
+    if (L < 800 || !c.cum || !c.cum.length) return [];
+    const km = L / 1000;
+    const segs = [];
+
+    // 1. Finish Sprint scaled to total GPX distance
+    const finLen = km < 3 ? 300 : km < 8 ? 500 : km < 20 ? 800 : km < 50 ? 1500 : 2000;
+    const finStart = Math.max(400, Math.round((L - finLen) / 50) * 50);
+    const finSeg = { name:'피니시 SPRINT', kind:'sprint', start:finStart, end:L };
+
+    // 2. Intermediate Sprints scaled to total GPX distance (prefer flatter spots near target %)
+    let ratios = [], spLen = 0;
+    if (km >= 3 && km < 12){ ratios = [0.42]; spLen = km < 6 ? 400 : 500; }
+    else if (km >= 12 && km < 30){ ratios = [0.28, 0.62]; spLen = km < 20 ? 500 : 800; }
+    else if (km >= 30 && km < 60){ ratios = [0.22, 0.56]; spLen = 1000; }
+    else if (km >= 60){ ratios = [0.18, 0.48, 0.74]; spLen = 1000; }
+
+    const gradeAtD = dPos => {
+      for (let i = 0; i < c.cum.length; i++){
+        if (dPos < c.cum[i].end) return c.cum[i].g;
+      }
+      return c.cum[c.cum.length - 1].g;
+    };
+    const overlaps = (a, b, buf=300) => segs.some(x => !(b + buf <= x.start || a >= x.end + buf));
+
+    ratios.forEach((r, idx) => {
+      const idealStart = L * r;
+      let bestS = idealStart;
+      let bestCost = Math.abs(gradeAtD(idealStart + spLen * 0.5));
+      const span = Math.min(1200, L * 0.08);
+      for (let off = -Math.floor(span); off <= span; off += 100){
+        const cand = idealStart + off;
+        if (cand < 450 || cand + spLen > finStart - 450) continue;
+        const gMid = Math.abs(gradeAtD(cand + spLen * 0.5));
+        if (gMid < bestCost - 0.5){ bestCost = gMid; bestS = cand; }
+      }
+      const sD = Math.max(400, Math.round(bestS / 50) * 50);
+      const eD = Math.min(finStart - 400, sD + spLen);
+      if (eD - sD >= 250 && !overlaps(sD, eD, 300)){
+        const label = ratios.length === 1 ? '중간 SPRINT' : `${idx + 1}차 중간 SPRINT`;
+        segs.push({ name:label, kind:'sprint', start:sD, end:eD });
+      }
+    });
+
+    segs.push(finSeg);
+
+    // 3. Auto-detect main sustained uphill KOM (>= 3.8% grade, >= 400m) without overlapping sprints
+    let bestClimb = null, runStart = null, runGain = 0, runLen = 0;
+    for (const s of c.cum){
+      if (s.g >= 3.8){
+        if (runStart === null){ runStart = s.start; runGain = 0; runLen = 0; }
+        runGain += s.len * s.g / 100;
+        runLen += s.len;
+        if (runLen >= 400 && (!bestClimb || runGain > bestClimb.gain)){
+          bestClimb = { start:runStart, end:s.end, gain:runGain };
+        }
+      } else {
+        runStart = null;
+      }
+    }
+    if (bestClimb){
+      const ks = Math.round(bestClimb.start / 50) * 50;
+      const ke = Math.min(finStart - 300, ks + 4500, Math.round(bestClimb.end / 50) * 50);
+      if (ke - ks >= 400 && !overlaps(ks, ke, 200)){
+        segs.push({ name:'메인 업힐 KOM', kind:'kom', start:ks, end:ke });
+      }
+    }
+
+    segs.sort((a, b) => a.start - b.start);
+    return segs;
   }
 
   function loadAllCourses(){
@@ -8371,7 +8447,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         $('gpxName').value = ''; $('gpxFile').value = '';
         const nc = readCfg(); store.set('pr3d-setup', nc); showPB(); newRace(nc);
         msg.className = 'gpx-msg ok';
-        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m) 저장 완료!`;
+        const gSegs = COURSES[parsed.id].segments || [];
+        const gSpCnt = gSegs.filter(x => x.kind === 'sprint').length;
+        const gKmCnt = gSegs.filter(x => x.kind === 'kom').length;
+        const gSegTxt = gSegs.length ? ` · SPRINT ${gSpCnt}${gKmCnt ? ` · KOM ${gKmCnt}` : ''}` : '';
+        msg.textContent = `✅ "${parsed.name}" (${COURSES[parsed.id].km}km · 상승 ${COURSES[parsed.id].ascent}m${gSegTxt}) 저장 완료!`;
       } catch(err){
         msg.className = 'gpx-msg err';
         msg.textContent = `⚠️ ${err.message || 'GPX 파싱 실패'}`;
@@ -9087,8 +9167,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   const FINAL_FREE_DIST = 2000;
 
+  function finalFreeDist(){
+    if (!S) return FINAL_FREE_DIST;
+    return S.len >= 4000 ? FINAL_FREE_DIST : Math.max(300, Math.round((S.len * 0.3) / 50) * 50);
+  }
+
   function isFinalFreeSprint(){
-    return !!S && S.riders && S.riders[0] && (S.len - S.riders[0].d) <= FINAL_FREE_DIST;
+    return !!S && S.riders && S.riders[0] && (S.len - S.riders[0].d) <= finalFreeDist();
+  }
+
+  function activeSprintSeg(){
+    if (!S || !S.course || !S.course.segments || !S.riders || !S.riders[0]) return null;
+    const d = S.riders[0].d;
+    for (const seg of S.course.segments){
+      if (seg.kind === 'sprint' && d >= seg.start && d < seg.end) return seg;
+    }
+    return null;
+  }
+
+  function freeSprintKind(){
+    if (isFinalFreeSprint()) return 'final';
+    if (activeSprintSeg()) return 'sprint';
+    return null;
   }
 
   function playerPower(bleRpm){
@@ -9101,8 +9201,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S || rpm < 8){
       return { rpm, P:rawP, eff:1.0, zoneState:'idle', z };
     }
-    if (isFinalFreeSprint()){
-      // Final 2km Free Sprint Zone: ZERO RPM penalties — unleash full all-out sprint!
+    if (freeSprintKind()){
+      // Final 2km or Intermediate SPRINT Zone: ZERO RPM penalties — unleash full all-out sprint!
       return { rpm, P:rawP, eff:1.0, zoneState:'free', z };
     }
     if (!S.rpmLock){
@@ -9436,7 +9536,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           foundSeg = seg;
           if (!S.activeSeg || S.activeSeg.name !== seg.name){
             S.activeSeg = { name:seg.name, kind:seg.kind, startT:S.t, end:seg.end };
-            toast(`${seg.kind === 'kom' ? '⛰️' : '⚡'} ${seg.name} 구간 시작!`, 2.2);
+            toast(seg.kind === 'sprint' ? `⚡ ${seg.name} 시작! (RPM 페널티 해제 · 자유 스퍼트!)` : `⛰️ ${seg.name} 구간 시작!`, 2.8);
             SoundFX.beep(seg.kind === 'kom' ? 620 : 840, 0.14, 0.11, 'triangle');
           }
           break;
@@ -9565,11 +9665,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     const left = S.len - me.d;
-    if (left <= FINAL_FREE_DIST && S.len > 2200 && !S.msgs.has('2k_free')){
+    const fDist = finalFreeDist();
+    if (left <= fDist && S.len > fDist + 200 && !S.msgs.has('2k_free')){
       S.msgs.add('2k_free');
-      toast('🔥 마지막 2km! RPM 페널티 해제 — 자유 전력 스퍼트!', 3.6);
+      const fLbl = fDist >= 1000 ? `${(fDist / 1000).toFixed(fDist % 1000 === 0 ? 0 : 1)}km` : `${fDist}m`;
+      toast(`🔥 마지막 ${fLbl}! RPM 페널티 해제 — 자유 전력 스퍼트!`, 3.6);
       SoundFX.bellChime();
-      Coach.say('마지막 2킬로미터! 지금부터 RPM 페널티 해제! 원하는 만큼 전력 스퍼트하세요!', true);
+      Coach.say(`마지막 ${fLbl}! 지금부터 RPM 페널티 해제! 원하는 만큼 전력 스퍼트하세요!`, true);
     }
     if (left < 1000 && S.len > 1500 && !S.msgs.has('1k')){ S.msgs.add('1k'); toast('남은 거리 1 km!', 2.5); SoundFX.beep(600, 0.1, 0.08); }
     if (left < 400 && !S.msgs.has('400')){ S.msgs.add('400'); toast('마지막 400 m! 스프린트!', 3); SoundFX.beep(760, 0.1, 0.1); }
@@ -9770,11 +9872,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const bandEl = $('hRpmZoneBand'), needleEl = $('hRpmNeedle');
     const slipEl = $('slipBanner');
 
-    const inFinalFree = isFinalFreeSprint();
+    const freeKind = freeSprintKind();
     if (bandEl && needleEl){
       // Map 40..120 RPM onto 0..100% meter width
       const toPct = v => Math.max(0, Math.min(100, ((v - 40) / 80) * 100));
-      if (inFinalFree){
+      if (freeKind){
         bandEl.style.left = '0%';
         bandEl.style.width = '100%';
       } else {
@@ -9786,9 +9888,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     if (tgBox && tgTxt && tgSt){
-      if (inFinalFree){
+      if (freeKind){
         tgBox.className = 'target-guide free';
-        tgTxt.textContent = '🔥 마지막 2km 자유 스퍼트!';
+        const fd = finalFreeDist();
+        const fdLbl = fd >= 1000 ? `${(fd / 1000).toFixed(fd % 1000 === 0 ? 0 : 1)}km` : `${fd}m`;
+        tgTxt.textContent = freeKind === 'final' ? `🔥 마지막 ${fdLbl} 자유 스퍼트!` : '⚡ SPRINT 자유 스퍼트!';
         tgSt.textContent = '페널티 해제';
       } else {
         tgTxt.textContent = `🎯 ${tg.minRpm}~${tg.maxRpm}rpm · ${tg.w}W`;
