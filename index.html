@@ -2199,10 +2199,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <fieldset>
       <legend>라이벌 수준</legend>
       <div class="choices">
-        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">평지 약 110 W</span></label>
-        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">평지 약 150 W</span></label>
-        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">평지 약 195 W</span></label>
-        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">평지 약 250 W</span></label>
+        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">평지 약 148 W · 여유로운 경쟁</span></label>
+        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">평지 약 174 W · 중위권 팩 배틀</span></label>
+        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">평지 약 212 W · 치열한 선두 싸움</span></label>
+        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">평지 약 258 W · 프로급 업힐·어택</span></label>
       </div>
     </fieldset>
 
@@ -2419,15 +2419,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
 
   const RIVALS = [
-    { name:'타데이포가챠르', style:'attacker', color:'#ff5a4e', accent:'#fde047', helmet:'#ff5a4e', lane:-1.95, tier:1.06 },
-    { name:'요나스빙에가르', style:'climber', color:'#4ade80', accent:'#0f172a', helmet:'#4ade80', lane:-1.10, tier:1.04 },
-    { name:'이삭델토로', style:'sprinter', color:'#c08cff', accent:'#fef08a', helmet:'#f8fafc', lane: 1.10, tier:1.02 },
+    { name:'타데이포가챠르', style:'attacker', color:'#ff5a4e', accent:'#fde047', helmet:'#ff5a4e', lane:-1.95, tier:1.08 },
+    { name:'요나스빙에가르', style:'climber', color:'#4ade80', accent:'#0f172a', helmet:'#4ade80', lane:-1.10, tier:1.06 },
+    { name:'이삭델토로', style:'sprinter', color:'#c08cff', accent:'#fef08a', helmet:'#f8fafc', lane: 1.10, tier:1.04 },
     { name:'폴세익사스', style:'steady',   color:'#38bdf8', accent:'#ffffff', helmet:'#f8fafc', lane: 1.95, tier:1.01 },
     { name:'렘코에베네폴', style:'climber',  color:'#a3e635', accent:'#0f172a', helmet:'#a3e635', lane:-0.65, tier:0.99 },
-    { name:'자크앙케티유', style:'attacker', color:'#fb923c', accent:'#ffffff', helmet:'#fb923c', lane:-2.75, tier:0.98 },
-    { name:'후안아유소', style:'steady', color:'#2dd4bf', accent:'#0f172a', helmet:'#f8fafc', lane: 2.75, tier:0.96 },
-    { name:'케빈보클랭', style:'sprinter', color:'#f472b6', accent:'#fef08a', helmet:'#f472b6', lane: 0.65, tier:0.95 },
-    { name:'톰피드콕', style:'steady',   color:'#fbbf24', accent:'#1e293b', helmet:'#fbbf24', lane:-2.35, tier:0.92 }
+    { name:'자크앙케티유', style:'attacker', color:'#fb923c', accent:'#ffffff', helmet:'#fb923c', lane:-2.75, tier:0.97 },
+    { name:'후안아유소', style:'steady', color:'#2dd4bf', accent:'#0f172a', helmet:'#f8fafc', lane: 2.75, tier:0.95 },
+    { name:'케빈보클랭', style:'sprinter', color:'#f472b6', accent:'#fef08a', helmet:'#f472b6', lane: 0.65, tier:0.93 },
+    { name:'톰피드콕', style:'steady',   color:'#fbbf24', accent:'#1e293b', helmet:'#fbbf24', lane:-2.35, tier:0.91 }
   ];
 
   // Official Korean Keirin (경륜) 7-Color Numbered Lineup (Player = 1번 백, AI = 2~7번)
@@ -2945,7 +2945,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   /* =========================================================================
      5. CYCLING PHYSICS (80kg, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
-  const DIFF = { easy:110, normal:150, hard:195, pro:250 };
+  const DIFF = { easy:148, normal:174, hard:212, pro:258 };
 
   function targetSpeed(P, grade, draft){
     const m = 80, g = 9.81, crr = 0.004, rho = 1.2, cda = 0.32 * (draft ? 0.7 : 1);
@@ -8398,7 +8398,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     else if (e.key === 'p' || e.key === 'P'){ togglePause(); }
   });
 
-  const DIFF_RES_OFF = { easy:0, normal:0, hard:0.15, pro:0.30 };
+  const DIFF_RES_OFF = { easy:0, normal:0, hard:0.10, pro:0.20 };
   function recRes(g){
     const step = cfg.max / 10;
     const diffOff = (DIFF_RES_OFF[cfg.diff] || 0) * cfg.max;
@@ -8534,21 +8534,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     const g = segAt(S.course, Math.max(0, r.d)).g, left = S.len - r.d;
-    let m = 1;
-    if (r.style === 'climber') m = g > 2 ? 1.2 : 0.95;
+    // Grade-matched realistic climbing effort (prevents free climb gap when player's resistance rises!)
+    let gMul = 1.0;
+    if (g > 0){
+      gMul = r.style === 'climber'
+        ? (1 + Math.min(0.40, g * 0.056))
+        : (1 + Math.min(0.32, g * 0.045));
+    } else if (g < -1.5){
+      gMul = Math.max(0.86, 1 + g * 0.022);
+    }
+    let m = gMul;
     if (r.style === 'attacker'){
       r.surgeT -= dt;
       if (r.surgeT <= 0 && r.surge === 0 && left > 300){
-        r.surge = 22;
-        if (Math.abs(r.d - S.riders[0].d) < 160){ toast(`${r.name} 어택!`); SoundFX.beep(300, 0.15, 0.08, 'sawtooth'); }
+        r.surge = 20;
+        if (Math.abs(r.d - S.riders[0].d) < 160){ toast(`🔥 ${r.name} 어택!`); SoundFX.beep(300, 0.15, 0.08, 'sawtooth'); }
       }
-      if (r.surge > 0){ r.surge -= dt; m = 1.38; if (r.surge <= 0) r.surge = -30; }
-      else if (r.surge < 0){ r.surge += dt; m = 0.86; if (r.surge >= 0){ r.surge = 0; r.surgeT = 50 + Math.random() * 60; } }
+      if (r.surge > 0){ r.surge -= dt; m *= 1.24; if (r.surge <= 0) r.surge = -24; }
+      else if (r.surge < 0){ r.surge += dt; m *= 0.91; if (r.surge >= 0){ r.surge = 0; r.surgeT = 45 + Math.random() * 55; } }
     }
-    if (r.style === 'sprinter') m = left < 450 ? 1.6 : 0.96;
-    if (left < 200 && r.style !== 'sprinter') m = Math.max(m, 1.2);
-    const ramp = Math.min(1, S.t / 6);
-    r.wob = (r.wob || 0) * 0.98 + (Math.random() - 0.5) * 0.02;
+    if (r.style === 'sprinter') m *= (left < 500 ? 1.38 : 0.98);
+    if (left < 250 && r.style !== 'sprinter') m *= 1.15;
+
+    // Organized peloton chase: if player breaks away ahead, contenders raise tempo realistically to reel you in
+    const gapBehindMe = S.riders[0].d - r.d;
+    if (gapBehindMe > 18 && gapBehindMe < 260 && S.t > 12){
+      const chaseBoost = Math.min(0.12, (gapBehindMe - 18) / 900);
+      m *= (1 + chaseBoost);
+    } else if (gapBehindMe < -90){
+      // Breakaway rival slightly conserves energy if far ahead, keeping the race reachable if you push hard
+      m *= 0.96;
+    }
+
+    const ramp = Math.min(1, S.t / 5);
+    r.wob = (r.wob || 0) * 0.98 + (Math.random() - 0.5) * 0.018;
     return r.base * m * ramp * (1 + r.wob);
   }
 
@@ -8583,8 +8602,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (r.me) S.draft = draft;
       const g = segAt(S.course, Math.max(0, r.d)).g;
       let vt = targetSpeed(P2, g, draft);
-      // Fun-Ride Fever Time gives player an exhilarating +8% arcade speed boost!
-      if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.08;
+      // Fun-Ride Fever Time gives a subtle fair +2.5% surge (2x points, without gifting free 1st place)
+      if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.025;
       // Keirin Pacer slipstream bonus behind derny
       if (S.pacer && !S.pacer.pulledOff && S.pacer.d - r.d > 1.5 && S.pacer.d - r.d < 16){
         vt = Math.max(vt, targetSpeed(P2, g, true) * 1.04);
@@ -8731,7 +8750,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       } else if (yf.fever >= 100){
         yf.feverT = 12;
         $('stage').classList.add('fever-on');
-        toast('🔥 FEVER TIME 발동! (12초간 속도 부스트 & 포인트 2배!)', 3.2);
+        toast('🔥 FEVER TIME 발동! (12초간 소폭 가속 & 포인트 2배!)', 3.2);
         SoundFX.feverFanfare();
         Coach.say('피버 타임 발동! 지금 12초 동안 최고 속도로 질주해 볼까요?', true);
       }
