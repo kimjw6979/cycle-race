@@ -465,7 +465,7 @@ body{
   color:var(--mute);
   cursor:pointer;
   backdrop-filter:blur(6px);
-  max-width:96px;
+  max-width:128px;
   overflow:hidden;
 }
 .ble-badge span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3331,9 +3331,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
      ========================================================================= */
   const BLE = {
     connected:false, searching:false, deviceName:'', device:null, char:null,
+    battChar:null, battery:null,
     prevRevs:null, prevTime:null, targetRpm:0, smoothRpm:0, lastSignalMs:0,
     nudgeRpm:0, lastNudgeMs:0, manualDisconnect:false, onDisconnectBound:null
   };
+
+  function bleBattText(){
+    if (BLE.battery === null || !isFinite(BLE.battery)) return '';
+    return (BLE.battery <= 20 ? '🪫' : '🔋') + BLE.battery + '%';
+  }
+
+  function onBattChanged(event){
+    const dv = event.target.value;
+    if (!dv || dv.byteLength < 1) return;
+    const lv = dv.getUint8(0);
+    if (lv >= 0 && lv <= 100){
+      BLE.battery = lv;
+      updateBleUI();
+    }
+  }
 
   function updateBleUI(){
     const badge = $('bleBadge'), bText = $('bleBadgeText');
@@ -3343,13 +3359,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     badge.className = 'ble-badge' + (BLE.connected ? ' connected' : BLE.searching ? ' searching' : '');
     if (BLE.connected){
+      const bStr = bleBattText();
       const label = `연결됨 (${BLE.deviceName})`;
-      bText.textContent = label;
-      sStat.textContent = `센서 상태: ${label} · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
-      sSub.textContent = '페달을 돌리면 실시간으로 반응합니다. (언제든 연결·페어링 해제 가능)';
+      bText.textContent = bStr ? `${BLE.deviceName} ${bStr}` : label;
+      sStat.textContent = `센서 상태: ${label}${bStr ? ' · ' + bStr : ''} · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
+      sSub.textContent = (BLE.battery !== null && BLE.battery <= 20)
+        ? '⚠️ 센서 배터리가 부족합니다! CR2032 새 건전지로 교체하면 끊김을 막을 수 있습니다.'
+        : '페달을 돌리면 실시간으로 반응합니다. (언제든 연결·페어링 해제 가능)';
       if (sConnBtn) sConnBtn.textContent = '🔄 다른 센서 연결';
       if (sUnpairBtn) sUnpairBtn.hidden = false;
-      rBtn.textContent = `📡 ${BLE.deviceName}`;
+      rBtn.textContent = `📡 ${BLE.deviceName}${bStr ? ' ' + bStr : ''}`;
       rBtn.classList.add('connected');
       nudgeBtn.hidden = true;
     } else if (BLE.searching){
@@ -3407,6 +3426,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     BLE.deviceName = '';
     BLE.device = null;
     BLE.char = null;
+    BLE.battChar = null;
+    BLE.battery = null;
     BLE.prevRevs = null;
     BLE.prevTime = null;
     BLE.targetRpm = 0;
@@ -3418,6 +3439,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   async function disconnectBleSensor(forgetDevice=true){
     const dev = BLE.device;
     const ch = BLE.char;
+    const bch = BLE.battChar;
     const prevName = BLE.deviceName || '센서';
     BLE.manualDisconnect = true;
 
@@ -3425,6 +3447,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (ch){
         try { ch.removeEventListener('characteristicvaluechanged', onCscChanged); } catch(e){}
         try { await ch.stopNotifications(); } catch(e){}
+      }
+      if (bch){
+        try { bch.removeEventListener('characteristicvaluechanged', onBattChanged); } catch(e){}
+        try { await bch.stopNotifications(); } catch(e){}
       }
       if (dev){
         if (BLE.onDisconnectBound){
@@ -3458,7 +3484,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const choice = await showDialog({
       title:`📡 ${BLE.deviceName} 연결 관리`,
-      body:`현재 ${BLE.deviceName} 센서가 연결되어 있습니다 (실시간 ${Math.round(BLE.smoothRpm)} RPM). 페어링을 해제하거나 다른 센서로 바꿀 수 있습니다.`,
+      body:`현재 ${BLE.deviceName} 센서가 연결되어 있습니다 (실시간 ${Math.round(BLE.smoothRpm)} RPM${BLE.battery !== null ? ' · 배터리 ' + BLE.battery + '%' : ' · 배터리 정보 미제공'}). 페어링을 해제하거나 다른 센서로 바꿀 수 있습니다.`,
       okText:'🔌 연결·페어링 해제',
       altText:'🔄 다른 센서로 연결',
       cancelText:'계속 유지',
@@ -3492,7 +3518,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         await disconnectBleSensor(false);
       }
       BLE.searching = true; updateBleUI();
-      const device = await navigator.bluetooth.requestDevice({ filters:[{ services:[0x1816] }] });
+      const device = await navigator.bluetooth.requestDevice({ filters:[{ services:[0x1816] }], optionalServices:[0x180F] });
       const onDisc = () => {
         if (BLE.manualDisconnect) return;
         const lostName = BLE.deviceName || 'BLE 센서';
@@ -3509,12 +3535,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       char.addEventListener('characteristicvaluechanged', onCscChanged);
 
       BLE.device = device; BLE.char = char;
+      BLE.battChar = null; BLE.battery = null;
       BLE.deviceName = (device.name || 'CSC 센서').slice(0, 14);
       BLE.connected = true; BLE.searching = false;
       BLE.prevRevs = null; BLE.prevTime = null;
+
+      // Optional standard BLE Battery Service (0x180F / 0x2A19) — silently skipped if unsupported
+      try {
+        const battSvc = await server.getPrimaryService(0x180F);
+        const battCh = await battSvc.getCharacteristic(0x2A19);
+        const bv = await battCh.readValue();
+        if (bv && bv.byteLength >= 1){
+          const lv = bv.getUint8(0);
+          if (lv >= 0 && lv <= 100) BLE.battery = lv;
+        }
+        BLE.battChar = battCh;
+        try {
+          await battCh.startNotifications();
+          battCh.addEventListener('characteristicvaluechanged', onBattChanged);
+        } catch(e){}
+      } catch(e){}
+
       updateBleUI();
       SoundFX.beep(880, 0.12, 0.12, 'triangle');
-      if (S && S.state === 'race') toast(`센서 연결됨 (${BLE.deviceName})`, 2.5);
+      const bInfo = bleBattText();
+      if (BLE.battery !== null && BLE.battery <= 20){
+        toast(`🪫 ${BLE.deviceName} 배터리 부족 (${BLE.battery}%) — 건전지 교체를 권장합니다`, 3.6);
+      } else if (S && S.state === 'race'){
+        toast(`센서 연결됨 (${BLE.deviceName}${bInfo ? ' · ' + bInfo : ''})`, 2.5);
+      }
     } catch(err){
       BLE.searching = false; updateBleUI();
       if (err && err.name !== 'NotFoundError'){
@@ -3540,7 +3589,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       BLE.smoothRpm += (BLE.targetRpm - BLE.smoothRpm) * Math.min(1, dt * rate);
       if (BLE.smoothRpm < 0.4 && BLE.targetRpm === 0) BLE.smoothRpm = 0;
       if (!$('setup').hidden && cfg && cfg.mode === 'ble'){
-        $('bleSetupStatus').textContent = `센서 상태: 연결됨 (${BLE.deviceName}) · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
+        const bStr = bleBattText();
+        $('bleSetupStatus').textContent = `센서 상태: 연결됨 (${BLE.deviceName})${bStr ? ' · ' + bStr : ''} · 실시간 ${Math.round(BLE.smoothRpm)} RPM`;
       }
       return BLE.smoothRpm;
     } else {
@@ -9663,6 +9713,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('sLeft').textContent = `${Math.max(0, (S.len - me.d) / 1000).toFixed(2)} km`;
     $('hSpeed').textContent = (me.v * 3.6).toFixed(1);
     const rpmR = Math.round(me.rpm || 0);
+    const zState = me.zoneState || 'idle';
+    const effPct = Math.round((me.eff !== undefined ? me.eff : 1) * 100);
     $('hRpm').textContent = rpmR; $('hRpm').classList.toggle('overdrive', rpmR >= 95 && zState !== 'slip');
     $('hWatt').textContent = watt;
     $('hWatt').style.color = zone.color;
@@ -9677,8 +9729,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const tgBox = $('hTargetGuide'), tgTxt = $('hTargetText'), tgSt = $('hTargetState');
     const bandEl = $('hRpmZoneBand'), needleEl = $('hRpmNeedle');
     const slipEl = $('slipBanner');
-    const zState = me.zoneState || 'idle';
-    const effPct = Math.round((me.eff !== undefined ? me.eff : 1) * 100);
 
     if (bandEl && needleEl){
       // Map 40..120 RPM onto 0..100% meter width
@@ -9871,12 +9921,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         S.toastT -= dt;
         if (S.toastT <= 0){ const tEl = $('toast'); tEl.classList.add('off'); tEl.hidden = true; }
       }
-      updateWorld3D(dt);
-      drawElev();
-      hudT -= dt;
-      if (hudT <= 0){
-        hud();
-        hudT = 0.1;
+      try {
+        updateWorld3D(dt);
+        drawElev();
+        hudT -= dt;
+        if (hudT <= 0){
+          hud();
+          hudT = 0.1;
+        }
+      } catch(err){
+        console.error('Frame render error:', err);
       }
     }
     requestAnimationFrame(frame);
