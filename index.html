@@ -2258,7 +2258,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 13종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 16종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="tdf26_alpe">
@@ -2745,6 +2745,108 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         [4000, -6.8, -0.20], [3500, -6.2,  0.15], [4000,  1.2, -0.09], [3500, -2.4,  0.08],
         [4000,  2.8, -0.14], [2000,  5.8,  0.20], [2000,  7.6, -0.24], [3000, -7.2,  0.18], [3000, -6.0, -0.14],
         [3500,  1.6,  0.10], [3500, -2.6, -0.08], [3000, -0.8,  0.04]
+      ]
+    },
+    jeju50: {
+      name:'제주 환상 해안길 50km', env:'coast', group:'granfondo',
+      longBadge:'해안 50km', badgeClass:'coast',
+      desc:'김녕→월정→세화→성산→표선 · 에메랄드 바다와 완만한 해안 언덕 50km 크루징',
+      segments:[
+        { name:'월정리 해안 SPRINT',   kind:'sprint', start:10500, end:11500 },
+        { name:'종달리 언덕 KOM',      kind:'kom',    start:22000, end:24000 },
+        { name:'성산 해안도로 SPRINT', kind:'sprint', start:32000, end:33000 },
+        { name:'표선 피니시 SPRINT',   kind:'sprint', start:48000, end:50000 }
+      ],
+      booths:[
+        { d:15000, name:'15km 김녕성세기 인증센터' },
+        { d:30000, name:'30km 성산일출봉 인증센터' },
+        { d:49950, name:'50km 표선해비치 최종 인증센터' }
+      ],
+      lighthouses:[
+        { d:7500,  name:'김녕 하얀 등대', red:false },
+        { d:31500, name:'성산 빨간 등대', red:true },
+        { d:44500, name:'표선 해안 등대', red:false }
+      ],
+      tdfMarks:[
+        { d:11500, text:'🌊 월정리 에메랄드 해안 통과! 쾌적한 평지 리듬 유지!' },
+        { d:24000, text:'⛰️ 종달리 완만한 해안 언덕 정복! 시원한 바다 다운힐!' },
+        { d:35000, text:'🌬️ 제주 해안 풍력 도로 35km 돌파! 후반 페이스 좋아요!' }
+      ],
+      segs:[
+        [2500,  0.4,  0.05], [2000,  1.6, -0.08], [2000, -1.6,  0.07], [2000,  0.8, -0.05], [2000, -0.8,  0.06],
+        [1000,  0.0,  0.03],
+        [2000,  0.4, -0.07], [1500,  2.4,  0.10], [1500, -2.4, -0.09], [2500,  0.2,  0.06], [1500,  2.6, -0.10], [1500, -2.6,  0.08],
+        [1000,  3.2, -0.12], [1000,  4.2,  0.14],
+        [1500, -3.0, -0.10], [1500, -2.2,  0.08], [2000,  0.2, -0.06], [1500,  1.8,  0.09], [1500, -1.8, -0.07],
+        [1000,  0.2,  0.04],
+        [2000,  0.4, -0.06], [1500,  2.6,  0.10], [1000,  3.6, -0.12], [1500, -2.8,  0.09], [1500, -2.2, -0.05], [2500,  0.2,  0.07],
+        [1500,  2.0, -0.06], [1500, -2.0,  0.05], [2000,  0.2, -0.08],
+        [1000, -0.4,  0.04], [1000,  0.0,  0.02]
+      ]
+    },
+    hangang50: {
+      name:'한강·아라뱃길 풀코스 50km', env:'hanriver', group:'granfondo',
+      longBadge:'한강 50km', badgeClass:'hanriver',
+      desc:'아라뱃길→여의도→반포→잠실→팔당 · 초평탄 강변 50km · 오후→노을→야경',
+      segments:[
+        { name:'여의도 강변 SPRINT',  kind:'sprint', start:14000, end:15000 },
+        { name:'잠실 야경 SPRINT',    kind:'sprint', start:30000, end:31000 },
+        { name:'암사 강변 언덕 KOM',  kind:'kom',    start:38000, end:39500 },
+        { name:'팔당 피니시 SPRINT',  kind:'sprint', start:48000, end:50000 }
+      ],
+      bridges:[
+        { d:9500,  name:'행주대교' },
+        { d:17500, name:'성산대교' },
+        { d:23500, name:'반포대교' },
+        { d:28000, name:'성수대교' },
+        { d:33500, name:'잠실대교' },
+        { d:47500, name:'팔당대교' }
+      ],
+      booths:[
+        { d:15000, name:'15km 여의도 한강 인증센터' },
+        { d:32000, name:'32km 잠실 한강 인증센터' },
+        { d:49950, name:'50km 팔당 최종 인증센터' }
+      ],
+      tdfMarks:[
+        { d:15000, text:'🌊 여의도 한강공원 통과! 평탄한 강변 리듬 좋아요!' },
+        { d:25000, text:'🌅 한강 25km 반환점 돌파! 붉은 노을이 깔리기 시작합니다!' },
+        { d:39500, text:'✨ 암사 언덕 통과! 반짝이는 한강 야경 속 팔당으로!' }
+      ],
+      segs:[
+        [3500,  0.2,  0.04], [2500,  1.2, -0.06], [2500, -1.0,  0.05], [3000,  0.3, -0.05], [2500,  0.8,  0.06],
+        [1000,  0.0,  0.02],
+        [2500, -0.6, -0.05], [2000,  1.6,  0.08], [2000, -1.6, -0.07], [3000,  0.2,  0.04], [2000,  1.8, -0.08], [2000, -1.6,  0.07], [1500,  0.4, -0.04],
+        [1000,  0.0,  0.03],
+        [2500,  0.5, -0.05], [2000,  1.4,  0.07], [2500, -1.2, -0.06],
+        [750,   2.4,  0.10], [750,   3.2, -0.12],
+        [1500, -2.4,  0.09], [2500,  0.3, -0.05], [2000,  1.2,  0.06], [2500, -0.8, -0.04],
+        [1000,  0.2,  0.03], [1000,  0.0,  0.02]
+      ]
+    },
+    city50: {
+      name:'서울 네온 나이트 투어 50km', env:'city', group:'granfondo',
+      longBadge:'도심 50km', badgeClass:'city',
+      desc:'광화문→테헤란로→잠실→강남→여의도 · 빌딩 숲과 완만한 도심 언덕 50km 롱투어',
+      segments:[
+        { name:'테헤란로 네온 SPRINT', kind:'sprint', start:11000, end:12000 },
+        { name:'강남 언덕 KOM',        kind:'kom',    start:25000, end:27000 },
+        { name:'여의도 대로 SPRINT',   kind:'sprint', start:37000, end:38000 },
+        { name:'광화문 피니시 SPRINT', kind:'sprint', start:48000, end:50000 }
+      ],
+      tdfMarks:[
+        { d:12000, text:'🌆 테헤란로 마천루 구간 돌파! 도심 네온이 켜집니다!' },
+        { d:27000, text:'⛰️ 강남 언덕 KOM 정복! 시원한 도심 다운힐 진입!' },
+        { d:38000, text:'✨ 여의도 야경 대로 38km 통과! 광화문 피니시까지 질주!' }
+      ],
+      segs:[
+        [2500,  0.4,  0.05], [2000,  2.2, -0.12], [2000, -1.8,  0.10], [2500,  0.6, -0.06], [2000, -0.8,  0.08],
+        [1000,  0.2,  0.02],
+        [2500,  0.5, -0.08], [1500,  2.8,  0.14], [2000, -2.2, -0.11], [2500,  0.4,  0.07], [2000,  2.4, -0.12], [2000, -2.0,  0.09],
+        [1000,  3.4, -0.14], [1000,  4.5,  0.16],
+        [1500, -3.2, -0.12], [1500, -2.0,  0.09], [2500,  0.3, -0.06], [2000,  2.2,  0.11], [2500, -1.8, -0.08],
+        [1000,  0.0,  0.03],
+        [2500,  0.6, -0.08], [1500,  3.0,  0.13], [2000, -2.4, -0.10], [2000,  1.6,  0.08], [2000, -1.4, -0.06],
+        [1000,  0.3,  0.04], [1000,  0.0,  0.02]
       ]
     },
     keirin10: {
@@ -7342,12 +7444,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.pine, 28, 10.8);
       placeAlong(propPools.guardrail, 24, -5.05);
       if (course.bridges){
-        course.bridges.forEach((br, bi) => {
-          if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[bi]){
+        let brUsed = 0;
+        course.bridges.forEach(br => {
+          if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[brUsed]){
             const sp = sampleSpinePosition(br.d);
-            const bm = propPools.bridge[bi];
+            const bm = propPools.bridge[brUsed++];
             bm.visible = true;
             bm.position.set(sp.x, sp.y, sp.z);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+      if (course.booths){
+        let btUsed = 0;
+        course.booths.forEach(bt => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[btUsed]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[btUsed++];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
             bm.rotation.set(0, -sp.yaw, 0);
           }
         });
@@ -7442,6 +7558,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.turbine, 44, -14.5, true, false);
       placeAlong(propPools.canola, 16, 6.4, false, false);
       placeAlong(propPools.pine, 26, s => (s % 2 === 0 ? 10.8 : 15.5), false, true);
+      if (course.lighthouses){
+        let rIdx = 0, wIdx = 0;
+        course.lighthouses.forEach(lh => {
+          const pool = lh.red ? propPools.lighthouseRed : propPools.lighthouseWhite;
+          const m = lh.red ? pool[rIdx++] : pool[wIdx++];
+          if (m && lh.d >= spineBaseD && lh.d <= maxVisibleD){
+            const sp = sampleSpinePosition(lh.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            m.visible = true;
+            m.position.set(sp.x + cosY * -10.8, sp.y - 0.5, sp.z - sinY * -10.8);
+            m.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
+      if (course.booths){
+        course.booths.forEach((bt, bi) => {
+          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
+            const sp = sampleSpinePosition(bt.d);
+            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+            const bm = propPools.booth[bi];
+            bm.visible = true;
+            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
     } else if (env === 'tdf_bcn'){
       placeAlong(propPools.guardrail, 20, -5.05);
       placeAlong(propPools.tdfBarrier, 22, 5.35);
