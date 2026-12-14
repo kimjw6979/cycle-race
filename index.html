@@ -2298,7 +2298,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="tdf_paris">TDF26 파리 샹젤리제 (개선문·에펠탑)</option>
               <option value="taebaek">태백 고원 산악 (풍력·고갯길)</option>
               <option value="snow">눈길 · 겨울 설원 (실시간 눈발)</option>
-              <option value="city">애니풍 파스텔 도심 시티</option>
+              <option value="city">선명한 애니풍 도심 시티</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -2824,9 +2824,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ]
     },
     city50: {
-      name:'서울 파스텔 시티 투어 50km', env:'city', group:'granfondo',
+      name:'서울 비비드 시티 투어 50km', env:'city', group:'granfondo',
       longBadge:'애니 도심 50km', badgeClass:'city',
-      desc:'광화문→테헤란로→잠실→강남→여의도 · 화사한 애니풍 파스텔 도심 & 완만한 언덕 50km',
+      desc:'광화문→테헤란로→잠실→강남→여의도 · 선명한 애니풍 도심 & 완만한 언덕 50km',
       segments:[
         { name:'테헤란로 시티 SPRINT', kind:'sprint', start:11000, end:12000 },
         { name:'강남 언덕 KOM',        kind:'kom',    start:25000, end:27000 },
@@ -2834,7 +2834,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { name:'광화문 피니시 SPRINT', kind:'sprint', start:48000, end:50000 }
       ],
       tdfMarks:[
-        { d:12000, text:'🏙️ 테헤란로 파스텔 빌딩 숲 돌파! 상쾌한 도심 크루징!' },
+        { d:12000, text:'🏙️ 테헤란로 애니풍 빌딩 숲 돌파! 상쾌한 도심 크루징!' },
         { d:27000, text:'⛰️ 강남 언덕 KOM 정복! 시원한 도심 다운힐 진입!' },
         { d:38000, text:'☀️ 여의도 대로 38km 통과! 광화문 피니시까지 질주!' }
       ],
@@ -2902,7 +2902,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     },
     city10: {
       name:'서울 시티 크리테리움', env:'city', longBadge:'🏙️ 애니 도심 5랩', badgeClass:'city',
-      desc:'애니풍 파스텔 빌딩 숲 & 청량한 거리 · 2km 5랩 도심 고속 서킷',
+      desc:'선명한 애니풍 빌딩 숲 & 청량한 거리 · 2km 5랩 도심 고속 서킷',
       lapLen:2000, totalLaps:5,
       segments:[
         { name:'테헤란로 네온 SPRINT', kind:'sprint', start:3400, end:3900 },
@@ -3910,7 +3910,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return new THREE.MeshToonMaterial({ color, gradientMap:texToonGrad, ...extra });
   }
 
-  function addInkOutline(mesh, color='#27344d', opacity=0.58){
+  function addInkOutline(mesh, color='#162033', opacity=0.76){
     const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
     const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent:true, opacity }));
     mesh.add(line);
@@ -3918,11 +3918,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function buildProceduralTextures(){
-    // 0. Crisp 4-Step Luminous Anime Cel-Shading Gradient Map (keeps shadows bright & colorful!)
+    // 0. Rich High-Contrast 4-Step Anime Cel-Shading Gradient Map (deep colorful shadows + crisp sunlit steps!)
     const gCanvas = document.createElement('canvas');
     gCanvas.width = 4; gCanvas.height = 1;
     const gCtx = gCanvas.getContext('2d');
-    const steps = [132, 182, 228, 255];
+    const steps = [82, 138, 198, 255];
     steps.forEach((v, i) => {
       gCtx.fillStyle = `rgb(${v},${v},${v})`;
       gCtx.fillRect(i, 0, 1, 1);
@@ -3932,66 +3932,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     texToonGrad.magFilter = THREE.NearestFilter;
     texToonGrad.generateMipmaps = false;
 
-    // 1. Stylized Sunlit Mountain / Scenic Road (clean warm-slate surface + subtle joints + crisp painted lines)
+    // 1. Rich Stylized Mountain / Scenic Road (deep crisp slate-blue road + vibrant markings!)
     texAsphalt = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#7c8796');
-      gr.addColorStop(0.5, '#8c97a6');
-      gr.addColorStop(1.0, '#7c8796');
+      gr.addColorStop(0.0, '#445266');
+      gr.addColorStop(0.5, '#55657c');
+      gr.addColorStop(1.0, '#445266');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Soft painterly warm sunlit patches & light stylized grain
       for (let i = 0; i < 90; i++){
         const px = tileHash(i, 1, 19) * w, py = tileHash(i, 2, 19) * h;
         const rw = 24 + tileHash(i, 3, 19) * 58, rh = 18 + tileHash(i, 4, 19) * 44;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,248,232,.07)' : 'rgba(56,82,118,.07)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,244,224,.06)' : 'rgba(22,38,66,.12)';
         g.fillRect(px, py, rw, rh);
       }
-      // Subtle stylized road expansion joints (3D diorama feel)
-      g.fillStyle = 'rgba(42,56,78,.22)';
+      g.fillStyle = 'rgba(22,34,56,.34)';
       g.fillRect(42, 128, w - 84, 3);
       g.fillRect(42, 384, w - 84, 3);
-      // Crisp bright cream-white road borders + sky-cyan cycling edge lines
       g.fillStyle = '#fffdf7';
       g.fillRect(16, 0, 11, h);
       g.fillRect(w - 27, 0, 11, h);
-      g.fillStyle = '#38bdf8';
-      g.fillRect(32, 0, 7, h);
-      g.fillRect(w - 39, 0, 7, h);
+      g.fillStyle = '#0ea5e9';
+      g.fillRect(32, 0, 8, h);
+      g.fillRect(w - 40, 0, 8, h);
     });
 
-    // 1.5 Anime Summer Coastal Road (Ref 3: sunlit warm cream-apricot pavement + cool cerulean dappled tree shadows!)
+    // 1.5 Vivid Anime Summer Coastal Road (deep golden-terracotta sunlit pavement + rich cobalt tree shadows!)
     texCoastRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#ebb986');
-      gr.addColorStop(0.5, '#f6d2a4');
-      gr.addColorStop(1.0, '#e8b684');
+      gr.addColorStop(0.0, '#cf8f55');
+      gr.addColorStop(0.5, '#e2a66b');
+      gr.addColorStop(1.0, '#cc8c52');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Stylized anime cool sky-blue tree-shade dapples along the right hillside & left edge (Ref 3 vibe!)
-      g.fillStyle = 'rgba(46,112,188,.34)';
+      // Bold anime cobalt-blue tree-shade dapples along the hillside & edge
+      g.fillStyle = 'rgba(22,74,158,.48)';
       for (let i = 0; i < 14; i++){
         const py = (i / 14) * h + tileHash(i, 1, 77) * 26;
-        const rx = 56 + tileHash(i, 2, 77) * 74;
+        const rx = 58 + tileHash(i, 2, 77) * 76;
         const ry = 22 + tileHash(i, 3, 77) * 32;
         g.beginPath();
-        g.ellipse(w - 58 - tileHash(i, 4, 77) * 62, py, rx, ry, -0.18, 0, Math.PI * 2);
+        g.ellipse(w - 56 - tileHash(i, 4, 77) * 64, py, rx, ry, -0.18, 0, Math.PI * 2);
         g.fill();
       }
-      g.fillStyle = 'rgba(46,112,188,.22)';
+      g.fillStyle = 'rgba(22,74,158,.32)';
       for (let i = 0; i < 8; i++){
         const py = (i / 8) * h + 18;
         g.beginPath();
         g.ellipse(62, py, 44, 18, 0.14, 0, Math.PI * 2);
         g.fill();
       }
-      // Clean sunlit lane stripes (white outer + soft turquoise inner bike edge)
       g.fillStyle = '#ffffff';
       g.fillRect(16, 0, 12, h);
       g.fillRect(w - 28, 0, 12, h);
-      g.fillStyle = '#38bdf8';
-      g.fillRect(34, 0, 6, h);
-      g.fillRect(w - 40, 0, 6, h);
+      g.fillStyle = '#0284c7';
+      g.fillRect(34, 0, 7, h);
+      g.fillRect(w - 41, 0, 7, h);
     });
 
     texAsphaltBump = makeCanvasTex(64, 64, (g, w, h) => {
@@ -4039,33 +4035,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#f8fafc'; g.fillRect(w - 10, 0, 10, h);
     });
 
-    // 3. Vibrant Anime Turquoise Ocean + Crisp White Wave Ribbons + Golden Sandy Beach Shoreline (Ref 3!)
-    // u=0 is deep azure sea, u=0.84 is white surf foam, u=0.86..1.0 is warm sunlit beach sand
+    // 3. Rich Deep-Saturated Anime Ocean + Crisp White Wave Ribbons + Warm Golden Beach (Ref 3!)
     texWater = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0ea5e9');
-      gr.addColorStop(0.42, '#14c8e4');
-      gr.addColorStop(0.76, '#38e8f0');
-      gr.addColorStop(0.84, '#bdf8fa');
-      gr.addColorStop(0.88, '#f6dfb2');
-      gr.addColorStop(1.00, '#f3d49b');
+      gr.addColorStop(0.00, '#0268bd');
+      gr.addColorStop(0.42, '#0498cc');
+      gr.addColorStop(0.76, '#14c4dc');
+      gr.addColorStop(0.84, '#8cecf5');
+      gr.addColorStop(0.88, '#e8bf7c');
+      gr.addColorStop(1.00, '#dba963');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
 
-      // Stylized painterly turquoise water ripple bands (cel-shaded look!)
       for (let i = 0; i < 34; i++){
         const rx = tileHash(i, 1, 105) * (w * 0.74);
         const ry = tileHash(i, 2, 105) * h;
         const rw = 18 + tileHash(i, 3, 105) * 44;
         const rh = 38 + tileHash(i, 4, 105) * 78;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.32)' : 'rgba(6,132,188,.22)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.32)' : 'rgba(2,72,138,.28)';
         g.beginPath();
         g.ellipse(rx, ry, rw * 0.32, rh * 0.5, 0, 0, Math.PI * 2);
         g.fill();
       }
 
-      // Crisp scalloped anime white surf foam waves lapping onto the golden sandy beach
-      g.strokeStyle = 'rgba(255,255,255,.94)';
+      g.strokeStyle = 'rgba(255,255,255,.96)';
       g.lineWidth = 10;
       g.beginPath();
       for (let y = 0; y <= h; y += 8){
@@ -4074,7 +4067,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       g.stroke();
 
-      g.strokeStyle = 'rgba(255,255,255,.72)';
+      g.strokeStyle = 'rgba(255,255,255,.76)';
       g.lineWidth = 5;
       g.beginPath();
       for (let y = 0; y <= h; y += 8){
@@ -4083,8 +4076,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       g.stroke();
 
-      // Soft warm dune highlights on the golden beach strip
-      g.fillStyle = 'rgba(255,248,225,.42)';
+      g.fillStyle = 'rgba(255,238,196,.38)';
       for (let i = 0; i < 16; i++){
         g.beginPath();
         g.ellipse(w * 0.94, (i / 16) * h, 18, 28, 0, 0, Math.PI * 2);
@@ -4096,20 +4088,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
     });
 
-    // 4. Vibrant Stylized Anime Meadow Grass (Ref 1: lush sunlit yellow-green & emerald patches!)
+    // 4. Deep Vivid Anime Emerald Meadow Grass (rich saturation, never washed out!)
     texGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#68c84b';
+      g.fillStyle = '#38a03c';
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 85; i++){
         const px = tileHash(i, 1, 211) * w, py = tileHash(i, 2, 211) * h;
         const r = 22 + tileHash(i, 3, 211) * 56;
-        g.fillStyle = i % 3 === 0 ? 'rgba(164,235,88,.48)' : (i % 3 === 1 ? 'rgba(54,158,64,.42)' : 'rgba(204,248,118,.26)');
+        g.fillStyle = i % 3 === 0 ? 'rgba(98,198,58,.52)' : (i % 3 === 1 ? 'rgba(22,114,46,.48)' : 'rgba(138,216,74,.32)');
         g.beginPath();
         g.ellipse(px, py, r * 1.2, r * 0.85, tileHash(i, 4, 211) * Math.PI, 0, Math.PI * 2);
         g.fill();
       }
-      // Subtle crisp stylized grass blades
-      g.strokeStyle = 'rgba(34,122,52,.35)';
+      g.strokeStyle = 'rgba(18,86,36,.44)';
       g.lineWidth = 2;
       for (let i = 0; i < 120; i++){
         const gx = tileHash(i, 5, 211) * w, gy = tileHash(i, 6, 211) * h;
@@ -4121,24 +4112,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
     });
 
-    // 5. Stylized Rounded Warm Terracotta / Sandstone Canyon Rock (Ref 1!)
+    // 5. Rich Saturated Terracotta / Ochre Canyon Rock (Ref 1!)
     texRock = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0.0, '#eab892');
-      gr.addColorStop(0.45, '#db9e74');
-      gr.addColorStop(1.0, '#c28058');
+      gr.addColorStop(0.0, '#d28654');
+      gr.addColorStop(0.45, '#bd6e40');
+      gr.addColorStop(1.0, '#9c522c');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Soft horizontal sculpted canyon strata ledges
       for (let y = 24; y < h; y += 54){
-        g.fillStyle = 'rgba(255,235,212,.34)';
+        g.fillStyle = 'rgba(248,202,162,.36)';
         g.fillRect(0, y, w, 12);
-        g.fillStyle = 'rgba(130,72,44,.22)';
-        g.fillRect(0, y + 12, w, 7);
+        g.fillStyle = 'rgba(96,42,18,.34)';
+        g.fillRect(0, y + 12, w, 8);
       }
-      // Soft painterly warm rock highlights
       for (let i = 0; i < 36; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,240,220,.20)' : 'rgba(120,66,40,.16)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(246,204,166,.22)' : 'rgba(94,42,20,.24)';
         g.beginPath();
         g.ellipse(tileHash(i, 1, 311) * w, tileHash(i, 2, 311) * h, 46, 20, 0, 0, Math.PI * 2);
         g.fill();
@@ -4298,39 +4287,38 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    // 15. Anime Pastel City Avenue Road (Ref 2: clean sunlit slate + crisp crosswalks + yellow line + arrows + blue shadow!)
+    // 15. Rich Vivid Anime City Avenue Road (deep slate road + bold blue building shadow + crisp white crosswalks!)
     texCityRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Sunlit warm-slate anime street surface
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#5a6a7a');
-      gr.addColorStop(0.42, '#68798a');
-      gr.addColorStop(1.0, '#5f7080');
+      gr.addColorStop(0.0, '#364457');
+      gr.addColorStop(0.45, '#46576c');
+      gr.addColorStop(1.0, '#3c4c60');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
 
-      // Cool blue building-cast shadow band along the left side (classic Ref 2 sunny-vs-shadow contrast!)
-      g.fillStyle = 'rgba(38,68,112,.30)';
-      g.fillRect(0, 0, 148, h);
+      // Bold cool navy-blue building shadow contrast along left side (Ref 2 dramatic sunlight contrast!)
+      g.fillStyle = 'rgba(16,34,68,.44)';
+      g.fillRect(0, 0, 152, h);
 
-      // Crisp yellow inner street curb-line on left & clean white borders
+      // Vivid yellow curb-line + crisp white road borders
       g.fillStyle = '#facc15';
-      g.fillRect(36, 0, 9, h);
-      g.fillStyle = '#fffdf8';
+      g.fillRect(36, 0, 10, h);
+      g.fillStyle = '#ffffff';
       g.fillRect(14, 0, 10, h);
       g.fillRect(w - 24, 0, 10, h);
-      // Soft dashed lane dividers
-      g.fillStyle = 'rgba(255,253,248,.88)';
+      // Dashed lane dividers
+      g.fillStyle = 'rgba(255,255,255,.92)';
       for (let y = 130; y < h; y += 92){
-        g.fillRect(w * 0.34, y, 7, 44);
-        g.fillRect(w * 0.66, y, 7, 44);
+        g.fillRect(w * 0.34, y, 8, 44);
+        g.fillRect(w * 0.66, y, 8, 44);
       }
-      // Crisp bright white anime Zebra Crosswalk stripes (Ref 2 signature!)
-      g.fillStyle = 'rgba(255,253,248,.92)';
+      // Crisp bright white Zebra Crosswalk stripes
+      g.fillStyle = 'rgba(255,255,255,.95)';
       for (let bx = 56; bx < w - 56; bx += 38){
         g.fillRect(bx, 18, 22, 68);
       }
-      // White forward lane chevron arrow
-      g.fillStyle = 'rgba(255,253,248,.86)';
+      // Forward lane chevron arrow
+      g.fillStyle = 'rgba(255,255,255,.92)';
       g.beginPath();
       g.moveTo(w * 0.78, 290);
       g.lineTo(w * 0.78 - 18, 322);
@@ -4343,84 +4331,83 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fill();
     });
 
-    // 16. Warm Sunlit Anime Cream Sidewalk Paving Blocks (Ref 2!)
+    // 16. Rich Warm Sandstone Anime Sidewalk Paving Blocks
     texSidewalk = makeCanvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#eedfc6';
+      g.fillStyle = '#d4b483';
       g.fillRect(0, 0, w, h);
       const step = 32;
       for (let y = 0; y < h; y += step){
         for (let x = 0; x < w; x += step){
-          const sh = Math.floor(tileHash(x, y, 1103) * 14);
-          g.fillStyle = `rgb(${236 + sh - 7},${220 + sh - 7},${194 + sh - 7})`;
+          const sh = Math.floor(tileHash(x, y, 1103) * 18);
+          g.fillStyle = `rgb(${212 + sh - 9},${180 + sh - 9},${132 + sh - 9})`;
           g.fillRect(x + 1, y + 1, step - 2, step - 2);
-          g.strokeStyle = 'rgba(82,74,68,.20)';
-          g.lineWidth = 1;
+          g.strokeStyle = 'rgba(56,44,34,.34)';
+          g.lineWidth = 1.2;
           g.strokeRect(x + 0.5, y + 0.5, step - 1, step - 1);
         }
       }
     }, 6, 2);
 
-    // 17. Anime Pastel City Facade Textures (Ref 2: Cream, Coral-Red, Mint-Teal, Peach-Apricot with crisp ink window frames!)
+    // 17. Deep Vivid Anime City Facade Textures (saturated Crimson-Terracotta, Rich Teal, Warm Ochre, Sandstone-Cream + Bold Ink!)
     const makeAnimeFacadeTex = (wallHex, bandHex, winHex, winHiHex, inkHex, cols, rows, seed) => makeCanvasTex(256, 512, (g, w, h) => {
-      // Warm sunlit stucco / architectural wall base
       g.fillStyle = wallHex;
       g.fillRect(0, 0, w, h);
 
-      // Subtle vertical pastel side-shading & crisp anime ink side-border
-      g.fillStyle = 'rgba(30,52,86,.09)';
-      g.fillRect(0, 0, 14, h);
-      g.fillRect(w - 14, 0, 14, h);
+      // Distinct architectural edge shading
+      g.fillStyle = 'rgba(18,32,58,.18)';
+      g.fillRect(0, 0, 16, h);
+      g.fillRect(w - 16, 0, 16, h);
 
       const cw = w / cols, rh = h / rows;
       for (let r = 0; r < rows; r++){
         const y0 = r * rh;
-        // Horizontal architectural floor / balcony slab band
         g.fillStyle = bandHex;
-        g.fillRect(0, y0, w, 6);
+        g.fillRect(0, y0, w, 7);
         g.fillStyle = inkHex;
-        g.fillRect(0, y0 + 6, w, 2);
+        g.fillRect(0, y0 + 7, w, 2.5);
 
-        // Ground-floor sunny café / shopfront glass (bottom 2 rows)
+        // Ground-floor glowing shopfront glass (bottom 2 rows)
         if (r >= rows - 2){
-          g.fillStyle = '#dff5ff';
-          g.fillRect(14, y0 + 10, w - 28, rh - 14);
-          g.strokeStyle = inkHex; g.lineWidth = 2.5;
-          g.strokeRect(14, y0 + 10, w - 28, rh - 14);
+          g.fillStyle = '#52b8e8';
+          g.fillRect(14, y0 + 11, w - 28, rh - 15);
+          g.fillStyle = 'rgba(255,250,230,.48)';
+          g.fillRect(18, y0 + 14, (w - 36) * 0.45, (rh - 22) * 0.5);
+          g.strokeStyle = inkHex; g.lineWidth = 3;
+          g.strokeRect(14, y0 + 11, w - 28, rh - 15);
           continue;
         }
 
         for (let c = 0; c < cols; c++){
           const x0 = c * cw + 6, ww = cw - 12, wh = rh - 14;
           const hVal = tileHash(c, r, seed);
-          // Window glass with anime sky-blue reflection diagonal
-          g.fillStyle = hVal > 0.72 ? '#fff4cc' : winHex;
-          g.fillRect(x0, y0 + 10, ww, wh);
+          // Rich saturated blue-glass or warm amber interior window
+          g.fillStyle = hVal > 0.72 ? '#ffd97a' : winHex;
+          g.fillRect(x0, y0 + 11, ww, wh);
           g.fillStyle = winHiHex;
           g.beginPath();
-          g.moveTo(x0, y0 + 10);
-          g.lineTo(x0 + ww * 0.65, y0 + 10);
-          g.lineTo(x0, y0 + 10 + wh * 0.65);
+          g.moveTo(x0, y0 + 11);
+          g.lineTo(x0 + ww * 0.65, y0 + 11);
+          g.lineTo(x0, y0 + 11 + wh * 0.65);
           g.closePath();
           g.fill();
-          // Crisp dark-navy ink outline & mullion bar
+          // Bold dark-navy ink outline & window bar
           g.strokeStyle = inkHex;
-          g.lineWidth = 2;
-          g.strokeRect(x0, y0 + 10, ww, wh);
+          g.lineWidth = 2.4;
+          g.strokeRect(x0, y0 + 11, ww, wh);
           g.beginPath();
-          g.moveTo(x0, y0 + 10 + wh * 0.52);
-          g.lineTo(x0 + ww, y0 + 10 + wh * 0.52);
+          g.moveTo(x0, y0 + 11 + wh * 0.52);
+          g.lineTo(x0 + ww, y0 + 11 + wh * 0.52);
           g.stroke();
         }
       }
-      // Crisp outer ink frame
-      g.strokeStyle = inkHex; g.lineWidth = 4;
-      g.strokeRect(2, 2, w - 4, h - 4);
+      g.strokeStyle = inkHex; g.lineWidth = 5;
+      g.strokeRect(2.5, 2.5, w - 5, h - 5);
     }, 1, 1);
 
-    texCityWinA = makeAnimeFacadeTex('#fdf6e3', '#e8d7b8', '#7ac5e8', 'rgba(255,255,255,.55)', '#2c3c56', 5, 14, 1201); // Cream Ivory Tower
-    texCityWinB = makeAnimeFacadeTex('#ef7c61', '#fde6cf', '#6cb6d9', 'rgba(255,248,236,.50)', '#2f2938', 4, 10, 1237); // Coral Terracotta
-    texCityWinC = makeAnimeFacadeTex('#6ed8c2', '#f4fbf9', '#5aaad4', 'rgba(255,255,255,.58)', '#22424d', 4, 11, 1279); // Mint Turquoise
-    texCityWinD = makeAnimeFacadeTex('#f8c2a6', '#fff2e4', '#72bfe6', 'rgba(255,255,255,.52)', '#33364a', 5, 12, 1307); // Warm Peach Apricot
+    texCityWinA = makeAnimeFacadeTex('#e8cfa0', '#c79e64', '#2c7ec4', 'rgba(186,236,255,.55)', '#172236', 5, 14, 1201); // Rich Sandstone-Gold Tower
+    texCityWinB = makeAnimeFacadeTex('#d94b34', '#f2bd8d', '#246eb0', 'rgba(255,240,220,.50)', '#1c1926', 4, 10, 1237); // Vivid Crimson-Terracotta
+    texCityWinC = makeAnimeFacadeTex('#1fa892', '#bceee4', '#1d69a8', 'rgba(220,252,255,.58)', '#132a36', 4, 11, 1279); // Deep Saturated Mint-Teal
+    texCityWinD = makeAnimeFacadeTex('#e6824e', '#f7cba4', '#2a78bd', 'rgba(255,244,228,.52)', '#202236', 5, 12, 1307); // Deep Apricot-Coral
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -4673,25 +4660,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
       renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMapping = THREE.NoToneMapping;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color('#22a6e8');
-      scene.fog = new THREE.FogExp2('#b6e6ff', 0.0018);
+      scene.background = new THREE.Color('#0c7ed8');
+      scene.fog = new THREE.FogExp2('#72c4f6', 0.0011);
 
       camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 16) / (canvas.clientHeight || 9), 0.15, 560);
       projVec = new THREE.Vector3();
 
-      // Vibrant Anime Lighting Rig: Warm Sun + Cool Sky-Blue Shadow Fill!
-      hemiLight = new THREE.HemisphereLight('#bfe8ff', '#5b7ea6', 1.02);
+      // Deep High-Contrast Anime Lighting Rig (Warm Sun Key + Cool Cobalt Shadow Fill — zero white wash!)
+      hemiLight = new THREE.HemisphereLight('#8cd2ff', '#284574', 0.62);
       scene.add(hemiLight);
 
-      sunLight = new THREE.DirectionalLight('#fff6df', 1.28);
+      sunLight = new THREE.DirectionalLight('#fff3d4', 0.94);
       sunLight.position.set(66, 86, 42);
       scene.add(sunLight);
 
-      rimLight = new THREE.DirectionalLight('#7dd3fc', 0.36);
+      rimLight = new THREE.DirectionalLight('#38bdf8', 0.22);
       rimLight.position.set(-48, 28, -56);
       scene.add(rimLight);
 
@@ -5968,9 +5954,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Stylized Anime Coastal Promenade Fence (Ref 3: crisp yellow-green & white seaside railing!)
   function createCoastFence3D(){
     const g = new THREE.Group();
-    const topMat = makeToonMat('#fef9c3');
-    const barMat = makeToonMat('#a3e635');
-    const baseMat = makeToonMat('#f1f5f9');
+    const topMat = makeToonMat('#fde047');
+    const barMat = makeToonMat('#65a30d');
+    const baseMat = makeToonMat('#cbd5e1');
     const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 14), topMat);
     topRail.position.y = 1.06;
     addInkOutline(topRail, '#365314', 0.42);
@@ -6237,10 +6223,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Stylized 3D Diorama Layered Terracotta Canyon Cliff + Lush Perched Bush Clusters (Ref 1!)
   function createCliff3D(){
     const g = new THREE.Group();
-    const matR1 = makeToonMat('#df9e72', { map:texRock });
-    const matR2 = makeToonMat('#ecc09a', { map:texRock });
-    const matLeaf1 = makeToonMat('#46b843');
-    const matLeaf2 = makeToonMat('#84dc4e');
+    const matR1 = makeToonMat('#c87644', { map:texRock });
+    const matR2 = makeToonMat('#da8e5c', { map:texRock });
+    const matLeaf1 = makeToonMat('#1f8a36');
+    const matLeaf2 = makeToonMat('#46b836');
     const rock1 = new THREE.Mesh(new THREE.IcosahedronGeometry(6.8, 2), matR1);
     rock1.scale.set(1.15, 1.65, 1.65);
     rock1.position.set(0, 5.4, 0);
@@ -6760,30 +6746,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function createCityBuilding3D(variant=0){
     const g = new THREE.Group();
     const specs = [
-      // 0: Tall Warm Cream & Ivory Office Tower
-      { w:11.6, d:11.6, h:28, tex:texCityWinA, roof:'#f5ecd7', trim:'#e8d2b0', awning:'#38bdf8', sign:'#f27457', tank:true },
-      // 1: Vibrant Coral-Terracotta Mid-Rise Apartment (Ref 2 bottom-left signature!)
-      { w:12.4, d:11.8, h:18, tex:texCityWinB, roof:'#f7dec8', trim:'#f27457', awning:'#fde047', sign:'#5fd3bc', tank:true },
-      // 2: Mint-Turquoise Corner Commercial Building (Ref 2 bottom-right signature!)
-      { w:10.8, d:10.8, h:15, tex:texCityWinC, roof:'#eaf8f4', trim:'#4ec4ac', awning:'#fb923c', sign:'#f472b6', tank:false },
-      // 3: Soft Peach-Apricot High-Rise (Ref 2 right-mid signature!)
-      { w:13.2, d:12.2, h:24, tex:texCityWinD, roof:'#fcecd8', trim:'#f3a883', awning:'#5fd3bc', sign:'#38bdf8', tank:true },
-      // 4: Powder Sky-Blue Modern Tower
-      { w:11.2, d:11.2, h:32, tex:texCityWinA, roof:'#e6f4fc', trim:'#7cc6eb', awning:'#f27457', sign:'#fde047', tank:true },
-      // 5: Sunny Butter-Cream Shopfront Low-Rise
-      { w:10.2, d:10.6, h:13, tex:texCityWinD, roof:'#fdf4dc', trim:'#f5c76b', awning:'#ef4444', sign:'#38bdf8', tank:false }
+      // 0: Rich Sandstone-Gold Office Tower
+      { w:11.6, d:11.6, h:28, tex:texCityWinA, roof:'#d4b684', trim:'#b8894c', awning:'#0284c7', sign:'#dc2626', tank:true },
+      // 1: Vivid Crimson-Terracotta Apartment (Ref 2 signature!)
+      { w:12.4, d:11.8, h:18, tex:texCityWinB, roof:'#e3a67c', trim:'#b83222', awning:'#eab308', sign:'#14b8a6', tank:true },
+      // 2: Deep Saturated Mint-Teal Commercial Building (Ref 2 signature!)
+      { w:10.8, d:10.8, h:15, tex:texCityWinC, roof:'#9adfd2', trim:'#0f7d6c', awning:'#ea580c', sign:'#db2777', tank:false },
+      // 3: Deep Apricot-Coral High-Rise
+      { w:13.2, d:12.2, h:24, tex:texCityWinD, roof:'#e6af84', trim:'#c85a2c', awning:'#0d9488', sign:'#2563eb', tank:true },
+      // 4: Bold Sky-Cobalt Modern Tower
+      { w:11.2, d:11.2, h:32, tex:texCityWinA, roof:'#9ecae8', trim:'#2563eb', awning:'#dc2626', sign:'#f59e0b', tank:true },
+      // 5: Warm Ochre-Amber Corner Shopfront
+      { w:10.2, d:10.6, h:13, tex:texCityWinD, roof:'#e6c37a', trim:'#c98320', awning:'#dc2626', sign:'#0284c7', tank:false }
     ];
     const sp = specs[variant % specs.length];
 
     const wallMat = makeToonMat('#ffffff', { map:sp.tex });
     const roofMat = makeToonMat(sp.roof);
     const trimMat = makeToonMat(sp.trim);
-    const acMat   = makeToonMat('#e2e8f0');
-    const tankMat = makeToonMat('#b8d4e8');
+    const acMat   = makeToonMat('#b8c6d8');
+    const tankMat = makeToonMat('#7ba9cc');
 
     const body = new THREE.Mesh(new THREE.BoxGeometry(sp.w, sp.h, sp.d), [wallMat, wallMat, roofMat, roofMat, wallMat, wallMat]);
     body.position.y = sp.h * 0.5;
-    addInkOutline(body, '#283652', 0.62);
+    addInkOutline(body, '#162033', 0.80);
     g.add(body);
 
     // Rooftop Parapet Rim (gives authentic illustrated box-roof depth like Ref 2!)
@@ -6860,9 +6846,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return arr;
     };
     propPools = {
-      pine:            makePool(() => createTree3D('#3cb848'), 24),
-      cityTree:        makePool(() => createTree3D('#66cf3a'), 22),
-      autumn:          makePool(() => createTree3D('#f97316'), 16),
+      pine:            makePool(() => createTree3D('#229238'), 24),
+      cityTree:        makePool(() => createTree3D('#3ab02a'), 22),
+      autumn:          makePool(() => createTree3D('#e05612'), 16),
       cherry:          makePool(() => createCherryTree3D(), 24),
       lamp:            makePool(() => createLamp3D(), 24),
       guardrail:       makePool(() => createGuardrail3D(), 20),
@@ -6993,8 +6979,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       } else {
         updateSkyPalette('#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban');
         scene.fog.color.set('#d6e1ec'); scene.fog.density = 0.0007;
-        sunLight.intensity = 1.35;
-        hemiLight.intensity = 1.28;
+        sunLight.intensity = 0.95;
+        hemiLight.intensity = 0.85;
         if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofDay;
       }
     } else if (env === 'hanriver'){
@@ -7011,34 +6997,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const mCol = tCol.clone().lerp(bCol, 0.5);
       updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f172a' : '#35506d', progress < 0.72, 'urban');
       scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
-      sunLight.intensity = Math.max(0.4, 1.12 - progress * 0.68);
-      hemiLight.intensity = Math.max(0.55, 0.95 - progress * 0.35);
+      sunLight.intensity = Math.max(0.36, 0.94 - progress * 0.56);
+      hemiLight.intensity = Math.max(0.42, 0.66 - progress * 0.24);
       showHeadBeam = progress > 0.62;
       groundLMesh.material.color.set(progress > 0.65 ? '#5882b8' : '#ffffff');
-      groundRMesh.material.color.set('#8ad864');
+      groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#38bdf8');
       gLInY = -1.3; gLOutY = -1.4;
       gRInY = 0.0; gROutY = 4.5;
       lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
-      // Ref 3 Vibrant Anime Summer Coast: brilliant cerulean sky, turquoise sea + golden beach + sunlit hills!
-      updateSkyPalette('#0c8ce8', '#42c4f8', '#d4f6ff', '#2694b8', true, 'coast');
-      scene.fog.color.set('#c4f0ff'); scene.fog.density = 0.0016;
-      sunLight.intensity = 1.32;
-      hemiLight.intensity = 1.05;
+      // Ref 3 Deep Vivid Anime Summer Coast: rich cobalt sky, deep turquoise sea + golden sand + lush emerald hills!
+      updateSkyPalette('#0464cc', '#14a6f2', '#7ad8ff', '#166f98', true, 'coast');
+      scene.fog.color.set('#6ecdf8'); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.64;
       groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#96e068');
-      curbLMesh.material.color.set('#fffdf6');
-      curbRMesh.material.color.set('#f8e4bc');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f5edd8');
+      curbRMesh.material.color.set('#e5c48c');
       gLInY = -1.4; gLOutY = -1.5;
       gRInY = 0.1; gROutY = 9.5;
       lUvScroll = waterAnimOffset * 0.55;
     } else if (env === 'namsan'){
       updateSkyPalette('#2e3368', '#b85c7e', '#f5c79e', '#3c3354', true, 'urban');
       scene.fog.color.set('#e8b896'); scene.fog.density = 0.0022;
-      sunLight.intensity = 1.02;
-      hemiLight.intensity = 0.88;
+      sunLight.intensity = 0.90;
+      hemiLight.intensity = 0.60;
       groundLMesh.material.color.set('#166534');
       groundRMesh.material.color.set('#14532d');
       curbLMesh.material.color.set('#f43f5e');
@@ -7048,10 +7034,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'cross'){
       updateSkyPalette('#1d6fa5', '#68b0d8', '#dceeff', '#385c72', true, 'mountain');
       scene.fog.color.set('#cde4f7'); scene.fog.density = 0.0020;
-      sunLight.intensity = 1.1;
-      hemiLight.intensity = 0.96;
+      sunLight.intensity = 0.92;
+      hemiLight.intensity = 0.62;
       groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#8ce062');
+      groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#f1f5f9');
       curbRMesh.material.color.set('#f1f5f9');
       gLInY = -1.2; gLOutY = -1.3;
@@ -7060,10 +7046,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'bukhan'){
       updateSkyPalette('#1e5fa0', '#63a4d8', '#d9ecfc', '#2f4e6d', true, 'mountain');
       scene.fog.color.set('#cce3f7'); scene.fog.density = 0.0021;
-      sunLight.intensity = 1.08;
-      hemiLight.intensity = 0.95;
+      sunLight.intensity = 0.92;
+      hemiLight.intensity = 0.62;
       groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#84d85e');
+      groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#38bdf8');
       curbRMesh.material.color.set('#e2e8f0');
       gLInY = -1.4; gLOutY = -1.5;
@@ -7086,10 +7072,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const mCol = tCol.clone().lerp(bCol, 0.5);
       updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#34495e', true, 'coast');
       scene.fog.color.copy(bCol); scene.fog.density = 0.0020;
-      sunLight.intensity = 0.9 + Math.sin(progress * Math.PI) * 0.32;
-      hemiLight.intensity = 0.92;
+      sunLight.intensity = 0.78 + Math.sin(progress * Math.PI) * 0.22;
+      hemiLight.intensity = 0.62;
       groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#f4c8a2');
+      groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#ffffff');
       curbRMesh.material.color.set('#fb923c');
       gLInY = -2.2; gLOutY = -2.4;
@@ -7099,10 +7085,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       // Barcelona Mediterranean Grand Départ: crisp azure sky & natural olive-sage Montjuïc hills
       updateSkyPalette('#12599e', '#4f9bd4', '#d8ecfb', '#365870', true, 'coast');
       scene.fog.color.set('#cde4f5'); scene.fog.density = 0.0018;
-      sunLight.intensity = 1.24;
-      hemiLight.intensity = 0.92;
+      sunLight.intensity = 0.95;
+      hemiLight.intensity = 0.64;
       groundLMesh.material.color.set('#ffffff'); // Vibrant Mediterranean Sea on left
-      groundRMesh.material.color.set('#92dc66'); // Natural Mediterranean olive-sage hillside
+      groundRMesh.material.color.set('#ffffff'); // Natural Mediterranean olive-sage hillside
       curbLMesh.material.color.set('#d4d0c5');
       curbRMesh.material.color.set('#d4d0c5');
       gLInY = -1.4; gLOutY = -1.6;
@@ -7112,8 +7098,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       // Alpe d'Huez High-Altitude Alpine Sky & Rocky Switchbacks
       updateSkyPalette('#1c56a0', '#6ba3d6', '#e2effa', '#435568', true, 'alps');
       scene.fog.color.set('#d5e6f5'); scene.fog.density = 0.0018;
-      sunLight.intensity = 1.15;
-      hemiLight.intensity = 1.0;
+      sunLight.intensity = 0.94;
+      hemiLight.intensity = 0.66;
       groundLMesh.material.color.set('#4a6640'); // Alpine valley drop-off
       groundRMesh.material.color.set('#747e8c'); // Steep granite mountainside
       curbLMesh.material.color.set('#facc15');   // TDF Yellow curb line
@@ -7129,8 +7115,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const mCol = tCol.clone().lerp(bCol, 0.5);
       updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b2f4c', progress < 0.78, 'urban');
       scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
-      sunLight.intensity = Math.max(0.55, 1.12 - progress * 0.5);
-      hemiLight.intensity = Math.max(0.62, 0.95 - progress * 0.28);
+      sunLight.intensity = Math.max(0.44, 0.94 - progress * 0.44);
+      hemiLight.intensity = Math.max(0.46, 0.64 - progress * 0.18);
       showHeadBeam = progress > 0.65;
       groundLMesh.material.color.set('#334155'); // Parisian boulevard sidewalks
       groundRMesh.material.color.set('#475569');
@@ -7139,23 +7125,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.08; gLOutY = 0.12;
       gRInY = 0.08; gROutY = 0.12;
     } else if (env === 'taebaek'){
-      // Ref 1 Stylized 3D Highland Canyon & Meadow (turquoise sky + lush green valleys + terracotta rock cliffs!)
-      updateSkyPalette('#0894dc', '#32ccf4', '#cff8ff', '#289ec4', true, 'mountain');
-      scene.fog.color.set('#c4f2ff'); scene.fog.density = 0.0016;
-      sunLight.intensity = 1.30;
-      hemiLight.intensity = 1.04;
-      groundLMesh.material.color.set('#8ce062');
-      groundRMesh.material.color.set('#9ae66e');
-      curbLMesh.material.color.set('#fff9ec');
-      curbRMesh.material.color.set('#38bdf8');
+      // Ref 1 Rich Stylized 3D Highland Canyon & Meadow (deep turquoise sky + rich emerald valleys + warm terracotta cliffs!)
+      updateSkyPalette('#046ec2', '#10b2e8', '#7ae0fa', '#16759c', true, 'mountain');
+      scene.fog.color.set('#6ed6f4'); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.64;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f4e2c2');
+      curbRMesh.material.color.set('#0ea5e9');
       gLInY = -0.35; gLOutY = -12.0;
       gRInY = 0.45; gROutY = 24.0;
     } else if (env === 'snow'){
       // Daegwallyeong Winter Snowfield: crisp winter sky + snow-covered slopes!
       updateSkyPalette('#1e4e8c', '#7ab4e0', '#eaf4fc', '#94b3cf', true, 'alps');
       scene.fog.color.set('#dfeefb'); scene.fog.density = 0.0024;
-      sunLight.intensity = 1.22;
-      hemiLight.intensity = 1.08;
+      sunLight.intensity = 0.90;
+      hemiLight.intensity = 0.68;
       groundLMesh.material.color.set('#eef6ff');
       groundRMesh.material.color.set('#e6f1fc');
       curbLMesh.material.color.set('#f8fafc');
@@ -7163,34 +7149,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.25; gLOutY = -7.5;
       gRInY = 0.35; gROutY = 20.0;
     } else if (env === 'city'){
-      // Ref 2 Anime Pastel City: bright sunlit sky -> warm golden late-afternoon urban glow!
-      const cDTop = new THREE.Color('#149be6'), cATop = new THREE.Color('#3b82d6');
-      const cDBot = new THREE.Color('#e4f7ff'), cABot = new THREE.Color('#ffe5be');
+      // Ref 2 Rich Vivid Anime City: deep cerulean sky -> warm golden late-afternoon glow (zero milky wash!)
+      const cDTop = new THREE.Color('#0462c8'), cATop = new THREE.Color('#1d4ed8');
+      const cDBot = new THREE.Color('#86d2fc'), cABot = new THREE.Color('#f7b96b');
       const warmBlend = Math.max(0, (progress - 0.55) / 0.45);
       const tCol = new THREE.Color().lerpColors(cDTop, cATop, warmBlend);
       const bCol = new THREE.Color().lerpColors(cDBot, cABot, warmBlend);
-      const mCol = tCol.clone().lerp(bCol, 0.48);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#5b82a8', true, 'urban');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.0014;
-      sunLight.intensity = 1.32;
-      hemiLight.intensity = 1.08;
+      const mCol = tCol.clone().lerp(bCol, 0.45);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b5078', true, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.00095;
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.64;
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#fffbf0');
-      curbRMesh.material.color.set('#fffbf0');
+      curbLMesh.material.color.set('#f0dec0');
+      curbRMesh.material.color.set('#f0dec0');
       gLInY = 0.12; gLOutY = 0.16;
       gRInY = 0.12; gROutY = 0.16;
     } else {
-      // Ref 1 Stylized 3D Mountain Daylight (vivid turquoise sky + vibrant sunlit meadow + warm canyon cliffs!)
-      updateSkyPalette('#0894dc', '#36ccf2', '#d2f7ff', '#2a9cc2', true, 'mountain');
-      scene.fog.color.set('#c6f1ff'); scene.fog.density = 0.0017;
-      sunLight.intensity = 1.28;
-      hemiLight.intensity = 1.04;
-      groundLMesh.material.color.set('#86dc60');
-      groundRMesh.material.color.set('#96e46a');
-      curbLMesh.material.color.set('#fffbf0');
-      curbRMesh.material.color.set('#fffbf0');
+      // Ref 1 Rich Stylized 3D Mountain Daylight
+      updateSkyPalette('#046ec2', '#12b4ea', '#7cdffa', '#16749a', true, 'mountain');
+      scene.fog.color.set('#6fd4f2'); scene.fog.density = 0.0011;
+      sunLight.intensity = 0.94;
+      hemiLight.intensity = 0.64;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f2e2c6');
+      curbRMesh.material.color.set('#f2e2c6');
       gLInY = -0.3; gLOutY = -8.0;
       gRInY = 0.3; gROutY = 19.0;
     }
