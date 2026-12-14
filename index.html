@@ -4259,30 +4259,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
     }, 4, 2);
 
-    // 13. Stylized Anime Winter Plowed Snowy Road (crisp snowy shoulders + cool sky-blue shadows!)
+    // 13. Rich Stylized Anime Winter Plowed Road (deep winter slate + crisp sky-blue shaded snow shoulders!)
     texSnowRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#6f849c'; g.fillRect(0, 0, w, h);
-      // Clean snowy shoulder drifts
-      const gL = g.createLinearGradient(0, 0, 96, 0);
-      gL.addColorStop(0, '#f4faff'); gL.addColorStop(0.65, '#e2f1ff'); gL.addColorStop(1, 'rgba(226,241,255,0)');
-      g.fillStyle = gL; g.fillRect(0, 0, 96, h);
-      const gR = g.createLinearGradient(w - 96, 0, w, 0);
-      gR.addColorStop(0, 'rgba(226,241,255,0)'); gR.addColorStop(0.35, '#e2f1ff'); gR.addColorStop(1, '#f4faff');
-      g.fillStyle = gR; g.fillRect(w - 96, 0, 96, h);
-      // Soft center snow dusting
-      g.fillStyle = 'rgba(240,248,255,.45)';
-      g.fillRect(w * 0.45, 0, w * 0.10, h);
-      g.fillStyle = '#fde047';
-      g.fillRect(24, 0, 8, h); g.fillRect(w - 32, 0, 8, h);
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.0, '#3e526b');
+      gr.addColorStop(0.5, '#4e6580');
+      gr.addColorStop(1.0, '#3e526b');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const gL = g.createLinearGradient(0, 0, 102, 0);
+      gL.addColorStop(0, '#ffffff'); gL.addColorStop(0.62, '#c8e4fc'); gL.addColorStop(1, 'rgba(200,228,252,0)');
+      g.fillStyle = gL; g.fillRect(0, 0, 102, h);
+      const gR = g.createLinearGradient(w - 102, 0, w, 0);
+      gR.addColorStop(0, 'rgba(200,228,252,0)'); gR.addColorStop(0.38, '#c8e4fc'); gR.addColorStop(1, '#ffffff');
+      g.fillStyle = gR; g.fillRect(w - 102, 0, 102, h);
+      g.fillStyle = 'rgba(220,240,255,.35)';
+      g.fillRect(w * 0.46, 0, w * 0.08, h);
+      g.fillStyle = '#facc15';
+      g.fillRect(24, 0, 9, h); g.fillRect(w - 33, 0, 9, h);
     });
 
-    // 14. Crisp Anime Snowfield Terrain Texture (pure white + cool sky-blue snow drifts!)
+    // 14. Rich Anime Snowfield Terrain Texture (bright snow + distinct cobalt-sky snow drift shadows!)
     texSnow = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#f2f9ff'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 42; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(180,218,248,.42)' : 'rgba(255,255,255,.78)';
+      g.fillStyle = '#e6f3ff'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 48; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(118,178,236,.48)' : 'rgba(255,255,255,.88)';
         g.beginPath();
-        g.ellipse(tileHash(i, 1, 911) * w, tileHash(i, 2, 911) * h, 64, 24, -0.15, 0, Math.PI * 2);
+        g.ellipse(tileHash(i, 1, 911) * w, tileHash(i, 2, 911) * h, 68, 24, -0.15, 0, Math.PI * 2);
         g.fill();
       }
     }, 3, 1);
@@ -4706,9 +4708,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
       roadMesh = createRibbonMesh('#ffffff', texAsphalt);
       roadMesh.material = matRoadAsphalt;
-      curbLMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
-      curbRMesh = createRibbonMesh('#cbd5e1', null, { roughness:0.85, metalness:0.05 });
-      seawallLMesh = createRibbonMesh('#78818c', texRock, { bumpMap:texRockBump, bumpScale:0.14, roughness:0.90, metalness:0.02 });
+      curbLMesh = createRibbonMesh('#cbd5e1', null);
+      curbLMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
+      curbRMesh = createRibbonMesh('#cbd5e1', null);
+      curbRMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
+      seawallLMesh = createRibbonMesh('#b88962', texRock);
+      seawallLMesh.material = new THREE.MeshLambertMaterial({ color:'#c29874', map:texRock, side:THREE.DoubleSide });
       seawallLMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
@@ -5916,7 +5921,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createLamp3D(){
     const g = new THREE.Group();
-    const metal = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.42, metalness:0.55 });
+    const metal = makeToonMat('#465872');
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.11, 5.6, 8), metal);
     pole.position.y = 2.8;
     g.add(pole);
@@ -5924,10 +5929,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     arm.rotation.z = Math.PI / 2 - 0.14;
     arm.position.set(-0.56, 5.52, 0);
     g.add(arm);
-    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.22), metal);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.22), metal);
     housing.position.set(-1.12, 5.62, 0);
+    addInkOutline(housing, '#162033', 0.65);
     g.add(housing);
-    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.16), new THREE.MeshBasicMaterial({ color:'#fff7d6' }));
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.16), new THREE.MeshBasicMaterial({ color:'#fef08a' }));
     bulb.position.set(-1.12, 5.56, 0);
     g.add(bulb);
     return g;
@@ -5936,11 +5942,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function createGuardrail3D(){
     const g = new THREE.Group();
     const railMat = makeToonMat('#f8fafc');
-    const postMat = makeToonMat('#7c8fa6');
+    const postMat = makeToonMat('#6b7e96');
     const refl = new THREE.MeshBasicMaterial({ color:'#fde047' });
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 12), railMat);
     bar.position.y = 0.74;
-    addInkOutline(bar, '#334155', 0.42);
+    addInkOutline(bar, '#1e293b', 0.55);
     g.add(bar);
     for (const pz of [-4.5, -1.5, 1.5, 4.5]){
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), postMat);
@@ -5961,7 +5967,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const baseMat = makeToonMat('#cbd5e1');
     const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 14), topMat);
     topRail.position.y = 1.06;
-    addInkOutline(topRail, '#365314', 0.42);
+    addInkOutline(topRail, '#1e3a12', 0.55);
     g.add(topRail);
     const botCurb = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 14), baseMat);
     botCurb.position.y = 0.16;
@@ -5974,21 +5980,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Bright Overhead Olympic Velodrome Steel Roof Truss + Stadium Floodlight Banks
+  // Stylized Overhead Olympic Velodrome Steel Roof Truss + Stadium Floodlight Banks
   function createArenaArch3D(){
     const g = new THREE.Group();
-    const trussMat = new THREE.MeshLambertMaterial({ color:'#dce5f0' });
-    const darkMat  = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const trussMat = makeToonMat('#dce5f0');
+    const darkMat  = makeToonMat('#4e627c');
     const ledMat   = new THREE.MeshBasicMaterial({ color:'#ffffff' });
     const glowMat  = new THREE.MeshBasicMaterial({ color:'#fffbeb', transparent:true, opacity:0.55 });
 
-    // Bright Silver-Steel Space-Frame Dome Truss Rib overhead (well clear of track!)
     const arch = new THREE.Mesh(new THREE.TorusGeometry(20.5, 0.34, 6, 22, Math.PI * 0.78), trussMat);
     arch.position.set(-2.5, 1.2, 0);
     arch.rotation.z = Math.PI * 0.11;
     g.add(arch);
 
-    // Overhead Stadium Floodlight Arrays (bright white panels)
     for (const ang of [0.32, 0.44, 0.56, 0.68]){
       const a = ang * Math.PI;
       const lx = -2.5 + Math.cos(a) * 19.6;
@@ -6007,9 +6011,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.add(halo);
     }
 
-    // Hanging Stadium Jumbotron / Banner on upper right fascia
     const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 8.6), darkMat);
     boardFrame.position.set(14.5, 13.8, 0);
+    addInkOutline(boardFrame, '#162033', 0.65);
     g.add(boardFrame);
     const boardScreen = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.7, 8.0), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
     boardScreen.position.set(14.25, 13.8, 0);
@@ -6020,7 +6024,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Fun-Ride Translucent Holographic Sprint / KOM Arch
   function createHoloGate3D(colHex){
     const g = new THREE.Group();
-    const pillarMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.82 });
+    const pillarMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.86 });
     const holoMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false });
     for (const sx of [-5.2, 5.2]){
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 6.2, 0.38), pillarMat);
@@ -6036,15 +6040,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Wind Turbine (crisp toon shading + yellow safety collar + ink outline!)
   function createTurbine3D(){
     const g = new THREE.Group();
     addPropShadow(g, 1.8);
-    const matWhite = new THREE.MeshStandardMaterial({ color:'#f1f5f9', roughness:0.35, metalness:0.18 });
-    const matBase  = new THREE.MeshStandardMaterial({ color:'#64748b', roughness:0.65, metalness:0.25 });
+    const matWhite = makeToonMat('#f4f8fc');
+    const matBase  = makeToonMat('#52647c');
+    const matYel   = makeToonMat('#eab308');
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.92, 3.6, 10), matBase);
     plinth.position.y = -1.1;
     g.add(plinth);
-    const collarYel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.65, 10), new THREE.MeshStandardMaterial({ color:'#eab308', roughness:0.45 }));
+    const collarYel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.65, 10), matYel);
     collarYel.position.y = 0.35;
     g.add(collarYel);
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.44, 13.5, 10), matWhite);
@@ -6052,8 +6058,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     g.add(tower);
     const nacelle = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 1.55), matWhite);
     nacelle.position.set(0, 13.9, -0.15);
+    addInkOutline(nacelle, '#162033', 0.65);
     g.add(nacelle);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color:'#ef4444' }));
     beacon.position.set(0, 14.3, -0.5);
     g.add(beacon);
 
@@ -6077,72 +6084,88 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Fortress Stone Wall (Namhansanseong)
   function createFortressWallBlock(){
     const g = new THREE.Group();
-    const mat = new THREE.MeshLambertMaterial({ color:'#78716c' });
+    const mat = makeToonMat('#a69682');
+    const topMat = makeToonMat('#bfb19c');
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 14), mat);
     base.position.y = 1.1;
+    addInkOutline(base, '#26201a', 0.65);
     g.add(base);
     for (let z = -5.5; z <= 5.5; z += 2.2){
-      const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 1.4), mat);
+      const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 1.4), topMat);
       merlon.position.set(0, 2.5, z);
+      addInkOutline(merlon, '#26201a', 0.60);
       g.add(merlon);
     }
     return g;
   }
 
+  // Stylized Anime Han River Overpass Bridge
   function createBridge3D(){
     const g = new THREE.Group();
-    const deckMat = new THREE.MeshLambertMaterial({ color:'#334155' });
-    const pylonMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const deckMat = makeToonMat('#3b5270');
+    const pylonMat = makeToonMat('#748da8');
     const deck = new THREE.Mesh(new THREE.BoxGeometry(28, 1.4, 7), deckMat);
     deck.position.y = 7.2;
+    addInkOutline(deck, '#162033', 0.72);
     g.add(deck);
     for (const sx of [-7.5, 7.5]){
       const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 13, 2.2), pylonMat);
       pylon.position.set(sx, 6.5, 0);
+      addInkOutline(pylon, '#162033', 0.68);
       g.add(pylon);
     }
-    const neon = new THREE.Mesh(new THREE.BoxGeometry(26, 0.25, 7.2), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+    const neon = new THREE.Mesh(new THREE.BoxGeometry(26, 0.28, 7.2), new THREE.MeshBasicMaterial({ color:'#22d3ee' }));
     neon.position.y = 6.5;
     g.add(neon);
     return g;
   }
 
+  // Stylized Anime Korean Cycling Certification Red Phone Booth (인증센터)
   function createRedBooth3D(){
     const g = new THREE.Group();
-    const redMat = new THREE.MeshLambertMaterial({ color:'#dc2626' });
-    const glassMat = new THREE.MeshBasicMaterial({ color:'#bae6fd' });
+    const redMat = makeToonMat('#e11d48');
+    const roofMat = makeToonMat('#be123c');
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#7dd3fc' });
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.0, 1.5), redMat);
     body.position.y = 1.5;
+    addInkOutline(body, '#28111c', 0.75);
     g.add(body);
     const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 1.56), glassMat);
     win.position.y = 1.8;
+    addInkOutline(win, '#162033', 0.62);
     g.add(win);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 1.75), redMat);
-    roof.position.y = 3.15;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.38, 1.78), roofMat);
+    roof.position.y = 3.16;
+    addInkOutline(roof, '#28111c', 0.72);
     g.add(roof);
     return g;
   }
 
+  // Stylized Anime Bukhangang Red Steel Truss Railway Bridge (양수철교)
   function createTrussBridge3D(){
     const g = new THREE.Group();
-    const steelMat = new THREE.MeshLambertMaterial({ color:'#b91c1c' });
-    const crossMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const steelMat = makeToonMat('#dc2626');
+    const crossMat = makeToonMat('#e2e8f0');
     const spanLen = 48;
     const halfW = 5.4;
     const trussH = 6.2;
 
     for (const sx of [-halfW, halfW]){
-      const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, spanLen), steelMat);
+      const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, spanLen), steelMat);
       topChord.position.set(sx, trussH, 0);
+      addInkOutline(topChord, '#2a1014', 0.65);
       g.add(topChord);
-      const botChord = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, spanLen), steelMat);
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, spanLen), steelMat);
       botChord.position.set(sx, 0.25, 0);
+      addInkOutline(botChord, '#2a1014', 0.65);
       g.add(botChord);
       for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, trussH, 0.26), steelMat);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, trussH, 0.28), steelMat);
         post.position.set(sx, trussH / 2, z);
+        addInkOutline(post, '#2a1014', 0.55);
         g.add(post);
         if (z < spanLen / 2){
           const diag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 9.2, 0.18), steelMat);
@@ -6153,13 +6176,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     for (let z = -spanLen / 2; z <= spanLen / 2; z += 8){
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 0.4, 0.28, 0.28), crossMat);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 0.4, 0.30, 0.30), crossMat);
       beam.position.set(0, trussH, z);
+      addInkOutline(beam, '#162033', 0.58);
       g.add(beam);
     }
     return g;
   }
 
+  // Stylized Anime Illuminated Bike Tunnel (봉안터널)
   function createTunnel3D(){
     const g = new THREE.Group();
     const tunLen = 56;
@@ -6167,18 +6192,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const archGeo = new THREE.CylinderGeometry(rad, rad, tunLen, 14, 1, true, 0, Math.PI);
     archGeo.rotateZ(Math.PI / 2);
     archGeo.rotateY(Math.PI / 2);
-    const shellMat = new THREE.MeshLambertMaterial({ color:'#1e293b', side:THREE.DoubleSide });
+    const shellMat = makeToonMat('#263652', { side:THREE.DoubleSide });
     const shell = new THREE.Mesh(archGeo, shellMat);
     shell.position.y = 0.2;
     g.add(shell);
 
-    const portalMat = new THREE.MeshLambertMaterial({ color:'#64748b' });
+    const portalMat = makeToonMat('#748ba8');
     for (const pz of [-tunLen / 2, tunLen / 2]){
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.5, 6, 16, Math.PI), portalMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.52, 6, 16, Math.PI), portalMat);
       ring.position.set(0, 0.2, pz);
       g.add(ring);
     }
-    const ledCyan = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const ledCyan = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
     const ledWarm = new THREE.MeshBasicMaterial({ color:'#fde047' });
     for (let z = -tunLen / 2 + 6; z <= tunLen / 2 - 6; z += 9){
       const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.8), ledCyan);
@@ -6193,31 +6218,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Coastal Lighthouse (East Sea & Jeju!)
   function createLighthouse3D(isRed){
     const g = new THREE.Group();
-    const baseMat = new THREE.MeshLambertMaterial({ color:isRed ? '#dc2626' : '#f8fafc' });
-    const bandMat = new THREE.MeshLambertMaterial({ color:isRed ? '#f8fafc' : '#dc2626' });
-    const darkMat = new THREE.MeshLambertMaterial({ color:'#1e293b' });
+    const baseMat = makeToonMat(isRed ? '#e11d48' : '#f8fafc');
+    const bandMat = makeToonMat(isRed ? '#f8fafc' : '#e11d48');
+    const darkMat = makeToonMat('#1e293b');
     const lampMat = new THREE.MeshBasicMaterial({ color:'#fef08a' });
 
-    const rockyBase = new THREE.Mesh(new THREE.IcosahedronGeometry(4.2, 1), new THREE.MeshStandardMaterial({ color:'#525a66', map:texRock, roughness:0.94 }));
+    const rockyBase = new THREE.Mesh(new THREE.IcosahedronGeometry(4.2, 1), makeToonMat('#b87448', { map:texRock }));
     rockyBase.scale.set(1.25, 0.68, 1.35);
     rockyBase.position.y = -1.2;
     g.add(rockyBase);
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.1, 14, 10), baseMat);
     tower.position.y = 7;
+    addInkOutline(tower, '#162033', 0.55);
     g.add(tower);
     const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.72, 3.8, 10), bandMat);
     stripe.position.y = 8.2;
     g.add(stripe);
     const gallery = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.5, 0.7, 10), darkMat);
     gallery.position.y = 14.2;
+    addInkOutline(gallery, '#0f172a', 0.70);
     g.add(gallery);
     const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.8, 10), lampMat);
     beacon.position.y = 15.4;
     g.add(beacon);
     const dome = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.6, 10), isRed ? baseMat : bandMat);
     dome.position.y = 17.0;
+    addInkOutline(dome, '#162033', 0.68);
     g.add(dome);
     return g;
   }
@@ -6241,7 +6270,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     rock3.scale.set(1.10, 1.40, 1.15);
     rock3.position.set(1.2, 9.6, -1.6);
     g.add(rock3);
-    // Cute rounded diorama bushes perched on cliff ledges!
     const bushes = [
       [-2.8, 7.6, 2.4, 1.8, matLeaf1], [-1.2, 12.6, -1.4, 2.1, matLeaf2],
       [-3.8, 4.8, 4.2, 1.5, matLeaf2], [ 0.6, 14.8, -1.6, 1.7, matLeaf1]
@@ -6255,14 +6283,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Coastal Wooden Observatory Deck
   function createObservatory3D(){
     const g = new THREE.Group();
-    const woodMat = new THREE.MeshLambertMaterial({ color:'#92400e' });
-    const railMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
-    const glassMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.45 });
+    const woodMat = makeToonMat('#b8682e');
+    const railMat = makeToonMat('#eef4fa');
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.50 });
 
     const deck = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.45, 12), woodMat);
     deck.position.set(0, 0.9, 0);
+    addInkOutline(deck, '#3b2010', 0.65);
     g.add(deck);
     for (const pz of [-5.2, 0, 5.2]){
       for (const px of [-2.4, 2.2]){
@@ -6276,6 +6306,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     g.add(rail);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.28, 6.2), railMat);
     roof.position.set(0.6, 4.2, 0);
+    addInkOutline(roof, '#162033', 0.65);
     g.add(roof);
     for (const pz of [-2.6, 2.6]){
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.3, 0.2), railMat);
@@ -6285,10 +6316,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Jeju Volcanic Basalt Stone Wall + Vivid Golden Canola Blooms!
   function createCanolaCluster3D(){
     const g = new THREE.Group();
-    // Authentic Jeju dark volcanic basalt stone wall (현무암 돌담) along the roadside
-    const basaltMat = new THREE.MeshStandardMaterial({ color:'#3f444c', map:texRock, bumpMap:texRockBump, bumpScale:0.14, roughness:0.94 });
+    const basaltMat = makeToonMat('#465062');
     for (let row = 0; row < 2; row++){
       for (let i = -3; i <= 3; i++){
         const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), basaltMat);
@@ -6298,10 +6329,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.add(st);
       }
     }
-    // Lush organic meadow foliage + golden canola flower canopy behind the stone wall
-    const bushMat = new THREE.MeshStandardMaterial({ color:'#3f6212', map:texFoliage, roughness:0.90 });
-    const flwMat1 = new THREE.MeshStandardMaterial({ color:'#eab308', map:texFoliage, roughness:0.84 });
-    const flwMat2 = new THREE.MeshStandardMaterial({ color:'#fde047', map:texFoliage, roughness:0.82 });
+    const bushMat = makeToonMat('#268432', { map:texFoliage });
+    const flwMat1 = makeToonMat('#eab308', { map:texFoliage });
+    const flwMat2 = makeToonMat('#fde047', { map:texFoliage });
     for (let i = -2; i <= 2; i++){
       const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), bushMat);
       bush.scale.set(1.2, 0.62, 1.15);
@@ -6318,51 +6348,59 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function createArch3D(bannerCol){
     const g = new THREE.Group();
-    const pMat = new THREE.MeshLambertMaterial({ color:'#94a3b8' });
+    const pMat = makeToonMat('#cbd5e1');
     for (const sx of [-5.4, 5.4]){
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 6.6, 6), pMat);
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 6.6, 8), pMat);
       p.position.set(sx, 3.3, 0);
       g.add(p);
     }
     const top = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.25, 0.55), new THREE.MeshBasicMaterial({ color:bannerCol }));
     top.position.set(0, 6.2, 0);
+    addInkOutline(top, '#162033', 0.72);
     g.add(top);
     return g;
   }
 
+  // Stylized Anime Korean Fortress Gate (남한산성 성문)
   function createKoreanGate(){
     const g = new THREE.Group();
-    const stone = new THREE.MeshLambertMaterial({ color:'#78716c' });
-    const wood = new THREE.MeshLambertMaterial({ color:'#7f1d1d' });
-    const roofMat = new THREE.MeshLambertMaterial({ color:'#334155' });
+    const stone = makeToonMat('#a69682');
+    const wood = makeToonMat('#b91c1c');
+    const roofMat = makeToonMat('#2d3e56');
     for (const sx of [-6.0, 6.0]){
       const wall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.2, 3.2), stone);
       wall.position.set(sx, 2.6, 0);
+      addInkOutline(wall, '#26201a', 0.70);
       g.add(wall);
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.8, 3.2), stone);
     lintel.position.set(0, 5.8, 0);
+    addInkOutline(lintel, '#26201a', 0.70);
     g.add(lintel);
     const pavilion = new THREE.Mesh(new THREE.BoxGeometry(12.5, 2.2, 2.6), wood);
     pavilion.position.set(0, 7.6, 0);
+    addInkOutline(pavilion, '#2a0e10', 0.70);
     g.add(pavilion);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(9.6, 2.6, 4), roofMat);
     roof.rotation.y = Math.PI / 4;
     roof.position.set(0, 9.8, 0);
+    addInkOutline(roof, '#111827', 0.72);
     g.add(roof);
     return g;
   }
 
+  // Stylized Anime N Seoul Tower
   function createNSeoulTower(){
     const g = new THREE.Group();
-    const white = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
+    const white = makeToonMat('#f1f5f9');
     const red = new THREE.MeshBasicMaterial({ color:'#f43f5e' });
-    const cyan = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const cyan = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 42, 8), white);
     shaft.position.y = 21;
     g.add(shaft);
     const deck = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.4, 5.5, 10), red);
     deck.position.y = 38;
+    addInkOutline(deck, '#162033', 0.65);
     g.add(deck);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 1.2, 10), cyan);
     ring.position.y = 38;
@@ -6373,17 +6411,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 3D Keirin Derny Pacer Motorcycle (경륜 선도 유도원 오토바이)
+  // Stylized Toon-Shaded Keirin Derny Pacer Motorcycle (경륜 선도 유도원 오토바이)
   function createDernyPacer3D(){
     const g = new THREE.Group();
-    const matBody = new THREE.MeshPhongMaterial({ color:'#f97316', shininess:85 });
-    const matDark = new THREE.MeshLambertMaterial({ color:'#0f172a' });
-    const matChrome = new THREE.MeshLambertMaterial({ color:'#cbd5e1' });
-    const matVest = new THREE.MeshLambertMaterial({ color:'#ea580c' });
+    const matBody = makeToonMat('#f97316');
+    const matDark = makeToonMat('#1a2338');
+    const matChrome = makeToonMat('#dce6f2');
+    const matVest = makeToonMat('#ea580c');
     const matStripe = new THREE.MeshBasicMaterial({ color:'#fde047' });
     const matBeacon = new THREE.MeshBasicMaterial({ color:'#facc15' });
 
-    // Contact shadow
     const sh = new THREE.Mesh(
       new THREE.CircleGeometry(0.95, 18),
       new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, depthWrite:false })
@@ -6393,7 +6430,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     sh.position.set(0, 0.03, 0);
     g.add(sh);
 
-    // Clean Spoked Derny Wheels
     const mkWheel = zPos => {
       const wg = new THREE.Group();
       wg.position.set(0, 0.34, zPos);
@@ -6414,7 +6450,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const wRear = mkWheel(0.70);
     const wFront = mkWheel(-0.74);
 
-    // Slim Tubular Derny Frame, Engine Block & Front Fork
     const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.35, 8), matBody);
     frame.rotation.x = Math.PI / 2;
     frame.position.set(0, 0.54, -0.02);
@@ -6429,20 +6464,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.42), matDark);
     seat.position.set(0, 0.80, 0.24);
     g.add(seat);
-    // Handlebars & Front Fairing Shield
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.58, 8), matChrome);
     bar.rotation.z = Math.PI / 2;
     bar.position.set(0, 1.02, -0.52);
     g.add(bar);
     const windShield = new THREE.Mesh(
       new THREE.BoxGeometry(0.36, 0.34, 0.04),
-      new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.45 })
+      new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.52 })
     );
     windShield.position.set(0, 1.12, -0.60);
     windShield.rotation.x = 0.32;
     g.add(windShield);
 
-    // Rear Pacer Roller Guard & Flashing Amber Beacon
     const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.50, 6), matChrome);
     roller.rotation.z = Math.PI / 2;
     roller.position.set(0, 0.36, 1.08);
@@ -6457,7 +6490,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     beacon.position.set(0, 1.20, 0.62);
     g.add(beacon);
 
-    // Athletic Pacer Rider (rounded shoulders + high-vis vest + aerodynamic helmet)
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.48, 10), matVest);
     torso.scale.set(1.12, 1, 0.76);
     torso.position.set(0, 1.12, 0.14);
@@ -6468,7 +6500,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     band.position.set(0, 1.15, 0.13);
     band.rotation.x = -0.34;
     g.add(band);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshPhongMaterial({ color:'#f8fafc', shininess:95 }));
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), makeToonMat('#f8fafc'));
     helmet.position.set(0, 1.48, -0.02);
     g.add(helmet);
 
@@ -6476,11 +6508,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Bright Overhead Gwangmyeong Speedom Steel Dome Truss + Stadium Lights + Keirin Scoreboard
+  // Stylized Overhead Gwangmyeong Speedom Steel Dome Truss + Stadium Lights + Keirin Scoreboard
   function createKeirinArch3D(){
     const g = new THREE.Group();
-    const trussMat = new THREE.MeshLambertMaterial({ color:'#e2e8f0' });
-    const darkMat  = new THREE.MeshLambertMaterial({ color:'#475569' });
+    const trussMat = makeToonMat('#e2e8f0');
+    const darkMat  = makeToonMat('#475569');
     const ledWhite = new THREE.MeshBasicMaterial({ color:'#ffffff' });
     const ledGold  = new THREE.MeshBasicMaterial({ color:'#fde047' });
     const ledBlue  = new THREE.MeshBasicMaterial({ color:'#2563eb' });
@@ -6504,9 +6536,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.add(lamp);
     }
 
-    // Gwangmyeong Speedom Hanging Grand Prix Scoreboard & Banners on Upper Fascia
     const board = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 10.2), darkMat);
     board.position.set(14.8, 13.8, 0);
+    addInkOutline(board, '#162033', 0.68);
     g.add(board);
     const screen = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.0, 9.5), ledBlue);
     screen.position.set(14.55, 13.8, 0);
@@ -6531,16 +6563,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Realistic Tour de France Metal Crowd Barrier + Printed Sponsor Banner + Tall Flag
+  // Stylized Anime Tour de France Race Barrier + Printed Sponsor Banner + Crisp Tricolor Flag
   function createTdfBarrier3D(){
     const g = new THREE.Group();
-    const steel = new THREE.MeshStandardMaterial({ color:'#cbd5e1', roughness:0.36, metalness:0.62 });
-    const banMat = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texTdfBanner, roughness:0.55, metalness:0.05 });
-    // Slim metal-framed sponsor board (10m run)
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.84, 10.2), banMat);
+    const steel = makeToonMat('#dce6f2');
+    const banMat = makeToonMat('#ffffff', { map:texTdfBanner });
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.84, 10.2), banMat);
     panel.position.y = 0.56;
+    addInkOutline(panel, '#162033', 0.62);
     g.add(panel);
-    // Top & bottom tubular steel rails
     const topRail = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 10.4, 6), steel);
     topRail.rotation.x = Math.PI / 2;
     topRail.position.y = 1.02;
@@ -6553,25 +6584,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       foot.position.set(0, 0.03, pz);
       g.add(foot);
     }
-    // Tall slender race banner flagpole
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 3.2, 6), steel);
     pole.position.set(0.08, 1.6, 0);
     g.add(pole);
-    const fBlue = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#1d4ed8', roughness:0.85 }));
+    const fBlue = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.42, 0.26), makeToonMat('#1d4ed8'));
     fBlue.position.set(0.08, 2.95, -0.16);
-    const fWht = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#f8fafc', roughness:0.85 }));
+    const fWht = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.42, 0.26), makeToonMat('#ffffff'));
     fWht.position.set(0.08, 2.95, -0.42);
-    const fRed = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.26), new THREE.MeshStandardMaterial({ color:'#dc2626', roughness:0.85 }));
+    const fRed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.42, 0.26), makeToonMat('#ef4444'));
     fRed.position.set(0.08, 2.95, -0.68);
     g.add(fBlue, fWht, fRed);
     return g;
   }
 
-  // Craggy Snow-Capped Alpine Massif (Alpe d'Huez)
+  // Stylized Anime Snow-Capped Alpine Massif (Alpe d'Huez & Daegwallyeong)
   function createAlpinePeak3D(){
     const g = new THREE.Group();
-    const rockMat = makeToonMat('#7ba2c4');
-    const snowMat = makeToonMat('#f8fcff');
+    const rockMat = makeToonMat('#5f87b0');
+    const snowMat = makeToonMat('#f4faff');
     const main = new THREE.Mesh(new THREE.IcosahedronGeometry(14.0, 1), rockMat);
     main.scale.set(1.15, 1.85, 1.25);
     main.position.y = 11.5;
@@ -6587,14 +6617,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Mediterranean Curved Palm Tree with Arching Tapered Fronds (Barcelona Grand Départ)
+  // Stylized Anime Mediterranean Palm Tree (Barcelona Grand Départ)
   function createPalmTree3D(){
     const g = new THREE.Group();
     addPropShadow(g, 2.5);
-    const barkMat = new THREE.MeshStandardMaterial({ color:'#7a5942', map:texBark, roughness:0.94 });
-    const leafMat1 = new THREE.MeshStandardMaterial({ color:'#346936', map:texFoliage, roughness:0.84, side:THREE.DoubleSide });
-    const leafMat2 = new THREE.MeshStandardMaterial({ color:'#457e42', map:texFoliage, roughness:0.82, side:THREE.DoubleSide });
-    // Segmented gently curving trunk
+    const barkMat = makeToonMat('#94623e', { map:texBark });
+    const leafMat1 = makeToonMat('#248c38', { map:texFoliage, side:THREE.DoubleSide });
+    const leafMat2 = makeToonMat('#46b83e', { map:texFoliage, side:THREE.DoubleSide });
     for (let s = 0; s < 5; s++){
       const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - s * 0.025, 0.28 - s * 0.025, 1.32, 8), barkMat);
       seg.position.set(-s * s * 0.032, 0.64 + s * 1.22, 0);
@@ -6606,7 +6635,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     crownCore.position.set(crownX, crownY - 0.15, 0);
     g.add(crownCore);
 
-    // Two tiers of arching, tapered natural palm fronds (14 total)
     const tiers = [
       { count:8, yOff:0.0, pitch0:-0.26, pitch1:0.22, pitch2:0.68, mat:leafMat1, sc:1.05 },
       { count:6, yOff:0.25, pitch0:-0.58, pitch1:-0.12, pitch2:0.35, mat:leafMat2, sc:0.86 }
@@ -6636,25 +6664,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Parisian Arc de Triomphe (개선문)
+  // Stylized Anime Parisian Arc de Triomphe (개선문)
   function createArcDeTriomphe3D(){
     const g = new THREE.Group();
-    const stone = new THREE.MeshLambertMaterial({ color:'#e7e5e4' });
-    const trim  = new THREE.MeshLambertMaterial({ color:'#d6d3d1' });
+    const stone = makeToonMat('#ecd8b4');
+    const trim  = makeToonMat('#d4b482');
     const gold  = new THREE.MeshBasicMaterial({ color:'#facc15' });
     for (const sx of [-6.4, 6.4]){
       const pier = new THREE.Mesh(new THREE.BoxGeometry(3.8, 12.5, 5.2), stone);
       pier.position.set(sx, 6.25, 0);
+      addInkOutline(pier, '#2b241c', 0.72);
       g.add(pier);
       const base = new THREE.Mesh(new THREE.BoxGeometry(4.3, 1.6, 5.7), trim);
       base.position.set(sx, 0.8, 0);
+      addInkOutline(base, '#2b241c', 0.68);
       g.add(base);
     }
     const entablature = new THREE.Mesh(new THREE.BoxGeometry(17.2, 4.6, 5.4), stone);
     entablature.position.set(0, 14.2, 0);
+    addInkOutline(entablature, '#2b241c', 0.72);
     g.add(entablature);
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.9, 6.0), trim);
     cornice.position.set(0, 16.8, 0);
+    addInkOutline(cornice, '#2b241c', 0.70);
     g.add(cornice);
     const frieze = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.55, 5.55), gold);
     frieze.position.set(0, 12.5, 0);
@@ -6662,12 +6694,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Golden-Lit Parisian Eiffel Tower (에펠탑)
+  // Stylized Anime Golden-Lit Eiffel Tower (에펠탑)
   function createEiffelTower3D(){
     const g = new THREE.Group();
-    const iron = new THREE.MeshLambertMaterial({ color:'#92400e' });
+    const iron = makeToonMat('#b86420');
     const glow = new THREE.MeshBasicMaterial({ color:'#fde047' });
-    // 4 splayed base legs
     for (const sx of [-5.2, 5.2]){
       for (const sz of [-5.2, 5.2]){
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.2, 16, 4), iron);
@@ -6679,12 +6710,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     const deck1 = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.4, 10.5), glow);
     deck1.position.y = 15.5;
+    addInkOutline(deck1, '#2a1a0c', 0.65);
     g.add(deck1);
     const mid = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 5.2, 18, 4), iron);
     mid.position.y = 25;
     g.add(mid);
     const deck2 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.1, 6.0), glow);
     deck2.position.y = 34;
+    addInkOutline(deck2, '#2a1a0c', 0.65);
     g.add(deck2);
     const spire = new THREE.Mesh(new THREE.ConeGeometry(2.4, 28, 4), iron);
     spire.position.y = 48.5;
@@ -6934,8 +6967,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'snow' ? matRoadSnow
         : (env === 'city' ? matRoadCity
         : (isCoastRoad ? matRoadCoast : matRoadAsphalt))));
-      groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : (env === 'city' ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass)));
-      groundRMesh.material = env === 'snow' ? matGroundSnow : (env === 'city' ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass));
+      groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass)));
+      groundRMesh.material = env === 'snow' ? matGroundSnow : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -6974,20 +7007,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       indoorStadiumGroup.visible = true;
       if (isDomeNightShow){
         updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
-        scene.fog.color.set('#1e293b'); scene.fog.density = 0.0009;
-        sunLight.intensity = 1.05;
-        hemiLight.intensity = 0.95;
+        scene.fog.color.set('#1e293b'); scene.fog.density = 0.00085;
+        sunLight.intensity = 0.88;
+        hemiLight.intensity = 0.72;
         if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofNight;
       } else {
         updateSkyPalette('#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban');
-        scene.fog.color.set('#d6e1ec'); scene.fog.density = 0.0007;
-        sunLight.intensity = 0.95;
-        hemiLight.intensity = 0.85;
+        scene.fog.color.set('#d6e1ec'); scene.fog.density = 0.00065;
+        sunLight.intensity = 0.94;
+        hemiLight.intensity = 0.82;
         if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofDay;
       }
     } else if (env === 'hanriver'){
-      const cDayTop = new THREE.Color('#0284c7'), cSunTop = new THREE.Color('#4c1d95'), cNgtTop = new THREE.Color('#020617');
-      const cDayBot = new THREE.Color('#bae6fd'), cSunBot = new THREE.Color('#fb923c'), cNgtBot = new THREE.Color('#172554');
+      // Vivid Anime Han River: deep cerulean afternoon -> vibrant magenta-coral sunset -> crisp indigo night!
+      const cDayTop = new THREE.Color('#0462c8'), cSunTop = new THREE.Color('#5b21b6'), cNgtTop = new THREE.Color('#08102e');
+      const cDayBot = new THREE.Color('#74ccfc'), cSunBot = new THREE.Color('#f97316'), cNgtBot = new THREE.Color('#1d3a8a');
       const tCol = new THREE.Color(), bCol = new THREE.Color();
       if (progress < 0.5){
         tCol.lerpColors(cDayTop, cSunTop, progress * 2);
@@ -6996,11 +7030,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         tCol.lerpColors(cSunTop, cNgtTop, (progress - 0.5) * 2);
         bCol.lerpColors(cSunBot, cNgtBot, (progress - 0.5) * 2);
       }
-      const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f172a' : '#35506d', progress < 0.72, 'urban');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
-      sunLight.intensity = Math.max(0.36, 0.94 - progress * 0.56);
-      hemiLight.intensity = Math.max(0.42, 0.66 - progress * 0.24);
+      const mCol = tCol.clone().lerp(bCol, 0.48);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#0f1c3d' : '#1e4e7a', progress < 0.72, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.00115;
+      sunLight.intensity = Math.max(0.42, 0.96 - progress * 0.50);
+      hemiLight.intensity = Math.max(0.46, 0.64 - progress * 0.18);
       showHeadBeam = progress > 0.62;
       groundLMesh.material.color.set(progress > 0.65 ? '#5882b8' : '#ffffff');
       groundRMesh.material.color.set('#ffffff');
@@ -7010,7 +7044,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.0; gROutY = 4.5;
       lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
-      // Ref 3 Deep Vivid Anime Summer Coast: rich cobalt sky, deep turquoise sea + golden sand + lush emerald hills!
+      // Deep Vivid Anime Summer Coast: rich cobalt sky, deep turquoise sea + golden sand + lush emerald hills!
       updateSkyPalette('#0464cc', '#14a6f2', '#7ad8ff', '#166f98', true, 'coast');
       scene.fog.color.set('#6ecdf8'); scene.fog.density = 0.00105;
       sunLight.intensity = 0.96;
@@ -7023,37 +7057,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.1; gROutY = 9.5;
       lUvScroll = waterAnimOffset * 0.55;
     } else if (env === 'namsan'){
-      updateSkyPalette('#2e3368', '#b85c7e', '#f5c79e', '#3c3354', true, 'urban');
-      scene.fog.color.set('#e8b896'); scene.fog.density = 0.0022;
-      sunLight.intensity = 0.90;
-      hemiLight.intensity = 0.60;
-      groundLMesh.material.color.set('#166534');
-      groundRMesh.material.color.set('#14532d');
+      // Vivid Anime Sakura Twilight
+      updateSkyPalette('#2a2268', '#d95884', '#ffb878', '#3e2c5c', true, 'urban');
+      scene.fog.color.set('#f09f7a'); scene.fog.density = 0.0012;
+      sunLight.intensity = 0.92;
+      hemiLight.intensity = 0.62;
+      groundLMesh.material.color.set('#84cc6c');
+      groundRMesh.material.color.set('#78c260');
       curbLMesh.material.color.set('#f43f5e');
       curbRMesh.material.color.set('#f43f5e');
       gLInY = -0.2; gLOutY = -7.5;
       gRInY = 0.2; gROutY = 18.0;
     } else if (env === 'cross'){
-      updateSkyPalette('#1d6fa5', '#68b0d8', '#dceeff', '#385c72', true, 'mountain');
-      scene.fog.color.set('#cde4f7'); scene.fog.density = 0.0020;
-      sunLight.intensity = 0.92;
-      hemiLight.intensity = 0.62;
+      // Deep Vivid Anime Riverside Cross-Country
+      updateSkyPalette('#0468cc', '#18a8ee', '#7cd8fc', '#166d96', true, 'mountain');
+      scene.fog.color.set('#70d0f8'); scene.fog.density = 0.0011;
+      sunLight.intensity = 0.94;
+      hemiLight.intensity = 0.64;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#f1f5f9');
-      curbRMesh.material.color.set('#f1f5f9');
+      curbLMesh.material.color.set('#f5edd8');
+      curbRMesh.material.color.set('#f5edd8');
       gLInY = -1.2; gLOutY = -1.3;
       gRInY = 0.1; gROutY = 7.5;
       lUvScroll = waterAnimOffset;
     } else if (env === 'bukhan'){
-      updateSkyPalette('#1e5fa0', '#63a4d8', '#d9ecfc', '#2f4e6d', true, 'mountain');
-      scene.fog.color.set('#cce3f7'); scene.fog.density = 0.0021;
-      sunLight.intensity = 0.92;
-      hemiLight.intensity = 0.62;
+      // Deep Vivid Anime Bukhangang Lakeside & Red Truss Bridge
+      updateSkyPalette('#0464c8', '#16a0ec', '#7ad6fc', '#166490', true, 'mountain');
+      scene.fog.color.set('#6ecdf6'); scene.fog.density = 0.00115;
+      sunLight.intensity = 0.94;
+      hemiLight.intensity = 0.64;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#38bdf8');
-      curbRMesh.material.color.set('#e2e8f0');
+      curbRMesh.material.color.set('#f0dec0');
       gLInY = -1.4; gLOutY = -1.5;
       gRInY = 0.3; gROutY = 18.0;
       lUvScroll = waterAnimOffset;
@@ -7061,8 +7098,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         showHeadBeam = course.tunnels.some(tn => Math.abs(me.d - tn.d) < 34);
       }
     } else if (env === 'eastsea'){
-      const cRTop = new THREE.Color('#9f1239'), cDTop = new THREE.Color('#0284c7'), cSTop = new THREE.Color('#7c2d12');
-      const cRBot = new THREE.Color('#fda4af'), cDBot = new THREE.Color('#bae6fd'), cSBot = new THREE.Color('#fbbf24');
+      // Vivid Anime East Sea Coastal Cliffs: crimson sunrise -> deep cerulean noon -> fiery amber sunset!
+      const cRTop = new THREE.Color('#be123c'), cDTop = new THREE.Color('#0364c4'), cSTop = new THREE.Color('#9a3412');
+      const cRBot = new THREE.Color('#fb7185'), cDBot = new THREE.Color('#70d2fc'), cSBot = new THREE.Color('#f59e0b');
       const tCol = new THREE.Color(), bCol = new THREE.Color();
       if (progress < 0.45){
         tCol.lerpColors(cRTop, cDTop, progress / 0.45);
@@ -7071,63 +7109,63 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         tCol.lerpColors(cDTop, cSTop, (progress - 0.45) / 0.55);
         bCol.lerpColors(cDBot, cSBot, (progress - 0.45) / 0.55);
       }
-      const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#34495e', true, 'coast');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.0020;
-      sunLight.intensity = 0.78 + Math.sin(progress * Math.PI) * 0.22;
-      hemiLight.intensity = 0.62;
+      const mCol = tCol.clone().lerp(bCol, 0.48);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#1e5078', true, 'coast');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.00115;
+      sunLight.intensity = 0.84 + Math.sin(progress * Math.PI) * 0.14;
+      hemiLight.intensity = 0.64;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#fff9ec');
       curbRMesh.material.color.set('#fb923c');
       gLInY = -2.2; gLOutY = -2.4;
       gRInY = 0.6; gROutY = 22.0;
       lUvScroll = waterAnimOffset;
     } else if (env === 'tdf_bcn'){
-      // Barcelona Mediterranean Grand Départ: crisp azure sky & natural olive-sage Montjuïc hills
-      updateSkyPalette('#12599e', '#4f9bd4', '#d8ecfb', '#365870', true, 'coast');
-      scene.fog.color.set('#cde4f5'); scene.fog.density = 0.0018;
-      sunLight.intensity = 0.95;
+      // Vivid Anime Mediterranean Barcelona Grand Départ
+      updateSkyPalette('#035ec4', '#12a2f0', '#74d6ff', '#166b96', true, 'coast');
+      scene.fog.color.set('#68caf8'); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.96;
       hemiLight.intensity = 0.64;
-      groundLMesh.material.color.set('#ffffff'); // Vibrant Mediterranean Sea on left
-      groundRMesh.material.color.set('#ffffff'); // Natural Mediterranean olive-sage hillside
-      curbLMesh.material.color.set('#d4d0c5');
-      curbRMesh.material.color.set('#d4d0c5');
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f5edd8');
+      curbRMesh.material.color.set('#e5c48c');
       gLInY = -1.4; gLOutY = -1.6;
       gRInY = 0.2; gROutY = 12.0;
-      lUvScroll = waterAnimOffset;
+      lUvScroll = waterAnimOffset * 0.55;
     } else if (env === 'tdf_alps'){
-      // Alpe d'Huez High-Altitude Alpine Sky & Rocky Switchbacks
-      updateSkyPalette('#1c56a0', '#6ba3d6', '#e2effa', '#435568', true, 'alps');
-      scene.fog.color.set('#d5e6f5'); scene.fog.density = 0.0018;
-      sunLight.intensity = 0.94;
+      // Vivid Anime Alpe d'Huez High-Altitude Alpine Switchbacks
+      updateSkyPalette('#045ac2', '#1898ea', '#84d4fc', '#24527a', true, 'alps');
+      scene.fog.color.set('#78ccf6'); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.95;
       hemiLight.intensity = 0.66;
-      groundLMesh.material.color.set('#4a6640'); // Alpine valley drop-off
-      groundRMesh.material.color.set('#747e8c'); // Steep granite mountainside
-      curbLMesh.material.color.set('#facc15');   // TDF Yellow curb line
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#96acc4');
+      curbLMesh.material.color.set('#facc15');
       curbRMesh.material.color.set('#f8fafc');
       gLInY = -0.4; gLOutY = -14.0;
       gRInY = 0.6; gROutY = 26.0;
     } else if (env === 'tdf_paris'){
-      // Paris Champs-Élysées Iconic Golden Hour -> Parisian Twilight
-      const cGTop = new THREE.Color('#1e3a8a'), cTTop = new THREE.Color('#0f172a');
-      const cGBot = new THREE.Color('#fb923c'), cTBot = new THREE.Color('#312e81');
+      // Vivid Anime Paris Champs-Élysées: Golden Hour -> Deep Parisian Twilight
+      const cGTop = new THREE.Color('#1d4ed8'), cTTop = new THREE.Color('#0c1438');
+      const cGBot = new THREE.Color('#fb923c'), cTBot = new THREE.Color('#3730a3');
       const tCol = new THREE.Color().lerpColors(cGTop, cTTop, progress);
       const bCol = new THREE.Color().lerpColors(cGBot, cTBot, progress);
-      const mCol = tCol.clone().lerp(bCol, 0.5);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b2f4c', progress < 0.78, 'urban');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.0021;
-      sunLight.intensity = Math.max(0.44, 0.94 - progress * 0.44);
-      hemiLight.intensity = Math.max(0.46, 0.64 - progress * 0.18);
+      const mCol = tCol.clone().lerp(bCol, 0.48);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#232854', progress < 0.78, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.0012;
+      sunLight.intensity = Math.max(0.46, 0.94 - progress * 0.44);
+      hemiLight.intensity = Math.max(0.48, 0.64 - progress * 0.16);
       showHeadBeam = progress > 0.65;
-      groundLMesh.material.color.set('#334155'); // Parisian boulevard sidewalks
-      groundRMesh.material.color.set('#475569');
-      curbLMesh.material.color.set('#facc15');   // TDF Yellow avenue lining
+      groundLMesh.material.color.set('#e2d6c2');
+      groundRMesh.material.color.set('#e2d6c2');
+      curbLMesh.material.color.set('#facc15');
       curbRMesh.material.color.set('#facc15');
-      gLInY = 0.08; gLOutY = 0.12;
-      gRInY = 0.08; gROutY = 0.12;
+      gLInY = 0.10; gLOutY = 0.14;
+      gRInY = 0.10; gROutY = 0.14;
     } else if (env === 'taebaek'){
-      // Ref 1 Rich Stylized 3D Highland Canyon & Meadow (deep turquoise sky + rich emerald valleys + warm terracotta cliffs!)
+      // Rich Stylized 3D Highland Canyon & Meadow (deep turquoise sky + rich emerald valleys + warm terracotta cliffs!)
       updateSkyPalette('#046ec2', '#10b2e8', '#7ae0fa', '#16759c', true, 'mountain');
       scene.fog.color.set('#6ed6f4'); scene.fog.density = 0.00105;
       sunLight.intensity = 0.96;
@@ -7139,19 +7177,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.35; gLOutY = -12.0;
       gRInY = 0.45; gROutY = 24.0;
     } else if (env === 'snow'){
-      // Daegwallyeong Winter Snowfield: crisp winter sky + snow-covered slopes!
-      updateSkyPalette('#1e4e8c', '#7ab4e0', '#eaf4fc', '#94b3cf', true, 'alps');
-      scene.fog.color.set('#dfeefb'); scene.fog.density = 0.0024;
+      // Vivid Anime Daegwallyeong Winter Snowfield (deep winter cobalt sky + crisp cobalt-shaded snow drifts!)
+      updateSkyPalette('#0854b8', '#2894e4', '#9ed6fc', '#386ea0', true, 'alps');
+      scene.fog.color.set('#96d0fa'); scene.fog.density = 0.0013;
       sunLight.intensity = 0.90;
-      hemiLight.intensity = 0.68;
-      groundLMesh.material.color.set('#eef6ff');
-      groundRMesh.material.color.set('#e6f1fc');
+      hemiLight.intensity = 0.66;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#f8fafc');
       curbRMesh.material.color.set('#f8fafc');
       gLInY = -0.25; gLOutY = -7.5;
       gRInY = 0.35; gROutY = 20.0;
     } else if (env === 'city'){
-      // Ref 2 Rich Vivid Anime City: deep cerulean sky -> warm golden late-afternoon glow (zero milky wash!)
+      // Rich Vivid Anime City: deep cerulean sky -> warm golden late-afternoon glow (zero milky wash!)
       const cDTop = new THREE.Color('#0462c8'), cATop = new THREE.Color('#1d4ed8');
       const cDBot = new THREE.Color('#86d2fc'), cABot = new THREE.Color('#f7b96b');
       const warmBlend = Math.max(0, (progress - 0.55) / 0.45);
@@ -7170,7 +7208,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.12; gLOutY = 0.16;
       gRInY = 0.12; gROutY = 0.16;
     } else {
-      // Ref 1 Rich Stylized 3D Mountain Daylight
+      // Rich Stylized 3D Mountain Daylight
       updateSkyPalette('#046ec2', '#12b4ea', '#7cdffa', '#16749a', true, 'mountain');
       scene.fog.color.set('#6fd4f2'); scene.fog.density = 0.0011;
       sunLight.intensity = 0.94;
@@ -7183,22 +7221,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.3; gROutY = 19.0;
     }
 
-    // Outdoor 24-Hour Time-of-Day Lighting Override (Sunset / Night with stylish twilight & bright headlight!)
+    // Outdoor 24-Hour Time-of-Day Lighting Override (Crisp Anime Sunset / Deep Indigo Night!)
     if (!isIndoorTrack){
       const horStyle = (env === 'tdf_alps' || env === 'snow') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan' || env === 'city') ? 'urban' : 'mountain'));
       const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
-        updateSkyPalette('#3b2c68', '#c25e6a', '#f7b277', '#3f2e4e', true, horStyle);
-        scene.fog.color.set('#e8a57a'); scene.fog.density = 0.0020;
-        sunLight.intensity = 1.05;
-        hemiLight.intensity = 0.85;
+        updateSkyPalette('#37246e', '#cc4c6e', '#fa9e54', '#3d2452', true, horStyle);
+        scene.fog.color.set('#f09558'); scene.fog.density = 0.0012;
+        sunLight.intensity = 0.88;
+        hemiLight.intensity = 0.58;
         showHeadBeam = false;
       } else if (applyTimeOverride && phase === 'night'){
-        updateSkyPalette('#060d24', '#13244a', '#1f3562', '#0b132b', false, horStyle);
-        scene.fog.color.set('#1a2b4f'); scene.fog.density = 0.0021;
-        sunLight.intensity = 0.58;
-        hemiLight.intensity = 0.72;
+        updateSkyPalette('#060d28', '#122658', '#1e3a76', '#0a1432', false, horStyle);
+        scene.fog.color.set('#182e60'); scene.fog.density = 0.00125;
+        sunLight.intensity = 0.48;
+        hemiLight.intensity = 0.52;
         showHeadBeam = true;
       }
     }
@@ -7629,7 +7667,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'tdf_bcn'){
-      placeAlong(propPools.guardrail, 20, -5.05);
+      placeAlong(propPools.coastFence, 16, -5.05);
       placeAlong(propPools.tdfBarrier, 22, 5.35);
       placeAlong(propPools.lamp, 34, 6.2);
       placeAlong(propPools.palm, 18, s => (s % 2 === 0 ? 7.6 : 11.4), false, true);
