@@ -926,6 +926,12 @@ body{
   border-color:rgba(167,139,250,.75);
   box-shadow:0 0 10px rgba(139,92,246,.22);
 }
+.tag.autumn{
+  background:linear-gradient(135deg,rgba(220,38,38,.30),rgba(245,158,11,.24));
+  color:#fde68a;
+  border-color:rgba(249,115,22,.82);
+  box-shadow:0 0 10px rgba(234,88,12,.26);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:1.5px}
@@ -2152,11 +2158,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <span class="lap-badge" id="rLapBadge" hidden>LAP 1/40</span>
           <div class="route-stats">
             <span class="rtime" id="sTime">0:00.0</span>
-            <span id="sLeft">13.80 km</span>
+            <span id="sLeft">42.00 km</span>
           </div>
         </div>
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
-        <div class="route-meta"><span id="rProgDist">0.00 / 13.8 km</span><span id="rProgPct">0%</span></div>
+        <div class="route-meta"><span id="rProgDist">0.00 / 42.0 km</span><span id="rProgPct">0%</span></div>
       </div>
       <div class="hud-status-row" id="hudStatusRow" hidden>
         <div class="slip-banner" id="slipBanner" hidden>⚠️ 헛돌기! 다이얼을 조이세요 ▲</div>
@@ -2258,14 +2264,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 16종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 17종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="tdf26_alpe">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
               <span class="csb-title" id="coursePickerTitle">TDF26 알프 뒤에즈</span>
-              <span class="csb-sub" id="coursePickerSub">(13.8km · 상승 1,137m)</span>
+              <span class="csb-sub" id="coursePickerSub">(42.0km · 상승 1,625m)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
           </button>
@@ -2299,6 +2305,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="taebaek">태백 고원 산악 (풍력·고갯길)</option>
               <option value="snow">눈길 · 겨울 설원 (실시간 눈발)</option>
               <option value="city">선명한 애니풍 도심 시티</option>
+              <option value="japan_autumn">일본 교토 단풍 · 도리이 (단풍잎 날림)</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -2583,8 +2590,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     tdf_alps: { label:'TDF26 산악',  tagClass:'tdf' },
     tdf_paris:{ label:'TDF26 파리',  tagClass:'tdf' },
     taebaek:  { label:'태백 고원',   tagClass:'taebaek' },
-    snow:     { label:'겨울 눈길',   tagClass:'snow' },
-    city:     { label:'도심 시티',   tagClass:'city' }
+    snow:         { label:'겨울 눈길',   tagClass:'snow' },
+    city:         { label:'도심 시티',   tagClass:'city' },
+    japan_autumn: { label:'일본 단풍',   tagClass:'autumn' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -2639,56 +2647,54 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   const BUILTIN_COURSES = {
     tdf26_bcn: {
-      name:'TDF26 바르셀로나 몬주익', env:'tdf_bcn', longBadge:'TDF26 개막', badgeClass:'tdf', isTdf:true,
-      desc:'2026 그랑 데파르 · 지중해 해변 → 몬주익 언덕 업힐',
+      name:'TDF26 바르셀로나 몬주익', env:'tdf_bcn', longBadge:'TDF26 36km', badgeClass:'tdf', isTdf:true,
+      desc:'2026 그랑 데파르 36km · 지중해 해변 대로 → 몬주익 2회 업힐 스테이지',
       segments:[
-        { name:'지중해 대로 SPRINT', kind:'sprint', start:1400, end:1800 },
-        { name:'몬주익 언덕 KOM',    kind:'kom',    start:4100, end:5400 }
+        { name:'지중해 대로 SPRINT',   kind:'sprint', start:8500,  end:9500 },
+        { name:'몬주익 1차 언덕 KOM',  kind:'kom',    start:18000, end:21000 },
+        { name:'올림픽 해변 SPRINT',   kind:'sprint', start:27500, end:28500 },
+        { name:'몬주익 정상 KOM',      kind:'kom',    start:32500, end:35800 }
       ],
       tdfMarks:[
-        { d:1800, text:'🌊 바르셀로나 지중해 해변 대로 통과!' },
-        { d:4100, text:'⛰️ 몬주익 언덕 업힐 진입! 기어 올리세요!' },
-        { d:5500, text:'🚩 플람 루즈 (Flamme Rouge) — 결승선 1km 전!' }
+        { d:9500,  text:'🌊 바르셀로나 지중해 해변 대로 돌파! 상쾌한 해풍 크루징!' },
+        { d:18000, text:'⛰️ 몬주익 1차 언덕 업힐 진입! 다이얼을 조이세요!' },
+        { d:28500, text:'🏁 올림픽 해변 28.5km 통과! 최종 몬주익 승부 준비!' },
+        { d:35000, text:'🚩 플람 루즈 (Flamme Rouge) — 몬주익 결승선 1km 전!' }
       ],
-      segs:[
-        [800, 0.2, 0.06], [1000, 0.5, -0.08], [900, 1.8, 0.12], [700, -1.0, -0.10],
-        [700, 3.2, 0.16], [650, 7.2, -0.22], [650, 9.2, 0.26], [550, 5.5, -0.18], [550, 2.5, 0.08]
-      ]
+      segs:[[2500, 0.2, 0.05], [2000, 0.6, -0.08], [2000, 1.6, 0.1], [2000, -1.2, -0.08], [1000, 0.3, 0.04], [2500, 0.8, -0.09], [2000, 2.4, 0.14], [2000, -1.8, -0.1], [2000, 3.0, 0.15], [1500, 6.4, -0.22], [1500, 8.2, 0.25], [2000, -5.2, -0.18], [2000, -3.4, 0.12], [2500, 0.4, -0.07], [1000, 0.2, 0.04], [2000, 1.8, 0.11], [2000, 3.5, -0.16], [1200, 6.8, 0.22], [1200, 9.0, -0.26], [1100, 5.2, 0.16]]
     },
     tdf26_alpe: {
-      name:'TDF26 알프 뒤에즈', env:'tdf_alps', longBadge:'TDF26 산악', badgeClass:'tdf', isTdf:true,
-      desc:'알프스 21개 헤어핀 · 평균 8.1% 전설의 산악 스테이지',
+      name:'TDF26 알프 뒤에즈', env:'tdf_alps', longBadge:'TDF26 42km', badgeClass:'tdf', isTdf:true,
+      desc:'알프스 계곡→오르농 고개→21개 헤어핀 · 42km 전설의 산악 스테이지',
       segments:[
-        { name:'더치 코너 KOM',        kind:'kom', start:3800,  end:5000 },
-        { name:'알프 뒤에즈 정상 KOM', kind:'kom', start:11800, end:13600 }
+        { name:'알프스 계곡 SPRINT',   kind:'sprint', start:9000,  end:10000 },
+        { name:'오르농 고개 KOM',      kind:'kom',    start:15000, end:19000 },
+        { name:'더치 코너 KOM',        kind:'kom',    start:32000, end:34500 },
+        { name:'알프 뒤에즈 정상 KOM', kind:'kom',    start:39000, end:41800 }
       ],
       tdfMarks:[
-        { d:900,   text:'🏔️ 21번 헤어핀 진입! 알프 뒤에즈 등반 시작!' },
-        { d:4900,  text:'🇳🇱 14번 헤어핀 (더치 코너) 통과! 관중 함성!' },
-        { d:9200,  text:'❄️ 7번 헤어핀 통과! 알프스 설산 파노라마!' },
-        { d:12800, text:'🚩 플람 루즈 (Flamme Rouge) — 알프 뒤에즈 정상 1km!' }
+        { d:19000, text:'⛰️ 오르농 고개 정상 돌파! 부르드와장 계곡으로 다운힐!' },
+        { d:28200, text:'🏔️ 21번 헤어핀 진입! 본격 알프 뒤에즈 13.8km 등반 시작!' },
+        { d:33100, text:'🇳🇱 14번 헤어핀 (더치 코너) 통과! 관중 함성!' },
+        { d:41000, text:'🚩 플람 루즈 (Flamme Rouge) — 알프 뒤에즈 정상 1km!' }
       ],
-      segs:[
-        [900, 10.4, 0.28], [900, 9.2, -0.30], [950, 8.2, 0.28], [1050, 8.6, -0.28],
-        [1100, 9.5, 0.32], [1000, 7.6, -0.26], [1000, 8.4, 0.28], [1000, 6.2, -0.24],
-        [1000, 8.8, 0.30], [1000, 9.4, -0.30], [1000, 7.8, 0.26], [1000, 8.5, -0.28],
-        [1000, 7.2, 0.22], [900, 5.4, -0.14]
-      ]
+      segs:[[3000, 0.8, 0.06], [3000, 1.6, -0.09], [3000, 0.6, 0.07], [1000, 0.4, -0.04], [2500, 2.0, 0.11], [2500, 3.2, -0.14], [2000, 5.6, 0.2], [2000, 6.8, -0.22], [3000, -4.8, 0.18], [3000, -3.6, -0.15], [3200, 0.5, 0.08], [900, 10.4, 0.28], [900, 9.2, -0.3], [950, 8.2, 0.28], [1050, 8.6, -0.28], [1100, 9.5, 0.32], [1000, 7.6, -0.26], [1000, 8.4, 0.28], [1000, 6.2, -0.24], [1000, 8.8, 0.3], [1000, 9.4, -0.3], [1000, 7.8, 0.26], [1000, 8.5, -0.28], [1000, 7.2, 0.22], [900, 5.4, -0.14]]
     },
     tdf26_paris: {
-      name:'TDF26 파리 샹젤리제', env:'tdf_paris', longBadge:'TDF26 파리', badgeClass:'tdf', isTdf:true,
-      desc:'파리 2km 5랩 파이널 서킷 · 개선문 · 에펠탑 노을',
-      lapLen:2000, totalLaps:5,
+      name:'TDF26 파리 샹젤리제', env:'tdf_paris', longBadge:'TDF26 30km', badgeClass:'tdf', isTdf:true,
+      desc:'파리 2km 15랩 파이널 서킷 · 개선문 · 에펠탑 노을 30km',
+      lapLen:2000, totalLaps:15,
       segments:[
-        { name:'샹젤리제 중간 SPRINT', kind:'sprint', start:3600, end:4000 },
-        { name:'개선문 파이널 SPRINT', kind:'sprint', start:9400, end:10000 }
+        { name:'샹젤리제 5랩 SPRINT',  kind:'sprint', start:9400,  end:10000 },
+        { name:'콩코르드 10랩 SPRINT', kind:'sprint', start:19400, end:20000 },
+        { name:'개선문 파이널 SPRINT', kind:'sprint', start:29000, end:30000 }
       ],
       tdfMarks:[
-        { d:2000, text:'🏛️ 개선문(Arc de Triomphe) 1랩 통과!' },
-        { d:6000, text:'🗼 에펠탑 황금 노을 · 3랩 돌파!' },
-        { d:9000, text:'🚩 플람 루즈 (Flamme Rouge) — 샹젤리제 최종 1km!' }
+        { d:10000, text:'🏛️ 개선문(Arc de Triomphe) 5랩 돌파! 10km 통과!' },
+        { d:20000, text:'🗼 에펠탑 황금 노을 · 10랩(20km) 돌파!' },
+        { d:29000, text:'🚩 플람 루즈 (Flamme Rouge) — 샹젤리제 최종 1km!' }
       ],
-      segs:buildParisCircuitSegs(5)
+      segs:buildParisCircuitSegs(15)
     },
     taebaek100: {
       name:'2026 어라운드 태백 그란폰도', env:'taebaek', group:'granfondo',
@@ -2900,41 +2906,73 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         [1000,  3.5,  0.14], [1000, -1.2, -0.08], [1000,  0.8,  0.04]
       ]
     },
-    city10: {
-      name:'서울 시티 크리테리움', env:'city', longBadge:'🏙️ 애니 도심 5랩', badgeClass:'city',
-      desc:'선명한 애니풍 빌딩 숲 & 청량한 거리 · 2km 5랩 도심 고속 서킷',
-      lapLen:2000, totalLaps:5,
+    japan_autumn30: {
+      name:'일본 교토 단풍길 30km', env:'japan_autumn',
+      longBadge:'🍁 일본 단풍 30km', badgeClass:'autumn',
+      desc:'아라시야마→금각사→단풍 고개→후시미 도리이 · 붉은 단풍잎과 30km 가을 투어',
       segments:[
-        { name:'테헤란로 네온 SPRINT', kind:'sprint', start:3400, end:3900 },
-        { name:'시티 파이널 SPRINT',   kind:'sprint', start:9400, end:10000 }
+        { name:'아라시야마 강변 SPRINT', kind:'sprint', start:6500,  end:7500 },
+        { name:'교토 단풍 고개 KOM',     kind:'kom',    start:14000, end:17500 },
+        { name:'후시미 도리이 SPRINT',   kind:'sprint', start:22500, end:23500 },
+        { name:'교토 단풍 피니시 SPRINT', kind:'sprint', start:28500, end:30000 }
       ],
       tdfMarks:[
-        { d:2000, text:'🌆 시티 서킷 1랩 통과! 마천루 빌딩 숲 질주!' },
-        { d:6000, text:'✨ 도심 네온 구간 3랩 돌파! 코너 가속!' },
-        { d:9000, text:'🔥 파이널 랩 진입! 도심 마지막 1km 스프린트!' }
+        { d:7500,  text:'🍁 아라시야마 단풍 강변길 통과! 붉은 단풍잎이 흩날립니다!' },
+        { d:14000, text:'⛰️ 교토 단풍 고개 업힐 진입! 붉게 물든 산길을 힘차게!' },
+        { d:17500, text:'🍂 단풍 고개 정상 정복! 황금 은행나무 숲 다운힐!' },
+        { d:23500, text:'⛩️ 후시미 붉은 도리이 구간 돌파! 마지막 6.5km 질주!' }
       ],
-      segs:buildCityCircuitSegs(5)
+      segs:[[2000, 0.4, 0.06], [1500, 1.8, -0.1], [1500, -1.4, 0.09], [1500, 0.8, -0.07], [1000, 0.2, 0.04], [2000, 1.6, -0.11], [2000, -1.2, 0.1], [2500, 2.6, -0.14], [1750, 5.2, 0.2], [1750, 6.8, -0.22], [2000, -4.8, 0.18], [1500, -3.2, -0.14], [1500, 0.6, 0.08], [1000, 0.3, -0.04], [2000, 2.4, 0.12], [1500, -2.2, -0.11], [1500, 0.8, 0.07], [1500, 0.0, 0.04]]
+    },
+    city10: {
+      name:'서울 시티 크리테리움', env:'city', longBadge:'🏙️ 애니 도심 13랩', badgeClass:'city',
+      desc:'선명한 애니풍 빌딩 숲 & 청량한 거리 · 2km 13랩(26km) 도심 고속 서킷',
+      lapLen:2000, totalLaps:13,
+      segments:[
+        { name:'테헤란로 4랩 SPRINT', kind:'sprint', start:7400,  end:8000 },
+        { name:'강남 대로 9랩 SPRINT', kind:'sprint', start:17400, end:18000 },
+        { name:'시티 파이널 SPRINT',   kind:'sprint', start:25000, end:26000 }
+      ],
+      tdfMarks:[
+        { d:8000,  text:'🏙️ 시티 서킷 4랩(8km) 돌파! 애니풍 빌딩 숲 질주!' },
+        { d:18000, text:'☀️ 도심 고속 서킷 9랩(18km) 통과! 페이스 좋아요!' },
+        { d:24000, text:'🔥 파이널 랩 구간 진입! 도심 마지막 2km 전력 스퍼트!' }
+      ],
+      segs:buildCityCircuitSegs(13)
     },
     hangang10: {
-      name:'한강 순환 코스', env:'hanriver',
-      desc:'오후→노을→야경 · 반포·성수·잠실대교',
-      segments:[{ name:'반포 SPRINT', kind:'sprint', start:3200, end:3550 }, { name:'잠실 야경 SPRINT', kind:'sprint', start:7000, end:7350 }],
-      bridges:[{ d:2500, name:'반포대교' }, { d:5500, name:'성수대교' }, { d:8200, name:'잠실대교' }],
-      segs:[
-        [1200, 0.0, 0.05], [1300, 0.6, -0.08], [1400, -0.5, 0.09], [1600, 0.8, -0.07],
-        [1500, -0.4, 0.08], [1500, 0.5, -0.06], [1500, 0.0, 0.04]
-      ]
+      name:'한강 순환 코스', env:'hanriver', longBadge:'한강 28km', badgeClass:'hanriver',
+      desc:'오후→노을→야경 · 원효·반포·성수·잠실·천호대교 28km 순환',
+      segments:[
+        { name:'여의도 강변 SPRINT',  kind:'sprint', start:6500,  end:7500 },
+        { name:'반포 노을 SPRINT',    kind:'sprint', start:13000, end:14000 },
+        { name:'잠실 야경 SPRINT',    kind:'sprint', start:21000, end:22000 },
+        { name:'한강 피니시 SPRINT',  kind:'sprint', start:26500, end:28000 }
+      ],
+      bridges:[
+        { d:4500,  name:'원효대교' },
+        { d:9500,  name:'반포대교' },
+        { d:15000, name:'성수대교' },
+        { d:20500, name:'잠실대교' },
+        { d:25500, name:'천호대교' }
+      ],
+      segs:[[2500, 0.1, 0.04], [2000, 0.7, -0.07], [2000, -0.6, 0.08], [1000, 0.2, -0.04], [2500, 0.5, 0.06], [2000, -0.5, -0.07], [1000, 0.3, 0.05], [1000, 0.0, -0.03], [2500, 0.8, 0.08], [2000, -0.7, -0.07], [2500, 0.6, 0.06], [1000, 0.2, -0.04], [2000, -0.6, 0.06], [2500, 0.4, -0.05], [1500, 0.0, 0.03]]
     },
     cross15: {
-      name:'국토종주 챌린지', env:'cross',
-      desc:'5·10·15km 빨간 인증센터 스탬프',
-      segments:[{ name:'강변 SPRINT', kind:'sprint', start:4300, end:4700 }, { name:'종주 언덕 KOM', kind:'kom', start:9200, end:9900 }],
-      booths:[{ d:5000, name:'5km 인증센터' }, { d:10000, name:'10km 인증센터' }, { d:14980, name:'15km 최종 인증센터' }],
-      segs:[
-        [1500, 0.5, 0.06], [1200, 3.2, -0.12], [1300, -2.0, 0.10], [1000, 1.0, -0.08],
-        [1600, 4.5, 0.16], [1400, -3.0, -0.14], [1500, 0.5, 0.07], [1500, 5.2, -0.18],
-        [1400, -3.5, 0.15], [1300, 2.0, -0.09], [1300, 0.0, 0.04]
-      ]
+      name:'국토종주 챌린지', env:'cross', longBadge:'종주 30km', badgeClass:'cross',
+      desc:'10·20·30km 빨간 인증센터 스탬프 · 강변 업다운 30km 챌린지',
+      segments:[
+        { name:'강변 1차 SPRINT',   kind:'sprint', start:8000,  end:9000 },
+        { name:'종주 고개 KOM',     kind:'kom',    start:14500, end:17000 },
+        { name:'강변 2차 SPRINT',   kind:'sprint', start:23000, end:24000 },
+        { name:'종주 피니시 SPRINT', kind:'sprint', start:28500, end:30000 }
+      ],
+      booths:[
+        { d:10000, name:'10km 인증센터' },
+        { d:20000, name:'20km 인증센터' },
+        { d:29960, name:'30km 최종 인증센터' }
+      ],
+      segs:[[2000, 0.5, 0.06], [2000, 2.8, -0.12], [2000, -2.0, 0.1], [2000, 0.8, -0.07], [1000, 0.3, 0.04], [2000, 2.4, -0.11], [2000, -1.8, 0.09], [1500, 1.2, -0.08], [1250, 4.6, 0.16], [1250, 5.6, -0.19], [2000, -4.0, 0.15], [2000, -2.2, -0.1], [2000, 0.6, 0.07], [1000, 0.2, -0.04], [2000, 3.4, 0.14], [2000, -2.6, -0.12], [2000, 0.4, 0.05]]
     },
     bukhan22: {
       name:'북한강 자전거길', env:'bukhan', longBadge:'장거리 22km',
@@ -3817,8 +3855,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let camSmoothPos = null, camSmoothLook = null;
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
-  let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null;
-  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null;
+  let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
+  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -3839,7 +3877,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
-  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null;
+  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
@@ -4410,6 +4448,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     texCityWinB = makeAnimeFacadeTex('#d94b34', '#f2bd8d', '#246eb0', 'rgba(255,240,220,.50)', '#1c1926', 4, 10, 1237); // Vivid Crimson-Terracotta
     texCityWinC = makeAnimeFacadeTex('#1fa892', '#bceee4', '#1d69a8', 'rgba(220,252,255,.58)', '#132a36', 4, 11, 1279); // Deep Saturated Mint-Teal
     texCityWinD = makeAnimeFacadeTex('#e6824e', '#f7cba4', '#2a78bd', 'rgba(255,244,228,.52)', '#202236', 5, 12, 1307); // Deep Apricot-Coral
+
+    // 18. Japanese Kyoto Autumn Road (clean dark warm-slate road + fallen crimson/gold maple leaves along edges!)
+    texAutumnRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.0, '#46414a');
+      gr.addColorStop(0.5, '#58525c');
+      gr.addColorStop(1.0, '#46414a');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Warm autumn sunlit dappled strips
+      for (let i = 0; i < 24; i++){
+        const py = (i / 24) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(251,191,36,.08)' : 'rgba(30,22,42,.12)';
+        g.fillRect(0, py, w, 14);
+      }
+      // Crisp white borders + warm vermilion Japanese cycling lane edges
+      g.fillStyle = '#fff9ee';
+      g.fillRect(16, 0, 10, h);
+      g.fillRect(w - 26, 0, 10, h);
+      g.fillStyle = '#e04f2a';
+      g.fillRect(30, 0, 7, h);
+      g.fillRect(w - 37, 0, 7, h);
+      // Scattered fallen crimson, orange & golden maple leaves along both shoulders!
+      const leafCols = ['#dc2626', '#ea580c', '#f59e0b', '#b91c1c', '#facc15'];
+      for (let i = 0; i < 64; i++){
+        const onLeft = i % 2 === 0;
+        const lx = onLeft ? (38 + tileHash(i, 1, 1409) * 58) : (w - 38 - tileHash(i, 1, 1409) * 58);
+        const ly = tileHash(i, 2, 1409) * h;
+        const lr = 4 + tileHash(i, 3, 1409) * 5;
+        g.fillStyle = leafCols[i % leafCols.length];
+        g.beginPath();
+        g.ellipse(lx, ly, lr, lr * 0.62, tileHash(i, 4, 1409) * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    // 19. Japanese Kyoto Autumn Ground (rich moss-olive earth carpeted with crimson & golden fallen maple leaves!)
+    texAutumnGrass = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#5a7834';
+      g.fillRect(0, 0, w, h);
+      const patches = ['rgba(202,68,30,.58)', 'rgba(224,132,26,.54)', 'rgba(176,34,34,.48)', 'rgba(72,114,42,.52)'];
+      for (let i = 0; i < 110; i++){
+        const px = tileHash(i, 1, 1451) * w, py = tileHash(i, 2, 1451) * h;
+        const r = 18 + tileHash(i, 3, 1451) * 48;
+        g.fillStyle = patches[i % patches.length];
+        g.beginPath();
+        g.ellipse(px, py, r * 1.2, r * 0.82, tileHash(i, 4, 1451) * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+      const flecks = ['#dc2626', '#f97316', '#facc15'];
+      for (let i = 0; i < 140; i++){
+        const fx = tileHash(i, 5, 1451) * w, fy = tileHash(i, 6, 1451) * h;
+        g.fillStyle = flecks[i % flecks.length];
+        g.fillRect(fx, fy, 6, 4);
+      }
+    }, 3, 1);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -4693,6 +4787,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadKeirin    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texKeirin, side:THREE.DoubleSide });
       matRoadSnow      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnowRoad, side:THREE.DoubleSide });
       matRoadCity      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCityRoad, side:THREE.DoubleSide });
+      matRoadAutumn    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield, side:THREE.DoubleSide });
       matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater, side:THREE.DoubleSide });
@@ -4700,6 +4795,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundRock     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texRock, side:THREE.DoubleSide });
       matGroundSnow     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnow, side:THREE.DoubleSide });
       matGroundSidewalk = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSidewalk, side:THREE.DoubleSide });
+      matGroundAutumn   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnGrass, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -6872,6 +6968,111 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Vermilion Japanese Torii Gate arching over the autumn road (후시미 이나리 감성!)
+  function createTorii3D(){
+    const g = new THREE.Group();
+    const vermMat = makeToonMat('#d92c24');
+    const blkMat  = makeToonMat('#1b2434');
+    const goldMat = makeToonMat('#facc15');
+    for (const sx of [-5.2, 5.2]){
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.85, 10), blkMat);
+      base.position.set(sx, 0.42, 0);
+      g.add(base);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 10), vermMat);
+      pillar.position.set(sx, 3.6, 0);
+      addInkOutline(pillar, '#2a0e10', 0.55);
+      g.add(pillar);
+    }
+    // Lower tie beam (Nuki)
+    const nuki = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.46, 0.44), vermMat);
+    nuki.position.set(0, 5.45, 0);
+    addInkOutline(nuki, '#2a0e10', 0.72);
+    g.add(nuki);
+    // Upper lintel (Kasagi) + dark curved cap
+    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.56, 0.68), vermMat);
+    kasagi.position.set(0, 6.72, 0);
+    addInkOutline(kasagi, '#2a0e10', 0.72);
+    g.add(kasagi);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(14.3, 0.34, 0.84), blkMat);
+    cap.position.set(0, 7.12, 0);
+    addInkOutline(cap, '#0f172a', 0.78);
+    g.add(cap);
+    // Center shrine plaque (Gakuzuka)
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 0.46), blkMat);
+    plaque.position.set(0, 6.08, 0);
+    addInkOutline(plaque, '#facc15', 0.85);
+    g.add(plaque);
+    const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.62, 0.50), goldMat);
+    emblem.position.set(0, 6.08, 0);
+    g.add(emblem);
+    return g;
+  }
+
+  // Stylized Anime Japanese Stone Lantern (석등 / 토로)
+  function createStoneLantern3D(){
+    const g = new THREE.Group();
+    const stone = makeToonMat('#9aa4b2');
+    const darkS = makeToonMat('#6d7888');
+    const glow  = new THREE.MeshBasicMaterial({ color:'#fde68a' });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.95), darkS);
+    base.position.y = 0.21;
+    addInkOutline(base, '#1e293b', 0.65);
+    g.add(base);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.25, 1.35, 8), stone);
+    shaft.position.y = 1.08;
+    g.add(shaft);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.86), darkS);
+    tray.position.y = 1.82;
+    addInkOutline(tray, '#1e293b', 0.65);
+    g.add(tray);
+    const firebox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.56), glow);
+    firebox.position.y = 2.24;
+    addInkOutline(firebox, '#3b2814', 0.75);
+    g.add(firebox);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(0.86, 0.58, 4), darkS);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 2.82;
+    addInkOutline(roof, '#1e293b', 0.72);
+    g.add(roof);
+    return g;
+  }
+
+  // Stylized Anime Kyoto 3-Tiered Vermilion Wooden Pagoda (교토 다층 목탑)
+  function createPagoda3D(){
+    const g = new THREE.Group();
+    const redMat  = makeToonMat('#cc2b24');
+    const wallMat = makeToonMat('#f5ecd7');
+    const roofMat = makeToonMat('#263246');
+    const goldMat = makeToonMat('#eab308');
+    const base = new THREE.Mesh(new THREE.BoxGeometry(8.2, 1.6, 8.2), makeToonMat('#8c857c'));
+    base.position.y = 0.8;
+    addInkOutline(base, '#1c1917', 0.70);
+    g.add(base);
+    const tiers = [
+      { y:3.2, w:6.4, h:3.2, rw:9.4 },
+      { y:7.4, w:5.0, h:2.8, rw:7.6 },
+      { y:11.2, w:3.8, h:2.4, rw:6.0 }
+    ];
+    for (const tr of tiers){
+      const body = new THREE.Mesh(new THREE.BoxGeometry(tr.w, tr.h, tr.w), wallMat);
+      body.position.y = tr.y;
+      addInkOutline(body, '#2b201c', 0.72);
+      g.add(body);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(tr.w + 0.16, 0.45, tr.w + 0.16), redMat);
+      band.position.y = tr.y + tr.h * 0.35;
+      g.add(band);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(tr.rw * 0.72, 1.75, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = tr.y + tr.h * 0.5 + 0.75;
+      addInkOutline(roof, '#0f172a', 0.76);
+      g.add(roof);
+    }
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.24, 4.2, 8), goldMat);
+    spire.position.y = 15.2;
+    g.add(spire);
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n) => {
       const arr = [];
@@ -6914,7 +7115,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       cityBldgD:       makePool(() => createCityBuilding3D(3), 10),
       cityBldgE:       makePool(() => createCityBuilding3D(4), 10),
       cityBldgF:       makePool(() => createCityBuilding3D(5), 10),
-      trafficLight:    makePool(() => createTrafficLight3D(), 8)
+      trafficLight:    makePool(() => createTrafficLight3D(), 8),
+      mapleRed:        makePool(() => createTree3D('#d92626', '#6b422e'), 26),
+      ginkgo:          makePool(() => createTree3D('#eab308', '#7a5238'), 20),
+      torii:           makePool(() => createTorii3D(), 6),
+      stoneLantern:    makePool(() => createStoneLantern3D(), 18),
+      pagoda:          makePool(() => createPagoda3D(), 3)
     };
   }
 
@@ -6966,9 +7172,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (isVelodrome ? matRoadVelodrome
         : (env === 'snow' ? matRoadSnow
         : (env === 'city' ? matRoadCity
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))));
-      groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass)));
-      groundRMesh.material = env === 'snow' ? matGroundSnow : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass));
+        : (env === 'japan_autumn' ? matRoadAutumn
+        : (isCoastRoad ? matRoadCoast : matRoadAsphalt)))));
+      groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : (env === 'japan_autumn' ? matGroundAutumn : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass))));
+      groundRMesh.material = env === 'snow' ? matGroundSnow : (env === 'japan_autumn' ? matGroundAutumn : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass)));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -7207,6 +7414,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#f0dec0');
       gLInY = 0.12; gLOutY = 0.16;
       gRInY = 0.12; gROutY = 0.16;
+    } else if (env === 'japan_autumn'){
+      // Vivid Anime Kyoto Autumn Foliage: crisp autumn azure sky -> warm golden-crimson afternoon glow!
+      const cDTop = new THREE.Color('#065cc4'), cATop = new THREE.Color('#2846a8');
+      const cDBot = new THREE.Color('#a4dcfa'), cABot = new THREE.Color('#fcb468');
+      const warmB = Math.max(0, (progress - 0.35) / 0.65);
+      const tCol = new THREE.Color().lerpColors(cDTop, cATop, warmB);
+      const bCol = new THREE.Color().lerpColors(cDBot, cABot, warmB);
+      const mCol = tCol.clone().lerp(bCol, 0.46);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#783424', true, 'mountain');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.64;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#d97736');
+      curbRMesh.material.color.set('#d97736');
+      gLInY = -0.25; gLOutY = -6.0;
+      gRInY = 0.30; gROutY = 18.0;
     } else {
       // Rich Stylized 3D Mountain Daylight
       updateSkyPalette('#046ec2', '#12b4ea', '#7cdffa', '#16749a', true, 'mountain');
@@ -7745,6 +7970,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.cityTree,  22, s => (s % 2 === 0 ? -7.4 : 7.4));
       placeAlong(propPools.lamp,      28, s => (s % 2 === 0 ? 6.1 : -6.1));
       placeAlong(propPools.trafficLight, 90, 5.9);
+    } else if (env === 'japan_autumn'){
+      // Kyoto Autumn Foliage Streetscape: Crimson Maples, Vermilion Maples, Golden Ginkgos, Iconic Red Torii Gates, Stone Lanterns & Wooden Pagodas!
+      placeAlong(propPools.mapleRed,     18, s => (s % 2 === 0 ?  8.2 : -8.6), false, true, 0);
+      placeAlong(propPools.autumn,       26, s => (s % 2 === 0 ? -11.4 : 11.6), false, true, 9);
+      placeAlong(propPools.ginkgo,       24, s => (s % 2 === 0 ?  13.2 : -13.6), false, true, 4);
+      placeAlong(propPools.stoneLantern, 26, s => (s % 2 === 0 ?  5.9 : -5.9));
+      placeAlong(propPools.torii,       140, 0, false, false, 60);
+      placeAlong(propPools.pagoda,      240, 16.5, false, true, 120);
     }
 
     // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
@@ -8006,6 +8239,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         fxCtx.beginPath();
         fxCtx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
         fxCtx.fill();
+      }
+    }
+
+    // Gentle speed-reactive falling crimson & golden maple leaves when riding the Kyoto Autumn theme!
+    if (S && S.course && S.course.env === 'japan_autumn'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const spdBoost = 1 + Math.min(1.8, (speedKmh || 0) / 30);
+      const count = highQuality ? 42 : 24;
+      const leafPalette = ['#dc2626', '#ea580c', '#f59e0b', '#ef4444', '#facc15'];
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.78 * spdBoost * sDt) % 1;
+        f.x = (f.x + (f.drift * 1.4 + Math.sin(nowMs * 0.0022 + i * 1.3) * 0.06) * sDt + 1) % 1;
+        const rot = nowMs * 0.0024 + i * 0.9;
+        fxCtx.save();
+        fxCtx.translate(f.x * W, f.y * H);
+        fxCtx.rotate(rot);
+        fxCtx.fillStyle = leafPalette[i % leafPalette.length];
+        fxCtx.beginPath();
+        fxCtx.ellipse(0, 0, f.r * 2.1, f.r * 1.05, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
       }
     }
 
@@ -8402,7 +8659,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     { key:'tdf',       label:'🇫🇷 투르 드 프랑스 2026',      test:c => !c.custom && !!c.isTdf },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리',    test:c => !c.custom && !c.isTdf && (c.group === 'granfondo' || c.env === 'eastsea' || c.env === 'bukhan' || c.env === 'cross') },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',      test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
-    { key:'korea',     label:'🇰🇷 한국 명소 · 테마 코스',      test:c => !c.custom && !c.isTdf && c.group !== 'granfondo' && c.env !== 'eastsea' && c.env !== 'bukhan' && c.env !== 'cross' && c.env !== 'keirin' && c.env !== 'velodrome' },
+    { key:'korea',     label:'🌏 한국 · 일본 테마 코스',      test:c => !c.custom && !c.isTdf && c.group !== 'granfondo' && c.env !== 'eastsea' && c.env !== 'bukhan' && c.env !== 'cross' && c.env !== 'keirin' && c.env !== 'velodrome' },
     { key:'custom',    label:'📍 내 동네 GPX 코스',          test:c => !!c.custom }
   ];
 
