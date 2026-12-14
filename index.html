@@ -5588,21 +5588,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lowerQuad.position.y = 0.375;
       thigh.add(lowerQuad);
 
-      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.047, 10, 8), matSkin);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), matSkin);
 
-      // Sculpted Calf (Calf muscle bulge + Pro high cycling sock!)
+      // Clean Smooth Tapered Calf (seamless Lathe silhouette + Pro high cycling sock, zero sphere bump!)
       const calf = new THREE.Group();
-      const shinUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.62, 10), matSkin);
-      shinUpper.position.y = -0.19;
+      const calfProfile = [
+        new THREE.Vector2(0.045, -0.50),
+        new THREE.Vector2(0.048, -0.34),
+        new THREE.Vector2(0.046, -0.18),
+        new THREE.Vector2(0.042, -0.02),
+        new THREE.Vector2(0.038,  0.12)
+      ];
+      const shinUpper = new THREE.Mesh(new THREE.LatheGeometry(calfProfile, 12), matSkin);
       calf.add(shinUpper);
-      const calfMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), matSkin);
-      calfMuscle.scale.set(0.96, 2.5, 1.15);
-      calfMuscle.position.set(0, -0.22, -0.016);
-      calf.add(calfMuscle);
-      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.039, 0.38, 10), matSock);
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.0385, 0.38, 12), matSock);
       sock.position.y = 0.31;
       calf.add(sock);
-      const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.055, 10), matAccent);
+      const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.0392, 0.0395, 0.05, 12), matAccent);
       sockBand.position.y = 0.14;
       calf.add(sockBand);
 
