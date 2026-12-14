@@ -932,6 +932,12 @@ body{
   border-color:rgba(249,115,22,.82);
   box-shadow:0 0 10px rgba(234,88,12,.26);
 }
+.tag.sakura{
+  background:linear-gradient(135deg,rgba(244,114,182,.30),rgba(251,113,133,.24));
+  color:#fce7f3;
+  border-color:rgba(244,114,182,.85);
+  box-shadow:0 0 10px rgba(244,114,182,.28);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:1.5px}
@@ -2264,7 +2270,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Korean Famous Courses + Granfondo + TDF26 + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 17종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 18종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="tdf26_alpe">
@@ -2306,6 +2312,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="snow">눈길 · 겨울 설원 (실시간 눈발)</option>
               <option value="city">선명한 애니풍 도심 시티</option>
               <option value="japan_autumn">일본 교토 단풍 · 도리이 (단풍잎 날림)</option>
+              <option value="japan_sakura">일본 오사카 벚꽃길 · 오사카성 (벚꽃잎 날림)</option>
             </select>
           </label>
           <label class="field">GPX 파일 선택 (.gpx)
@@ -2592,7 +2599,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     taebaek:  { label:'태백 고원',   tagClass:'taebaek' },
     snow:         { label:'겨울 눈길',   tagClass:'snow' },
     city:         { label:'도심 시티',   tagClass:'city' },
-    japan_autumn: { label:'일본 단풍',   tagClass:'autumn' }
+    japan_autumn: { label:'일본 단풍',   tagClass:'autumn' },
+    japan_sakura: { label:'오사카 벚꽃', tagClass:'sakura' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -2923,6 +2931,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { d:23500, text:'⛩️ 후시미 붉은 도리이 구간 돌파! 마지막 6.5km 질주!' }
       ],
       segs:[[2000, 0.4, 0.06], [1500, 1.8, -0.1], [1500, -1.4, 0.09], [1500, 0.8, -0.07], [1000, 0.2, 0.04], [2000, 1.6, -0.11], [2000, -1.2, 0.1], [2500, 2.6, -0.14], [1750, 5.2, 0.2], [1750, 6.8, -0.22], [2000, -4.8, 0.18], [1500, -3.2, -0.14], [1500, 0.6, 0.08], [1000, 0.3, -0.04], [2000, 2.4, 0.12], [1500, -2.2, -0.11], [1500, 0.8, 0.07], [1500, 0.0, 0.04]]
+    },
+    osaka_sakura40: {
+      name:'일본 오사카 벚꽃길 40km', env:'japan_sakura',
+      longBadge:'🌸 오사카 벚꽃 40km', badgeClass:'sakura',
+      desc:'오사카성 공원→천수각 해자→게마사쿠라노미야 공원→오카와 강변 벚꽃길 40km 봄 투어',
+      segments:[
+        { name:'오사카성 외해자 SPRINT',   kind:'sprint', start:8000,  end:9000 },
+        { name:'오사카성 천수각 KOM',      kind:'kom',    start:16500, end:19000 },
+        { name:'게마사쿠라노미야 SPRINT',  kind:'sprint', start:28000, end:29000 },
+        { name:'오카와 벚꽃 피니시 SPRINT', kind:'sprint', start:38000, end:40000 }
+      ],
+      bridges:[
+        { d:12500, name:'텐마바시(天満橋)' },
+        { d:24500, name:'사쿠라노미야교(桜宮橋)' },
+        { d:34000, name:'겐파치바시(源八橋)' }
+      ],
+      tdfMarks:[
+        { d:9000,  text:'🏯 오사카성 공원 외해자 통과! 천수각과 만개한 벚꽃이 펼쳐집니다!' },
+        { d:19000, text:'🌸 천수각 언덕 KOM 정복! 게마사쿠라노미야 강변길로 다운힐!' },
+        { d:29000, text:'🌊 게마사쿠라노미야 공원 벚꽃 터널 29km 돌파! 벚꽃잎이 흩날립니다!' },
+        { d:38000, text:'🔥 오사카 벚꽃길 마지막 2km! 봄바람을 가르는 전력 스퍼트!' }
+      ],
+      segs:[[2500, 0.3, 0.05], [2000, 1.2, -0.09], [2000, -1.0, 0.08], [1500, 0.5, -0.06], [1000, 0.2, 0.03], [2500, 0.6, -0.08], [2000, 1.8, 0.11], [2000, -1.4, -0.09], [1000, 1.2, 0.07], [1250, 3.6, -0.14], [1250, 4.8, 0.16], [1500, -3.4, -0.12], [1500, -2.2, 0.1], [2000, 0.2, -0.06], [2000, 1.0, 0.08], [2000, -0.8, -0.07], [1000, 0.0, 0.03], [2000, 0.5, -0.07], [2000, 1.6, 0.1], [2000, -1.4, -0.09], [1500, 0.6, 0.06], [1500, -0.4, -0.05], [1000, 0.2, 0.03], [1000, 0.0, 0.02]]
     },
     city10: {
       name:'서울 시티 크리테리움', env:'city', longBadge:'🏙️ 애니 도심 13랩', badgeClass:'city',
@@ -3855,8 +3886,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let camSmoothPos = null, camSmoothLook = null;
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
-  let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
-  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
+  let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
+  let matGroundInfield = null, matGroundWater = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -3877,7 +3908,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
-  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null;
+  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texSakuraRoad = null, texSakuraGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
@@ -4504,6 +4535,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillRect(fx, fy, 6, 4);
       }
     }, 3, 1);
+
+    // 20. Japanese Osaka Sakura Promenade Road (clean spring slate + sakura-pink bike edge + fallen pink petals!)
+    texSakuraRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.0, '#455164');
+      gr.addColorStop(0.5, '#56647a');
+      gr.addColorStop(1.0, '#455164');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Soft spring sunlit dapples
+      for (let i = 0; i < 20; i++){
+        const py = (i / 20) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,236,246,.08)' : 'rgba(24,42,76,.11)';
+        g.fillRect(0, py, w, 16);
+      }
+      // Crisp white outer border + vibrant sakura-pink cycling lane stripe
+      g.fillStyle = '#fffafb';
+      g.fillRect(16, 0, 10, h);
+      g.fillRect(w - 26, 0, 10, h);
+      g.fillStyle = '#f472b6';
+      g.fillRect(30, 0, 8, h);
+      g.fillRect(w - 38, 0, 8, h);
+      // Scattered fallen sakura petals along both edges of the park promenade
+      const pCols = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff', '#fda4af'];
+      for (let i = 0; i < 76; i++){
+        const onLeft = i % 2 === 0;
+        const lx = onLeft ? (38 + tileHash(i, 1, 1523) * 64) : (w - 38 - tileHash(i, 1, 1523) * 64);
+        const ly = tileHash(i, 2, 1523) * h;
+        const lr = 3.5 + tileHash(i, 3, 1523) * 4.5;
+        g.fillStyle = pCols[i % pCols.length];
+        g.beginPath();
+        g.ellipse(lx, ly, lr, lr * 0.58, tileHash(i, 4, 1523) * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    // 21. Japanese Osaka Spring Park Lawn carpeted with fallen Cherry Blossom Petals!
+    texSakuraGrass = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#3da644';
+      g.fillRect(0, 0, w, h);
+      const patches = ['rgba(84,196,68,.52)', 'rgba(28,128,50,.42)', 'rgba(249,168,212,.44)', 'rgba(252,207,232,.40)'];
+      for (let i = 0; i < 105; i++){
+        const px = tileHash(i, 1, 1567) * w, py = tileHash(i, 2, 1567) * h;
+        const r = 18 + tileHash(i, 3, 1567) * 46;
+        g.fillStyle = patches[i % patches.length];
+        g.beginPath();
+        g.ellipse(px, py, r * 1.15, r * 0.85, tileHash(i, 4, 1567) * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+      const petals = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff'];
+      for (let i = 0; i < 160; i++){
+        const fx = tileHash(i, 5, 1567) * w, fy = tileHash(i, 6, 1567) * h;
+        g.fillStyle = petals[i % petals.length];
+        g.fillRect(fx, fy, 5, 3.5);
+      }
+    }, 3, 1);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -4788,6 +4875,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSnow      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnowRoad, side:THREE.DoubleSide });
       matRoadCity      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCityRoad, side:THREE.DoubleSide });
       matRoadAutumn    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRoad, side:THREE.DoubleSide });
+      matRoadSakura    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSakuraRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield, side:THREE.DoubleSide });
       matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater, side:THREE.DoubleSide });
@@ -4796,6 +4884,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundSnow     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnow, side:THREE.DoubleSide });
       matGroundSidewalk = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSidewalk, side:THREE.DoubleSide });
       matGroundAutumn   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnGrass, side:THREE.DoubleSide });
+      matGroundSakura   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSakuraGrass, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -7073,6 +7162,118 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Stylized Anime Deep-Pink Double Cherry Blossom Tree (겹벚꽃 / 야에자쿠라)
+  function createDeepCherryTree3D(){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.6);
+    const barkMat = makeToonMat('#694534', { map:texBark });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 2.7, 7), barkMat);
+    trunk.position.y = 1.35;
+    g.add(trunk);
+    for (const [bx, bz, rz] of [[-0.45, 0.22, 0.44], [0.48, -0.25, -0.40]]){
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 1.6, 6), barkMat);
+      br.position.set(bx, 2.65, bz);
+      br.rotation.z = rz;
+      g.add(br);
+    }
+    const mDeep = makeToonMat('#db2777', { map:texFoliage });
+    const mSoft = makeToonMat('#f472b6', { map:texFoliage });
+    const mLite = makeToonMat('#fbcfe8', { map:texFoliage });
+    const blobs = [
+      [ 0.0, 3.7,  0.0, 1.68, 1.22, 1.58, mDeep],
+      [-1.1, 3.8,  0.4, 1.25, 1.00, 1.20, mSoft],
+      [ 1.1, 3.9, -0.4, 1.28, 1.02, 1.22, mSoft],
+      [ 0.3, 4.5,  0.7, 1.16, 0.94, 1.12, mLite],
+      [-0.5, 4.6, -0.6, 1.18, 0.96, 1.14, mLite],
+      [ 0.1, 5.1,  0.0, 1.04, 0.88, 1.04, mLite]
+    ];
+    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
+      m.position.set(cx, cy, cz);
+      m.scale.set(sx, sy, sz);
+      g.add(m);
+    }
+    return g;
+  }
+
+  // Stylized Anime Japanese Sakura Festival Paper Lantern (사쿠라 초롱 / ぼんぼり)
+  function createSakuraLantern3D(){
+    const g = new THREE.Group();
+    const woodMat = makeToonMat('#7c4a2e');
+    const pinkCap = makeToonMat('#ec4899');
+    const paperGlow = new THREE.MeshBasicMaterial({ color:'#ffe4f2' });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 7), woodMat);
+    pole.position.y = 1.8;
+    g.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.09, 0.09), woodMat);
+    arm.position.set(-0.34, 3.45, 0);
+    g.add(arm);
+    // Hanging glowing sakura paper lantern
+    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.20, 0.62, 10), paperGlow);
+    lantern.position.set(-0.62, 3.04, 0);
+    addInkOutline(lantern, '#be185d', 0.65);
+    g.add(lantern);
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 0.14, 10), pinkCap);
+    topCap.position.set(-0.62, 3.40, 0);
+    g.add(topCap);
+    const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.14, 0.12, 10), pinkCap);
+    botCap.position.set(-0.62, 2.68, 0);
+    g.add(botCap);
+    return g;
+  }
+
+  // Stylized Anime Osaka Castle Main Keep (오사카성 천수각: 石垣 석축 + 흰 회벽 + 검은 금박 5층 + 청록 동판 지붕!)
+  function createOsakaCastle3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#7a8492');
+    const whiteMat = makeToonMat('#f8f6f0');
+    const darkMat  = makeToonMat('#1b2434');
+    const roofMat  = makeToonMat('#16967a'); // Iconic emerald-green oxidized copper Osaka Castle roofs!
+    const goldMat  = new THREE.MeshBasicMaterial({ color:'#facc15' });
+
+    // Sloping Granite Stone Foundation (Ishigaki 석축)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 9.6, 4.6, 4), stoneMat);
+    base.rotation.y = Math.PI / 4;
+    base.position.y = 2.3;
+    addInkOutline(base, '#1e293b', 0.72);
+    g.add(base);
+
+    // 4 White-Stucco Main Tiers + Iconic Black & Gold Top Observatory Tier
+    const tiers = [
+      { y:6.4,  w:9.6, h:3.6, rw:13.2, wall:whiteMat, gold:false },
+      { y:10.4, w:7.8, h:3.2, rw:11.0, wall:whiteMat, gold:false },
+      { y:13.8, w:6.2, h:2.6, rw:9.0,  wall:whiteMat, gold:false },
+      { y:16.8, w:4.8, h:2.4, rw:7.4,  wall:darkMat,  gold:true  }
+    ];
+    for (const tr of tiers){
+      const body = new THREE.Mesh(new THREE.BoxGeometry(tr.w, tr.h, tr.w), tr.wall);
+      body.position.y = tr.y;
+      addInkOutline(body, '#162033', 0.74);
+      g.add(body);
+      if (tr.gold){
+        // Osaka Castle famous golden tiger/crane frieze on the black top floor!
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(tr.w + 0.16, 0.55, tr.w + 0.16), goldMat);
+        trim.position.y = tr.y + 0.25;
+        g.add(trim);
+      }
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(tr.rw * 0.72, 1.95, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = tr.y + tr.h * 0.5 + 0.75;
+      addInkOutline(roof, '#0f362d', 0.78);
+      g.add(roof);
+    }
+    // Golden Shachihoko Roof Ridge Finials (금빛 샤치호코 장식)
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 0.42), goldMat);
+    ridge.position.y = 20.1;
+    g.add(ridge);
+    for (const sx of [-1.2, 1.2]){
+      const shachi = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 6), goldMat);
+      shachi.position.set(sx, 20.6, 0);
+      g.add(shachi);
+    }
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n) => {
       const arr = [];
@@ -7085,7 +7286,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pine:            makePool(() => createTree3D('#229238'), 24),
       cityTree:        makePool(() => createTree3D('#3ab02a'), 22),
       autumn:          makePool(() => createTree3D('#e05612'), 16),
-      cherry:          makePool(() => createCherryTree3D(), 24),
+      cherry:          makePool(() => createCherryTree3D(), 30),
       lamp:            makePool(() => createLamp3D(), 24),
       guardrail:       makePool(() => createGuardrail3D(), 20),
       coastFence:      makePool(() => createCoastFence3D(), 22),
@@ -7120,7 +7321,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ginkgo:          makePool(() => createTree3D('#eab308', '#7a5238'), 20),
       torii:           makePool(() => createTorii3D(), 6),
       stoneLantern:    makePool(() => createStoneLantern3D(), 18),
-      pagoda:          makePool(() => createPagoda3D(), 3)
+      pagoda:          makePool(() => createPagoda3D(), 3),
+      cherryDeep:      makePool(() => createDeepCherryTree3D(), 22),
+      sakuraLantern:   makePool(() => createSakuraLantern3D(), 22),
+      osakaCastle:     makePool(() => createOsakaCastle3D(), 3)
     };
   }
 
@@ -7161,7 +7365,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn' || env === 'japan_sakura');
     const rockRight = (env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
 
     // Swap dedicated immutable materials when env changes (zero mobile WebGL black-shader glitches!)
@@ -7173,9 +7377,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'snow' ? matRoadSnow
         : (env === 'city' ? matRoadCity
         : (env === 'japan_autumn' ? matRoadAutumn
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt)))));
+        : (env === 'japan_sakura' ? matRoadSakura
+        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))));
       groundLMesh.material = isIndoorTrack ? matGroundInfield : (env === 'snow' ? matGroundSnow : (env === 'japan_autumn' ? matGroundAutumn : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (waterLeft ? matGroundWater : matGroundGrass))));
-      groundRMesh.material = env === 'snow' ? matGroundSnow : (env === 'japan_autumn' ? matGroundAutumn : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass)));
+      groundRMesh.material = env === 'snow' ? matGroundSnow : (env === 'japan_autumn' ? matGroundAutumn : (env === 'japan_sakura' ? matGroundSakura : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk : (rockRight ? matGroundRock : matGroundGrass))));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -7432,6 +7637,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#d97736');
       gLInY = -0.25; gLOutY = -6.0;
       gRInY = 0.30; gROutY = 18.0;
+    } else if (env === 'japan_sakura'){
+      // Vivid Anime Osaka Spring Sakura: crisp azure spring sky -> warm sakura-peach afternoon glow!
+      const cDTop = new THREE.Color('#0668d2'), cATop = new THREE.Color('#2260c8');
+      const cDBot = new THREE.Color('#8cd8fc'), cABot = new THREE.Color('#ffccd8');
+      const springB = Math.max(0, (progress - 0.50) / 0.50);
+      const tCol = new THREE.Color().lerpColors(cDTop, cATop, springB);
+      const bCol = new THREE.Color().lerpColors(cDBot, cABot, springB);
+      const mCol = tCol.clone().lerp(bCol, 0.48);
+      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#3b648c', true, 'urban');
+      scene.fog.color.copy(bCol); scene.fog.density = 0.00105;
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.66;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#fff5fa');
+      curbRMesh.material.color.set('#f9a8d4');
+      gLInY = -1.35; gLOutY = -1.45;
+      gRInY = 0.10; gROutY = 8.5;
+      lUvScroll = waterAnimOffset * 0.6;
     } else {
       // Rich Stylized 3D Mountain Daylight
       updateSkyPalette('#046ec2', '#12b4ea', '#7cdffa', '#16749a', true, 'mountain');
@@ -7448,7 +7672,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Crisp Anime Sunset / Deep Indigo Night!)
     if (!isIndoorTrack){
-      const horStyle = (env === 'tdf_alps' || env === 'snow') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan' || env === 'city') ? 'urban' : 'mountain'));
+      const horStyle = (env === 'tdf_alps' || env === 'snow') ? 'alps' : ((env === 'coast' || env === 'eastsea' || env === 'tdf_bcn') ? 'coast' : ((env === 'hanriver' || env === 'tdf_paris' || env === 'namsan' || env === 'city' || env === 'japan_sakura') ? 'urban' : 'mountain'));
       const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
@@ -7978,6 +8202,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.stoneLantern, 26, s => (s % 2 === 0 ?  5.9 : -5.9));
       placeAlong(propPools.torii,       140, 0, false, false, 60);
       placeAlong(propPools.pagoda,      240, 16.5, false, true, 120);
+    } else if (env === 'japan_sakura'){
+      // Osaka Castle Park & Kema Sakuranomiya Park: Dense Sakura Promenade + Deep-Pink Yaezakura + Festival Paper Lanterns + Osaka Castle Keep + Okawa River Bridges!
+      placeAlong(propPools.guardrail,     24, -5.05);
+      placeAlong(propPools.sakuraLantern, 22, s => (s % 2 === 0 ? -5.35 : 5.95));
+      placeAlong(propPools.cherry,        14, s => (s % 2 === 0 ?  7.4 : 12.2), false, true, 0);
+      placeAlong(propPools.cherryDeep,    20, s => (s % 2 === 0 ?  9.8 : 15.0), false, true, 7);
+      placeAlong(propPools.osakaCastle,  260, 21.5, false, true, 110);
+      if (course.bridges){
+        let brUsed = 0;
+        course.bridges.forEach(br => {
+          if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[brUsed]){
+            const sp = sampleSpinePosition(br.d);
+            const bm = propPools.bridge[brUsed++];
+            bm.visible = true;
+            bm.position.set(sp.x, sp.y, sp.z);
+            bm.rotation.set(0, -sp.yaw, 0);
+          }
+        });
+      }
     }
 
     // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
@@ -8261,6 +8504,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         fxCtx.fillStyle = leafPalette[i % leafPalette.length];
         fxCtx.beginPath();
         fxCtx.ellipse(0, 0, f.r * 2.1, f.r * 1.05, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+    }
+
+    // Gentle speed-reactive drifting pink & white cherry blossom petals when riding the Osaka Sakura theme!
+    if (S && S.course && S.course.env === 'japan_sakura'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const spdBoost = 1 + Math.min(1.9, (speedKmh || 0) / 28);
+      const count = highQuality ? 48 : 26;
+      const petalPalette = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff', '#fda4af'];
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.72 * spdBoost * sDt) % 1;
+        f.x = (f.x + (f.drift * 1.6 + Math.sin(nowMs * 0.0026 + i * 1.4) * 0.07) * sDt + 1) % 1;
+        const rot = nowMs * 0.0028 + i * 1.1;
+        fxCtx.save();
+        fxCtx.translate(f.x * W, f.y * H);
+        fxCtx.rotate(rot);
+        fxCtx.fillStyle = petalPalette[i % petalPalette.length];
+        fxCtx.beginPath();
+        fxCtx.ellipse(0, 0, f.r * 1.9, f.r * 0.95, 0, 0, Math.PI * 2);
         fxCtx.fill();
         fxCtx.restore();
       }
