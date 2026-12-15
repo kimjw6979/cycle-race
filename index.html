@@ -2630,10 +2630,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <fieldset>
       <legend>라이벌 수준</legend>
       <div class="choices">
-        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">기준 142 W · 매 판 랜덤 컨디션 (약 100~155 W 분포)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">기준 168 W · 매 판 랜덤 컨디션 (약 115~182 W 분포)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">기준 204 W · 매 판 랜덤 컨디션 (약 140~220 W 분포)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 248 W · 매 판 랜덤 컨디션 (약 170~268 W 분포)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">기준 142 W · 매 판 랜덤 팩 (약 122~150 W)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">기준 166 W · 매 판 랜덤 팩 (약 143~175 W)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">기준 202 W · 매 판 랜덤 팩 (약 174~212 W)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 245 W · 매 판 랜덤 팩 (약 210~258 W)</span></label>
       </div>
     </fieldset>
 
@@ -3771,7 +3771,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   /* =========================================================================
      5. CYCLING PHYSICS (80kg, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
-  const DIFF = { easy:142, normal:168, hard:204, pro:248 };
+  const DIFF = { easy:142, normal:166, hard:202, pro:245 };
 
   function targetSpeed(P, grade, draft, draftFactor=0.70){
     const m = 80, g = 9.81, crr = 0.004, rho = 1.2, cda = 0.32 * (draft ? draftFactor : 1);
@@ -9952,10 +9952,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
     const rivalPool = isKeirinCourse ? KEIRIN_RIVALS : RIVALS;
 
-    // Fisher-Yates shuffle of wide peloton ability slots every single race (Aces / Mid-Pack / Dropped Off-Form!)
+    // Fisher-Yates shuffle of balanced peloton ability slots every single race (Aces / Tight Main Pack / Slight Off-Form)
     const rawSlots = isKeirinCourse
-      ? [1.06, 0.99, 0.93, 0.87, 0.80, 0.73]
-      : [1.08, 1.02, 0.97, 0.93, 0.89, 0.85, 0.80, 0.75, 0.69];
+      ? [1.05, 1.02, 0.99, 0.96, 0.93, 0.90]
+      : [1.05, 1.02, 1.00, 0.98, 0.96, 0.94, 0.92, 0.89, 0.86];
     const shuffledSlots = [...rawSlots];
     for (let k = shuffledSlots.length - 1; k > 0; k--){
       const j = Math.floor(Math.random() * (k + 1));
@@ -9975,8 +9975,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         color:kit.jersey, lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
-        const slot = shuffledSlots[i] !== undefined ? shuffledSlots[i] : (0.76 + Math.random() * 0.28);
-        const jitter = 0.965 + Math.random() * 0.07; // ±3.5% daily condition variance
+        const slot = shuffledSlots[i] !== undefined ? shuffledSlots[i] : (0.88 + Math.random() * 0.16);
+        const jitter = 0.978 + Math.random() * 0.044; // ±2.2% daily condition variance
         const effSlot = slot * jitter;
         const gIdx = gridOrder[i];
         const startOffset = isKeirinCourse
@@ -9989,11 +9989,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           v:0, phase:i * 0.9, fin:null,
           slot:effSlot,
           base:base * effSlot,
-          stamina:0.65 + Math.random() * 0.35, // Individual endurance (lower stamina fades more on climbs & late race)
+          stamina:0.78 + Math.random() * 0.22, // Individual endurance (gentle realistic fade on climbs, recovers on flats)
           fatigue:0,
           wavePhase:Math.random() * Math.PI * 2,
-          waveFreq:0.06 + Math.random() * 0.08, // Natural 40~100s pace rhythm
-          waveAmp:0.04 + Math.random() * 0.05,  // ±4~9% organic pace ups & downs
+          waveFreq:0.06 + Math.random() * 0.07, // Natural 45~100s pace rhythm
+          waveAmp:0.035 + Math.random() * 0.035, // ±3.5~7% organic pace ups & downs
           surge:0, surgeT:28 + Math.random() * 52, rpm:78 + effSlot * 12, P:0
         };
       })
@@ -10734,46 +10734,56 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const slot = r.slot || 0.92;
     const stam = r.stamina || 0.82;
 
-    // Dynamic fatigue accumulation on steep climbs or surges, gradual recovery on flats/descents
-    const strain = (g > 3.5 ? (g - 3.0) * 0.0042 : -0.0022) + (r.surge > 0 ? 0.0085 : 0);
-    r.fatigue = Math.max(0, Math.min(0.22, (r.fatigue || 0) + strain * (1.35 - stam) * dt));
+    // Dynamic fatigue accumulation on steep climbs or surges, steady recovery on flats/descents (capped at 12%)
+    const strain = (g > 3.8 ? (g - 3.3) * 0.0028 : -0.0032) + (r.surge > 0 ? 0.0065 : 0);
+    r.fatigue = Math.max(0, Math.min(0.12, (r.fatigue || 0) + strain * (1.28 - stam) * dt));
 
-    // Grade-matched climbing effort scaled by individual specialty & daily condition
+    // Grade-matched climbing effort by specialty ONLY (no double-penalty from slot!)
     let gMul = 1.0;
     if (g > 0){
-      const climbSkill = r.style === 'climber' ? 0.052 : (r.style === 'sprinter' ? 0.028 : 0.038);
-      const slotFactor = Math.max(0.65, Math.min(1.08, slot));
-      gMul = 1 + Math.min(0.36, g * climbSkill * slotFactor);
+      const climbSkill = r.style === 'climber' ? 0.048 : (r.style === 'sprinter' ? 0.032 : 0.040);
+      gMul = 1 + Math.min(0.36, g * climbSkill);
     } else if (g < -1.5){
-      gMul = Math.max(0.84, 1 + g * 0.022);
+      gMul = Math.max(0.86, 1 + g * 0.020);
     }
 
-    // Natural organic pace wave (each rival ebbs and flows independently so the pack splits & regroups!)
-    const paceWave = 1 + Math.sin(S.t * (r.waveFreq || 0.09) + (r.wavePhase || 0)) * (r.waveAmp || 0.05);
+    // Natural organic pace wave (rivals trade places & regroup naturally without scattering to oblivion!)
+    const paceWave = 1 + Math.sin(S.t * (r.waveFreq || 0.09) + (r.wavePhase || 0)) * (r.waveAmp || 0.045);
     let m = gMul * paceWave * (1 - (r.fatigue || 0));
 
     if (r.style === 'attacker'){
       r.surgeT -= dt;
       const isDuelTgt = S && S.arcade && S.arcade.duel && S.riders[S.arcade.duel.rivalIdx] === r;
-      if (r.surgeT <= 0 && r.surge === 0 && left > 300 && !isDuelTgt && slot >= 0.84){
-        r.surge = 18;
+      if (r.surgeT <= 0 && r.surge === 0 && left > 300 && !isDuelTgt && slot >= 0.91){
+        r.surge = 16;
         if (Math.abs(r.d - S.riders[0].d) < 160){ toast(`🔥 ${r.name} 어택!`); SoundFX.beep(300, 0.15, 0.08, 'sawtooth'); }
       }
-      if (r.surge > 0){ r.surge -= dt; m *= 1.19; if (r.surge <= 0) r.surge = -26; }
-      else if (r.surge < 0){ r.surge += dt; m *= 0.87; if (r.surge >= 0){ r.surge = 0; r.surgeT = 48 + Math.random() * 55; } }
+      if (r.surge > 0){ r.surge -= dt; m *= 1.16; if (r.surge <= 0) r.surge = -24; }
+      else if (r.surge < 0){ r.surge += dt; m *= 0.90; if (r.surge >= 0){ r.surge = 0; r.surgeT = 48 + Math.random() * 55; } }
     }
-    if (r.style === 'sprinter') m *= (left < 500 ? 1.32 : 0.97);
-    if (left < 250 && r.style !== 'sprinter') m *= 1.12;
+    if (r.style === 'sprinter') m *= (left < 500 ? 1.28 : 0.98);
+    if (left < 250 && r.style !== 'sprinter') m *= 1.10;
 
-    // Realistic race dynamics: ONLY top contenders attempt a modest chase; weaker/dropped rivals genuinely stay dropped!
+    // Natural Peloton Cohesion: compare against lead pack & player so 5th~10th stay in a realistic, visible chasing pack
+    let aiLeadD = r.d;
+    for (let k = 1; k < S.riders.length; k++){
+      if (S.riders[k].d > aiLeadD) aiLeadD = S.riders[k].d;
+    }
+    const behindLead = aiLeadD - r.d;
     const gapBehindMe = S.riders[0].d - r.d;
-    if (gapBehindMe > 24 && gapBehindMe < 180 && S.t > 15 && slot >= 0.96){
-      const chaseBoost = Math.min(0.06, (gapBehindMe - 24) / 1400);
-      m *= (1 + chaseBoost);
-    } else if (gapBehindMe < -70){
-      // Solo breakaway rival faces wind & eases slightly so you can reel them back in with a strong push
-      const ease = gapBehindMe < -150 ? 0.92 : 0.95;
-      m *= ease;
+
+    if (S.t > 12){
+      // Chasing pack rotation: dropped riders work together mildly so gaps stay realistic (~40-220m instead of 1km+)
+      if (behindLead > 65){
+        m *= (1 + Math.min(0.085, (behindLead - 65) / 1400));
+      }
+      // Lead contenders push modestly if player breaks away, while solo AI breakaway eases slightly in headwind
+      if (gapBehindMe > 24 && gapBehindMe < 200 && slot >= 0.96){
+        m *= (1 + Math.min(0.055, (gapBehindMe - 24) / 1600));
+      } else if (gapBehindMe < -65){
+        const ease = gapBehindMe < -140 ? 0.92 : 0.955;
+        m *= ease;
+      }
     }
 
     const ramp = Math.min(1, S.t / 5);
