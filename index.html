@@ -3404,7 +3404,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     japan_autumn30: {
       name:'일본 교토 단풍길 30km', env:'japan_autumn',
       longBadge:'🍁 일본 단풍 30km', badgeClass:'autumn',
-      desc:'아라시야마→금각사→단풍 고개→후시미 도리이 · 붉은 단풍잎과 30km 가을 투어',
+      desc:'초록 계곡 능선→에메랄드 강물→돌아치 다리→황금·주황 단풍나무 숲 30km 가을 투어',
       segments:[
         { name:'아라시야마 강변 SPRINT', kind:'sprint', start:6500,  end:7500 },
         { name:'교토 단풍 고개 KOM',     kind:'kom',    start:14000, end:17500 },
@@ -3422,7 +3422,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     osaka_sakura40: {
       name:'일본 오사카 벚꽃길 40km', env:'japan_sakura',
       longBadge:'🌸 오사카 벚꽃 40km', badgeClass:'sakura',
-      desc:'오사카성 공원→천수각 해자→게마사쿠라노미야 공원→오카와 강변 벚꽃길 40km 봄 투어',
+      desc:'햇살 돌바닥 벚꽃 터널→강변 철제 난간·클래식 가로등→분홍 벚꽃 강변길 40km 봄 투어',
       segments:[
         { name:'오사카성 외해자 SPRINT',   kind:'sprint', start:8000,  end:9000 },
         { name:'오사카성 천수각 KOM',      kind:'kom',    start:16500, end:19000 },
@@ -4549,7 +4549,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
   let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4570,13 +4570,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
-  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texSakuraRoad = null, texSakuraGrass = null;
+  let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null, texSakuraRoad = null, texSakuraGrass = null, texSakuraWater = null;
   let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let cityTowerMesh = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
-  let camBankSmooth = 0;
+  let camBankSmooth = 0, camHillSmooth = 0;
   let waterAnimOffset = 0;
 
   // Sliding window configuration (62 slices x 8m = 496m forward visibility)
@@ -5169,71 +5169,243 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     texCityWinC = makeAnimeNeonFacadeTex('#243046', '#141c2c', '#ffd478', '#f9a8d4', '#2c3d58', 6, 15, 1279); // Charcoal Glass Tower w/ Amber & Pink Glow
     texCityWinD = makeAnimeNeonFacadeTex('#334766', '#1e2c44', '#fff0b3', '#7dd3fc', '#3b567c', 5, 15, 1307); // Bright Blue-Steel Skyscraper
 
-    // 18. Cartoon Kyoto Autumn Sunlit Road + Fallen Maple Leaves
+    // 18. Ref Autumn Valley Road: Sunlit Warm Cream-Beige Path + White Center Dashes + Cool Tree Shadows + Orange Leaves
     texAutumnRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#6a4448');
-      gr.addColorStop(0.5, '#ba7e56');
-      gr.addColorStop(1.0, '#6a4448');
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#fff9ee';
-      g.fillRect(15, 0, 12, h); g.fillRect(w - 27, 0, 12, h);
-      const leafCols = ['#ef4444', '#f97316', '#facc15', '#dc2626'];
-      for (let i = 0; i < 68; i++){
+      gr.addColorStop(0.00, '#b5a38e');
+      gr.addColorStop(0.14, '#d9cab6');
+      gr.addColorStop(0.50, '#eae0cf');
+      gr.addColorStop(0.86, '#d9cab6');
+      gr.addColorStop(1.00, '#a89680');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Soft painterly warm surface variation
+      for (let i = 0; i < 24; i++){
+        const px = tileHash(i, 1, 1401) * w, py = tileHash(i, 2, 1401) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,250,240,.22)' : 'rgba(120,104,88,.11)';
+        g.fillRect(px, py, 26, 68);
+      }
+      // Diagonal cool slate-green tree shadows falling from left hillside across the path
+      for (let s = 0; s < 5; s++){
+        const sy = (s + 0.3) * (h / 5);
+        g.fillStyle = 'rgba(42,72,78,.18)';
+        g.beginPath();
+        g.ellipse(w * 0.28 + (s % 2) * 35, sy, 145, 22, 0.24, 0, Math.PI * 2);
+        g.fill();
+      }
+      // Subtle dark rustic road shoulders
+      g.fillStyle = '#5c4e44';
+      g.fillRect(0, 0, 12, h);
+      g.fillRect(w - 12, 0, 12, h);
+      g.fillStyle = 'rgba(255,252,244,.75)';
+      g.fillRect(14, 0, 6, h);
+      g.fillRect(w - 20, 0, 6, h);
+      // Crisp white dashed centerline (matching Image 2!)
+      g.fillStyle = 'rgba(255,253,248,.92)';
+      for (let y = 16; y < h; y += 92) g.fillRect(w * 0.5 - 5, y, 10, 46);
+      // Scattered warm orange & gold autumn leaves along path edges
+      const leafCols = ['#f97316', '#f59e0b', '#ea580c', '#fbbf24'];
+      for (let i = 0; i < 48; i++){
         const onLeft = i % 2 === 0;
-        const lx = onLeft ? (34 + tileHash(i, 1, 1409) * 58) : (w - 34 - tileHash(i, 1, 1409) * 58);
+        const lx = onLeft ? (22 + tileHash(i, 1, 1409) * 86) : (w - 22 - tileHash(i, 1, 1409) * 72);
         const ly = tileHash(i, 2, 1409) * h;
-        const lr = 4 + tileHash(i, 3, 1409) * 5;
+        const lr = 3.5 + tileHash(i, 3, 1409) * 4.5;
         g.fillStyle = leafCols[i % leafCols.length];
-        g.beginPath(); g.ellipse(lx, ly, lr, lr * 0.62, tileHash(i, 4, 1409) * Math.PI, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(lx, ly, lr, lr * 0.60, tileHash(i, 4, 1409) * Math.PI, 0, Math.PI * 2); g.fill();
       }
     });
 
-    // 19. Cartoon Kyoto Autumn Ground
+    // 19. Ref Autumn Valley Hillside: Sunlit Chartreuse/Olive-Lime Grass + Deep Forest Shadows + Scattered Orange Leaves
     texAutumnGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#84a628'; g.fillRect(0, 0, w, h);
-      const patches = ['rgba(232,76,34,.62)', 'rgba(248,158,32,.60)', 'rgba(196,38,32,.52)', 'rgba(92,152,38,.52)'];
-      for (let i = 0; i < 110; i++){
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#5a822a');
+      gr.addColorStop(0.45, '#8cb430');
+      gr.addColorStop(1.00, '#a8cb3c');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Sunlit lime patches & deep cool forest-green tree cast shadows (signature Image 2 contrast!)
+      for (let i = 0; i < 65; i++){
         const px = tileHash(i, 1, 1451) * w, py = tileHash(i, 2, 1451) * h;
-        const r = 18 + tileHash(i, 3, 1451) * 48;
-        g.fillStyle = patches[i % patches.length];
-        g.beginPath(); g.ellipse(px, py, r * 1.2, r * 0.82, tileHash(i, 4, 1451) * Math.PI, 0, Math.PI * 2); g.fill();
+        const r = 24 + tileHash(i, 3, 1451) * 58;
+        g.fillStyle = i % 3 === 0 ? 'rgba(34,82,62,.42)' : (i % 3 === 1 ? 'rgba(196,222,74,.48)' : 'rgba(92,138,42,.36)');
+        g.beginPath(); g.ellipse(px, py, r * 1.4, r * 0.65, 0.22, 0, Math.PI * 2); g.fill();
+      }
+      // Scattered glowing orange & golden fallen autumn leaves across the green turf
+      const leaves = ['#f97316', '#fb923c', '#f59e0b', '#ea580c'];
+      for (let i = 0; i < 95; i++){
+        const lx = tileHash(i, 5, 1451) * w, ly = tileHash(i, 6, 1451) * h;
+        const lr = 4 + tileHash(i, 7, 1451) * 6;
+        g.fillStyle = leaves[i % leaves.length];
+        g.beginPath(); g.ellipse(lx, ly, lr, lr * 0.62, tileHash(i, 8, 1451) * Math.PI, 0, Math.PI * 2); g.fill();
       }
     }, 3, 1);
 
-    // 20. Cartoon Osaka Sakura Road + Fallen Petals
+    // 19.5 Ref Autumn Valley Right Side: Vibrant Turquoise Mountain River (u=0..0.34) -> Rocky Slate Bank (0.34..0.44) -> Far Chartreuse & Orange Mountainside (0.44..1.0)
+    texAutumnRiver = makeCanvasTex(512, 512, (g, w, h) => {
+      // 1. Vivid turquoise-cerulean river channel (0 .. 36%)
+      const riverW = w * 0.36;
+      const rGr = g.createLinearGradient(0, 0, riverW, 0);
+      rGr.addColorStop(0.00, '#1e88c8');
+      rGr.addColorStop(0.28, '#2cb6e2');
+      rGr.addColorStop(0.62, '#4ad0f0');
+      rGr.addColorStop(0.88, '#1e7cb8');
+      rGr.addColorStop(1.00, '#155282');
+      g.fillStyle = rGr;
+      g.fillRect(0, 0, riverW + 6, h);
+      // Shimmering bright cyan & deep cobalt longitudinal water streaks
+      for (let i = 0; i < 42; i++){
+        const rx = 8 + tileHash(i, 1, 1471) * (riverW - 18);
+        const ry = tileHash(i, 2, 1471) * h;
+        const rw = 4 + tileHash(i, 3, 1471) * 10;
+        const rh = 32 + tileHash(i, 4, 1471) * 86;
+        g.fillStyle = i % 3 === 0 ? 'rgba(176,244,255,.52)' : (i % 3 === 1 ? 'rgba(20,76,128,.28)' : 'rgba(255,190,110,.20)');
+        g.beginPath(); g.ellipse(rx, ry, rw * 0.5, rh * 0.5, 0, 0, Math.PI * 2); g.fill();
+      }
+      // 2. Rocky slate-gray far riverbank edge (34% .. 45%)
+      const bankX0 = w * 0.34, bankW = w * 0.11;
+      const bGr = g.createLinearGradient(bankX0, 0, bankX0 + bankW, 0);
+      bGr.addColorStop(0.0, '#445468');
+      bGr.addColorStop(0.5, '#687686');
+      bGr.addColorStop(1.0, '#5a8436');
+      g.fillStyle = bGr;
+      g.fillRect(bankX0, 0, bankW + 4, h);
+      for (let i = 0; i < 44; i++){
+        const bx = bankX0 + tileHash(i, 1, 1483) * bankW;
+        const by = tileHash(i, 2, 1483) * h;
+        const br = 6 + tileHash(i, 3, 1483) * 12;
+        g.fillStyle = i % 2 === 0 ? '#556478' : '#7b8796';
+        g.beginPath(); g.ellipse(bx, by, br * 0.85, br * 1.15, 0.2, 0, Math.PI * 2); g.fill();
+      }
+      // 3. Far sunlit chartreuse-olive & golden-orange valley mountainside (44% .. 100%)
+      const hillX0 = w * 0.44;
+      const hGr = g.createLinearGradient(hillX0, 0, w, 0);
+      hGr.addColorStop(0.00, '#8db436');
+      hGr.addColorStop(0.32, '#5a8844');
+      hGr.addColorStop(0.68, '#b86c36');
+      hGr.addColorStop(1.00, '#d88848');
+      g.fillStyle = hGr;
+      g.fillRect(hillX0, 0, w - hillX0, h);
+      for (let i = 0; i < 70; i++){
+        const hx = hillX0 + tileHash(i, 1, 1499) * (w - hillX0);
+        const hy = tileHash(i, 2, 1499) * h;
+        const hr = 14 + tileHash(i, 3, 1499) * 34;
+        g.fillStyle = i % 3 === 0 ? 'rgba(245,124,36,.48)' : (i % 3 === 1 ? 'rgba(42,92,66,.38)' : 'rgba(255,186,62,.36)');
+        g.beginPath(); g.ellipse(hx, hy, hr * 1.1, hr * 0.85, 0.3, 0, Math.PI * 2); g.fill();
+      }
+    }, 1, 1, true);
+
+    // 20. Ref Anime Sakura Riverside Promenade: Pale Sunlit Ivory-Rose Stone Paving Tiles + Cool Blue-Violet Branch Shadows + Pink Petals!
     texSakuraRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      // Base sunlit pale warm stone slabs
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#6a4b5c');
-      gr.addColorStop(0.5, '#c48d72');
-      gr.addColorStop(1.0, '#6a4b5c');
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#fffafb';
-      g.fillRect(15, 0, 12, h); g.fillRect(w - 27, 0, 12, h);
-      g.fillStyle = '#f472b6';
-      g.fillRect(31, 0, 8, h); g.fillRect(w - 39, 0, 8, h);
-      const pCols = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff'];
-      for (let i = 0; i < 76; i++){
-        const onLeft = i % 2 === 0;
-        const lx = onLeft ? (38 + tileHash(i, 1, 1523) * 64) : (w - 38 - tileHash(i, 1, 1523) * 64);
+      gr.addColorStop(0.00, '#d6c8cc');
+      gr.addColorStop(0.16, '#ede2e1');
+      gr.addColorStop(0.50, '#f4ebe9');
+      gr.addColorStop(0.84, '#e5d9dc');
+      gr.addColorStop(1.00, '#b8b2c4');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Rectangular stone tile masonry grid (large walkway flagstones + narrower brick border along right waterside!)
+      const rowH = 64;
+      for (let r = 0; r < h / rowH; r++){
+        const y0 = r * rowH;
+        // Center large stone tiles
+        const cols = 4;
+        const xStart = 56, xSpan = w - 136;
+        const cw = xSpan / cols;
+        for (let c = 0; c < cols; c++){
+          const x0 = xStart + c * cw + ((r % 2) * (cw * 0.35)) % cw;
+          const tint = (tileHash(c, r, 1511) - 0.5) * 14;
+          g.fillStyle = `rgba(${238 + tint},${226 + tint},${228 + tint},.45)`;
+          g.fillRect(x0, y0 + 2, cw - 3, rowH - 3);
+        }
+        // Mortar seams
+        g.strokeStyle = 'rgba(116,112,136,.34)';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke();
+      }
+      // Longitudinal masonry seams & waterside brick-bond border strip (signature Image 1 detail!)
+      g.strokeStyle = 'rgba(104,102,128,.36)';
+      g.lineWidth = 2;
+      for (const vx of [56, 150, 244, 338, 432, 464]){
+        g.beginPath(); g.moveTo(vx, 0); g.lineTo(vx, h); g.stroke();
+      }
+      // Subtle right-side waterside gray-slate curb band
+      g.fillStyle = 'rgba(114,126,154,.38)';
+      g.fillRect(w - 48, 0, 48, h);
+      for (let y = 0; y < h; y += 32){
+        g.strokeStyle = 'rgba(72,82,110,.35)';
+        g.beginPath(); g.moveTo(w - 80, y); g.lineTo(w - 48, y); g.stroke();
+      }
+
+      // Cool periwinkle-indigo diagonal tree & branch shadows sweeping across the sunlit tiles!
+      for (let i = 0; i < 16; i++){
+        const sx = tileHash(i, 1, 1519) * w;
+        const sy = tileHash(i, 2, 1519) * h;
+        const rx = 56 + tileHash(i, 3, 1519) * 95;
+        const ry = 10 + tileHash(i, 4, 1519) * 18;
+        g.fillStyle = i % 3 === 0 ? 'rgba(62,84,132,.30)' : 'rgba(84,104,152,.22)';
+        g.beginPath(); g.ellipse(sx, sy, rx, ry, -0.32, 0, Math.PI * 2); g.fill();
+      }
+      // Subtle continuous cool shadow along the right iron railing strip
+      const rSh = g.createLinearGradient(w - 115, 0, w, 0);
+      rSh.addColorStop(0, 'rgba(62,84,134,0)');
+      rSh.addColorStop(1, 'rgba(54,74,122,.34)');
+      g.fillStyle = rSh;
+      g.fillRect(w - 115, 0, 115, h);
+
+      // Abundant fallen pink, rose & white cherry blossom petals scattered over the stone tiles!
+      const pCols = ['#f472b6', '#fb7185', '#f9a8d4', '#fbcfe8', '#ffffff'];
+      for (let i = 0; i < 165; i++){
+        const lx = 16 + tileHash(i, 1, 1523) * (w - 32);
         const ly = tileHash(i, 2, 1523) * h;
-        const lr = 3.5 + tileHash(i, 3, 1523) * 4.5;
+        const lr = 3.2 + tileHash(i, 3, 1523) * 5.2;
         g.fillStyle = pCols[i % pCols.length];
-        g.beginPath(); g.ellipse(lx, ly, lr, lr * 0.58, tileHash(i, 4, 1523) * Math.PI, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(lx, ly, lr, lr * 0.54, tileHash(i, 4, 1523) * Math.PI, 0, Math.PI * 2); g.fill();
       }
     });
 
-    // 21. Cartoon Osaka Spring Lawn + Petals
+    // 21. Ref Anime Sakura Left Park Embankment: Spring Lime Turf + Cool Shadows + Fallen Pink Petal Drift
     texSakuraGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#7ac62e'; g.fillRect(0, 0, w, h);
-      const patches = ['rgba(164,224,54,.55)', 'rgba(38,148,54,.44)', 'rgba(249,168,212,.48)', 'rgba(255,222,238,.44)'];
-      for (let i = 0; i < 105; i++){
+      g.fillStyle = '#7bb842'; g.fillRect(0, 0, w, h);
+      const patches = ['rgba(174,220,76,.52)', 'rgba(48,96,76,.42)', 'rgba(249,168,212,.52)', 'rgba(255,232,242,.48)'];
+      for (let i = 0; i < 120; i++){
         const px = tileHash(i, 1, 1567) * w, py = tileHash(i, 2, 1567) * h;
         const r = 18 + tileHash(i, 3, 1567) * 46;
         g.fillStyle = patches[i % patches.length];
-        g.beginPath(); g.ellipse(px, py, r * 1.15, r * 0.85, tileHash(i, 4, 1567) * Math.PI, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(px, py, r * 1.2, r * 0.80, tileHash(i, 4, 1567) * Math.PI, 0, Math.PI * 2); g.fill();
       }
     }, 3, 1);
+
+    // 21.5 Ref Anime Sakura Right-Side Glassy River Water Reflecting Cobalt Sky & Soft Pink Sakura Trees!
+    texSakuraWater = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#3a6eb8');
+      gr.addColorStop(0.18, '#6ca4e2');
+      gr.addColorStop(0.45, '#b8cde8');
+      gr.addColorStop(0.68, '#f0c4d4');
+      gr.addColorStop(0.86, '#a4c8ec');
+      gr.addColorStop(1.00, '#74a8dc');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Horizontal glassy painter water reflection ripples (azure sky + glowing pastel pink sakura shimmer!)
+      for (let i = 0; i < 95; i++){
+        const rx = tileHash(i, 1, 1583) * w;
+        const ry = tileHash(i, 2, 1583) * h;
+        const rw = 26 + tileHash(i, 3, 1583) * 86;
+        const rh = 3 + tileHash(i, 4, 1583) * 7;
+        g.fillStyle = i % 3 === 0 ? 'rgba(255,214,228,.56)' : (i % 3 === 1 ? 'rgba(255,255,255,.46)' : 'rgba(56,112,188,.34)');
+        g.fillRect(rx - rw * 0.5, ry, rw, rh);
+      }
+      // Subtle floating pink sakura petals on the calm river near the railing
+      for (let i = 0; i < 42; i++){
+        const px = tileHash(i, 5, 1583) * (w * 0.35);
+        const py = tileHash(i, 6, 1583) * h;
+        g.fillStyle = i % 2 === 0 ? '#fbcfe8' : '#ffffff';
+        g.beginPath(); g.ellipse(px, py, 4.5, 2.2, tileHash(i, 7, 1583) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+    }, 1, 1, true);
 
     // 22. Ref 2: Crystal Clear Emerald & Azure Mountain Valley River Water (sunlit underwater moss + sky reflection!)
     texRiverWater = makeCanvasTex(512, 512, (g, w, h) => {
@@ -5520,27 +5692,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // 3. Osaka Sakura Bay Panorama
+    // 3. Ref Anime Sakura Riverside Panorama (Distant Light Blue-Gray Modern City Skyline + Continuous Fluffy Pastel-Pink Sakura Far Bank!)
     if (isOsakaSakura){
-      const seaTop = H * 0.58;
-      const seaGr = g.createLinearGradient(0, seaTop, 0, H * 0.88);
-      seaGr.addColorStop(0.00, '#38ccf0'); seaGr.addColorStop(1.00, '#0284c7');
-      g.fillStyle = seaGr; g.fillRect(0, seaTop, W, H * 0.32);
-      for (let i = 0; i < 95; i++){
-        const bx = (i / 95) * W;
-        const bw = 12 + tileHash(i, 2, 971) * 18;
-        const bh = 30 + Math.pow(tileHash(i, 3, 971), 1.5) * 90;
-        g.fillStyle = i % 2 === 0 ? '#eef4fa' : '#cbd5e1';
-        g.fillRect(bx, H * 0.88 - bh, bw, bh + 40);
+      // Soft hazy blue-gray distant modern city towers rising behind the far sakura shore (matching Image 1!)
+      for (let i = 0; i < 84; i++){
+        const bx = (i / 84) * W + (tileHash(i, 1, 971) - 0.5) * 14;
+        const bw = 14 + tileHash(i, 2, 971) * 24;
+        const bh = 24 + Math.pow(tileHash(i, 3, 971), 1.75) * 96;
+        const by = H * 0.85 - bh;
+        g.fillStyle = i % 3 === 0 ? '#9ab6d2' : (i % 3 === 1 ? '#b2cae0' : '#85a4c4');
+        g.fillRect(bx, by, bw, bh + 45);
+        g.fillStyle = 'rgba(255,255,255,.32)';
+        g.fillRect(bx, by, bw * 0.34, bh + 45);
       }
-      const treeCols = ['#f9a8d4', '#fbcfe8', '#7ac62e'];
-      for (let t = 0; t < 150; t++){
-        g.fillStyle = treeCols[t % treeCols.length];
-        g.beginPath(); g.arc((t / 150) * W, H * 0.89 + (t % 3) * 4, 10 + tileHash(t, 2, 997) * 14, 0, Math.PI * 2); g.fill();
+      // Low sunlit green park embankment across the river
+      g.fillStyle = '#92c456';
+      g.fillRect(0, H * 0.84, W, H * 0.16);
+      // Continuous dense fluffy pastel-pink & sunlit white cherry blossom treeline lining the far shore!
+      const sCols = ['#f49eb8', '#f9c2d4', '#fde2ec', '#fff4f8', '#c2d85a'];
+      for (let t = 0; t < 190; t++){
+        const tx = (t / 190) * W + (tileHash(t, 1, 997) - 0.5) * 10;
+        const ty = H * 0.835 + (t % 3) * 5 - tileHash(t, 3, 997) * 14;
+        const tr = 11 + tileHash(t, 2, 997) * 16;
+        g.fillStyle = sCols[t % sCols.length];
+        g.beginPath(); g.arc(tx, ty, tr, 0, Math.PI * 2); g.fill();
       }
-      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
+      const fade = g.createLinearGradient(0, H * 0.85, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
+      g.fillStyle = fade; g.fillRect(0, H * 0.85, W, H * 0.15);
       horizonTex.needsUpdate = true;
       return;
     }
@@ -5569,10 +5748,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { amp: H * 0.22, baseY: H * 0.90, freq: 10, seed: 839, sharp: 0.80, colTop: '#227c68', colBot: '#58b454', snow: false }
       ];
     } else if (isKyotoAutumn){
+      // Ref Image 2: Hazy Pale Blue-Lavender Distant Alpine Peaks + Soft Misty Apricot-Orange Autumn Valley Slopes!
       layers = [
-        { amp: H * 0.48, baseY: H * 0.82, freq: 6, seed: 701, sharp: 1.0, colTop: '#f59e3c', colBot: '#ffe28a', snow: false },
-        { amp: H * 0.35, baseY: H * 0.86, freq: 8, seed: 757, sharp: 0.92, colTop: '#e05828', colBot: '#f59e42', snow: false },
-        { amp: H * 0.23, baseY: H * 0.90, freq: 11, seed: 823, sharp: 0.86, colTop: '#b42c1c', colBot: '#d95424', snow: false }
+        { amp: H * 0.56, baseY: H * 0.82, freq: 6, seed: 701, sharp: 1.45, colTop: '#7ea6c8', colBot: '#c6dfee', snow: true },
+        { amp: H * 0.38, baseY: H * 0.86, freq: 8, seed: 757, sharp: 1.05, colTop: '#d48d68', colBot: '#f0bc94', snow: false },
+        { amp: H * 0.24, baseY: H * 0.90, freq: 11, seed: 823, sharp: 0.90, colTop: '#e87834', colBot: '#94b83c', snow: false }
       ];
     } else if (isAlps){
       layers = [
@@ -5858,6 +6038,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundCountry  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCountryGrass, side:THREE.DoubleSide });
       matGroundPopL     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundL, side:THREE.DoubleSide });
       matGroundPopR     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundR, side:THREE.DoubleSide });
+      matGroundSakuraWater = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSakuraWater, side:THREE.DoubleSide });
+      matGroundAutumnRiver = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRiver, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -6014,7 +6196,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return mesh;
   }
 
-  function updateTerrainRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=24, uvScroll=0, undulate=true, isLeftSide=false){
+  function updateTerrainRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=24, uvScroll=0, undulate=true, isLeftSide=false, valleyFarBank=false){
     const pos = mesh.geometry.attributes.position.array;
     const uv = mesh.geometry.attributes.uv.array;
     for (let i = 0; i < WIN_SLICES; i++){
@@ -6029,8 +6211,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         // Nonlinear lateral spacing: finer near roadside embankment, wider toward far hills
         const tCurve = isLeftSide ? (1 - Math.pow(1 - t, 1.45)) : Math.pow(t, 1.45);
         const lat = leftOff + (rightOff - leftOff) * tCurve;
-        let yOff = yLeft + (yRight - yLeft) * tCurve;
-        if (undulate && edgeDist > 0.02){
+        let yOff;
+        if (valleyFarBank){
+          // Columns 0..1 (~5.2m..20m) stay flat at turquoise river water level; columns 2..4 rise smoothly into the far autumn mountain wall!
+          const prof = [yLeft, yLeft, yLeft + 3.2, yRight * 0.56, yRight];
+          yOff = prof[Math.min(prof.length - 1, c)];
+        } else {
+          yOff = yLeft + (yRight - yLeft) * tCurve;
+        }
+        if (undulate && edgeDist > 0.02 && (!valleyFarBank || c >= 2)){
           // Smooth natural rolling hills & embankments along distance
           const hill = (Math.sin(dWorld * 0.017 + c * 1.15) * 2.1
                       + Math.sin(dWorld * 0.041 - c * 1.7 + (isLeftSide ? 2.4 : 0)) * 0.85
@@ -7795,23 +7984,59 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Stylized Anime Snow-Capped Alpine Massif (Alpe d'Huez & Daegwallyeong)
-  function createAlpinePeak3D(){
+  // Vertex-Displaced Organic Sculpted Mountain Geometry (Broad Grounded Base + Craggy Natural Ridges — ZERO Cones!)
+  function makeSculptedMountainGeo(radius, detail, seed, sx=1, sy=1, sz=1, taper=0.34, snowOnly=false){
+    const geo = new THREE.IcosahedronGeometry(radius, detail);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++){
+      let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const len = Math.hypot(x, y, z) || 1;
+      const nx = x / len, ny = y / len, nz = z / len;
+      // Natural craggy ridge noise
+      const n1 = Math.sin(nx * 4.2 + seed) * Math.cos(nz * 3.8 - seed * 0.7);
+      const n2 = Math.sin((nx + nz) * 6.5 + ny * 3.2 + seed * 1.3);
+      const disp = 1.0 + n1 * 0.17 + n2 * 0.08;
+      // Broad grounded base flaring outward below equator, organic taper toward summit (never a sharp traffic cone)
+      const h01 = Math.max(0, (ny + 1) * 0.5);
+      const horizScale = ny < 0
+        ? (1.0 + Math.min(0.52, -ny * 0.58))
+        : (1.0 - Math.pow(ny, 1.55) * taper);
+      x = x * disp * horizScale * sx;
+      z = z * disp * horizScale * sz;
+      if (snowOnly){
+        // Drape snow smoothly only on upper summit slopes
+        y = (ny < 0.22 ? (0.22 * radius) : (y * disp * (1.0 + Math.max(0, ny) * 0.06))) * sy;
+        if (ny < 0.22){ x *= 0.96; z *= 0.96; }
+      } else {
+        y = (ny < -0.25 ? (-0.25 * radius) : (y * disp)) * sy;
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // Stylized Anime Snow-Capped Alpine Mountain Range Massif (Alpe d'Huez & Daegwallyeong)
+  function createAlpinePeak3D(variant=0){
     const g = new THREE.Group();
-    const rockMat = makeToonMat('#5f87b0');
-    const snowMat = makeToonMat('#f4faff');
-    const main = new THREE.Mesh(new THREE.IcosahedronGeometry(14.0, 1), rockMat);
-    main.scale.set(1.15, 1.85, 1.25);
-    main.position.y = 11.5;
+    const s = 17 + variant * 11.3;
+    const rockDark = makeToonMat('#4d6f96', { map:texRock });
+    const rockMid  = makeToonMat('#678ab0', { map:texRock });
+    const snowMat  = makeToonMat('#eef6ff');
+    // Broad grounded main alpine ridge
+    const main = new THREE.Mesh(makeSculptedMountainGeo(15.5, 2, s, 1.15, 1.55, 1.45, 0.42, false), rockDark);
+    main.position.set(2.0, 2.0, 0);
     g.add(main);
-    const spur = new THREE.Mesh(new THREE.IcosahedronGeometry(9.5, 1), rockMat);
-    spur.scale.set(1.2, 1.35, 1.1);
-    spur.position.set(-7.5, 6.5, 4.5);
+    const mainSnow = new THREE.Mesh(makeSculptedMountainGeo(15.7, 2, s, 1.15, 1.56, 1.45, 0.42, true), snowMat);
+    mainSnow.position.copy(main.position);
+    g.add(mainSnow);
+    // Flanking lower rocky ridge shoulder
+    const spur = new THREE.Mesh(makeSculptedMountainGeo(11.0, 2, s + 5.7, 1.25, 1.10, 1.35, 0.36, false), rockMid);
+    spur.position.set(-6.5, 0.0, 8.5);
     g.add(spur);
-    const snow = new THREE.Mesh(new THREE.IcosahedronGeometry(7.2, 1), snowMat);
-    snow.scale.set(1.1, 1.25, 1.15);
-    snow.position.y = 20.5;
-    g.add(snow);
+    const spur2 = new THREE.Mesh(makeSculptedMountainGeo(10.0, 2, s + 9.2, 1.20, 1.00, 1.30, 0.34, false), rockMid);
+    spur2.position.set(-5.0, -0.5, -9.0);
+    g.add(spur2);
     return g;
   }
 
@@ -8089,84 +8314,133 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Ref 3: Stylized Smooth 3D Sculpted Terracotta Canyon Spire + Tucked Emerald Bushes!
-  function createCanyonSpire3D(){
+  // Ref 3: Natural Layered 3D Terracotta Mountain Ridge Massif + Lush Stepped Green Foothills (ZERO Traffic Cones!)
+  function createCanyonSpire3D(variant=0){
     const g = new THREE.Group();
-    const rockA = makeToonMat('#d68462');
-    const rockB = makeToonMat('#e69d78');
-    const bushA = makeToonMat('#1e8e48');
-    const bushB = makeToonMat('#46c246');
-    const spire1 = new THREE.Mesh(new THREE.ConeGeometry(5.6, 22, 8), rockA);
-    spire1.scale.set(1.15, 1.0, 1.25);
-    spire1.position.set(0, 10.5, 0);
-    g.add(spire1);
-    const spire2 = new THREE.Mesh(new THREE.ConeGeometry(4.2, 15.5, 8), rockB);
-    spire2.scale.set(1.2, 1.0, 1.15);
-    spire2.position.set(-3.8, 7.2, 3.6);
-    g.add(spire2);
-    const spire3 = new THREE.Mesh(new THREE.IcosahedronGeometry(4.6, 2), rockB);
-    spire3.scale.set(1.2, 1.35, 1.1);
-    spire3.position.set(2.4, 4.8, -3.5);
-    g.add(spire3);
-    // Smooth rounded cushion bushes tucked into rock ledges (signature Ref 3!)
-    const bushes = [
-      [-4.6, 2.2, 3.2, 2.2, bushA], [-2.5, 6.2, 1.8, 2.0, bushB],
-      [-3.8, 1.8, -2.6, 2.4, bushA], [-1.2, 10.8, 1.6, 1.8, bushB]
+    const s = 3.1 + variant * 7.7;
+    const rockBase = makeToonMat('#b86844', { map:texRock });
+    const rockMid  = makeToonMat('#d6845c', { map:texRock });
+    const rockLit  = makeToonMat('#e6a078', { map:texRock });
+    const bushDark = makeToonMat('#1b7a3c', { map:texFoliage });
+    const bushMid  = makeToonMat('#2ea042', { map:texFoliage });
+    const bushLit  = makeToonMat('#5ec940', { map:texFoliage });
+
+    // 1. Broad, grounded main mountain massif (spans ~28-32m along road Z so adjacent sections interlock into a continuous mountain range!)
+    const hMain = 1.15 + (variant % 3) * 0.24;
+    const mainPeak = new THREE.Mesh(makeSculptedMountainGeo(11.5, 2, s, 1.10, hMain, 1.38, 0.36, false), rockMid);
+    mainPeak.position.set(3.5, 1.2, 0);
+    g.add(mainPeak);
+
+    // 2. Front-flanking secondary crag ridge (stepped shoulder facing the valley)
+    const frontCrag = new THREE.Mesh(makeSculptedMountainGeo(8.2, 2, s + 4.3, 1.12, 0.92 + (variant % 2) * 0.18, 1.25, 0.30, false), rockLit);
+    frontCrag.position.set(-2.2, 0.2, 8.2);
+    g.add(frontCrag);
+
+    // 3. Rear-flanking rocky ridge shoulder (eliminates gaps between mountains!)
+    const rearCrag = new THREE.Mesh(makeSculptedMountainGeo(8.6, 2, s + 8.9, 1.18, 0.98, 1.32, 0.32, false), rockBase);
+    rearCrag.position.set(-1.4, 0.0, -8.8);
+    g.add(rearCrag);
+
+    // 4. Lower stepped rock shelf toward roadside
+    const shelf = new THREE.Mesh(makeSculptedMountainGeo(6.4, 1, s + 13.1, 1.15, 0.62, 1.45, 0.22, false), rockLit);
+    shelf.position.set(-5.2, -0.8, 1.2);
+    g.add(shelf);
+
+    // 5. Lush layered emerald/forest-green mountain foliage cushions hugging the rocky terraces (just like Ref 3!)
+    const foliageSpecs = [
+      [-6.8,  0.4,  6.5, 4.4, 0.62, 1.15, bushDark],
+      [-7.2,  0.2, -4.8, 4.8, 0.58, 1.22, bushMid],
+      [-4.2,  3.2,  2.4, 4.2, 0.56, 1.18, bushLit],
+      [-3.0,  5.6, -5.6, 3.8, 0.55, 1.12, bushDark],
+      [-1.5,  7.4,  5.2, 3.4, 0.54, 1.08, bushMid],
+      [-5.6,  1.6,  0.0, 4.0, 0.52, 1.25, bushLit],
+      [ 0.8,  9.2, -1.8, 3.2, 0.50, 1.10, bushDark]
     ];
-    for (const [bx, by, bz, br, bm] of bushes){
-      const b = new THREE.Mesh(new THREE.SphereGeometry(br, 10, 8), bm);
-      b.scale.set(1.25, 0.68, 1.2);
+    for (let i = 0; i < foliageSpecs.length; i++){
+      const [bx, by, bz, br, sy, sz, mat] = foliageSpecs[i];
+      const b = new THREE.Mesh(makeSculptedMountainGeo(br, 1, s + 20 + i * 3.1, 1.15, sy, sz, 0.16, false), mat);
       b.position.set(bx, by, bz);
       g.add(b);
     }
+
+    g.userData.mirrorOnLeft = true;
     return g;
   }
 
-  // Ref 3: Stylized Smooth Bulbous Round-Canopy 3D Tree + Bright Orange Flower Bed!
+  // Ref 3: Lush Multi-Lobe Stylized Rounded Tree + Bright Orange Roadside Flower Cluster
   function createRoundTree3D(){
     const g = new THREE.Group();
-    addPropShadow(g, 2.2);
-    const trunkMat = makeToonMat('#5c3824');
-    const crownMat = makeToonMat('#44b828');
-    const hiMat    = makeToonMat('#8ce034');
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 3.4, 8), trunkMat);
+    addPropShadow(g, 2.3);
+    const trunkMat = makeToonMat('#5c3824', { map:texBark });
+    const crownDark = makeToonMat('#289432', { map:texFoliage });
+    const crownMid  = makeToonMat('#46be30', { map:texFoliage });
+    const crownHi   = makeToonMat('#84de3c', { map:texFoliage });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.25, 3.4, 8), trunkMat);
     trunk.position.set(0, 1.65, 0);
-    trunk.rotation.z = 0.14;
+    trunk.rotation.z = 0.10;
     g.add(trunk);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.75, 12, 10), crownMat);
-    dome.scale.set(1.18, 0.72, 1.15);
-    dome.position.set(-0.25, 3.55, 0);
-    g.add(dome);
-    const topDome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 8), hiMat);
-    topDome.scale.set(1.15, 0.52, 1.12);
-    topDome.position.set(-0.25, 4.25, 0);
-    g.add(topDome);
+    // Multi-lobe plump leafy canopy (natural silhouette instead of single mushroom cap)
+    const lobes = [
+      [-0.15, 3.35,  0.00, 1.65, 0.72, 1.55, crownDark],
+      [ 0.72, 3.55,  0.42, 1.15, 0.78, 1.10, crownMid],
+      [-0.82, 3.60, -0.35, 1.18, 0.76, 1.12, crownMid],
+      [-0.10, 4.18,  0.10, 1.25, 0.62, 1.18, crownHi]
+    ];
+    for (const [lx, ly, lz, rx, sy, rz, lm] of lobes){
+      const d = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), lm);
+      d.scale.set(rx, rx * sy, rz);
+      d.position.set(lx, ly, lz);
+      g.add(d);
+    }
     // Vibrant orange roadside wildflowers at tree base
     const flMat = makeToonMat('#ff6a1a');
     for (let i = -2; i <= 2; i++){
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.34, 6, 6), flMat);
-      fl.scale.set(1.3, 0.6, 1.2);
-      fl.position.set(0.35 + (i % 2) * 0.4, 0.22, i * 0.85);
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), flMat);
+      fl.scale.set(1.3, 0.58, 1.2);
+      fl.position.set(0.35 + (i % 2) * 0.4, 0.20, i * 0.85);
       g.add(fl);
     }
     return g;
   }
 
-  // Ref 3: Stylized Sweeping Concrete Canyon Arch Overpass Bridge!
+  // Ref 3: Grounded Panoramic Valley Arch Overpass Bridge (Embedded Stone Piers into Hillsides — ZERO Floating Gray Tubes!)
   function createCanyonArchBridge3D(){
     const g = new THREE.Group();
-    const concMat = makeToonMat('#d6dce6');
-    const redMat  = makeToonMat('#ef4444');
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.75, 8, 24, Math.PI), concMat);
-    arch.position.set(0, 2.2, 0);
+    const stoneMat = makeToonMat('#94a3b8');
+    const concMat  = makeToonMat('#dce4ee');
+    const redMat   = makeToonMat('#ef4444');
+    const cableMat = makeToonMat('#64748b');
+
+    // Wide graceful arch spanning ±18.5m with feet buried deep at y = -4.2m inside mountainside stone abutments!
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(18.5, 0.42, 8, 28, Math.PI), concMat);
+    arch.position.set(0, -4.2, 0);
     g.add(arch);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(28, 0.85, 3.2), concMat);
+
+    // Solid grounded stone abutments on both far hillsides (±18.5m, completely clear of the road!)
+    for (const sx of [-18.5, 18.5]){
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(3.8, 19.2, 4.4), stoneMat);
+      pier.position.set(sx, 5.2, 0);
+      addInkOutline(pier, '#1e293b', 0.55);
+      g.add(pier);
+    }
+
+    // Slim upper bridge deck + crimson safety stripe
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(40, 0.72, 2.8), concMat);
     deck.position.set(0, 14.5, 0);
-    addInkOutline(deck, '#1e293b', 0.65);
+    addInkOutline(deck, '#1e293b', 0.58);
     g.add(deck);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(28.2, 0.25, 3.3), redMat);
-    stripe.position.set(0, 14.95, 0);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(40.2, 0.22, 2.9), redMat);
+    stripe.position.set(0, 14.92, 0);
     g.add(stripe);
+
+    // Slim vertical spandrel columns connecting arch cleanly up to deck
+    for (const sx of [-13.5, -9.0, -4.5, 4.5, 9.0, 13.5]){
+      const archY = -4.2 + Math.sqrt(Math.max(0, 18.5 * 18.5 - sx * sx));
+      const hCol = Math.max(0.4, 14.3 - archY);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, hCol, 6), cableMat);
+      col.position.set(sx, archY + hCol * 0.5, 0);
+      g.add(col);
+    }
     return g;
   }
 
@@ -8599,6 +8873,304 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // Ref Image 1: Majestic Arching Sakura Promenade Tree (Dark Expressive Trunk + Sweeping Overhead Branches + Coral/Blush/Cream Blossom Clouds!)
+  function createSakuraArchTree3D(variant=0){
+    const g = new THREE.Group();
+    addPropShadow(g, 3.0);
+    const barkMat = makeToonMat('#3d2c36', { map:texBark });
+    const barkHi  = makeToonMat('#543d4b', { map:texBark });
+    const mCoral  = makeToonMat('#e67092', { map:texFoliage });
+    const mPink   = makeToonMat('#f6b0c8', { map:texFoliage });
+    const mCream  = makeToonMat('#fff0f5', { map:texFoliage });
+
+    // Expressive flared root base & sturdy slightly leaning dark trunk
+    const rootFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.62, 1.0, 8), barkMat);
+    rootFlare.position.y = 0.5;
+    g.add(rootFlare);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 4.2, 8), barkMat);
+    trunk.position.set(0.18, 2.6, 0);
+    trunk.rotation.z = -0.09;
+    g.add(trunk);
+
+    // Sweeping arched primary boughs reaching inward (+X over the road when placed on Left, mirrored on Right!)
+    const branches = [
+      { x: 1.55, y: 5.2, z:  0.15, rTop:0.09, rBot:0.20, len:3.4, rz:-0.82, rx: 0.06 },
+      { x: 2.85, y: 6.1, z: -0.20, rTop:0.06, rBot:0.12, len:2.8, rz:-1.08, rx:-0.08 },
+      { x:-0.95, y: 5.0, z:  0.40, rTop:0.08, rBot:0.17, len:2.6, rz: 0.55, rx: 0.14 },
+      { x: 0.55, y: 5.8, z: -0.75, rTop:0.07, rBot:0.14, len:2.4, rz:-0.32, rx:-0.42 }
+    ];
+    for (const b of branches){
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(b.rTop, b.rBot, b.len, 7), barkHi);
+      br.position.set(b.x, b.y, b.z);
+      br.rotation.set(b.rx, 0, b.rz);
+      g.add(br);
+    }
+
+    // Lush voluminous billowing pink & cream-white sakura blossom clouds forming an overhead tunnel canopy!
+    const vOff = (variant % 2) * 0.35;
+    const blobs = [
+      // Overhead road-arching blossom canopy (+X reaches gracefully over the walkway!)
+      [ 3.8, 6.9 + vOff,  0.2, 2.2, 1.35, 2.0, mCream],
+      [ 2.6, 6.4,         1.1, 2.1, 1.35, 1.9, mPink],
+      [ 2.4, 7.2 + vOff, -0.9, 2.2, 1.40, 2.0, mCream],
+      [ 1.3, 6.2,         0.3, 2.3, 1.45, 2.1, mCoral],
+      [ 4.6, 6.5,        -0.4, 1.6, 1.10, 1.6, mPink],
+      // Main lush crown & side clouds
+      [-0.4, 6.3,         0.6, 2.2, 1.45, 2.0, mCoral],
+      [-1.5, 5.7,        -0.4, 1.8, 1.30, 1.8, mPink],
+      [ 0.5, 7.6 + vOff,  0.1, 2.1, 1.30, 2.0, mCream],
+      [-0.8, 7.0,        -0.8, 1.8, 1.25, 1.8, mPink]
+    ];
+    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
+      m.position.set(cx, cy, cz);
+      m.scale.set(sx, sy, sz);
+      m.rotation.set(cx * 0.4, cy * 0.3, cz * 0.5);
+      g.add(m);
+    }
+
+    // Bright golden-green spring bush tucked at trunk base on park side (matching Image 1 left shrubs!)
+    if (variant % 2 === 0){
+      const shrubMat = makeToonMat('#c8d43c', { map:texFoliage });
+      const shrubDark = makeToonMat('#629636', { map:texFoliage });
+      const s1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), shrubDark);
+      s1.scale.set(1.2, 0.72, 1.35);
+      s1.position.set(-1.35, 0.72, 1.1);
+      const s2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 1), shrubMat);
+      s2.scale.set(1.15, 0.68, 1.2);
+      s2.position.set(-1.1, 1.05, -0.9);
+      g.add(s1, s2);
+    }
+
+    g.userData.mirrorOnRight = true;
+    return g;
+  }
+
+  // Ref Image 1: Classic Dark Wrought-Iron Waterside Promenade Railing on Stone Coping Curb
+  function createIronRail3D(){
+    const g = new THREE.Group();
+    const ironMat = makeToonMat('#222a38');
+    const stoneMat = makeToonMat('#5b677d');
+    const len = 14;
+    // Low stone parapet coping wall
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, len), stoneMat);
+    curb.position.y = 0.17;
+    addInkOutline(curb, '#1e293b', 0.55);
+    g.add(curb);
+    // Crisp dark iron top & bottom rails
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, len), ironMat);
+    topRail.position.y = 1.26;
+    g.add(topRail);
+    const botRail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, len), ironMat);
+    botRail.position.y = 0.46;
+    g.add(botRail);
+    // Vertical dark iron balusters & thicker main posts
+    for (let z = -len * 0.5 + 0.4; z <= len * 0.5 - 0.4; z += 0.65){
+      const isPost = Math.abs((z + len * 0.5) % 3.25) < 0.35;
+      const w = isPost ? 0.10 : 0.045;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(w, isPost ? 0.96 : 0.80, w), ironMat);
+      p.position.set(0, isPost ? 0.82 : 0.86, z);
+      g.add(p);
+    }
+    return g;
+  }
+
+  // Ref Image 1: Ornate Vintage Cast-Iron Victorian Streetlamp (Hexagonal Lantern Head + Warm Glass Glow!)
+  function createVintageLamp3D(){
+    const g = new THREE.Group();
+    const ironMat = makeToonMat('#283244');
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#fff6d8' });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.95, 8), ironMat);
+    base.position.y = 0.475;
+    g.add(base);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.12, 4.1, 8), ironMat);
+    post.position.y = 2.9;
+    g.add(post);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.10, 0.25, 6), ironMat);
+    collar.position.y = 5.05;
+    g.add(collar);
+    // Tapered hexagonal glowing lantern cage
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.22, 0.72, 6), glassMat);
+    glass.position.y = 5.52;
+    addInkOutline(glass, '#1e293b', 0.85);
+    g.add(glass);
+    // Ornate peaked lantern roof + finial spire
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.42, 6), ironMat);
+    cap.position.y = 6.08;
+    addInkOutline(cap, '#0f172a', 0.75);
+    g.add(cap);
+    const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.32, 6), ironMat);
+    finial.position.y = 6.42;
+    g.add(finial);
+    return g;
+  }
+
+  // Ref Image 1: Cozy Sunlit Yellow-Wood Park Bench tucked under Left Sakura Trees
+  function createParkBench3D(){
+    const g = new THREE.Group();
+    const woodMat = makeToonMat('#f2c846');
+    const ironMat = makeToonMat('#222b3a');
+    // Bench faces toward the walkway (+X)
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.09, 2.2), woodMat);
+    seat.position.set(0, 0.52, 0);
+    addInkOutline(seat, '#4a3812', 0.65);
+    g.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.54, 2.2), woodMat);
+    back.position.set(-0.30, 0.88, 0);
+    back.rotation.z = 0.16;
+    addInkOutline(back, '#4a3812', 0.65);
+    g.add(back);
+    for (const sz of [-0.88, 0.88]){
+      const legF = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 0.08), ironMat);
+      legF.position.set(0.24, 0.26, sz);
+      const legB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.08), ironMat);
+      legB.position.set(-0.26, 0.52, sz);
+      g.add(legF, legB);
+    }
+    return g;
+  }
+
+  // Ref Image 2: Towering Luminous Golden-Orange & Fiery Amber Autumn Valley Tree (Sunlit Gold Crown + Deep Burnt-Orange Underside!)
+  function createAutumnGlowTree3D(variant=0){
+    const g = new THREE.Group();
+    addPropShadow(g, 3.2);
+    const barkMat = makeToonMat('#3b282b', { map:texBark });
+    const cCrimson = makeToonMat('#ba3818', { map:texFoliage });
+    const cOrange  = makeToonMat('#f26a1b', { map:texFoliage });
+    const cGold    = makeToonMat('#ffb826', { map:texFoliage });
+
+    const sc = 1.0 + (variant % 3) * 0.16;
+    const rootBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * sc, 0.58 * sc, 1.1, 8), barkMat);
+    rootBase.position.y = 0.55;
+    g.add(rootBase);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * sc, 0.36 * sc, 4.4 * sc, 8), barkMat);
+    trunk.position.y = 2.4 * sc;
+    g.add(trunk);
+
+    // Expressive dark Y-spreading branches visible beneath the glowing autumn crown (signature Image 2!)
+    for (const [bx, by, bz, rz, rx] of [
+      [-1.0 * sc, 4.5 * sc,  0.3,  0.55,  0.10],
+      [ 1.1 * sc, 4.7 * sc, -0.2, -0.60, -0.08],
+      [ 0.2 * sc, 5.0 * sc,  0.9, -0.14,  0.48],
+      [-0.3 * sc, 4.9 * sc, -0.9,  0.22, -0.45]
+    ]){
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * sc, 0.16 * sc, 2.5 * sc, 6), barkMat);
+      br.position.set(bx, by, bz);
+      br.rotation.set(rx, 0, rz);
+      g.add(br);
+    }
+
+    // Layered glowing autumn canopy: deep crimson underside -> rich fiery orange body -> bright sunlit golden-amber top!
+    const blobs = [
+      [-1.4, 5.1,  0.6, 2.1, 1.25, 1.9, cCrimson],
+      [ 1.5, 5.0, -0.5, 2.2, 1.25, 2.0, cCrimson],
+      [ 0.0, 5.2,  1.2, 2.0, 1.20, 1.9, cCrimson],
+      [-1.6, 6.2, -0.4, 2.3, 1.35, 2.1, cOrange],
+      [ 1.4, 6.3,  0.7, 2.4, 1.38, 2.2, cOrange],
+      [ 0.1, 6.6, -1.1, 2.3, 1.40, 2.1, cOrange],
+      [-0.4, 7.6,  0.2, 2.4, 1.35, 2.2, cGold],
+      [ 1.1, 7.4, -0.3, 1.9, 1.20, 1.8, cGold],
+      [ 0.0, 8.6,  0.0, 1.8, 1.15, 1.7, cGold]
+    ];
+    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
+      m.position.set(cx * sc, cy * sc, cz * sc);
+      m.scale.set(sx * sc, sy * sc, sz * sc);
+      m.rotation.set(cx * 0.4, cy * 0.3, cz * 0.5);
+      g.add(m);
+    }
+    return g;
+  }
+
+  // Ref Image 2: Warm Sandstone / Terracotta Stone Arch Bridge Spanning the Turquoise River on the Right!
+  function createAutumnStoneBridge3D(){
+    const g = new THREE.Group();
+    const stoneWall = makeToonMat('#a66c56', { map:texRock });
+    const stoneDark = makeToonMat('#74493b');
+    const deckMat   = makeToonMat('#e4d6c2');
+    const railMat   = makeToonMat('#c89c78');
+
+    // Bridge runs along local +X (spanning across the turquoise river from our bank to the far rocky bank!)
+    const span = 22.0;
+    const width = 4.6;
+
+    // Left & right grounded masonry bridge abutments extending deep below river water
+    for (const sx of [-span * 0.46, span * 0.46]){
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(5.6, 6.2, width), stoneWall);
+      pier.position.set(sx, 0.2, 0);
+      addInkOutline(pier, '#3b241c', 0.62);
+      g.add(pier);
+    }
+    // Semicircular masonry arch vault spanning the turquoise river channel
+    const archVault = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.72, 8, 22, Math.PI), stoneDark);
+    archVault.scale.set(1.0, 0.58, width * 0.62);
+    archVault.position.set(0, -1.2, 0);
+    g.add(archVault);
+
+    // Bridge spandrel side walls + curved sandstone top deck
+    const spandrel = new THREE.Mesh(new THREE.BoxGeometry(span * 0.76, 1.15, width - 0.15), stoneWall);
+    spandrel.position.set(0, 2.75, 0);
+    addInkOutline(spandrel, '#3b241c', 0.58);
+    g.add(spandrel);
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(span + 1.2, 0.34, width + 0.25), deckMat);
+    deck.position.set(0, 3.40, 0);
+    addInkOutline(deck, '#4a3228', 0.55);
+    g.add(deck);
+
+    // Low warm stone/wooden side bridge parapets
+    for (const sz of [-width * 0.46, width * 0.46]){
+      const parapet = new THREE.Mesh(new THREE.BoxGeometry(span + 0.8, 0.82, 0.26), railMat);
+      parapet.position.set(0, 3.92, sz);
+      addInkOutline(parapet, '#3b241c', 0.60);
+      g.add(parapet);
+    }
+    return g;
+  }
+
+  // Ref Image 2: Dark Rustic Riverside Wooden/Iron Guardrail Fence along the Winding Autumn Valley Road
+  function createAutumnFence3D(){
+    const g = new THREE.Group();
+    const woodMat = makeToonMat('#3e322e');
+    const capMat  = makeToonMat('#635048');
+    const len = 14;
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, len), capMat);
+    topRail.position.y = 0.96;
+    addInkOutline(topRail, '#1c1512', 0.60);
+    g.add(topRail);
+    const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, len), woodMat);
+    midRail.position.y = 0.54;
+    g.add(midRail);
+    for (let z = -6.0; z <= 6.0; z += 2.0){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.04, 0.14), woodMat);
+      post.position.set(0, 0.52, z);
+      g.add(post);
+    }
+    return g;
+  }
+
+  // Ref Image 2: Angular Slate-Gray Riverbank Boulder Cluster lining the Far Turquoise Waterline
+  function createAutumnRock3D(){
+    const g = new THREE.Group();
+    const slateA = makeToonMat('#5a6778');
+    const slateB = makeToonMat('#748194');
+    const moss   = makeToonMat('#6e9832');
+    const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), slateA);
+    r1.scale.set(1.3, 0.85, 1.5);
+    r1.position.set(0, 0.65, 0);
+    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), slateB);
+    r2.scale.set(1.2, 0.72, 1.3);
+    r2.position.set(-1.6, 0.35, 2.2);
+    const r3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 0), slateA);
+    r3.scale.set(1.1, 0.68, 1.2);
+    r3.position.set(1.2, 0.45, -2.0);
+    const cap = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), moss);
+    cap.scale.set(1.3, 0.40, 1.3);
+    cap.position.set(0.6, 1.45, 0.3);
+    g.add(r1, r2, r3, cap);
+    return g;
+  }
+
   // Stylized Anime Traditional Kyoto Wooden Machiya Pavilion (교토 전통 목조 가옥)
   function createKyotoHouse3D(){
     const g = new THREE.Group();
@@ -8638,33 +9210,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return arr;
     };
     propPools = {
-      pine:            makePool(() => createTree3D('#3aa424', '#7a4a2c'), 24),
-      cityTree:        makePool(() => createTree3D('#5ac028', '#7a4a2c'), 22),
-      autumn:          makePool(() => createTree3D('#ef621a', '#7a4a2c'), 16),
-      cherry:          makePool(() => createCherryTree3D(), 30),
-      lamp:            makePool(() => createLamp3D(), 24),
-      guardrail:       makePool(() => createGuardrail3D(), 20),
-      coastFence:      makePool(() => createCoastFence3D(), 22),
-      arenaArch:       makePool(() => createArenaArch3D(), 15),
-      keirinArch:      makePool(() => createKeirinArch3D(), 15),
+      pine:            makePool(() => createTree3D('#3aa424', '#7a4a2c'), 32),
+      cityTree:        makePool(() => createTree3D('#5ac028', '#7a4a2c'), 32),
+      autumn:          makePool(() => createTree3D('#ef621a', '#7a4a2c'), 20),
+      cherry:          makePool(() => createCherryTree3D(), 32),
+      lamp:            makePool(() => createLamp3D(), 26),
+      guardrail:       makePool(() => createGuardrail3D(), 24),
+      coastFence:      makePool(() => createCoastFence3D(), 32),
+      arenaArch:       makePool(() => createArenaArch3D(), 16),
+      keirinArch:      makePool(() => createKeirinArch3D(), 16),
       funraRing:       makePool(() => createFunraRing3D(), 4),
       holoSprint:      makePool(() => createHoloGate3D('#22c55e'), 4),
       holoKom:         makePool(() => createHoloGate3D('#f97316'), 4),
       turbine:         makePool(() => createTurbine3D(), 12),
-      canola:          makePool(() => createCanolaCluster3D(), 24),
-      wall:            makePool(() => createFortressWallBlock(), 26),
+      canola:          makePool(() => createCanolaCluster3D(), 32),
+      wall:            makePool(() => createFortressWallBlock(), 34),
       bridge:          makePool(() => createBridge3D(), 4),
       booth:           makePool(() => createRedBooth3D(), 4),
       trussBridge:     makePool(() => createTrussBridge3D(), 3),
       tunnel:          makePool(() => createTunnel3D(), 3),
       lighthouseRed:   makePool(() => createLighthouse3D(true), 2),
       lighthouseWhite: makePool(() => createLighthouse3D(false), 3),
-      cliff:           makePool(() => createCliff3D(), 22),
+      cliff:           makePool(() => createCliff3D(), 24),
       observatory:     makePool(() => createObservatory3D(), 3),
-      tdfBarrier:      makePool(() => createTdfBarrier3D(), 24),
-      alpinePeak:      makePool(() => createAlpinePeak3D(), 16),
-      palm:            makePool(() => createPalmTree3D(), 20),
-      snowPine:        makePool(() => createSnowPine3D(), 30),
+      tdfBarrier:      makePool(() => createTdfBarrier3D(), 32),
+      alpinePeak:      Array.from({ length: 18 }, (_, idx) => { const m = createAlpinePeak3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
+      palm:            makePool(() => createPalmTree3D(), 28),
+      snowPine:        makePool(() => createSnowPine3D(), 32),
       cityBldgA:       makePool(() => createCityBuilding3D(0), 10),
       cityBldgB:       makePool(() => createCityBuilding3D(1), 10),
       cityBldgC:       makePool(() => createCityBuilding3D(2), 10),
@@ -8672,35 +9244,42 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       cityBldgE:       makePool(() => createCityBuilding3D(4), 10),
       cityBldgF:       makePool(() => createCityBuilding3D(5), 10),
       trafficLight:    makePool(() => createTrafficLight3D(), 8),
-      mapleRed:        makePool(() => createTree3D('#e62e24', '#6b3e28'), 26),
-      ginkgo:          makePool(() => createTree3D('#f5bf18', '#784e30'), 20),
+      mapleRed:        makePool(() => createTree3D('#e62e24', '#6b3e28'), 28),
+      ginkgo:          makePool(() => createTree3D('#f5bf18', '#784e30'), 22),
       torii:           makePool(() => createTorii3D(), 6),
-      stoneLantern:    makePool(() => createStoneLantern3D(), 18),
+      stoneLantern:    makePool(() => createStoneLantern3D(), 20),
       pagoda:          makePool(() => createPagoda3D(), 3),
-      cherryDeep:      makePool(() => createDeepCherryTree3D(), 22),
-      sakuraLantern:   makePool(() => createSakuraLantern3D(), 22),
+      cherryDeep:      makePool(() => createDeepCherryTree3D(), 24),
+      sakuraLantern:   makePool(() => createSakuraLantern3D(), 24),
       osakaCastle:     makePool(() => createOsakaCastle3D(), 3),
-      cityRail:        makePool(() => createCityRail3D(), 24),
+      cityRail:        makePool(() => createCityRail3D(), 28),
       citySkyA:        makePool(() => createCitySkyscraper3D(0), 7),
       citySkyB:        makePool(() => createCitySkyscraper3D(1), 7),
       citySkyC:        makePool(() => createCitySkyscraper3D(2), 7),
       citySkyD:        makePool(() => createCitySkyscraper3D(3), 7),
       kyotoHouse:      makePool(() => createKyotoHouse3D(), 10),
-      riverBoulder:    makePool(() => createRiverBoulder3D(), 24),
-      canyonSpire:     makePool(() => createCanyonSpire3D(), 22),
-      roundTree:       makePool(() => createRoundTree3D(), 26),
-      canyonBridge:    makePool(() => createCanyonArchBridge3D(), 4),
-      utilityPole:     makePool(() => createUtilityPole3D(), 20),
-      countryFence:    makePool(() => createCountryFence3D(), 24),
+      riverBoulder:    makePool(() => createRiverBoulder3D(), 28),
+      canyonSpire:     Array.from({ length: 36 }, (_, idx) => { const m = createCanyonSpire3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
+      roundTree:       makePool(() => createRoundTree3D(), 32),
+      canyonBridge:    makePool(() => createCanyonArchBridge3D(), 3),
+      utilityPole:     makePool(() => createUtilityPole3D(), 22),
+      countryFence:    makePool(() => createCountryFence3D(), 32),
       countryHouse:    makePool(() => createCountryHouse3D(), 14),
-      rainbowGate:     makePool(() => createRainbowGate3D(), 4),
-      popArchRed:      makePool(() => createPopArch3D('#ff5c6c'), 12),
-      popArchBlue:     makePool(() => createPopArch3D('#3b82f6'), 12),
-      popBlockA:       makePool(() => createPopBlock3D(0), 8),
-      popBlockB:       makePool(() => createPopBlock3D(1), 8),
-      popBlockC:       makePool(() => createPopBlock3D(2), 8),
-      popBlockD:       makePool(() => createPopBlock3D(3), 8)
-    };
+      rainbowGate:     makePool(() => createRainbowGate3D(), 5),
+      popArchRed:      makePool(() => createPopArch3D('#ff5c6c'), 16),
+      popArchBlue:     makePool(() => createPopArch3D('#3b82f6'), 16),
+      popBlockA:       makePool(() => createPopBlock3D(0), 10),
+      popBlockB:       makePool(() => createPopBlock3D(1), 10),
+      popBlockC:       makePool(() => createPopBlock3D(2), 10),
+      popBlockD:       makePool(() => createPopBlock3D(3), 10),
+      sakuraArch:      Array.from({ length: 38 }, (_, idx) => { const m = createSakuraArchTree3D(idx % 2); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
+      ironRail:        makePool(() => createIronRail3D(), 36),
+      vintageLamp:     makePool(() => createVintageLamp3D(), 20),
+      parkBench:       makePool(() => createParkBench3D(), 16),
+      autumnGlow:      Array.from({ length: 36 }, (_, idx) => { const m = createAutumnGlowTree3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
+      autumnStoneBridge: makePool(() => createAutumnStoneBridge3D(), 4),
+      autumnFence:     makePool(() => createAutumnFence3D(), 36),
+      autumnRock:      makePool(() => createAutumnRock3D(), 26)    };
   }
 
   function hideAllProps(){
@@ -8741,7 +9320,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn' || env === 'japan_sakura');
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'cross' || env === 'bukhan' || env === 'eastsea' || env === 'tdf_bcn');
+    const waterRight = (env === 'japan_sakura' || env === 'japan_autumn');
     const riverWaterEnv = (env === 'bukhan' || env === 'cross' || env === 'hanriver');
     const canyonRoadEnv = (env === 'taebaek' || env === 'eastsea' || env === 'tdf_alps');
     const rockRight = (env === 'eastsea' || env === 'tdf_alps' || env === 'tdf_paris');
@@ -8763,14 +9343,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       groundLMesh.material = isIndoorTrack ? matGroundInfield
         : (env === 'snow' ? matGroundSnow
         : (env === 'japan_autumn' ? matGroundAutumn
+        : (env === 'japan_sakura' ? matGroundSakura
         : (env === 'countryside' ? matGroundCountry
         : (env === 'rainbow_pop' ? matGroundPopL
         : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk
         : (riverWaterEnv ? matGroundRiver
-        : (waterLeft ? matGroundWater : matGroundGrass)))))));
+        : (waterLeft ? matGroundWater : matGroundGrass))))))));
       groundRMesh.material = env === 'snow' ? matGroundSnow
-        : (env === 'japan_autumn' ? matGroundAutumn
-        : (env === 'japan_sakura' ? matGroundSakura
+        : (env === 'japan_autumn' ? matGroundAutumnRiver
+        : (env === 'japan_sakura' ? matGroundSakuraWater
         : (env === 'countryside' ? matGroundCountry
         : (env === 'rainbow_pop' ? matGroundPopR
         : ((env === 'city' || env === 'tdf_paris') ? matGroundSidewalk
@@ -8805,7 +9386,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (sunLight) sunLight.color.set('#fff3d4');
     let showHeadBeam = false;
     let gLInY = -0.1, gLOutY = -0.1, gRInY = -0.1, gROutY = -0.1;
-    let lUvScroll = 0;
+    let lUvScroll = 0, rUvScroll = 0;
+    let skySpec = null;
+    const pStep = Math.round(progress * 20) / 20;
 
     if (isIndoorTrack){
       if (!indoorStadiumGroup || indoorStadiumEnv !== env){
@@ -8813,13 +9396,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       indoorStadiumGroup.visible = true;
       if (isDomeNightShow){
-        updateSkyPalette('#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban');
+        skySpec = ['#0f172a', '#1e293b', '#334155', '#0f172a', false, 'urban'];
         scene.fog.color.set('#1e293b'); scene.fog.density = 0.00085;
         sunLight.intensity = 0.96;
         hemiLight.intensity = 0.68;
         if (indoorRoofDomeMesh) indoorRoofDomeMesh.material = matArenaRoofNight;
       } else {
-        updateSkyPalette('#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban');
+        skySpec = ['#b9c9db', '#cfdbe8', '#e1eaf3', '#64748b', false, 'urban'];
         scene.fog.color.set('#d2dde8'); scene.fog.density = 0.00060;
         sunLight.intensity = 1.02;
         hemiLight.intensity = 0.80;
@@ -8829,15 +9412,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const cDayTop = new THREE.Color('#0c62d4'), cSunTop = new THREE.Color('#5a26b8'), cNgtTop = new THREE.Color('#091128');
       const cDayBot = new THREE.Color('#c2ecff'), cSunBot = new THREE.Color('#ff8438'), cNgtBot = new THREE.Color('#1d3572');
       const tCol = new THREE.Color(), bCol = new THREE.Color();
-      if (progress < 0.5){
-        tCol.lerpColors(cDayTop, cSunTop, progress * 2);
-        bCol.lerpColors(cDayBot, cSunBot, progress * 2);
+      if (pStep < 0.5){
+        tCol.lerpColors(cDayTop, cSunTop, pStep * 2);
+        bCol.lerpColors(cDayBot, cSunBot, pStep * 2);
       } else {
-        tCol.lerpColors(cSunTop, cNgtTop, (progress - 0.5) * 2);
-        bCol.lerpColors(cSunBot, cNgtBot, (progress - 0.5) * 2);
+        tCol.lerpColors(cSunTop, cNgtTop, (pStep - 0.5) * 2);
+        bCol.lerpColors(cSunBot, cNgtBot, (pStep - 0.5) * 2);
       }
       const mCol = tCol.clone().lerp(bCol, 0.45);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), progress > 0.65 ? '#121d3c' : '#2c7e62', progress < 0.72, progress < 0.35 ? 'clear_valley' : 'urban', progress < 0.35 ? 'clear_valley' : 'sunburst');
+      skySpec = ['#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), pStep > 0.65 ? '#121d3c' : '#2c7e62', pStep < 0.72, 'urban', 'clear_valley'];
       scene.fog.color.copy(bCol); scene.fog.density = 0.00095;
       sunLight.intensity = Math.max(0.45, 1.06 - progress * 0.55);
       hemiLight.intensity = Math.max(0.46, 0.68 - progress * 0.20);
@@ -8851,7 +9434,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
       // Reference Cartoon Sports Summer Coast: Vivid Cyan Sky -> Sunlit Lemon Horizon + Tropical Sea + Lime Hills!
-      updateSkyPalette('#009ae8', '#42d8f8', '#fff4b0', '#e68c32', true, 'coast');
+      skySpec = ['#009ae8', '#42d8f8', '#fff4b0', '#e68c32', true, 'coast'];
       scene.fog.color.set('#ffeaa4'); scene.fog.density = 0.00088;
       sunLight.intensity = 1.06;
       hemiLight.intensity = 0.68;
@@ -8863,7 +9446,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.1; gROutY = 9.5;
       lUvScroll = waterAnimOffset * 0.55;
     } else if (env === 'namsan'){
-      updateSkyPalette('#1a6ad4', '#f27494', '#ffe294', '#c45a46', true, 'urban');
+      skySpec = ['#1a6ad4', '#f27494', '#ffe294', '#c45a46', true, 'urban'];
       scene.fog.color.set('#ffd69a'); scene.fog.density = 0.00095;
       sunLight.color.set('#ffe8b6');
       sunLight.intensity = 1.02;
@@ -8876,7 +9459,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.2; gROutY = 18.0;
     } else if (env === 'cross'){
       // Ref 2: Crystal-Clear Summer Azure Valley & Translucent Emerald River!
-      updateSkyPalette('#0a58cc', '#38a0f4', '#cceeff', '#2c7e62', true, 'clear_valley', 'clear_valley');
+      skySpec = ['#0a58cc', '#38a0f4', '#cceeff', '#2c7e62', true, 'clear_valley', 'clear_valley'];
       scene.fog.color.set('#c2ecff'); scene.fog.density = 0.00086;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.06;
@@ -8890,7 +9473,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset;
     } else if (env === 'bukhan'){
       // Ref 2: Deep Cobalt Mountain Sky + Emerald River Reflections + Mossy Wildflower Banks!
-      updateSkyPalette('#0a52c4', '#3498f0', '#c4ecff', '#2c7e62', true, 'clear_valley', 'clear_valley');
+      skySpec = ['#0a52c4', '#3498f0', '#c4ecff', '#2c7e62', true, 'clear_valley', 'clear_valley'];
       scene.fog.color.set('#bde8ff'); scene.fog.density = 0.00088;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.06;
@@ -8910,15 +9493,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const cRTop = new THREE.Color('#008ae8'), cDTop = new THREE.Color('#009eff'), cSTop = new THREE.Color('#c24618');
       const cRBot = new THREE.Color('#d2f4ff'), cDBot = new THREE.Color('#dcf6ff'), cSBot = new THREE.Color('#ffb042');
       const tCol = new THREE.Color(), bCol = new THREE.Color();
-      if (progress < 0.55){
-        tCol.lerpColors(cRTop, cDTop, progress / 0.55);
-        bCol.lerpColors(cRBot, cDBot, progress / 0.55);
+      if (pStep < 0.55){
+        tCol.lerpColors(cRTop, cDTop, pStep / 0.55);
+        bCol.lerpColors(cRBot, cDBot, pStep / 0.55);
       } else {
-        tCol.lerpColors(cDTop, cSTop, (progress - 0.55) / 0.45);
-        bCol.lerpColors(cDBot, cSBot, (progress - 0.55) / 0.45);
+        tCol.lerpColors(cDTop, cSTop, (pStep - 0.55) / 0.45);
+        bCol.lerpColors(cDBot, cSBot, (pStep - 0.55) / 0.45);
       }
       const mCol = tCol.clone().lerp(bCol, 0.48);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#56b4f0', true, 'canyon_spires', progress < 0.72 ? 'canyon_3d' : 'sunburst');
+      skySpec = ['#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#56b4f0', true, 'canyon_spires', 'canyon_3d'];
       scene.fog.color.copy(bCol); scene.fog.density = 0.00086;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.04;
@@ -8931,7 +9514,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.5; gROutY = 20.0;
       lUvScroll = waterAnimOffset;
     } else if (env === 'tdf_bcn'){
-      updateSkyPalette('#0098e8', '#42d8f8', '#fff4b0', '#e68c32', true, 'coast', 'sunburst');
+      skySpec = ['#0098e8', '#42d8f8', '#fff4b0', '#e68c32', true, 'coast', 'sunburst'];
       scene.fog.color.set('#ffeaa4'); scene.fog.density = 0.00088;
       sunLight.intensity = 1.06;
       hemiLight.intensity = 0.68;
@@ -8944,7 +9527,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset * 0.55;
     } else if (env === 'tdf_alps'){
       // Ref 3: Dramatic 3D Canyon & Alpine Spires + Crisp Cerulean Sky + Gray/Red Panel Road!
-      updateSkyPalette('#0092f2', '#48c8ff', '#d8f4ff', '#56b4f0', true, 'alps', 'canyon_3d');
+      skySpec = ['#0092f2', '#48c8ff', '#d8f4ff', '#56b4f0', true, 'alps', 'canyon_3d'];
       scene.fog.color.set('#d2f0ff'); scene.fog.density = 0.00082;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.08;
@@ -8958,10 +9541,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'tdf_paris'){
       const cGTop = new THREE.Color('#0094e2'), cTTop = new THREE.Color('#141c4c');
       const cGBot = new THREE.Color('#ffda7a'), cTBot = new THREE.Color('#42389c');
-      const tCol = new THREE.Color().lerpColors(cGTop, cTTop, progress);
-      const bCol = new THREE.Color().lerpColors(cGBot, cTBot, progress);
+      const tCol = new THREE.Color().lerpColors(cGTop, cTTop, pStep);
+      const bCol = new THREE.Color().lerpColors(cGBot, cTBot, pStep);
       const mCol = tCol.clone().lerp(bCol, 0.48);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b3464', progress < 0.78, 'urban', 'sunburst');
+      skySpec = ['#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#2b3464', pStep < 0.78, 'urban', 'sunburst'];
       scene.fog.color.copy(bCol); scene.fog.density = 0.00095;
       sunLight.color.set('#ffe6a8');
       sunLight.intensity = Math.max(0.48, 1.04 - progress * 0.48);
@@ -8975,7 +9558,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.10; gROutY = 0.14;
     } else if (env === 'taebaek'){
       // Ref 3: Iconic 3D Sculpted Terracotta Canyon Spires + Crisp Sky-Blue + Gray/Red Panel Highway!
-      updateSkyPalette('#0094f4', '#46ccff', '#dcf6ff', '#56b4f0', true, 'canyon_spires', 'canyon_3d');
+      skySpec = ['#0094f4', '#46ccff', '#dcf6ff', '#56b4f0', true, 'canyon_spires', 'canyon_3d'];
       scene.fog.color.set('#d2f2ff'); scene.fog.density = 0.00082;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.08;
@@ -8984,10 +9567,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       groundRMesh.material.color.set('#ffffff');
       curbLMesh.material.color.set('#f8fafc');
       curbRMesh.material.color.set('#f8fafc');
-      gLInY = -0.25; gLOutY = -8.0;
-      gRInY = 0.35; gROutY = 20.0;
+      gLInY = 0.0; gLOutY = 14.0;
+      gRInY = 0.0; gROutY = 18.0;
     } else if (env === 'snow'){
-      updateSkyPalette('#008ae0', '#58c8f8', '#dff6ff', '#4882b8', true, 'alps', 'clear_valley');
+      skySpec = ['#008ae0', '#58c8f8', '#dff6ff', '#4882b8', true, 'alps', 'clear_valley'];
       scene.fog.color.set('#cdeeff'); scene.fog.density = 0.00110;
       sunLight.color.set('#fff8e6');
       sunLight.intensity = 1.00;
@@ -9000,7 +9583,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.35; gROutY = 20.0;
     } else if (env === 'city'){
       // Ref 1: Vibrant Anime Neon Metropolis (Cobalt-Cyan Luminous Sky + Dark Lit Skyscrapers + Neon Signs + Sakura & Green Street Trees!)
-      updateSkyPalette('#006ed2', '#1ab2ee', '#82e6ff', '#162742', true, 'anime_neon_city', 'anime_city');
+      skySpec = ['#006ed2', '#1ab2ee', '#82e6ff', '#162742', true, 'anime_neon_city', 'anime_city'];
       scene.fog.color.set('#6cd6f8'); scene.fog.density = 0.00072;
       sunLight.color.set('#ffecc4');
       sunLight.intensity = 1.02;
@@ -9014,7 +9597,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.14; gROutY = 0.18;
     } else if (env === 'countryside'){
       // Ref 4: Pastel Rainbow Anime Countryside Hill Road (Mint-Aqua Sky + Rainbow Arc + Dappled Sunlit Road + Utility Poles & Village Houses!)
-      updateSkyPalette('#48c2dc', '#96e8ea', '#f0fff4', '#38b498', true, 'country_hills', 'rainbow_country');
+      skySpec = ['#48c2dc', '#96e8ea', '#f0fff4', '#38b498', true, 'country_hills', 'rainbow_country'];
       scene.fog.color.set('#e2fbf2'); scene.fog.density = 0.00076;
       sunLight.color.set('#fff8e6');
       sunLight.intensity = 1.08;
@@ -9027,7 +9610,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.20; gROutY = 18.0;
     } else if (env === 'rainbow_pop'){
       // Ref 5: Rainbow Pop Skyway (Vivid Sky Azure + Twin Rainbows + Blue/Pink Track + Pastel Toy-Block City & Colorful Arches!)
-      updateSkyPalette('#0068cc', '#1e9ce8', '#96d8f8', '#4a88e0', true, 'pop_skyline', 'rainbow_pop');
+      skySpec = ['#0068cc', '#1e9ce8', '#96d8f8', '#4a88e0', true, 'pop_skyline', 'rainbow_pop'];
       scene.fog.color.set('#8fd2f4'); scene.fog.density = 0.00062;
       sunLight.color.set('#ffffff');
       sunLight.intensity = 1.12;
@@ -9039,45 +9622,38 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.05; gLOutY = 0.15;
       gRInY = 0.05; gROutY = 0.15;
     } else if (env === 'japan_autumn'){
-      const cDTop = new THREE.Color('#0096e4'), cATop = new THREE.Color('#2868c8');
-      const cDBot = new THREE.Color('#ffec9e'), cABot = new THREE.Color('#ffbe64');
-      const warmB = Math.max(0, (progress - 0.25) / 0.75);
-      const tCol = new THREE.Color().lerpColors(cDTop, cATop, warmB);
-      const bCol = new THREE.Color().lerpColors(cDBot, cABot, warmB);
-      const mCol = tCol.clone().lerp(bCol, 0.46);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#c44622', true, 'kyoto_autumn');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.00086;
-      sunLight.color.set('#ffe8b6');
-      sunLight.intensity = 1.06;
-      hemiLight.intensity = 0.68;
+      // Ref Image 2: Crisp Autumn Valley Sky (Pale Turquoise-Azure + Creamy Sunlit Mist + Hazy Lavender Peaks!)
+      skySpec = ['#3ea8dc', '#88d4ee', '#e4f0f4', '#7ea6c8', true, 'kyoto_autumn', 'clear_valley'];
+      scene.fog.color.set('#d8ecf0'); scene.fog.density = 0.00078;
+      sunLight.color.set('#ffecc4');
+      sunLight.intensity = 1.04;
+      hemiLight.intensity = 0.72;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#ff9e42');
-      curbRMesh.material.color.set('#ff9e42');
-      gLInY = -0.25; gLOutY = -6.0;
-      gRInY = 0.30; gROutY = 18.0;
+      curbLMesh.material.color.set('#96a846');
+      curbRMesh.material.color.set('#5a4c44');
+      // Left: rising chartreuse-lime hillside; Right: flat turquoise river at -2.2m rising into far autumn cliff (+24m)!
+      gLInY = 0.0; gLOutY = 24.0;
+      gRInY = -2.2; gROutY = 24.0;
+      rUvScroll = 0;
     } else if (env === 'japan_sakura'){
-      const cDTop = new THREE.Color('#009ae8'), cATop = new THREE.Color('#2480d8');
-      const cDBot = new THREE.Color('#fff2b8'), cABot = new THREE.Color('#ffd6dc');
-      const springB = Math.max(0, (progress - 0.40) / 0.60);
-      const tCol = new THREE.Color().lerpColors(cDTop, cATop, springB);
-      const bCol = new THREE.Color().lerpColors(cDBot, cABot, springB);
-      const mCol = tCol.clone().lerp(bCol, 0.48);
-      updateSkyPalette('#' + tCol.getHexString(), '#' + mCol.getHexString(), '#' + bCol.getHexString(), '#3b6a8c', true, 'osaka_sakura');
-      scene.fog.color.copy(bCol); scene.fog.density = 0.00086;
-      sunLight.color.set('#fff0c8');
-      sunLight.intensity = 1.06;
-      hemiLight.intensity = 0.70;
+      // Ref Image 1: Luminous Anime Spring Riverside Sky (Clear Cobalt Azure + Giant Fluffy White Cumulus Clouds!)
+      skySpec = ['#2274d4', '#64b4f2', '#dceeff', '#85a4c4', true, 'osaka_sakura', 'clear_valley'];
+      scene.fog.color.set('#d6ebff'); scene.fog.density = 0.00074;
+      sunLight.color.set('#fff4e4');
+      sunLight.intensity = 1.04;
+      hemiLight.intensity = 0.74;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#fff8fb');
-      curbRMesh.material.color.set('#f9a8d4');
-      gLInY = -1.35; gLOutY = -1.45;
-      gRInY = 0.10; gROutY = 8.5;
-      lUvScroll = waterAnimOffset * 0.6;
+      curbLMesh.material.color.set('#d8cfd4');
+      curbRMesh.material.color.set('#5b677d');
+      // Left: gentle sunlit sakura park bank; Right: serene glassy river reflecting sky & pink cherry blossoms!
+      gLInY = 0.04; gLOutY = 5.5;
+      gRInY = -1.55; gROutY = -1.65;
+      rUvScroll = waterAnimOffset * 0.35;
     } else {
       // Iconic Sunburst Cartoon Mountain Daylight
-      updateSkyPalette('#009ce8', '#4ee0f8', '#fff5b6', '#e68c32', true, 'mountain');
+      skySpec = ['#009ce8', '#4ee0f8', '#fff5b6', '#e68c32', true, 'mountain'];
       scene.fog.color.set('#ffeda6'); scene.fog.density = 0.00088;
       sunLight.intensity = 1.05;
       hemiLight.intensity = 0.68;
@@ -9095,14 +9671,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const isScenicTimeCourse = (env === 'hanriver' || env === 'eastsea' || env === 'tdf_paris');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
-        updateSkyPalette('#422284', '#e85864', '#ffc658', '#682c46', true, horStyle);
+        skySpec = ['#422284', '#e85864', '#ffc658', '#682c46', true, horStyle];
         scene.fog.color.set('#ffaa58'); scene.fog.density = 0.00105;
         sunLight.color.set('#ffd288');
         sunLight.intensity = 0.96;
         hemiLight.intensity = 0.62;
         showHeadBeam = false;
       } else if (applyTimeOverride && phase === 'night'){
-        updateSkyPalette('#060d28', '#142a66', '#224488', '#0c183c', false, horStyle);
+        skySpec = ['#060d28', '#142a66', '#224488', '#0c183c', false, horStyle];
         scene.fog.color.set('#183068'); scene.fog.density = 0.00120;
         sunLight.color.set('#a8d0ff');
         sunLight.intensity = 0.50;
@@ -9130,6 +9706,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       hemiLight.intensity = isDomeNightShow ? 0.50 : 0.54;
       if (rimLight) rimLight.intensity = 0.18;
     }
+    if (skySpec) updateSkyPalette(...skySpec);
 
     // Animate clouds & hide outdoor sky decor in indoor Velodrome
     if (cloudGroup){
@@ -9304,18 +9881,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isIndoorTrack ? 10 : 12, isIndoorTrack, 0);
     updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04, 0.04, 12, isIndoorTrack, 0);
     updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04, 0.04, 12, isIndoorTrack, 0);
-    // Solid coastal/riverfront stone seawall connecting road curb down into water (no floating curb gap!)
+    // Solid coastal/riverfront stone seawall connecting road curb down into water on either left or right side!
     if (seawallLMesh){
-      seawallLMesh.visible = waterLeft && !isIndoorTrack;
+      seawallLMesh.visible = (waterLeft || waterRight) && !isIndoorTrack;
       if (seawallLMesh.visible){
-        updateRibbon(seawallLMesh, -ROAD_HALF_W - CURB_W - 0.12, -ROAD_HALF_W - CURB_W + 0.02, gLInY - 0.35, 0.05, 10, false, 0);
+        if (waterRight){
+          updateRibbon(seawallLMesh, ROAD_HALF_W + CURB_W - 0.02, ROAD_HALF_W + CURB_W + 0.20, 0.05, gRInY - 0.35, 10, false, 0);
+        } else {
+          updateRibbon(seawallLMesh, -ROAD_HALF_W - CURB_W - 0.12, -ROAD_HALF_W - CURB_W + 0.02, gLInY - 0.35, 0.05, 10, false, 0);
+        }
       }
     }
     groundRMesh.visible = !isIndoorTrack;
     const flatSide = (env === 'city' || env === 'tdf_paris' || env === 'rainbow_pop');
-    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true);
+    const isAutumnValleyR = (env === 'japan_autumn');
+    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, -ROAD_HALF_W - CURB_W, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false);
     if (groundRMesh.visible){
-      updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, 26, 0, !flatSide, false);
+      updateTerrainRibbon(groundRMesh, ROAD_HALF_W + CURB_W, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, waterRight ? 28 : 26, rUvScroll, !flatSide && env !== 'japan_sakura', false, isAutumnValleyR);
     }
 
     // Continuous smooth curved indoor dome walls, glass balustrade, LED ribbon, spectator stands & dome roof!
@@ -9338,7 +9920,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'city';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'city' || env === 'japan_sakura' || env === 'japan_autumn';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -9367,6 +9949,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (isIndoorTrack) return 0;
       const edge = ROAD_HALF_W + CURB_W;
       if (side > edge + 0.4){
+        if (env === 'japan_sakura') return 0;
+        if (env === 'japan_autumn'){
+          if (side < 23.0) return gRInY;
+          if (side < 36.7){
+            const tf = (side - 23.0) / (36.7 - 23.0);
+            return gRInY + tf * 3.4;
+          }
+          const tf2 = Math.min(1, (side - 36.7) / (TERRAIN_W - 31.5));
+          return (gRInY + 3.4) + tf2 * (gROutY - (gRInY + 3.4)) - 0.25;
+        }
         const t = Math.min(1, (side - edge) / TERRAIN_W);
         return gRInY + (gROutY - gRInY) * t - 0.15;
       }
@@ -9381,19 +9973,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0) => {
       const effSpace = (isIndoorTrack ? spacing : Math.round(spacing * densityMult));
       const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
+      const nPool = pool.length;
+      if (!nPool) return;
       let used = 0;
-      for (let s = startSlot; used < pool.length; s++){
+      for (let s = startSlot; used < nPool; s++){
         const dPos = s * effSpace + phaseShift;
         if (dPos > maxVisibleD) break;
         if (dPos < spineBaseD + 4) continue;
         const sp = sampleSpinePosition(dPos);
         const side = typeof sideOffset === 'function' ? sideOffset(s) : sideOffset;
         const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
-        const m = pool[used++];
+        // Permanent world-slot binding: slot `s` ALWAYS keeps the exact same 3D mesh from horizon to pass-by (ZERO morphing/flicker!)
+        const m = pool[((s % nPool) + nPool) % nPool];
+        used++;
         m.visible = true;
         const yExtra = matchSlope ? slopeYAt(side) : 0;
         m.position.set(sp.x + cosY * side, sp.y + yExtra, sp.z - sinY * side);
-        m.rotation.set(0, -sp.yaw, 0);
+        const flipY = ((m.userData.mirrorOnLeft && side < 0) || (m.userData.mirrorOnRight && side > 0)) ? Math.PI : 0;
+        m.rotation.set(0, -sp.yaw + flipY, 0);
         if (spinRotor && m.userData.rotor) m.userData.rotor.rotation.z += dt * 1.9;
       }
     };
@@ -9504,10 +10101,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'eastsea'){
-      // Ref 3: Coastal 3D Sculpted Canyon Spires + Round Emerald Trees w/ Orange Flowers!
-      placeAlong(propPools.canyonSpire, 24, 15.5, false, true);
-      placeAlong(propPools.roundTree, 18, 8.6, false, true);
-      placeAlong(propPools.canyonBridge, 180, 0, false, false, 90);
+      // Ref 3: Coastal Layered Terracotta Mountain Cliff Wall on Right + Round Emerald Trees + Open Ocean on Left!
+      placeAlong(propPools.canyonSpire, 22, 22.0, false, true);
+      placeAlong(propPools.roundTree, 18, 8.8, false, true);
       placeAlong(propPools.guardrail, 24, -5.05);
       if (course.lighthouses){
         let rIdx = 0, wIdx = 0;
@@ -9573,12 +10169,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.palm, 18, s => (s % 2 === 0 ? 7.6 : 11.4), false, true);
       placeAlong(propPools.pine, 26, s => (s % 2 === 0 ? 15.2 : 19.5), false, true);
     } else if (env === 'tdf_alps'){
-      // Ref 3: Sculpted Canyon & Alpine Spires + Bulbous Emerald Trees + Sweeping Canyon Bridge!
+      // Ref 3: Continuous Sculpted Mountain Ridges + Snow-Capped Alpine Massifs + Panoramic Valley Bridge!
       placeAlong(propPools.tdfBarrier, 26, s => (s % 2 === 0 ? -5.35 : 5.35));
       placeAlong(propPools.roundTree, 18, s => (s % 2 === 0 ? 8.8 : -9.2), false, true);
-      placeAlong(propPools.canyonSpire, 28, s => (s % 2 === 0 ? 17.5 : -18.5), false, true);
-      placeAlong(propPools.alpinePeak, 54, s => (s % 2 === 0 ? 29.0 : -30.0), false, true);
-      placeAlong(propPools.canyonBridge, 220, 0, false, false, 110);
+      placeAlong(propPools.canyonSpire, 16, s => (s % 2 === 0 ? 23.0 : -23.5), false, true);
+      placeAlong(propPools.alpinePeak, 46, s => (s % 2 === 0 ? 36.0 : -37.0), false, true);
+      placeAlong(propPools.canyonBridge, 300, 0, false, false, 150);
     } else if (env === 'tdf_paris'){
       placeAlong(propPools.tdfBarrier, 16, s => (s % 2 === 0 ? -5.6 : 5.6));
       placeAlong(propPools.lamp, 24, s => (s % 2 === 0 ? -6.8 : 6.8));
@@ -9600,11 +10196,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
     } else if (env === 'taebaek'){
-      // Ref 3: Dramatic 3D Sculpted Terracotta Canyon Spires + Smooth Round Emerald Trees + Orange Flowers + Canyon Arch Bridge!
-      placeAlong(propPools.canyonSpire, 24, s => (s % 2 === 0 ? 16.5 : -17.5), false, true);
-      placeAlong(propPools.roundTree, 16, s => (s % 2 === 0 ? 8.2 : -8.6), false, true);
-      placeAlong(propPools.canyonBridge, 190, 0, false, false, 95);
-      placeAlong(propPools.turbine, 86, 25.0, true, true);
+      // Ref 3: Continuous Layered 3D Terracotta Mountain Walls on Both Sides + Lush Green Foothills + Panoramic Valley Bridge!
+      placeAlong(propPools.canyonSpire, 14, s => (s % 2 === 0 ? 22.5 : -22.5), false, true);
+      placeAlong(propPools.roundTree, 16, s => (s % 2 === 0 ? 8.6 : -8.8), false, true);
+      placeAlong(propPools.canyonBridge, 280, 0, false, false, 140);
+      placeAlong(propPools.turbine, 92, s => (s % 2 === 0 ? 28.0 : -28.0), true, true);
       if (course.booths){
         course.booths.forEach((bt, bi) => {
           if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
@@ -9674,36 +10270,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.popBlockC,   68,  25.0, false, false, 34);
       placeAlong(propPools.popBlockD,   68, -26.0, false, false, 48);
     } else if (env === 'japan_autumn'){
-      // Sunlit Kyoto Autumn Streetscape: Dense Crimson/Vermilion Maples + Golden Ginkgos + Kyoto Machiya Pavilions + Red Torii Gates + Stone Lanterns + Pagodas!
-      placeAlong(propPools.mapleRed,     16, s => (s % 2 === 0 ?  8.0 : -8.4), false, true, 0);
-      placeAlong(propPools.autumn,       24, s => (s % 2 === 0 ? -11.4 : 11.6), false, true, 8);
-      placeAlong(propPools.ginkgo,       22, s => (s % 2 === 0 ?  13.4 : -13.8), false, true, 4);
-      placeAlong(propPools.kyotoHouse,   56, s => (s % 2 === 0 ?  16.2 : -16.8), false, true, 22);
-      placeAlong(propPools.stoneLantern, 24, s => (s % 2 === 0 ?   5.9 : -5.9));
-      placeAlong(propPools.torii,       140, 0, false, false, 60);
-      placeAlong(propPools.pagoda,      220, 19.5, false, true, 120);
+      // Ref Image 2: Sunlit Chartreuse Valley Hillside + Towering Luminous Golden-Orange Autumn Trees on Both Banks + Rustic River Fence + Turquoise River + Warm Sandstone Stone Arch Bridges!
+      placeAlong(propPools.autumnFence,       14,  5.05);
+      placeAlong(propPools.autumnGlow,        14, s => (s % 3 === 0 ? -7.2 : (s % 3 === 1 ? -13.2 : 34.5)), false, true, 0);
+      placeAlong(propPools.ginkgo,            26, s => (s % 2 === 0 ? -18.5 : 42.0), false, true, 10);
+      placeAlong(propPools.autumnRock,        20, 24.5, false, true, 4);
+      placeAlong(propPools.autumnStoneBridge, 130, 15.6, false, true, 52);
     } else if (env === 'japan_sakura'){
-      // Sunlit Osaka Castle Park & Kema Sakuranomiya Park: Glass Riverside Railing + Dense Sakura Promenade + Deep-Pink Yaezakura + Festival Lanterns + Osaka Castle + Background Sunlit Osaka Skyline!
-      placeAlong(propPools.cityRail,      18, -5.10);
-      placeAlong(propPools.sakuraLantern, 22, s => (s % 2 === 0 ? -5.45 : 5.95));
-      placeAlong(propPools.cherry,        14, s => (s % 2 === 0 ?  7.4 : 12.2), false, true, 0);
-      placeAlong(propPools.cherryDeep,    18, s => (s % 2 === 0 ?  9.8 : 15.0), false, true, 7);
-      placeAlong(propPools.osakaCastle,  240, 21.5, false, true, 110);
-      // Sunlit anime Osaka skyscrapers rising behind the park trees!
-      placeAlong(propPools.citySkyA,      92, 34.0, false, true, 24);
-      placeAlong(propPools.citySkyC,      92, 37.0, false, true, 70);
-      if (course.bridges){
-        let brUsed = 0;
-        course.bridges.forEach(br => {
-          if (br.d >= spineBaseD && br.d <= maxVisibleD && propPools.bridge[brUsed]){
-            const sp = sampleSpinePosition(br.d);
-            const bm = propPools.bridge[brUsed++];
-            bm.visible = true;
-            bm.position.set(sp.x, sp.y, sp.z);
-            bm.rotation.set(0, -sp.yaw, 0);
-          }
-        });
-      }
+      // Ref Image 1: Sunlit Pale Stone Sakura Promenade + Overhead Arching Sakura Canopy Tunnel + Yellow Park Benches on Left + Classic Dark Iron Riverside Railing & Vintage Cast-Iron Streetlamps on Right!
+      placeAlong(propPools.ironRail,    14,  5.10);
+      placeAlong(propPools.vintageLamp, 28,  5.25, false, false, 6);
+      placeAlong(propPools.sakuraArch,  13, s => (s % 3 === 0 ? -6.3 : (s % 3 === 1 ? 5.65 : -10.8)), false, true, 0);
+      placeAlong(propPools.parkBench,   34, -5.85, false, false, 12);
+      placeAlong(propPools.cherry,      24, -14.8, false, true, 8);
     }
 
     // Iconic Tour de France Flamme Rouge (1km Red Kite Arch)
@@ -9824,10 +10403,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 7. Dynamic Camera Positioning (Heroic Larger Cyclist Framed Above Floating Dock)
+    // 7. Comfort-Stabilized Camera Positioning (Zero Motion-Sickness FOV + Smoothed Horizon Pitch)
     const baseFov = camModeIdx === 0 ? 54 : (camModeIdx === 1 ? 56 : 62);
-    const targetFov = baseFov + Math.min(11, Math.max(0, ((me.rpm || 0) - 85) * 0.4));
-    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+    const targetFov = baseFov + Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 2.5);
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
@@ -9838,8 +10417,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const camRefY = pSp.y + meBank.y;
     const lookRefX = lookSp.x + Math.cos(lookSp.yaw) * lookBank.x;
     const lookRefZ = lookSp.z - Math.sin(lookSp.yaw) * lookBank.x;
-    // Clamp hill look offset so steep climbs/descents keep the cyclist nicely framed
-    const hillDy = Math.max(-2.2, Math.min(3.2, (lookSp.y + lookBank.y) - camRefY));
+    // Smoothly damped hill look offset so climbs/descents transition calmly without vertical bobbing
+    const rawHillDy = Math.max(-2.0, Math.min(2.8, (lookSp.y + lookBank.y) - camRefY));
+    camHillSmooth += (rawHillDy - camHillSmooth) * Math.min(1, dt * 3.5);
+    const hillDy = camHillSmooth;
 
     if (camModeIdx === 0){
       // 3인칭 (Fun-Ride larger follow cam — cyclist ~46% screen height, tires cleanly above dock)
@@ -9852,7 +10433,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else {
       // 1인칭 (Cockpit view)
       camera.position.set(camRefX, camRefY + 1.48, pSp.z - 0.35);
-      camera.lookAt(lookRefX, lookSp.y + lookBank.y + 1.15, lookRefZ);
+      camera.lookAt(lookRefX, camRefY + hillDy + 1.15, lookRefZ);
     }
 
     // Keep camera horizon strictly level for zero-dizziness comfort
@@ -9861,7 +10442,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (skyDome) skyDome.position.copy(camera.position);
     if (horizonRing){
       horizonRing.position.set(camera.position.x, camera.position.y + 52, camera.position.z);
-      horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.002;
+      horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.0008;
     }
 
     renderer.render(scene, camera);
