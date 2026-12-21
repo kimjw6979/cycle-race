@@ -1216,6 +1216,17 @@ body{
   border-color:rgba(251,191,36,.90);
   box-shadow:0 0 12px rgba(245,158,11,.36);
 }
+.tag.arrietty{
+  background:linear-gradient(135deg,rgba(74,222,128,.28),rgba(251,146,60,.24));
+  color:#fef9c3;
+  border-color:rgba(134,239,172,.82);
+  box-shadow:0 0 10px rgba(74,222,128,.25);
+}
+.tag.calmtrail{
+  background:rgba(100,116,139,.34);
+  color:#e2e8f0;
+  border-color:rgba(148,163,184,.65);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:2px}
@@ -2751,7 +2762,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 거인의 방 미니어처(75km)·심해 해저 유리터널(75km)·야간 고속도로(80km)·네온 사이버 고가(80km)·태백 그란폰도 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 마루 밑 비밀정원(70km)·고요한 수변 힐링(70km)·심해 해저 유리터널(75km)·거인의 방(75km)·야간 고속(80km)·네온 사이버 고가(80km) 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2766,14 +2777,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 16종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 18종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
-          <input type="hidden" id="fCourse" value="giant_room75">
+          <input type="hidden" id="fCourse" value="arrietty70">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
-              <span class="csb-title" id="coursePickerTitle">거인의 방 미니어처 75km</span>
-              <span class="csb-sub" id="coursePickerSub">(75.0km · 상승 878m)</span>
+              <span class="csb-title" id="coursePickerTitle">마루 밑 아리에티 비밀정원 70km</span>
+              <span class="csb-sub" id="coursePickerSub">(70.0km · 상승 778m)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
           </button>
@@ -2793,8 +2804,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
+              <option value="arrietty">🍀 마루 밑 아리에티 비밀정원 (징검돌·잎사귀 터널·버섯·실타래·찻잔)</option>
+              <option value="calm_trail">🌿 고요한 수변 힐링 (담백한 무채색 도로·잔잔한 호수·자작나무)</option>
+              <option value="undersea">🌊 심해 해저 유리터널 (차분한 바닥·가오리·상어·돌고래·해파리)</option>
               <option value="giant_room">🧸 거인의 방 미니어처 (나무 자 트랙·연필 아치·책탑·레고·머그컵)</option>
-              <option value="undersea">🌊 심해 해저 유리터널 (아쿠아 돔·산호초·가오리·물방울)</option>
               <option value="night_highway">🌃 야간 고속도로 (가로등·표지판 갠트리·하이패스·야경)</option>
               <option value="cyber">⚡ 네온 사이버 고가도로 (15m 고가교·입체 교차로·트론 그리드·네온 타워)</option>
               <option value="mountain">산악 성곽 · 숲길</option>
@@ -3104,7 +3117,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     cyber:         { label:'사이버 고가',   tagClass:'cyber' },
     undersea:      { label:'해저 터널',     tagClass:'undersea' },
     night_highway: { label:'야간 고속',     tagClass:'nighthwy' },
-    giant_room:    { label:'거인의 방',     tagClass:'giant' }
+    giant_room:    { label:'거인의 방',     tagClass:'giant' },
+    arrietty:      { label:'비밀 정원',     tagClass:'arrietty' },
+    calm_trail:    { label:'수변 힐링',     tagClass:'calmtrail' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -3394,6 +3409,65 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ],
       segs:buildCityCircuitSegs(13)
     },
+    arrietty70: {
+      name:'마루 밑 아리에티 비밀정원 70km', env:'arrietty', group:'special',
+      longBadge:'🍀 비밀정원 70km', badgeClass:'arrietty',
+      desc:'아기자기한 소인국 정원길 · 징검돌·이끼 터널 · 빨간 점박이 버섯 · 거대 네잎클로버·찻잔·실타래 벤치 70km',
+      segments:[
+        { name:'클로버 들판 1차 SPRINT',  kind:'sprint', start:10000, end:11000 },
+        { name:'이끼 돌담 언덕 KOM',       kind:'kom',    start:18000, end:21000 },
+        { name:'꽃무늬 찻잔 테라스 SPRINT', kind:'sprint', start:33000, end:34000 },
+        { name:'거대 덤불 메인 KOM',       kind:'kom',    start:46000, end:49500 },
+        { name:'요정 버섯길 SPRINT',       kind:'sprint', start:57000, end:58000 },
+        { name:'정원 꽃밭 언덕 KOM',       kind:'kom',    start:62000, end:64500 },
+        { name:'비밀정원 피니시 SPRINT',   kind:'sprint', start:68000, end:70000 }
+      ],
+      tdfMarks:[
+        { d:11000, text:'🍀 클로버 들판 통과! 거대한 네잎클로버와 꽃들이 머리 위를 덮습니다!' },
+        { d:21000, text:'🍄 이끼 돌담 언덕 정복! 알록달록 점박이 버섯 숲길로 내려갑니다!' },
+        { d:35000, text:'☕ 비밀정원 35km 반환점! 아기자기한 찻잔과 각설탕 옆을 지나갑니다!' },
+        { d:49500, text:'🌿 거대 덤불 메인 KOM 정복! 잎사귀 그늘이 정말 포근합니다!' },
+        { d:68000, text:'✨ 비밀정원 마지막 2km! 마루 밑 작은 집 결승선까지 힘차게!' }
+      ],
+      segs:[
+        [2500,  0.4,  0.06], [2500,  1.4, -0.09], [2500, -1.2,  0.08], [2500,  0.6, -0.05], [1000,  0.0,  0.03],
+        [3000,  0.8, -0.07], [2000,  1.6,  0.08], [2000,  2.2, -0.10], [1500,  3.8,  0.13], [1500,  4.4, -0.15],
+        [3000, -3.4,  0.12], [2000, -1.6, -0.08], [2000,  0.3,  0.05], [2500,  0.8, -0.07], [2500, -0.8,  0.07],
+        [1000,  0.0,  0.02], [2500,  1.5, -0.09], [2500, -1.2,  0.08], [3000,  1.2, -0.09], [2000,  1.8,  0.10],
+        [2000,  2.4, -0.11], [1750,  4.0,  0.14], [1750,  4.8, -0.16], [3000, -3.8, -0.13], [2000, -2.0,  0.09],
+        [1500,  0.4, -0.05], [1000,  0.2,  0.03], [1000,  0.0,  0.02], [2000,  1.0, -0.06], [2000,  1.6,  0.08],
+        [1250,  3.4, -0.12], [1250,  4.2,  0.13], [2000, -3.2, -0.10], [1500, -1.4,  0.07], [1000,  0.2, -0.03],
+        [1000,  0.0,  0.02]
+      ]
+    },
+    calm_trail70: {
+      name:'고요한 수변 힐링 로드 70km', env:'calm_trail', group:'special',
+      longBadge:'🌿 힐링 70km · 200m', badgeClass:'calmtrail',
+      desc:'눈이 편안한 담백한 수변 산책길 · 최대경사 3% · 누적 상승 200m · 잔잔한 호수와 자작나무 70km Z2 투어',
+      segments:[
+        { name:'호숫가 산책로 1차 SPRINT', kind:'sprint', start:20500, end:21500 },
+        { name:'완만한 둔치 1차 KOM',      kind:'kom',    start:25000, end:26000 },
+        { name:'자작나무 숲길 SPRINT',     kind:'sprint', start:40000, end:41000 },
+        { name:'수변 3% 언덕 KOM',         kind:'kom',    start:47000, end:48000 },
+        { name:'고요한 피니시 SPRINT',     kind:'sprint', start:68000, end:70000 }
+      ],
+      tdfMarks:[
+        { d:15000, text:'🌿 15km 통과! 호흡이 편안한 Z2 페이스로 길게 타기 딱 좋은 길입니다.' },
+        { d:35000, text:'💧 고요한 수변 힐링 35km 반환점! 누적 상승 65m 지점입니다.' },
+        { d:48000, text:'🌳 마지막 3% 완만한 언덕 통과! 이제 잔잔한 평지 위주로 이어집니다.' },
+        { d:68000, text:'🏁 마지막 2km! 부담 없이 기분 좋게 마무리해 보세요.' }
+      ],
+      segs:[
+        [4000,  0.0,  0.03], [3000,  0.0, -0.04], [1500,  1.0,  0.04], [2000,  0.0, -0.03], [1500, -1.0,  0.03],
+        [2000,  0.0, -0.02], [3000,  0.0,  0.04], [1000,  2.0, -0.06], [1000,  0.0,  0.02], [1000, -1.5,  0.04],
+        [500, -1.0, -0.03], [1500,  0.0,  0.02], [3000,  0.0, -0.03], [1000,  3.0,  0.08], [1000,  0.0, -0.04],
+        [1000, -2.0,  0.05], [500, -2.0, -0.04], [3500,  0.0,  0.03], [3000,  0.0, -0.03], [1500,  2.0,  0.06],
+        [1500,  0.0, -0.02], [1500, -2.0,  0.04], [2500,  0.0, -0.03], [1000,  1.5,  0.05], [1000, -1.5, -0.04],
+        [3000,  0.0,  0.03], [1000,  3.0, -0.07], [1500,  0.0,  0.02], [1500, -2.0,  0.04], [3000,  0.0, -0.03],
+        [2000,  0.0,  0.02], [1500,  2.0,  0.05], [2000, -1.5, -0.05], [2500,  0.0,  0.03], [1500,  1.0, -0.03],
+        [1500, -1.0,  0.03], [1500,  1.0,  0.04], [1500, -1.0, -0.03], [2000,  0.0,  0.01]
+      ]
+    },
     giant_room75: {
       name:'거인의 방 미니어처 75km', env:'giant_room', group:'special',
       longBadge:'🧸 소인국 75km', badgeClass:'giant',
@@ -3427,7 +3501,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     undersea75: {
       name:'심해 해저 유리터널 75km', env:'undersea', group:'special',
       longBadge:'🌊 해저터널 75km', badgeClass:'undersea',
-      desc:'투명 아쿠아 유리 돔 · 형광 산호초 · 머리 위 만타가오리·열대어 떼 · 심해 횡단 75km 투어',
+      desc:'편안한 매트 바닥 투명 유리 돔 · 가오리·상어·돌고래·해파리·형광 산호초 · 심해 횡단 75km',
       segments:[
         { name:'산호초 터널 1차 SPRINT',  kind:'sprint', start:12000, end:13000 },
         { name:'해저 해구 탈출 KOM',       kind:'kom',    start:22000, end:25000 },
@@ -4535,9 +4609,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadArrietty = null, matRoadCalm = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundArrietty = null, matGroundCalmGrass = null, matGroundCalmWater = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4563,6 +4637,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
+  let texArriettyRoad = null, texArriettyGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
   let pacerMesh = null;
@@ -5657,69 +5732,60 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 4, 2);
 
-    // 27. Undersea Glass Tunnel Road (Aqua-Lit Submerged Concrete Deck + Shimmering Blue Water Caustics + Cyan LED Edge Guides!)
+    // 27. Undersea Glass Tunnel Road (Calm Matte Deep Slate-Teal Walkway — zero dizzying caustics or harsh flicker!)
     texUnderseaRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0a2942');
-      gr.addColorStop(0.20, '#164666');
-      gr.addColorStop(0.50, '#1f5e82');
-      gr.addColorStop(0.80, '#164666');
-      gr.addColorStop(1.00, '#0a2942');
+      gr.addColorStop(0.00, '#162f42');
+      gr.addColorStop(0.18, '#1e3c52');
+      gr.addColorStop(0.50, '#244860');
+      gr.addColorStop(0.82, '#1e3c52');
+      gr.addColorStop(1.00, '#162f42');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
 
-      // Shimmering aqua water caustic light-web cast through the glass tunnel dome!
-      for (let i = 0; i < 36; i++){
-        const cx = tileHash(i, 1, 2101) * w, cy = tileHash(i, 2, 2101) * h;
-        const rx = 28 + tileHash(i, 3, 2101) * 64, ry = 18 + tileHash(i, 4, 2101) * 44;
-        g.strokeStyle = i % 2 === 0 ? 'rgba(103,232,249,.24)' : 'rgba(186,230,253,.18)';
-        g.lineWidth = 3;
-        g.beginPath(); g.ellipse(cx, cy, rx, ry, tileHash(i, 5, 2101) * Math.PI, 0, Math.PI * 2); g.stroke();
+      // Subtle matte fine grain streaks (keeps depth stable and comfortable on the eyes!)
+      for (let i = 0; i < 24; i++){
+        const gx = tileHash(i, 1, 2101) * w;
+        const gw = 10 + tileHash(i, 2, 2101) * 18;
+        g.fillStyle = i % 2 === 0 ? 'rgba(186,230,253,.035)' : 'rgba(8,22,34,.06)';
+        g.fillRect(gx, 0, gw, h);
       }
-      // Submerged concrete expansion joints
-      g.strokeStyle = 'rgba(7,24,42,.38)';
-      g.lineWidth = 3;
-      for (let y = 0; y < h; y += 128){
-        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-      }
-      // Glowing sea-aqua shoulder LED edge strips
-      g.fillStyle = '#22d3ee';
-      g.fillRect(12, 0, 12, h);
-      g.fillRect(w - 24, 0, 12, h);
-      g.fillStyle = 'rgba(165,243,252,.85)';
-      g.fillRect(30, 0, 5, h);
-      g.fillRect(w - 35, 0, 5, h);
-      // Crisp luminous white-cyan dashed centerline
-      g.fillStyle = '#e0f2fe';
-      for (let y = 18; y < h; y += 96){
-        g.fillRect(w * 0.5 - 5, y, 10, 48);
+      // Subtle wide slab seams
+      g.strokeStyle = 'rgba(10,24,36,.24)';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
+
+      // Soft muted sea-aqua edge guide lines (no harsh neon glare!)
+      g.fillStyle = 'rgba(72,188,208,.75)';
+      g.fillRect(14, 0, 10, h);
+      g.fillRect(w - 24, 0, 10, h);
+      g.fillStyle = 'rgba(200,238,248,.48)';
+      g.fillRect(30, 0, 4, h);
+      g.fillRect(w - 34, 0, 4, h);
+      // Calm, clean soft dashed centerline
+      g.fillStyle = 'rgba(218,242,248,.58)';
+      for (let y = 32; y < h; y += 128){
+        g.fillRect(w * 0.5 - 4, y, 8, 52);
       }
     });
 
-    // 27.5 Ocean Seabed Terrain (Deep Turquoise Sand Dunes + Glowing Sunlit Caustic Ripples!)
+    // 27.5 Ocean Seabed Terrain (Calm Deep Teal-Blue Sand — gentle wide shading, zero strobing!)
     texSeabed = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.0, '#04233e');
-      gr.addColorStop(0.45, '#094366');
-      gr.addColorStop(1.0, '#0c5c7c');
+      gr.addColorStop(0.0, '#072238');
+      gr.addColorStop(0.5, '#0b3652');
+      gr.addColorStop(1.0, '#0e4766');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Underwater sand ripples
-      for (let y = 0; y < h; y += 36){
-        g.fillStyle = 'rgba(56,189,248,.14)';
+      // Broad soft low-contrast seabed contour waves
+      for (let y = 0; y < h; y += 128){
+        g.fillStyle = 'rgba(94,186,214,.06)';
         g.beginPath();
-        for (let x = 0; x <= w; x += 32){
-          const wy = y + Math.sin(x * 0.04 + y * 0.1) * 8;
+        for (let x = 0; x <= w; x += 64){
+          const wy = y + Math.sin(x * 0.025 + y * 0.04) * 14;
           x === 0 ? g.moveTo(x, wy) : g.lineTo(x, wy);
         }
-        g.lineTo(w, y + 14); g.lineTo(0, y + 14); g.closePath(); g.fill();
-      }
-      // Caustic turquoise shimmer spots
-      for (let i = 0; i < 60; i++){
-        const px = tileHash(i, 1, 2137) * w, py = tileHash(i, 2, 2137) * h;
-        const r = 14 + tileHash(i, 3, 2137) * 32;
-        g.fillStyle = i % 2 === 0 ? 'rgba(34,211,238,.22)' : 'rgba(45,212,191,.16)';
-        g.beginPath(); g.ellipse(px, py, r * 1.4, r * 0.65, 0.3, 0, Math.PI * 2); g.fill();
+        g.lineTo(w, y + 48); g.lineTo(0, y + 48); g.closePath(); g.fill();
       }
     }, 3, 1);
 
@@ -6033,6 +6099,118 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#fef08a';
       g.fillText('SUPER SIZE  355mL', w * 0.5, h * 0.84);
     }, 1, 1);
+
+    // 31. Arrietty Miniature Garden Path: Cozy Sunlit Stepping Stones + Soft Moss Borders (Calm, Cute Ghibli Storybook!)
+    texArriettyRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#72a354');
+      gr.addColorStop(0.10, '#a38a66');
+      gr.addColorStop(0.24, '#cfb690');
+      gr.addColorStop(0.50, '#dec8a4');
+      gr.addColorStop(0.76, '#cfb690');
+      gr.addColorStop(0.90, '#a38a66');
+      gr.addColorStop(1.00, '#72a354');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Soft warm hand-laid rounded garden stepping stones along center path
+      for (let row = 0; row < 4; row++){
+        const cy = row * 128 + 64;
+        for (let col = 0; col < 2; col++){
+          const cx = (col === 0 ? w * 0.34 : w * 0.66) + (row % 2 === 0 ? -10 : 12);
+          g.fillStyle = (row + col) % 2 === 0 ? 'rgba(244,234,214,.62)' : 'rgba(232,216,188,.58)';
+          g.beginPath();
+          g.ellipse(cx, cy, 56, 38, (row % 2 === 0 ? 0.08 : -0.06), 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = 'rgba(130,104,74,.24)';
+          g.lineWidth = 3;
+          g.stroke();
+        }
+      }
+      // Cozy clover & tiny cream wildflower border specks tucked along both soft mossy edges
+      for (let i = 0; i < 42; i++){
+        const onL = (i % 2 === 0);
+        const px = onL ? (8 + tileHash(i, 1, 3301) * 44) : (w - 8 - tileHash(i, 1, 3301) * 44);
+        const py = tileHash(i, 2, 3301) * h;
+        g.fillStyle = i % 3 === 0 ? '#5c8e3e' : (i % 3 === 1 ? '#fffbeb' : '#fecdd3');
+        g.beginPath(); g.arc(px, py, i % 3 === 0 ? 8 : 3.5, 0, Math.PI * 2); g.fill();
+      }
+      // Subtle soft pale cream center line
+      g.fillStyle = 'rgba(255,252,240,.36)';
+      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 48);
+    });
+
+    // 31.5 Arrietty Sunlit Clover & Moss Garden Meadow Ground
+    texArriettyGround = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#75b254';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 80; i++){
+        const px = tileHash(i, 1, 3343) * w, py = tileHash(i, 2, 3343) * h;
+        const r = 18 + tileHash(i, 3, 3343) * 42;
+        g.fillStyle = i % 3 === 0 ? 'rgba(154,206,88,.48)' : (i % 3 === 1 ? 'rgba(66,128,54,.36)' : 'rgba(186,222,126,.34)');
+        g.beginPath(); g.ellipse(px, py, r * 1.25, r * 0.78, tileHash(i, 4, 3343) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+      // Tiny white & pastel yellow daisy/clover blossoms across the grass
+      for (let i = 0; i < 64; i++){
+        const fx = tileHash(i, 5, 3343) * w, fy = tileHash(i, 6, 3343) * h;
+        g.fillStyle = i % 4 === 0 ? '#fef08a' : (i % 5 === 0 ? '#fbcfe8' : '#fffdf7');
+        g.beginPath(); g.arc(fx, fy, 3.2, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 1);
+
+    // 32. Calm Waterside Healing Trail Road (Minimalist Low-Contrast Matte Warm-Gray Asphalt — zero glare, zero clutter!)
+    texCalmRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#626973');
+      gr.addColorStop(0.18, '#727a85');
+      gr.addColorStop(0.50, '#7c8590');
+      gr.addColorStop(0.82, '#727a85');
+      gr.addColorStop(1.00, '#626973');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Very fine subtle asphalt tone variation (no busy patterns!)
+      for (let i = 0; i < 20; i++){
+        const px = tileHash(i, 1, 3413) * w;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.025)' : 'rgba(20,24,30,.04)';
+        g.fillRect(px, 0, 22, h);
+      }
+      // Clean thin soft off-white edge lines & understated dashed center line
+      g.fillStyle = 'rgba(235,238,242,.72)';
+      g.fillRect(16, 0, 7, h);
+      g.fillRect(w - 23, 0, 7, h);
+      g.fillStyle = 'rgba(235,238,242,.50)';
+      for (let y = 32; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 46);
+    });
+
+    // 32.5 Calm Muted Sage Meadow Ground
+    texCalmGrass = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#7b9474';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 42; i++){
+        const px = tileHash(i, 1, 3461) * w, py = tileHash(i, 2, 3461) * h;
+        const r = 34 + tileHash(i, 3, 3461) * 58;
+        g.fillStyle = i % 2 === 0 ? 'rgba(150,174,136,.28)' : 'rgba(84,108,82,.24)';
+        g.beginPath(); g.ellipse(px, py, r * 1.4, r * 0.8, 0.2, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 1);
+
+    // 32.8 Calm Pale Slate Lake Water (Still & Restful, zero harsh white glare)
+    texCalmWater = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#6a879d');
+      gr.addColorStop(0.55, '#829fb3');
+      gr.addColorStop(0.88, '#9cb5c4');
+      gr.addColorStop(0.95, '#b8c3b8');
+      gr.addColorStop(1.00, '#85967e');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 20; i++){
+        const rx = tileHash(i, 1, 3499) * (w * 0.80);
+        const ry = tileHash(i, 2, 3499) * h;
+        g.fillStyle = 'rgba(224,236,242,.12)';
+        g.fillRect(rx, ry, 42, 4);
+      }
+    }, 1, 1, true);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -6106,6 +6284,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isUnderseaReef = style === 'undersea_reef';
     const isNightExpress = style === 'night_express';
     const isGiantInterior = style === 'giant_interior';
+    const isArriettyGarden = style === 'arrietty_garden';
+    const isCalmLake = style === 'calm_lake';
     const isOsakaSakura = style === 'osaka_sakura';
     const isKyotoAutumn = style === 'kyoto_autumn';
 
@@ -6339,6 +6519,68 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           g.fillStyle = '#a46c38';
           g.fillRect(sx + 8, rowY + 48, sw - 16, 7);
         }
+      }
+      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.95 Arrietty Miniature Secret Garden Horizon: Distant Sunlit Garden Hedge, Wooden Picket Fence & Soft Storybook Roof!
+    if (isArriettyGarden){
+      // Soft misty mint-sage distant garden canopy treeline
+      g.fillStyle = '#9fc29b';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 140; i++){
+        const u = i / 140, a = u * Math.PI * 2;
+        const hn = 0.34 + Math.sin(a * 6 + 0.8) * 0.14 + Math.cos(a * 11) * 0.08;
+        g.lineTo(u * W, H * 0.80 - hn * H * 0.42);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+      // Cozy soft-lit distant cottage wall & terracotta gable roof glimpsed over the giant hedge
+      for (const cx of [W * 0.22, W * 0.72]){
+        g.fillStyle = '#f5ede0'; g.fillRect(cx, H * 0.44, 150, 96);
+        g.fillStyle = '#c8725a';
+        g.beginPath(); g.moveTo(cx - 18, H * 0.45); g.lineTo(cx + 75, H * 0.32); g.lineTo(cx + 168, H * 0.45); g.closePath(); g.fill();
+        g.fillStyle = '#fde68a'; g.fillRect(cx + 46, H * 0.49, 26, 28); g.fillRect(cx + 88, H * 0.49, 26, 28);
+      }
+      // Closer scalloped lush storybook hedge shrubs
+      const shCols = ['#6ba354', '#7db862', '#8ec772'];
+      for (let i = 0; i < 64; i++){
+        const sx = (i / 64) * W;
+        const sy = H * 0.74 + (i % 3) * 10;
+        g.fillStyle = shCols[i % 3];
+        g.beginPath(); g.arc(sx, sy, 36 + (i % 2) * 14, 0, Math.PI * 2); g.fill();
+      }
+      // Iconic white giant wooden garden fence slats far along the garden perimeter
+      g.fillStyle = 'rgba(255,252,244,.75)';
+      for (let x = 0; x < W; x += 48) g.fillRect(x, H * 0.70, 20, H * 0.16);
+      g.fillRect(0, H * 0.73, W, 10);
+      g.fillRect(0, H * 0.80, W, 10);
+
+      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.98 Calm Waterside Morning Mist Horizon: Minimalist Low-Contrast Rounded Hills!
+    if (isCalmLake){
+      const calmLayers = [
+        { amp: H * 0.24, baseY: H * 0.84, freq: 3, seed: 3511, col: '#b9cbd4' },
+        { amp: H * 0.16, baseY: H * 0.87, freq: 5, seed: 3557, col: '#98ae9d' }
+      ];
+      for (const L of calmLayers){
+        g.fillStyle = L.col;
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 140; i++){
+          const u = i / 140, a = u * Math.PI * 2;
+          const hn = 0.42 + Math.sin(a * L.freq + L.seed) * 0.24 + Math.cos(a * (L.freq * 2)) * 0.10;
+          g.lineTo(u * W, L.baseY - hn * L.amp);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
       }
       const fade = g.createLinearGradient(0, H * 0.84, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
@@ -6727,6 +6969,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       halo.addColorStop(1, 'rgba(254,240,138,0)');
       g.fillStyle = halo;
       g.fillRect(lx - 180, 0, 360, 220);
+    } else if (skyStyle === 'arrietty'){
+      // Soft Ghibli Watercolor Morning Garden Sky: Gentle Cream Sun Glow & Fluffy Storybook Clouds!
+      for (let i = 0; i < 10; i++){
+        const cx = ((i + 0.35) / 10) * w;
+        const baseY = h * (0.42 + (i % 3) * 0.018);
+        drawCloudBank(cx, baseY, 0.78 + (i % 2) * 0.28, 'rgba(182,216,226,.74)', 'rgba(244,248,246,.92)', '#fffef8');
+      }
+      const sx = w * 0.50, sy = h * 0.40;
+      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 150);
+      bloom.addColorStop(0, 'rgba(255,253,230,.85)');
+      bloom.addColorStop(1, 'rgba(255,253,230,0)');
+      g.fillStyle = bloom;
+      g.fillRect(sx - 155, sy - 155, 310, 310);
+    } else if (skyStyle === 'calm_trail'){
+      // Quiet Overcast Morning Mist Sky: Smooth, Restful, Zero Visual Noise!
+      for (let i = 0; i < 6; i++){
+        const cx = ((i + 0.5) / 6) * w;
+        g.fillStyle = 'rgba(245,248,250,.32)';
+        g.beginPath(); g.ellipse(cx, h * (0.36 + (i % 2) * 0.03), 120, 22, 0, 0, Math.PI * 2); g.fill();
+      }
     } else if (skyStyle === 'rainbow_pop'){
       // Ref 5: Vivid azure sky + bold TWIN giant pastel-pop rainbows + giant pure-white marshmallow clouds!
       for (const rx of [w * 0.14, w * 0.36, w * 0.64, w * 0.86]){
@@ -6844,6 +7106,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadUndersea  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texUnderseaRoad, side:THREE.DoubleSide });
       matRoadNightHwy  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightHwyRoad, side:THREE.DoubleSide });
       matRoadGiant     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantRoad, side:THREE.DoubleSide });
+      matRoadArrietty  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texArriettyRoad, side:THREE.DoubleSide });
+      matRoadCalm      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield,   side:THREE.DoubleSide });
       matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater,     side:THREE.DoubleSide });
@@ -6863,6 +7127,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
       matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
       matGroundGiant       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantFloor, side:THREE.DoubleSide });
+      matGroundArrietty    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texArriettyGround, side:THREE.DoubleSide });
+      matGroundCalmGrass   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmGrass, side:THREE.DoubleSide });
+      matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -10592,10 +10859,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const g = new THREE.Group();
     const ribMat   = makeToonMat('#2d4b66');
     const curbMat  = makeToonMat('#1e3a54');
-    const ledCyan  = new THREE.MeshBasicMaterial({ color:'#67e8f9' });
-    const ledSoft  = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
+    const ledCyan  = new THREE.MeshBasicMaterial({ color:'#7fd8e6' });
+    const ledSoft  = new THREE.MeshBasicMaterial({ color:'#4ab2c4' });
     const glassMat = new THREE.MeshBasicMaterial({
-      color:'#38bdf8', transparent:true, opacity:0.15, side:THREE.DoubleSide, depthWrite:false
+      color:'#56c6e8', transparent:true, opacity:0.10, side:THREE.DoubleSide, depthWrite:false
     });
     const segLen = 14.3;
     const rad = 6.35;
@@ -10687,62 +10954,234 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Graceful 3D Giant Manta Ray / Reef Shark Gliding Outside & Over the Glass Tunnel!
+  // 1. Graceful Giant Manta Ray with Flapping Wing Pivots!
   function createSeaManta3D(variant=0){
     const g = new THREE.Group();
-    const isShark = (variant % 3 === 2);
-    const topMat = makeToonMat(isShark ? '#3b6a8c' : '#123e64');
-    const bellyMat = makeToonMat('#a5f3fc');
-    const eyeMat = new THREE.MeshBasicMaterial({ color:'#67e8f9' });
+    const topMat   = makeToonMat('#164b75');
+    const bellyMat = makeToonMat('#e0f7ff');
+    const tipMat   = makeToonMat('#2673a0');
+    const eyeMat   = new THREE.MeshBasicMaterial({ color:'#67e8f9' });
 
-    const yBase = 8.4 + (variant % 3) * 2.1;
     const creature = new THREE.Group();
-    creature.position.y = yBase;
-    creature.rotation.y = (variant % 2 === 0) ? -0.35 : 0.35;
-    creature.rotation.z = (variant % 2 === 0) ? 0.14 : -0.14;
+    creature.position.y = (variant % 3 === 0) ? 9.6 : 6.2;
+    creature.rotation.y = (variant % 2 === 0) ? -0.18 : 0.18;
 
-    if (isShark){
-      // Sleek stylized ocean reef shark
-      const body = new THREE.Mesh(new THREE.ConeGeometry(0.85, 5.4, 8), topMat);
-      body.rotation.x = Math.PI / 2;
-      creature.add(body);
-      const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.35, 4), topMat);
-      dorsal.scale.set(0.25, 1, 1.1);
-      dorsal.position.set(0, 0.85, 0.2);
-      dorsal.rotation.x = -0.35;
-      creature.add(dorsal);
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4), topMat);
-      tail.scale.set(0.22, 1, 1);
-      tail.position.set(0, 0.2, 2.8);
-      tail.rotation.x = -0.65;
-      creature.add(tail);
-      for (const side of [-1, 1]){
-        const fin = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.9, 4), topMat);
-        fin.scale.set(0.18, 1, 0.8);
-        fin.position.set(side * 1.1, -0.2, -0.3);
-        fin.rotation.z = side * 1.25;
-        creature.add(fin);
-      }
-    } else {
-      // Majestic Giant Manta Ray with sweeping diamond wings & glowing pale underbelly!
-      const wingL = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.6, 4), topMat);
-      wingL.scale.set(0.18, 1, 1.0);
-      wingL.rotation.z = Math.PI / 2 - 0.12;
-      wingL.position.set(-1.55, 0.15, 0);
-      const wingR = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.6, 4), topMat);
-      wingR.scale.set(0.18, 1, 1.0);
-      wingR.rotation.z = -Math.PI / 2 + 0.12;
-      wingR.position.set(1.55, 0.15, 0);
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), bellyMat);
-      core.scale.set(1.3, 0.35, 1.8);
-      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.10, 3.4, 5), topMat);
-      tail.rotation.x = Math.PI / 2;
-      tail.position.set(0, 0, 2.5);
-      const glowDot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), eyeMat);
-      glowDot.position.set(0, 0.25, -1.25);
-      creature.add(wingL, wingR, core, tail, glowDot);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 8), bellyMat);
+    core.scale.set(1.25, 0.32, 1.85);
+    creature.add(core);
+    const backShell = new THREE.Mesh(new THREE.SphereGeometry(0.94, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), topMat);
+    backShell.scale.set(1.22, 0.36, 1.80);
+    backShell.position.y = 0.04;
+    creature.add(backShell);
+
+    const makeWing = (side) => {
+      const piv = new THREE.Group();
+      piv.position.set(side * 0.72, 0.04, -0.15);
+      const wing = new THREE.Mesh(new THREE.ConeGeometry(1.75, 3.6, 4), topMat);
+      wing.scale.set(0.14, 1.0, 1.0);
+      wing.rotation.z = side * (-Math.PI / 2 + 0.06);
+      wing.position.set(side * 1.70, 0, 0.1);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.15, 4), tipMat);
+      tip.scale.set(0.14, 1.0, 1.0);
+      tip.rotation.z = side * (-Math.PI / 2 + 0.06);
+      tip.position.set(side * 3.15, 0, 0.45);
+      piv.add(wing, tip);
+      return piv;
+    };
+    const wingL = makeWing(-1);
+    const wingR = makeWing(1);
+    creature.add(wingL, wingR);
+
+    // Cephalic head fins (iconic manta smile!)
+    for (const side of [-1, 1]){
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.85, 6), topMat);
+      horn.rotation.x = -Math.PI / 2;
+      horn.position.set(side * 0.52, 0.02, -1.85);
+      creature.add(horn);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.10, 6, 6), eyeMat);
+      eye.position.set(side * 0.78, 0.16, -1.35);
+      creature.add(eye);
     }
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.11, 3.6, 6), topMat);
+    tail.rotation.x = Math.PI / 2;
+    tail.position.set(0, 0, 2.85);
+    creature.add(tail);
+
     g.add(creature);
+    g.userData = { marineType:'manta', creature, wingL, wingR, baseY:creature.position.y, phase:variant * 1.7 };
+    return g;
+  }
+
+  // 2. Sleek Ocean Reef Shark with Swaying Tail Fin!
+  function createSeaShark3D(variant=0){
+    const g = new THREE.Group();
+    const topMat   = makeToonMat('#3f6b8a');
+    const bellyMat = makeToonMat('#dceefa');
+    const finMat   = makeToonMat('#2f5570');
+    const eyeMat   = new THREE.MeshBasicMaterial({ color:'#0f172a' });
+
+    const creature = new THREE.Group();
+    creature.position.y = 5.4 + (variant % 2) * 1.9;
+    creature.rotation.y = (variant % 2 === 0) ? -0.14 : 0.14;
+
+    // Streamlined torpedo shark body
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.92, 12, 10), topMat);
+    body.scale.set(0.76, 0.72, 2.85);
+    creature.add(body);
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.82, 10, 8), bellyMat);
+    belly.scale.set(0.70, 0.45, 2.55);
+    belly.position.set(0, -0.26, -0.05);
+    creature.add(belly);
+
+    // Tall iconic curved dorsal fin
+    const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.55, 4), finMat);
+    dorsal.scale.set(0.22, 1.0, 1.15);
+    dorsal.position.set(0, 0.92, 0.15);
+    dorsal.rotation.x = -0.32;
+    creature.add(dorsal);
+
+    // Pectoral side fins
+    for (const side of [-1, 1]){
+      const pec = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.65, 4), finMat);
+      pec.scale.set(0.18, 1.0, 0.85);
+      pec.position.set(side * 0.95, -0.28, -0.55);
+      pec.rotation.z = side * 1.25;
+      pec.rotation.x = -0.25;
+      creature.add(pec);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), eyeMat);
+      eye.position.set(side * 0.48, 0.12, -1.75);
+      creature.add(eye);
+    }
+
+    // Hinged crescent tail fin pivot for smooth swimming animation
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(0, 0, 2.35);
+    const tTop = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.85, 4), finMat);
+    tTop.scale.set(0.20, 1.0, 1.0);
+    tTop.position.set(0, 0.52, 0.45);
+    tTop.rotation.x = -0.68;
+    const tBot = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.15, 4), finMat);
+    tBot.scale.set(0.20, 1.0, 1.0);
+    tBot.position.set(0, -0.36, 0.30);
+    tBot.rotation.x = 2.45;
+    tailPivot.add(tTop, tBot);
+    creature.add(tailPivot);
+
+    g.add(creature);
+    g.userData = { marineType:'shark', creature, tailPivot, baseY:creature.position.y, phase:variant * 2.1 };
+    return g;
+  }
+
+  // 3. Cute Friendly Bottlenose Dolphin (Curved Snout + Pale Belly + Horizontal Tail Flukes!)
+  function createSeaDolphin3D(variant=0){
+    const g = new THREE.Group();
+    const backMat  = makeToonMat('#3c91c4');
+    const bellyMat = makeToonMat('#e6f7ff');
+    const finMat   = makeToonMat('#2d74a0');
+    const eyeMat   = new THREE.MeshBasicMaterial({ color:'#0f172a' });
+
+    const creature = new THREE.Group();
+    creature.position.y = 4.6 + (variant % 2) * 1.8;
+
+    const addOneDolphin = (ox, oy, oz, sc) => {
+      const dg = new THREE.Group();
+      dg.position.set(ox, oy, oz);
+      dg.scale.setScalar(sc);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.72, 12, 10), backMat);
+      body.scale.set(0.82, 0.80, 2.35);
+      dg.add(body);
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), bellyMat);
+      belly.scale.set(0.74, 0.50, 2.05);
+      belly.position.set(0, -0.22, -0.1);
+      dg.add(belly);
+      // Friendly rounded forehead melon + classic cute bottlenose rostrum snout
+      const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 0.92, 8), backMat);
+      snout.rotation.x = Math.PI / 2;
+      snout.position.set(0, -0.10, -1.78);
+      dg.add(snout);
+      const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.92, 4), finMat);
+      dorsal.scale.set(0.24, 1.0, 1.05);
+      dorsal.position.set(0, 0.68, 0.12);
+      dorsal.rotation.x = -0.52;
+      dg.add(dorsal);
+      for (const side of [-1, 1]){
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 4), finMat);
+        fl.scale.set(0.22, 1.0, 0.85);
+        fl.position.set(side * 0.66, -0.20, -0.45);
+        fl.rotation.z = side * 1.15;
+        dg.add(fl);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 6), eyeMat);
+        eye.position.set(side * 0.42, 0.08, -1.22);
+        dg.add(eye);
+      }
+      // Tail stock + horizontal dolphin flukes!
+      const stock = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.25, 8), backMat);
+      stock.rotation.x = Math.PI / 2;
+      stock.position.set(0, 0.0, 1.85);
+      dg.add(stock);
+      const fluke = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.09, 0.48), finMat);
+      fluke.position.set(0, 0.0, 2.38);
+      dg.add(fluke);
+      return dg;
+    };
+
+    creature.add(addOneDolphin(0, 0, 0, 1.05));
+    // Cute baby calf dolphin swimming alongside on alternate slots!
+    if (variant % 2 === 1){
+      creature.add(addOneDolphin(1.35, -0.65, 1.45, 0.62));
+    }
+
+    g.add(creature);
+    g.userData = { marineType:'dolphin', creature, baseY:creature.position.y, phase:variant * 1.9 };
+    return g;
+  }
+
+  // 4. Glowing Translucent Bioluminescent Jellyfish with Gently Flowing Tentacles!
+  function createSeaJellyfish3D(variant=0){
+    const g = new THREE.Group();
+    const pals = [
+      { bell:'#f472b6', core:'#fdf2f8', tent:'#f9a8d4' },
+      { bell:'#22d3ee', core:'#ecfeff', tent:'#67e8f9' },
+      { bell:'#c084fc', core:'#faf5ff', tent:'#d8b4fe' },
+      { bell:'#5eead4', core:'#f0fdfa', tent:'#99f6e4' }
+    ];
+    const pal = pals[variant % pals.length];
+    const bellMat = new THREE.MeshBasicMaterial({ color:pal.bell, transparent:true, opacity:0.62, side:THREE.DoubleSide, depthWrite:false });
+    const coreMat = new THREE.MeshBasicMaterial({ color:pal.core, transparent:true, opacity:0.85 });
+    const tentMat = new THREE.MeshBasicMaterial({ color:pal.tent, transparent:true, opacity:0.68 });
+
+    const creature = new THREE.Group();
+    const sc = 0.85 + (variant % 3) * 0.25;
+    creature.scale.setScalar(sc);
+    creature.position.y = 3.2 + (variant % 4) * 1.05;
+
+    // Rounded translucent jellyfish dome bell
+    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), bellMat);
+    creature.add(bell);
+    // Glowing inner bioluminescent core
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), coreMat);
+    core.position.y = 0.14;
+    creature.add(core);
+    // Soft bell rim frill
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.08, 6, 18), tentMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = -0.32;
+    creature.add(rim);
+
+    // 6 gently trailing ribbon tentacles
+    const tentGroup = new THREE.Group();
+    for (let i = 0; i < 6; i++){
+      const ang = (i / 6) * Math.PI * 2;
+      const len = 1.9 + (i % 2) * 0.75;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.012, len, 5), tentMat);
+      t.position.set(Math.cos(ang) * 0.42, -0.36 - len * 0.5, Math.sin(ang) * 0.42);
+      t.rotation.z = Math.cos(ang) * 0.12;
+      tentGroup.add(t);
+    }
+    creature.add(tentGroup);
+
+    g.add(creature);
+    g.userData = { marineType:'jelly', creature, bell, tentGroup, baseY:creature.position.y, phase:variant * 1.35 };
     return g;
   }
 
@@ -11242,6 +11681,272 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // =========================================================================
+  // ARRIETTY SECRET GARDEN (마루 밑 아리에티 소인국 정원) 3D CUTE PROPS
+  // =========================================================================
+  // 1. Giant Arching Green Botanical Leaf/Fern Canopy curving delicately over the path!
+  function createArriettyLeafArch3D(){
+    const g = new THREE.Group();
+    const stemMat  = makeToonMat('#467a34');
+    const leafMatA = makeToonMat('#5fa846', { side:THREE.DoubleSide });
+    const leafMatB = makeToonMat('#84c45c', { side:THREE.DoubleSide });
+    for (const side of [-1, 1]){
+      // Graceful curved green botanical stem arching inward over the garden trail
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.24, 6, 18, Math.PI * 0.46), stemMat);
+      arch.position.set(side * 6.0, 0.2, 0);
+      arch.rotation.y = side < 0 ? 0 : Math.PI;
+      arch.rotation.z = 0.08;
+      g.add(arch);
+      // Giant rounded botanical fern leaves blooming along the arching stem!
+      for (let i = 0; i < 4; i++){
+        const th = 0.32 + i * 0.30;
+        const lx = side * (6.0 - Math.cos(th) * 6.4);
+        const ly = 0.2 + Math.sin(th) * 6.4;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.35, 8, 6), i % 2 === 0 ? leafMatA : leafMatB);
+        leaf.scale.set(1.45, 0.16, 0.92);
+        leaf.position.set(lx, ly + 0.15, (i % 2 === 0 ? -0.9 : 0.9));
+        leaf.rotation.set(0.18, side * 0.42, side * (0.45 - i * 0.18));
+        g.add(leaf);
+      }
+    }
+    return g;
+  }
+
+  // 2. Cute Plump Spotted Fairy Toadstool Mushrooms (Classic Red, Coral & Peach Storybook Cluster!)
+  function createArriettyMushroom3D(variant=0){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.2);
+    const stemMat = makeToonMat('#fef3d6');
+    const spotMat = makeToonMat('#fffef8');
+    const capCols = ['#e5484d', '#f97316', '#f472b6', '#e05a6d'];
+    const capMat = makeToonMat(capCols[variant % capCols.length]);
+
+    const addShroom = (ox, oz, h, rCap) => {
+      const sg = new THREE.Group();
+      sg.position.set(ox, 0, oz);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(rCap * 0.28, rCap * 0.44, h, 10), stemMat);
+      stem.position.y = h * 0.5;
+      addToonOutline(stem, 1.04, 1.0, 1.04);
+      sg.add(stem);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(rCap, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
+      cap.scale.set(1.05, 0.72, 1.05);
+      cap.position.y = h - rCap * 0.16;
+      sg.add(cap);
+      // Cute cream polka-dots around the mushroom cap!
+      for (let i = 0; i < 6; i++){
+        const ang = (i / 6) * Math.PI * 2 + ox;
+        const spot = new THREE.Mesh(new THREE.SphereGeometry(rCap * 0.17, 6, 6), spotMat);
+        spot.scale.set(1, 0.45, 1);
+        spot.position.set(Math.cos(ang) * rCap * 0.68, h + rCap * 0.16, Math.sin(ang) * rCap * 0.68);
+        sg.add(spot);
+      }
+      g.add(sg);
+    };
+
+    addShroom(0, 0, 5.2 + (variant % 2) * 1.4, 2.75);
+    addShroom(-2.2, 1.6, 3.0, 1.45);
+    addShroom(1.9, -1.3, 2.2, 1.05);
+    return g;
+  }
+
+  // 3. Giant Cute Garden Wildflowers & Four-Leaf Clover (Oversized Daisies & Pastel Tulips!)
+  function createArriettyFlower3D(variant=0){
+    const g = new THREE.Group();
+    const stemMat = makeToonMat('#4d8f3b');
+    const leafMat = makeToonMat('#69b24e');
+    const isDaisy = (variant % 2 === 0);
+    const height = 8.2 + (variant % 3) * 1.6;
+
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, height, 8), stemMat);
+    stem.position.y = height * 0.5;
+    stem.rotation.z = variant % 2 === 0 ? 0.08 : -0.08;
+    g.add(stem);
+
+    // Cute heart-like basal clover leaves at bottom
+    for (let i = 0; i < 3; i++){
+      const ang = (i / 3) * Math.PI * 2 + 0.4;
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(1.45, 8, 6), leafMat);
+      cl.scale.set(1.15, 0.22, 1.15);
+      cl.position.set(Math.cos(ang) * 1.35, 1.25 + i * 0.2, Math.sin(ang) * 1.35);
+      g.add(cl);
+    }
+
+    const head = new THREE.Group();
+    head.position.set(variant % 2 === 0 ? -0.35 : 0.35, height, 0);
+    head.rotation.x = 0.28;
+    if (isDaisy){
+      const center = new THREE.Mesh(new THREE.SphereGeometry(1.35, 10, 8), makeToonMat('#facc15'));
+      center.scale.set(1, 0.52, 1);
+      head.add(center);
+      const petMat = makeToonMat(variant % 4 === 0 ? '#fffef8' : '#ffe4f0');
+      for (let i = 0; i < 10; i++){
+        const a = (i / 10) * Math.PI * 2;
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), petMat);
+        p.scale.set(0.75, 0.22, 1.65);
+        p.position.set(Math.sin(a) * 2.25, -0.05, Math.cos(a) * 2.25);
+        p.rotation.y = a;
+        head.add(p);
+      }
+    } else {
+      // Adorable giant pastel tulip cup!
+      const tCols = ['#fda4af', '#fde047', '#f9a8d4', '#fdba74'];
+      const tMat = makeToonMat(tCols[variant % tCols.length]);
+      const cup = new THREE.Mesh(new THREE.SphereGeometry(2.1, 12, 10, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75), tMat);
+      cup.scale.set(1.0, 1.25, 1.0);
+      cup.position.y = 1.2;
+      head.add(cup);
+    }
+    g.add(head);
+    return g;
+  }
+
+  // 4. Borrowers' Miniature Hideaway Props (Thread Spool Table, Cute Arched Garden Door, Floral Teacup & Sugar Cubes!)
+  function createArriettySpoolHouse3D(variant=0){
+    const g = new THREE.Group();
+    const woodMat  = makeToonMat('#a67042');
+    const woodDark = makeToonMat('#6e4626');
+    const brassMat = makeToonMat('#eab308');
+    const glowMat  = new THREE.MeshBasicMaterial({ color:'#fff3b0' });
+
+    if (variant % 3 === 0){
+      // Giant Wooden Thread Spool wound with soft mint/rose yarn + cute Button Stool!
+      const yarnMat = makeToonMat(variant === 0 ? '#5ec2b7' : '#f48ca8');
+      const botFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.75, 16), woodMat);
+      botFlange.position.y = 0.375;
+      const yarn = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, 4.4, 16), yarnMat);
+      yarn.position.y = 2.95;
+      const topFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.75, 16), woodMat);
+      topFlange.position.y = 5.52;
+      addInkOutline(topFlange, '#3b2412', 0.45);
+      // Giant pastel shirt button leaning against the spool
+      const btn = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.30, 16), makeToonMat('#fde68a'));
+      btn.rotation.x = Math.PI / 2 - 0.35;
+      btn.position.set(3.2, 1.4, 1.2);
+      g.add(botFlange, yarn, topFlange, btn);
+    } else if (variant % 3 === 1){
+      // Cute Tiny Borrowers' Arched Wooden Doorway nestled into mossy garden rock!
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(4.6, 1), makeToonMat('#8a9e7e'));
+      rock.scale.set(1.25, 0.95, 1.05);
+      rock.position.set(0, 3.2, -1.6);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.8, 0.65), woodDark);
+      frame.position.set(0, 2.4, 1.8);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.2, 0.72), makeToonMat('#c86446'));
+      door.position.set(0, 2.2, 1.82);
+      addInkOutline(door, '#3b2012', 0.55);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), brassMat);
+      knob.position.set(0.95, 2.1, 2.25);
+      const win = new THREE.Mesh(new THREE.CircleGeometry(0.62, 12), glowMat);
+      win.position.set(0, 3.1, 2.22);
+      // Warm little fairy lantern hanging beside doorway
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), glowMat);
+      bulb.position.set(-2.35, 3.6, 2.15);
+      g.add(rock, frame, door, knob, win, bulb);
+    } else {
+      // Giant White Floral Porcelain Teacup & Stacked Sugar Cubes (iconic Borrowers borrowing loot!)
+      const cupMat = makeToonMat('#fffdf7');
+      const rimMat = makeToonMat('#60a5fa');
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 2.8, 4.4, 18), cupMat);
+      cup.position.y = 2.2;
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 4.2, 0.55, 18), cupMat);
+      saucer.position.y = 0.28;
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(3.64, 3.45, 0.55, 18), rimMat);
+      stripe.position.y = 3.85;
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.34, 8, 16, Math.PI * 1.15), cupMat);
+      handle.position.set(3.35, 2.4, 0);
+      handle.rotation.z = -Math.PI * 0.58;
+      // Giant white sugar cubes stacked right next to the saucer!
+      const sMat = makeToonMat('#f8fafc');
+      const sc1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), sMat);
+      sc1.position.set(-4.6, 1.1, 1.8); sc1.rotation.y = 0.25;
+      const sc2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), sMat);
+      sc2.position.set(-4.3, 3.3, 1.6); sc2.rotation.y = -0.18;
+      addInkOutline(sc1, '#cbd5e1', 0.65); addInkOutline(sc2, '#cbd5e1', 0.65);
+      g.add(saucer, cup, stripe, handle, sc1, sc2);
+    }
+    g.userData.mirrorOnRight = true;
+    return g;
+  }
+
+  // 5. Cute Bent-Twig Warm Fairy Garden Lantern
+  function createArriettyLantern3D(){
+    const g = new THREE.Group();
+    const twigMat = makeToonMat('#7a5436');
+    const bulbMat = new THREE.MeshBasicMaterial({ color:'#ffefa8' });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 4.4, 7), twigMat);
+    post.position.y = 2.2;
+    g.add(post);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.4, 6), twigMat);
+    arm.rotation.z = Math.PI / 2 - 0.18;
+    arm.position.set(-0.65, 4.3, 0);
+    g.add(arm);
+    const jar = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), bulbMat);
+    jar.position.set(-1.25, 3.82, 0);
+    g.add(jar);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.34, 8), makeToonMat('#c86446'));
+    cap.position.set(-1.25, 4.18, 0);
+    g.add(cap);
+    g.userData.mirrorOnLeft = true;
+    return g;
+  }
+
+  // =========================================================================
+  // CALM WATERSIDE HEALING TRAIL (고요한 수변 힐링) 3D MINIMALIST PROPS
+  // =========================================================================
+  function createCalmFence3D(){
+    const g = new THREE.Group();
+    const woodMat = makeToonMat('#8d7e6c');
+    const len = 14;
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, len), woodMat);
+    topBar.position.y = 0.88;
+    g.add(topBar);
+    const midBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, len), woodMat);
+    midBar.position.y = 0.48;
+    g.add(midBar);
+    for (const pz of [-5.25, -1.75, 1.75, 5.25]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.96, 0.14), woodMat);
+      post.position.set(0, 0.48, pz);
+      g.add(post);
+    }
+    return g;
+  }
+
+  function createCalmTree3D(variant=0){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.0);
+    const isBirch = (variant % 2 === 0);
+    const trunkMat = makeToonMat(isBirch ? '#d8d4cb' : '#736556');
+    const leafMatA = makeToonMat(isBirch ? '#89a37d' : '#6f8769');
+    const leafMatB = makeToonMat(isBirch ? '#9eb592' : '#7e9676');
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.22, 3.6, 7), trunkMat);
+    trunk.position.y = 1.8;
+    g.add(trunk);
+    const crown1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 1), leafMatA);
+    crown1.scale.set(1.1, 1.25, 1.05);
+    crown1.position.set(0, 4.1, 0);
+    const crown2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), leafMatB);
+    crown2.position.set(0.55, 4.85, 0.2);
+    g.add(crown1, crown2);
+    return g;
+  }
+
+  function createCalmBench3D(){
+    const g = new THREE.Group();
+    const woodMat = makeToonMat('#988672');
+    const legMat  = makeToonMat('#4b5563');
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 2.2), woodMat);
+    seat.position.set(0, 0.48, 0);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 2.2), woodMat);
+    back.position.set(-0.28, 0.80, 0);
+    back.rotation.z = 0.12;
+    g.add(seat, back);
+    for (const sz of [-0.88, 0.88]){
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.08), legMat);
+      leg.position.set(0, 0.24, sz);
+      g.add(leg);
+    }
+    return g;
+  }
+
   // Stylized Anime Traditional Kyoto Wooden Machiya Pavilion (교토 전통 목조 가옥)
   function createKyotoHouse3D(){
     const g = new THREE.Group();
@@ -11361,8 +12066,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       underseaArch:    makePool(() => createUnderseaArch3D(), 36, false),
       underseaHub:     makePool(() => createUnderseaBulkhead3D(), 5, false),
       seaCoral:        Array.from({ length: 32 }, (_, idx) => { const m = createSeaCoral3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      seaManta:        Array.from({ length: 16 }, (_, idx) => { const m = createSeaManta3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      seaSchool:       Array.from({ length: 18 }, (_, idx) => { const m = createSeaSchool3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      seaManta:        Array.from({ length: 12 }, (_, idx) => { const m = createSeaManta3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      seaShark:        Array.from({ length: 10 }, (_, idx) => { const m = createSeaShark3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      seaDolphin:      Array.from({ length: 12 }, (_, idx) => { const m = createSeaDolphin3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      seaJellyfish:    Array.from({ length: 20 }, (_, idx) => { const m = createSeaJellyfish3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      seaSchool:       Array.from({ length: 16 }, (_, idx) => { const m = createSeaSchool3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       nightLamp:       makePool(() => createNightLamp3D(), 30, false),
       hwyRail:         makePool(() => createHwyRail3D(), 36, false),
       hwyGantry:       makePool(() => createHwyGantry3D(), 5, false),
@@ -11376,7 +12084,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       giantMug:        Array.from({ length: 10 }, (_, idx) => { const m = createGiantMug3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       giantCube:       makePool(() => createGiantCube3D(), 8, false),
       giantSoda:       makePool(() => createGiantSodaCan3D(), 8, false),
-      giantDice:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; })    };
+      giantDice:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      arrLeafArch:     makePool(() => createArriettyLeafArch3D(), 8, false),
+      arrMushroom:     Array.from({ length: 22 }, (_, idx) => { const m = createArriettyMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      arrFlower:       Array.from({ length: 24 }, (_, idx) => { const m = createArriettyFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      arrHouse:        Array.from({ length: 14 }, (_, idx) => { const m = createArriettySpoolHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      arrLantern:      makePool(() => createArriettyLantern3D(), 20, false),
+      calmFence:       makePool(() => createCalmFence3D(), 36, false),
+      calmTree:        Array.from({ length: 22 }, (_, idx) => { const m = createCalmTree3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      calmBench:       makePool(() => createCalmBench3D(), 6, false)
+    };
   }
 
   function hideAllProps(){
@@ -11417,7 +12134,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    const waterLeft = (env === 'hanriver' || env === 'coast');
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail');
     const waterRight = (env === 'japan_sakura');
     const riverWaterEnv = (env === 'hanriver');
     const canyonRoadEnv = (env === 'taebaek');
@@ -11438,8 +12155,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matRoadUndersea
         : (env === 'night_highway' ? matRoadNightHwy
         : (env === 'giant_room' ? matRoadGiant
+        : (env === 'arrietty' ? matRoadArrietty
+        : (env === 'calm_trail' ? matRoadCalm
         : (canyonRoadEnv ? matRoadCanyon
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))));
+        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))))));
       groundLMesh.material = isIndoorTrack ? matGroundInfield
         : (env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakura
@@ -11449,9 +12168,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matGroundSeabed
         : (env === 'night_highway' ? matGroundNightHwy
         : (env === 'giant_room' ? matGroundGiant
+        : (env === 'arrietty' ? matGroundArrietty
+        : (env === 'calm_trail' ? matGroundCalmWater
         : (env === 'city' ? matGroundSidewalk
         : (riverWaterEnv ? matGroundRiver
-        : (waterLeft ? matGroundWater : matGroundGrass)))))))))));
+        : (waterLeft ? matGroundWater : matGroundGrass)))))))))))));
       groundRMesh.material = env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakuraWater
         : (env === 'countryside' ? matGroundCountry
@@ -11460,8 +12181,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matGroundSeabed
         : (env === 'night_highway' ? matGroundNightHwy
         : (env === 'giant_room' ? matGroundGiant
+        : (env === 'arrietty' ? matGroundArrietty
+        : (env === 'calm_trail' ? matGroundCalmGrass
         : (env === 'city' ? matGroundSidewalk
-        : (rockRight ? matGroundRock : matGroundGrass)))))))));
+        : (rockRight ? matGroundRock : matGroundGrass)))))))))));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -11656,8 +12379,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#22d3ee');
       gLInY = -2.2; gLOutY = 2.8;
       gRInY = -2.2; gROutY = 2.8;
-      lUvScroll = waterAnimOffset * 0.25;
-      rUvScroll = waterAnimOffset * 0.25;
+      lUvScroll = 0;
+      rUvScroll = 0;
     } else if (env === 'night_highway'){
       // Midnight Expressway: Starlit Indigo Sky + Full Moon + Glowing Streetlights + Headlight Beam!
       skySpec = ['#030714', '#0b1838', '#182e58', '#0c1836', true, 'night_express', 'night_highway'];
@@ -11686,6 +12409,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#9c6234');
       gLInY = -0.18; gLOutY = -0.18;
       gRInY = -0.18; gROutY = -0.18;
+    } else if (env === 'arrietty'){
+      // Arrietty Secret Miniature Garden: Soft Robin's-Egg Morning Sky + Warm Cozy Sunbeams!
+      skySpec = ['#78b7d4', '#bfe2ea', '#f4f1df', '#96bd93', true, 'arrietty_garden', 'arrietty'];
+      scene.fog.color.set('#e5eadc'); scene.fog.density = 0.00095;
+      sunLight.color.set('#fff2d2');
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.72;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#6ca14d');
+      curbRMesh.material.color.set('#6ca14d');
+      gLInY = -0.08; gLOutY = 1.6;
+      gRInY = -0.08; gROutY = 1.6;
+    } else if (env === 'calm_trail'){
+      // Calm Waterside Healing Trail: Restful Overcast Morning Mist + Still Lake + Low-Contrast Sage Banks!
+      skySpec = ['#9eb7c7', '#cddce5', '#e6eceb', '#a8b8b0', true, 'calm_lake', 'calm_trail'];
+      scene.fog.color.set('#dae3e3'); scene.fog.density = 0.00110;
+      sunLight.color.set('#eef2f3');
+      sunLight.intensity = 0.80;
+      hemiLight.intensity = 0.68;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#8d978a');
+      curbRMesh.material.color.set('#8d978a');
+      gLInY = -0.55; gLOutY = -0.55;
+      gRInY = -0.05; gROutY = 1.2;
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Luminous Anime Spring Riverside Sky (Clear Cobalt Azure + Giant Fluffy White Cumulus Clouds!)
       skySpec = ['#2274d4', '#64b4f2', '#dceeff', '#85a4c4', true, 'osaka_sakura', 'clear_valley'];
@@ -11717,7 +12468,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (!isIndoorTrack){
-      const horStyle = env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))));
+      const horStyle = env === 'arrietty' ? 'arrietty_garden' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))));
       const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
@@ -11774,7 +12525,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Animate clouds & hide outdoor sky decor in indoor Velodrome
     if (cloudGroup){
-      cloudGroup.visible = !isIndoorTrack && env !== 'cyber' && env !== 'undersea' && env !== 'night_highway' && env !== 'giant_room' && highQuality;
+      cloudGroup.visible = !isIndoorTrack && env !== 'cyber' && env !== 'undersea' && env !== 'night_highway' && env !== 'giant_room' && env !== 'calm_trail' && highQuality;
       if (cloudGroup.visible){
         cloudGroup.position.set(camera.position.x, camera.position.y * 0.25, camera.position.z);
         cloudGroup.children.forEach(cg => {
@@ -11957,7 +12708,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room');
+    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail');
     const isAutumnValleyR = false;
     const gLInnerX = (env === 'cyber') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'cyber') ? 0 : (ROAD_HALF_W + CURB_W);
@@ -11986,7 +12737,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'city' || env === 'japan_sakura';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'arrietty' || env === 'calm_trail' || env === 'city' || env === 'japan_sakura';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -12223,12 +12974,51 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.cyberTower,    24, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 8);
       placeAlong(propPools.cyberBeacon,   38, s => (s % 2 === 0 ? -11.8 : 11.8), true, false, 18);
     } else if (env === 'undersea'){
-      // Deep Ocean Undersea Glass Tunnel: Continuous Translucent Aqua Glass Tunnel + Airlock Bulkheads + Glowing Coral Reefs + Gliding Manta Rays & Sharks + Fish Schools!
+      // Deep Ocean Undersea Glass Tunnel: Calm Matte Road + Crystal Acrylic Dome + Manta Rays, Sharks, Dolphins, Glowing Jellyfish & Coral Reefs!
       placeAlong(propPools.underseaArch, 14, 0, false, false, 0);
       placeAlong(propPools.underseaHub, 140, 0, false, false, 56);
       placeAlong(propPools.seaCoral,     16, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 4);
-      placeAlong(propPools.seaManta,     34, s => (s % 3 === 0 ? 0.0 : (s % 3 === 1 ? -9.5 : 9.5)), false, false, 12);
-      placeAlong(propPools.seaSchool,    28, s => (s % 2 === 0 ? 8.8 : -8.8), false, false, 18);
+      placeAlong(propPools.seaManta,     48, s => (s % 3 === 0 ? 0.0 : (s % 3 === 1 ? -10.8 : 10.8)), false, false, 10);
+      placeAlong(propPools.seaShark,     58, s => (s % 2 === 0 ? -11.8 : 11.8), false, false, 24);
+      placeAlong(propPools.seaDolphin,   52, s => (s % 2 === 0 ? 9.8 : -9.8), false, false, 36);
+      placeAlong(propPools.seaJellyfish, 28, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 6);
+      placeAlong(propPools.seaSchool,    34, s => (s % 2 === 0 ? 9.5 : -9.5), false, false, 18);
+
+      // Gentle graceful underwater animations (flapping manta wings, swaying shark tail, bobbing dolphins & pulsing jellyfish!)
+      const uT = performance.now() * 0.001;
+      for (const m of propPools.seaManta){
+        if (!m.visible) continue;
+        const u = m.userData;
+        const flap = Math.sin(uT * 2.2 + u.phase) * 0.28;
+        if (u.wingL) u.wingL.rotation.z = flap;
+        if (u.wingR) u.wingR.rotation.z = -flap;
+        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 1.1 + u.phase) * 0.45;
+      }
+      for (const sh of propPools.seaShark){
+        if (!sh.visible) continue;
+        const u = sh.userData;
+        if (u.tailPivot) u.tailPivot.rotation.y = Math.sin(uT * 4.0 + u.phase) * 0.34;
+        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 0.9 + u.phase) * 0.35;
+      }
+      for (const dl of propPools.seaDolphin){
+        if (!dl.visible) continue;
+        const u = dl.userData;
+        if (u.creature){
+          const wave = Math.sin(uT * 1.8 + u.phase);
+          u.creature.position.y = u.baseY + wave * 0.95;
+          u.creature.rotation.x = Math.cos(uT * 1.8 + u.phase) * 0.22;
+        }
+      }
+      for (const jf of propPools.seaJellyfish){
+        if (!jf.visible) continue;
+        const u = jf.userData;
+        const pulse = Math.sin(uT * 2.1 + u.phase);
+        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 1.0 + u.phase) * 0.65;
+        if (u.bell){
+          u.bell.scale.set(1.0 + pulse * 0.11, 1.0 - pulse * 0.08, 1.0 + pulse * 0.11);
+        }
+        if (u.tentGroup) u.tentGroup.rotation.z = Math.sin(uT * 1.6 + u.phase) * 0.10;
+      }
     } else if (env === 'night_highway'){
       // Midnight Korean Expressway: Cobra-Head Streetlights + Reflective W-Beam Guardrails + Overhead Green Sign Gantries + Hi-Pass Tollgates + Parallel Traffic Light-Streams + Nocturnal Skyline!
       placeAlong(propPools.hwyRail,        14, s => (s % 2 === 0 ? -5.18 : 5.18), false, false, 0);
@@ -12247,6 +13037,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.giantCube,        82, s => (s % 2 === 0 ? -15.5 : 15.5), false, false, 56);
       placeAlong(propPools.giantSoda,        76, s => (s % 2 === 0 ? 13.2 : -13.2), false, false, 18);
       placeAlong(propPools.giantDice,        36, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
+    } else if (env === 'arrietty'){
+      // Arrietty Secret Miniature Garden: Arching Botanical Leaf Canopies + Cute Spotted Toadstools + Giant Daisies/Tulips + Thread Spools, Arched Garden Doors & Teacups + Warm Fairy Twig Lanterns!
+      placeAlong(propPools.arrLeafArch, 78, 0, false, false, 24);
+      placeAlong(propPools.arrMushroom, 24, s => (s % 2 === 0 ? -8.4 : 8.6), false, true, 0);
+      placeAlong(propPools.arrFlower,   22, s => (s % 2 === 0 ? 11.2 : -11.4), false, true, 10);
+      placeAlong(propPools.arrHouse,    52, s => (s % 2 === 0 ? -13.2 : 13.4), false, true, 18);
+      placeAlong(propPools.arrLantern,  30, s => (s % 2 === 0 ? 6.2 : -6.2), false, false, 6);
+    } else if (env === 'calm_trail'){
+      // Calm Waterside Healing Trail: Minimalist Low Timber Fence + Quiet Spaced Birch/Olive Trees + Occasional Wooden Benches!
+      placeAlong(propPools.calmFence, 14, -5.15, false, false, 0);
+      placeAlong(propPools.calmTree,  30, s => (s % 2 === 0 ? 8.8 : 13.5), false, false, 8);
+      placeAlong(propPools.calmBench, 120, 6.2, false, false, 40);
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Sunlit Pale Stone Sakura Promenade + Overhead Arching Sakura Canopy Tunnel + Yellow Park Benches on Left + Classic Dark Iron Riverside Railing & Vintage Cast-Iron Streetlamps on Right!
       placeAlong(propPools.ironRail,    14,  5.10);
@@ -12609,24 +13411,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Gentle rising translucent ocean bubbles when riding the Undersea Glass Tunnel theme!
-    if (S && S.course && S.course.env === 'undersea'){
+    // Gentle drifting warm dandelion/pollen specks in the Arrietty Secret Garden (no bubbles in undersea!)
+    if (S && S.course && S.course.env === 'arrietty'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
-      const spdBoost = 1 + Math.min(1.5, (speedKmh || 0) / 34);
-      const count = highQuality ? 34 : 18;
+      const count = highQuality ? 20 : 10;
       for (let i = 0; i < count; i++){
         const f = SNOW_FLAKES[i];
-        f.y = (f.y - f.spd * 0.52 * spdBoost * sDt + 1) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0020 + i * 1.5) * 0.016 * sDt + 1) % 1;
-        const bx = f.x * W, by = f.y * H, br = f.r * 1.35 + 1.2;
-        fxCtx.strokeStyle = 'rgba(165,243,252,.58)';
-        fxCtx.fillStyle = 'rgba(56,189,248,.16)';
-        fxCtx.lineWidth = 1.2;
-        fxCtx.beginPath(); fxCtx.arc(bx, by, br, 0, Math.PI * 2); fxCtx.fill(); fxCtx.stroke();
-        fxCtx.fillStyle = 'rgba(255,255,255,.72)';
-        fxCtx.beginPath(); fxCtx.arc(bx - br * 0.32, by - br * 0.32, br * 0.24, 0, Math.PI * 2); fxCtx.fill();
+        f.y = (f.y + f.spd * 0.14 * sDt) % 1;
+        f.x = (f.x + Math.sin(nowMs * 0.0011 + i * 1.7) * 0.012 * sDt + 1) % 1;
+        fxCtx.fillStyle = 'rgba(255,252,230,.52)';
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.8 + 0.9, 0, Math.PI * 2); fxCtx.fill();
       }
     }
 
@@ -13127,7 +13923,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   const COURSE_GROUPS = [
-    { key:'special',   label:'🧸 NEW 소인국 거인의 방 · 해저 · 야간 · 사이버 (75~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'special',   label:'🍀 NEW 아리에티 · 수변힐링 · 거인 · 해저 · 야간 · 사이버 (70~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',                     test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
     { key:'korea',     label:'🌏 테마 · 서킷 코스',                         test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
@@ -13179,7 +13975,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.giant_room75 || Object.values(COURSES)[0];
+    const c = COURSES[courseId] || COURSES.arrietty70 || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -13259,7 +14055,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function openCourseModal(){
-    const cur = $('fCourse')?.value || 'giant_room75';
+    const cur = $('fCourse')?.value || 'arrietty70';
     renderCourseChoices(cur);
     $('courseModal').hidden = false;
     $('coursePickerBtn').setAttribute('aria-expanded', 'true');
@@ -13286,7 +14082,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     const listWrap = $('courseModalList');
-    const valid = COURSES[selectedId] ? selectedId : (COURSES.giant_room75 ? 'giant_room75' : Object.keys(COURSES)[0]);
+    const valid = COURSES[selectedId] ? selectedId : (COURSES.arrietty70 ? 'arrietty70' : Object.keys(COURSES)[0]);
     sel.value = valid;
 
     const curC = COURSES[valid];
@@ -13369,7 +14165,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('giant_room75');
+    renderCourseChoices('arrietty70');
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -13424,7 +14220,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
-      course: (cVal && COURSES[cVal]) ? cVal : 'giant_room75',
+      course: (cVal && COURSES[cVal]) ? cVal : 'arrietty70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -13456,7 +14252,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (saved && saved.course === 'snow12') saved.course = 'snow30';
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
-    renderCourseChoices(saved?.course || 'giant_room75');
+    renderCourseChoices(saved?.course || 'arrietty70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -13500,7 +14296,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const course = COURSES[c.course] || COURSES.giant_room75 || Object.values(COURSES)[0];
+    const course = COURSES[c.course] || COURSES.arrietty70 || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
@@ -15785,7 +16581,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))));
+          : (S.course.env === 'arrietty' ? `마루 밑 아리에티 비밀정원 ${S.course.km}킬로 출발! 거대한 클로버와 귀여운 버섯 숲을 따라 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
