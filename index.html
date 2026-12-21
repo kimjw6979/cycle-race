@@ -1216,11 +1216,11 @@ body{
   border-color:rgba(251,191,36,.90);
   box-shadow:0 0 12px rgba(245,158,11,.36);
 }
-.tag.arrietty{
-  background:linear-gradient(135deg,rgba(74,222,128,.28),rgba(251,146,60,.24));
+.tag.secretgarden{
+  background:linear-gradient(135deg,rgba(180,115,52,.38),rgba(74,222,128,.28));
   color:#fef9c3;
-  border-color:rgba(134,239,172,.82);
-  box-shadow:0 0 10px rgba(74,222,128,.25);
+  border-color:rgba(251,191,36,.85);
+  box-shadow:0 0 12px rgba(74,222,128,.28);
 }
 .tag.calmtrail{
   background:rgba(100,116,139,.34);
@@ -2762,7 +2762,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 마루 밑 비밀정원(70km)·고요한 수변 힐링(70km)·심해 해저 유리터널(75km)·거인의 방(75km)·야간 고속(80km)·네온 사이버 고가(80km) 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 비밀정원(70km)·고요한 수변 힐링(70km)·심해 해저 유리터널(75km)·거인의 방(75km)·야간 고속(80km)·네온 사이버 고가(80km) 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2780,10 +2780,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <legend id="courseLegend">3D 코스 선택 (기본 18종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
-          <input type="hidden" id="fCourse" value="arrietty70">
+          <input type="hidden" id="fCourse" value="secret_garden70">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
-              <span class="csb-title" id="coursePickerTitle">마루 밑 아리에티 비밀정원 70km</span>
+              <span class="csb-title" id="coursePickerTitle">비밀정원 70km</span>
               <span class="csb-sub" id="coursePickerSub">(70.0km · 상승 778m)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
@@ -2804,7 +2804,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
-              <option value="arrietty">🍀 마루 밑 아리에티 비밀정원 (징검돌·잎사귀 터널·버섯·실타래·찻잔)</option>
+              <option value="secret_garden">🌿 비밀정원 (나무 마루판 길·마루 밑 들보 햇살·덩굴 아치·버섯·실타래·작은 집)</option>
               <option value="calm_trail">🌿 고요한 수변 힐링 (담백한 무채색 도로·잔잔한 호수·자작나무)</option>
               <option value="undersea">🌊 심해 해저 유리터널 (차분한 바닥·가오리·상어·돌고래·해파리)</option>
               <option value="giant_room">🧸 거인의 방 미니어처 (나무 자 트랙·연필 아치·책탑·레고·머그컵)</option>
@@ -3118,7 +3118,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     undersea:      { label:'해저 터널',     tagClass:'undersea' },
     night_highway: { label:'야간 고속',     tagClass:'nighthwy' },
     giant_room:    { label:'거인의 방',     tagClass:'giant' },
-    arrietty:      { label:'비밀 정원',     tagClass:'arrietty' },
+    secret_garden: { label:'비밀정원',      tagClass:'secretgarden' },
     calm_trail:    { label:'수변 힐링',     tagClass:'calmtrail' }
   };
 
@@ -3409,25 +3409,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ],
       segs:buildCityCircuitSegs(13)
     },
-    arrietty70: {
-      name:'마루 밑 아리에티 비밀정원 70km', env:'arrietty', group:'special',
-      longBadge:'🍀 비밀정원 70km', badgeClass:'arrietty',
-      desc:'아기자기한 소인국 정원길 · 징검돌·이끼 터널 · 빨간 점박이 버섯 · 거대 네잎클로버·찻잔·실타래 벤치 70km',
+    secret_garden70: {
+      name:'비밀정원 70km', env:'secret_garden', group:'special',
+      longBadge:'🌿 비밀정원 70km', badgeClass:'secretgarden',
+      desc:'나무 마루판 길 · 머리 위 마루 들보 사이로 쏟아지는 햇살 · 꽃덩굴 아치 · 점박이 버섯·실타래·찻잔·작은 집 70km',
       segments:[
-        { name:'클로버 들판 1차 SPRINT',  kind:'sprint', start:10000, end:11000 },
-        { name:'이끼 돌담 언덕 KOM',       kind:'kom',    start:18000, end:21000 },
+        { name:'나무 마루길 1차 SPRINT',    kind:'sprint', start:10000, end:11000 },
+        { name:'이끼 돌담 언덕 KOM',        kind:'kom',    start:18000, end:21000 },
         { name:'꽃무늬 찻잔 테라스 SPRINT', kind:'sprint', start:33000, end:34000 },
-        { name:'거대 덤불 메인 KOM',       kind:'kom',    start:46000, end:49500 },
-        { name:'요정 버섯길 SPRINT',       kind:'sprint', start:57000, end:58000 },
-        { name:'정원 꽃밭 언덕 KOM',       kind:'kom',    start:62000, end:64500 },
-        { name:'비밀정원 피니시 SPRINT',   kind:'sprint', start:68000, end:70000 }
+        { name:'마루 밑 들보 메인 KOM',     kind:'kom',    start:46000, end:49500 },
+        { name:'요정 버섯길 SPRINT',        kind:'sprint', start:57000, end:58000 },
+        { name:'비밀 꽃밭 언덕 KOM',        kind:'kom',    start:62000, end:64500 },
+        { name:'비밀정원 피니시 SPRINT',    kind:'sprint', start:68000, end:70000 }
       ],
       tdfMarks:[
-        { d:11000, text:'🍀 클로버 들판 통과! 거대한 네잎클로버와 꽃들이 머리 위를 덮습니다!' },
-        { d:21000, text:'🍄 이끼 돌담 언덕 정복! 알록달록 점박이 버섯 숲길로 내려갑니다!' },
-        { d:35000, text:'☕ 비밀정원 35km 반환점! 아기자기한 찻잔과 각설탕 옆을 지나갑니다!' },
-        { d:49500, text:'🌿 거대 덤불 메인 KOM 정복! 잎사귀 그늘이 정말 포근합니다!' },
-        { d:68000, text:'✨ 비밀정원 마지막 2km! 마루 밑 작은 집 결승선까지 힘차게!' }
+        { d:11000, text:'🪵 나무 마루길 1차 스프린트 통과! 들보 사이로 따뜻한 햇살이 쏟아집니다!' },
+        { d:21000, text:'🍄 이끼 돌담 언덕 정복! 알록달록 점박이 버섯 정원길로 내려갑니다!' },
+        { d:35000, text:'☕ 비밀정원 35km 반환점! 실타래 테이블과 꽃무늬 찻잔 옆을 지나갑니다!' },
+        { d:49500, text:'🌿 마루 밑 들보 메인 KOM 정복! 덩굴 꽃아치와 꼬마전구가 반겨줍니다!' },
+        { d:68000, text:'✨ 비밀정원 마지막 2km! 따뜻한 작은 집 결승선까지 힘차게!' }
       ],
       segs:[
         [2500,  0.4,  0.06], [2500,  1.4, -0.09], [2500, -1.2,  0.08], [2500,  0.6, -0.05], [1000,  0.0,  0.03],
@@ -4609,9 +4609,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadArrietty = null, matRoadCalm = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundArrietty = null, matGroundCalmGrass = null, matGroundCalmWater = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4637,7 +4637,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
-  let texArriettyRoad = null, texArriettyGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null;
+  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
   let pacerMesh = null;
@@ -6100,61 +6100,92 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillText('SUPER SIZE  355mL', w * 0.5, h * 0.84);
     }, 1, 1);
 
-    // 31. Arrietty Miniature Garden Path: Cozy Sunlit Stepping Stones + Soft Moss Borders (Calm, Cute Ghibli Storybook!)
-    texArriettyRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#72a354');
-      gr.addColorStop(0.10, '#a38a66');
-      gr.addColorStop(0.24, '#cfb690');
-      gr.addColorStop(0.50, '#dec8a4');
-      gr.addColorStop(0.76, '#cfb690');
-      gr.addColorStop(0.90, '#a38a66');
-      gr.addColorStop(1.00, '#72a354');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
+    // 31. Secret Garden Wooden Floorboard Deck Road (Warm Weathered Cedar Planks + Plank Seams + Brass Nails + Soft Mossy Edges!)
+    texSecretGardenRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      // Rich warm honey-cedar & rustic walnut wide wooden floorboards running lengthwise!
+      const planks = 6;
+      const pw = w / planks;
+      const plankCols = ['#b87e4a', '#c98f58', '#a8703f', '#c48850', '#b27846', '#c68d56'];
+      for (let c = 0; c < planks; c++){
+        const x0 = c * pw;
+        // Gentle bevel gradient across each individual wooden floorboard
+        const pg = g.createLinearGradient(x0, 0, x0 + pw, 0);
+        pg.addColorStop(0.00, '#8f5d32');
+        pg.addColorStop(0.08, plankCols[c]);
+        pg.addColorStop(0.50, '#d7a16a');
+        pg.addColorStop(0.92, plankCols[c]);
+        pg.addColorStop(1.00, '#7c4e28');
+        g.fillStyle = pg;
+        g.fillRect(x0, 0, pw, h);
 
-      // Soft warm hand-laid rounded garden stepping stones along center path
-      for (let row = 0; row < 4; row++){
-        const cy = row * 128 + 64;
-        for (let col = 0; col < 2; col++){
-          const cx = (col === 0 ? w * 0.34 : w * 0.66) + (row % 2 === 0 ? -10 : 12);
-          g.fillStyle = (row + col) % 2 === 0 ? 'rgba(244,234,214,.62)' : 'rgba(232,216,188,.58)';
-          g.beginPath();
-          g.ellipse(cx, cy, 56, 38, (row % 2 === 0 ? 0.08 : -0.06), 0, Math.PI * 2);
-          g.fill();
-          g.strokeStyle = 'rgba(130,104,74,.24)';
-          g.lineWidth = 3;
-          g.stroke();
+        // Organic wood grain fiber streaks along each plank
+        for (let s = 0; s < 14; s++){
+          const gx = x0 + 5 + tileHash(c, s, 3311) * (pw - 12);
+          const gw = 2 + tileHash(c, s + 20, 3311) * 5;
+          g.fillStyle = s % 2 === 0 ? 'rgba(92,50,18,.11)' : 'rgba(255,238,200,.11)';
+          g.fillRect(gx, 0, gw, h);
+        }
+        // Subtle organic wood knots on selected planks
+        if (c === 1 || c === 4){
+          const ky = c === 1 ? 155 : 375;
+          g.strokeStyle = 'rgba(92,50,18,.22)';
+          g.lineWidth = 2.5;
+          g.beginPath(); g.ellipse(x0 + pw * 0.52, ky, 9, 22, 0.08, 0, Math.PI * 2); g.stroke();
+        }
+        // Deep crisp shadow seam between giant wooden floorboards
+        g.fillStyle = '#4a2b14';
+        g.fillRect(x0, 0, 4, h);
+
+        // Staggered horizontal plank end-joints with pair of miniature iron/brass floorboard nails!
+        const jy = ((c * 148) + 84) % h;
+        g.fillStyle = '#4a2b14';
+        g.fillRect(x0, jy, pw, 4);
+        g.fillStyle = '#5c4632';
+        for (const nx of [x0 + 16, x0 + pw - 16]){
+          g.beginPath(); g.arc(nx, (jy + 14) % h, 3.2, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(nx, (jy - 10 + h) % h, 3.2, 0, Math.PI * 2); g.fill();
         }
       }
-      // Cozy clover & tiny cream wildflower border specks tucked along both soft mossy edges
-      for (let i = 0; i < 42; i++){
+
+      // Warm sunlit dappled glow streaks filtering from overhead porch floorboard gaps!
+      const sunStreak = g.createLinearGradient(0, 0, w, 0);
+      sunStreak.addColorStop(0.0, 'rgba(255,244,200,0)');
+      sunStreak.addColorStop(0.5, 'rgba(255,244,200,.14)');
+      sunStreak.addColorStop(1.0, 'rgba(255,244,200,0)');
+      g.fillStyle = sunStreak;
+      g.fillRect(0, 72, w, 96);
+      g.fillRect(0, 328, w, 96);
+
+      // Soft mossy garden tufts & tiny wildflowers creeping gently onto the outer edges of the wooden floorboards
+      for (let i = 0; i < 46; i++){
         const onL = (i % 2 === 0);
-        const px = onL ? (8 + tileHash(i, 1, 3301) * 44) : (w - 8 - tileHash(i, 1, 3301) * 44);
-        const py = tileHash(i, 2, 3301) * h;
-        g.fillStyle = i % 3 === 0 ? '#5c8e3e' : (i % 3 === 1 ? '#fffbeb' : '#fecdd3');
-        g.beginPath(); g.arc(px, py, i % 3 === 0 ? 8 : 3.5, 0, Math.PI * 2); g.fill();
+        const px = onL ? (4 + tileHash(i, 1, 3329) * 34) : (w - 4 - tileHash(i, 1, 3329) * 34);
+        const py = tileHash(i, 2, 3329) * h;
+        const r = 6 + tileHash(i, 3, 3329) * 10;
+        g.fillStyle = i % 4 === 0 ? 'rgba(116,174,72,.78)' : (i % 4 === 1 ? 'rgba(84,142,52,.72)' : (i % 4 === 2 ? '#fffbeb' : '#fde68a'));
+        g.beginPath(); g.arc(px, py, i % 4 < 2 ? r : 3.2, 0, Math.PI * 2); g.fill();
       }
-      // Subtle soft pale cream center line
-      g.fillStyle = 'rgba(255,252,240,.36)';
-      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 48);
+
+      // Subtle warm ivory-linen center runner guide line down the wooden deck
+      g.fillStyle = 'rgba(255,248,224,.46)';
+      for (let y = 26; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 48);
     });
 
-    // 31.5 Arrietty Sunlit Clover & Moss Garden Meadow Ground
-    texArriettyGround = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#75b254';
+    // 31.5 Secret Garden Warm Mossy Meadow & Under-Porch Earth Ground
+    texSecretGardenGround = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#6da84b';
       g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 80; i++){
+      for (let i = 0; i < 84; i++){
         const px = tileHash(i, 1, 3343) * w, py = tileHash(i, 2, 3343) * h;
-        const r = 18 + tileHash(i, 3, 3343) * 42;
-        g.fillStyle = i % 3 === 0 ? 'rgba(154,206,88,.48)' : (i % 3 === 1 ? 'rgba(66,128,54,.36)' : 'rgba(186,222,126,.34)');
+        const r = 20 + tileHash(i, 3, 3343) * 44;
+        g.fillStyle = i % 4 === 0 ? 'rgba(156,208,86,.50)' : (i % 4 === 1 ? 'rgba(62,120,48,.38)' : (i % 4 === 2 ? 'rgba(182,218,118,.34)' : 'rgba(126,92,56,.18)'));
         g.beginPath(); g.ellipse(px, py, r * 1.25, r * 0.78, tileHash(i, 4, 3343) * Math.PI, 0, Math.PI * 2); g.fill();
       }
-      // Tiny white & pastel yellow daisy/clover blossoms across the grass
-      for (let i = 0; i < 64; i++){
+      // Tiny white, cream & pastel blossoms scattered across the lush clover moss
+      for (let i = 0; i < 72; i++){
         const fx = tileHash(i, 5, 3343) * w, fy = tileHash(i, 6, 3343) * h;
         g.fillStyle = i % 4 === 0 ? '#fef08a' : (i % 5 === 0 ? '#fbcfe8' : '#fffdf7');
-        g.beginPath(); g.arc(fx, fy, 3.2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(fx, fy, 3.0, 0, Math.PI * 2); g.fill();
       }
     }, 3, 1);
 
@@ -6284,7 +6315,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isUnderseaReef = style === 'undersea_reef';
     const isNightExpress = style === 'night_express';
     const isGiantInterior = style === 'giant_interior';
-    const isArriettyGarden = style === 'arrietty_garden';
+    const isSecretGarden = style === 'secret_garden_horizon';
     const isCalmLake = style === 'calm_lake';
     const isOsakaSakura = style === 'osaka_sakura';
     const isKyotoAutumn = style === 'kyoto_autumn';
@@ -6527,37 +6558,53 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // 1.95 Arrietty Miniature Secret Garden Horizon: Distant Sunlit Garden Hedge, Wooden Picket Fence & Soft Storybook Roof!
-    if (isArriettyGarden){
-      // Soft misty mint-sage distant garden canopy treeline
-      g.fillStyle = '#9fc29b';
+    // 1.95 Secret Garden Horizon: Distant Sunlit Garden Trees + Warm Wooden Porch Underside Lattice + Storybook Cottage & Hanging Ivy!
+    if (isSecretGarden){
+      // Soft lush sunlit garden canopy layer in warm watercolor greens
+      const cGr = g.createLinearGradient(0, H * 0.28, 0, H);
+      cGr.addColorStop(0, '#8cc088'); cGr.addColorStop(1, '#588c52');
+      g.fillStyle = cGr;
       g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 140; i++){
-        const u = i / 140, a = u * Math.PI * 2;
-        const hn = 0.34 + Math.sin(a * 6 + 0.8) * 0.14 + Math.cos(a * 11) * 0.08;
-        g.lineTo(u * W, H * 0.80 - hn * H * 0.42);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.38 + Math.sin(a * 5 + 0.6) * 0.16 + Math.cos(a * 11) * 0.08;
+        g.lineTo(u * W, H * 0.82 - hn * H * 0.44);
       }
       g.lineTo(W, H); g.closePath(); g.fill();
-      // Cozy soft-lit distant cottage wall & terracotta gable roof glimpsed over the giant hedge
-      for (const cx of [W * 0.22, W * 0.72]){
-        g.fillStyle = '#f5ede0'; g.fillRect(cx, H * 0.44, 150, 96);
-        g.fillStyle = '#c8725a';
-        g.beginPath(); g.moveTo(cx - 18, H * 0.45); g.lineTo(cx + 75, H * 0.32); g.lineTo(cx + 168, H * 0.45); g.closePath(); g.fill();
-        g.fillStyle = '#fde68a'; g.fillRect(cx + 46, H * 0.49, 26, 28); g.fillRect(cx + 88, H * 0.49, 26, 28);
+
+      // Distant warm timber veranda wall & garden house windows peeking through trees!
+      for (const cx of [W * 0.16, W * 0.66]){
+        g.fillStyle = '#c89b6e'; g.fillRect(cx, H * 0.42, 220, 128);
+        g.fillStyle = '#9c6c42';
+        for (let py = H * 0.42; py < H * 0.75; py += 16) g.fillRect(cx, py, 220, 3);
+        // Warm glowing lattice window panes
+        for (const wx of [cx + 32, cx + 132]){
+          g.fillStyle = '#fff3b0'; g.fillRect(wx, H * 0.48, 56, 54);
+          g.strokeStyle = '#6b4226'; g.lineWidth = 5; g.strokeRect(wx, H * 0.48, 56, 54);
+          g.beginPath(); g.moveTo(wx + 28, H * 0.48); g.lineTo(wx + 28, H * 0.48 + 54); g.moveTo(wx, H * 0.48 + 27); g.lineTo(wx + 56, H * 0.48 + 27); g.stroke();
+        }
+        // Sloped wooden eaves roof
+        g.fillStyle = '#8b4e38';
+        g.beginPath(); g.moveTo(cx - 24, H * 0.43); g.lineTo(cx + 110, H * 0.28); g.lineTo(cx + 244, H * 0.43); g.closePath(); g.fill();
       }
-      // Closer scalloped lush storybook hedge shrubs
-      const shCols = ['#6ba354', '#7db862', '#8ec772'];
-      for (let i = 0; i < 64; i++){
-        const sx = (i / 64) * W;
-        const sy = H * 0.74 + (i % 3) * 10;
+
+      // Lush scalloped emerald & chartreuse garden bushes with warm floral accents
+      const shCols = ['#5c9446', '#72ab56', '#86be66'];
+      for (let i = 0; i < 76; i++){
+        const sx = (i / 76) * W;
+        const sy = H * 0.74 + (i % 3) * 9;
         g.fillStyle = shCols[i % 3];
-        g.beginPath(); g.arc(sx, sy, 36 + (i % 2) * 14, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(sx, sy, 32 + (i % 2) * 14, 0, Math.PI * 2); g.fill();
+        if (i % 4 === 0){
+          g.fillStyle = i % 8 === 0 ? '#fde68a' : '#fbcfe8';
+          g.beginPath(); g.arc(sx + 8, sy - 8, 5, 0, Math.PI * 2); g.fill();
+        }
       }
-      // Iconic white giant wooden garden fence slats far along the garden perimeter
-      g.fillStyle = 'rgba(255,252,244,.75)';
-      for (let x = 0; x < W; x += 48) g.fillRect(x, H * 0.70, 20, H * 0.16);
-      g.fillRect(0, H * 0.73, W, 10);
-      g.fillRect(0, H * 0.80, W, 10);
+      // Subtle weathered warm cedar garden fence along the distant meadow edge
+      g.fillStyle = 'rgba(186,142,96,.72)';
+      for (let x = 0; x < W; x += 44) g.fillRect(x, H * 0.72, 16, H * 0.14);
+      g.fillRect(0, H * 0.75, W, 8);
+      g.fillRect(0, H * 0.81, W, 8);
 
       const fade = g.createLinearGradient(0, H * 0.82, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
@@ -6969,19 +7016,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       halo.addColorStop(1, 'rgba(254,240,138,0)');
       g.fillStyle = halo;
       g.fillRect(lx - 180, 0, 360, 220);
-    } else if (skyStyle === 'arrietty'){
-      // Soft Ghibli Watercolor Morning Garden Sky: Gentle Cream Sun Glow & Fluffy Storybook Clouds!
+    } else if (skyStyle === 'secret_garden'){
+      // Warm Sunlit Storybook Garden Sky: Soft Fluffy Clouds + Diagonal Golden Sunbeams Filtering into the Garden!
       for (let i = 0; i < 10; i++){
         const cx = ((i + 0.35) / 10) * w;
         const baseY = h * (0.42 + (i % 3) * 0.018);
-        drawCloudBank(cx, baseY, 0.78 + (i % 2) * 0.28, 'rgba(182,216,226,.74)', 'rgba(244,248,246,.92)', '#fffef8');
+        drawCloudBank(cx, baseY, 0.78 + (i % 2) * 0.28, 'rgba(182,216,226,.72)', 'rgba(246,249,246,.92)', '#fffef8');
+      }
+      // Soft diagonal sunbeams streaming down from above
+      for (let i = 0; i < 8; i++){
+        const rx = ((i + 0.4) / 8) * w;
+        const rg = g.createLinearGradient(rx, h * 0.16, rx + 70, h * 0.49);
+        rg.addColorStop(0, 'rgba(255,248,205,.32)');
+        rg.addColorStop(0.6, 'rgba(254,240,138,.14)');
+        rg.addColorStop(1, 'rgba(254,240,138,0)');
+        g.fillStyle = rg;
+        g.beginPath();
+        g.moveTo(rx - 18, h * 0.16); g.lineTo(rx + 18, h * 0.16);
+        g.lineTo(rx + 95, h * 0.49); g.lineTo(rx + 42, h * 0.49);
+        g.closePath(); g.fill();
       }
       const sx = w * 0.50, sy = h * 0.40;
-      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 150);
-      bloom.addColorStop(0, 'rgba(255,253,230,.85)');
+      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 155);
+      bloom.addColorStop(0, 'rgba(255,253,230,.88)');
       bloom.addColorStop(1, 'rgba(255,253,230,0)');
       g.fillStyle = bloom;
-      g.fillRect(sx - 155, sy - 155, 310, 310);
+      g.fillRect(sx - 160, sy - 160, 320, 320);
     } else if (skyStyle === 'calm_trail'){
       // Quiet Overcast Morning Mist Sky: Smooth, Restful, Zero Visual Noise!
       for (let i = 0; i < 6; i++){
@@ -7106,7 +7166,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadUndersea  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texUnderseaRoad, side:THREE.DoubleSide });
       matRoadNightHwy  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightHwyRoad, side:THREE.DoubleSide });
       matRoadGiant     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantRoad, side:THREE.DoubleSide });
-      matRoadArrietty  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texArriettyRoad, side:THREE.DoubleSide });
+      matRoadSecretGarden  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenRoad, side:THREE.DoubleSide });
       matRoadCalm      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield,   side:THREE.DoubleSide });
@@ -7127,7 +7187,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
       matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
       matGroundGiant       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantFloor, side:THREE.DoubleSide });
-      matGroundArrietty    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texArriettyGround, side:THREE.DoubleSide });
+      matGroundSecretGarden    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenGround, side:THREE.DoubleSide });
       matGroundCalmGrass   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmGrass, side:THREE.DoubleSide });
       matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
 
@@ -11682,167 +11742,309 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // =========================================================================
-  // ARRIETTY SECRET GARDEN (마루 밑 아리에티 소인국 정원) 3D CUTE PROPS
+  // SECRET GARDEN UNDER-FLOORBOARD MINIATURE WORLD (비밀정원) 3D UPGRADED PROPS
   // =========================================================================
-  // 1. Giant Arching Green Botanical Leaf/Fern Canopy curving delicately over the path!
-  function createArriettyLeafArch3D(){
+  // 1. Giant Under-Floorboard Wooden Porch Structure (마루 밑 거대 나무 들보 + 마루판 지붕 + 햇살 기둥 + 꼬마 전구 가랜드!)
+  //    Strictly planted at x = ±8.4m, overhead beam at y = 8.4m (ZERO road obstruction!)
+  function createGardenPorchBeam3D(){
     const g = new THREE.Group();
-    const stemMat  = makeToonMat('#467a34');
-    const leafMatA = makeToonMat('#5fa846', { side:THREE.DoubleSide });
-    const leafMatB = makeToonMat('#84c45c', { side:THREE.DoubleSide });
+    const beamMat  = makeToonMat('#7a4b26');
+    const plankMat = makeToonMat('#a66f3e');
+    const postMat  = makeToonMat('#6b4120');
+    const stoneMat = makeToonMat('#9aa39b');
+    const mossMat  = makeToonMat('#5fa144');
+    const vineMat  = makeToonMat('#468236');
+    const bulbMat  = new THREE.MeshBasicMaterial({ color:'#fff1a8' });
+    const rayMat   = new THREE.MeshBasicMaterial({
+      color:'#fff4be', transparent:true, opacity:0.085, side:THREE.DoubleSide, depthWrite:false
+    });
+
+    // Twin massive weathered wooden porch posts sitting on mossy garden foundation stones at x = ±8.4m
     for (const side of [-1, 1]){
-      // Graceful curved green botanical stem arching inward over the garden trail
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.24, 6, 18, Math.PI * 0.46), stemMat);
-      arch.position.set(side * 6.0, 0.2, 0);
-      arch.rotation.y = side < 0 ? 0 : Math.PI;
-      arch.rotation.z = 0.08;
-      g.add(arch);
-      // Giant rounded botanical fern leaves blooming along the arching stem!
-      for (let i = 0; i < 4; i++){
-        const th = 0.32 + i * 0.30;
-        const lx = side * (6.0 - Math.cos(th) * 6.4);
-        const ly = 0.2 + Math.sin(th) * 6.4;
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.35, 8, 6), i % 2 === 0 ? leafMatA : leafMatB);
-        leaf.scale.set(1.45, 0.16, 0.92);
-        leaf.position.set(lx, ly + 0.15, (i % 2 === 0 ? -0.9 : 0.9));
-        leaf.rotation.set(0.18, side * 0.42, side * (0.45 - i * 0.18));
+      const px = side * 8.4;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.3, 2.2), stoneMat);
+      foot.position.set(px, 0.65, 0);
+      addInkOutline(foot, '#3f4a40', 0.50);
+      g.add(foot);
+      const mossCap = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), mossMat);
+      mossCap.scale.set(1.25, 0.35, 1.25);
+      mossCap.position.set(px - side * 0.45, 1.28, 0.35);
+      g.add(mossCap);
+
+      const post = new THREE.Mesh(new THREE.BoxGeometry(1.15, 8.6, 1.15), postMat);
+      post.position.set(px, 5.2, 0);
+      addInkOutline(post, '#2c180a', 0.55);
+      g.add(post);
+
+      // Angled timber knee-brace supporting overhead beam (stays well above y = 6.2m and outside x = ±6.4m!)
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.45), beamMat);
+      brace.position.set(px - side * 1.15, 7.15, 0);
+      brace.rotation.z = side * -0.75;
+      g.add(brace);
+
+      // Trailing ivy tendrils climbing down the wooden post
+      for (let k = 0; k < 4; k++){
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.46, 6, 5), vineMat);
+        leaf.scale.set(1.1, 0.55, 1.1);
+        leaf.position.set(px - side * 0.62, 3.0 + k * 1.4, (k % 2 === 0 ? 0.45 : -0.45));
         g.add(leaf);
+      }
+    }
+
+    // Massive horizontal timber floor-joist spanning overhead at y = 8.4m
+    const mainBeam = new THREE.Mesh(new THREE.BoxGeometry(20.6, 1.05, 1.25), beamMat);
+    mainBeam.position.set(0, 8.45, 0);
+    addInkOutline(mainBeam, '#2c180a', 0.55);
+    g.add(mainBeam);
+
+    // Colossal Overhead Wooden Floorboards (5 wide planks at y = 9.35m with sunlit gaps between planks!)
+    for (let i = -2; i <= 2; i++){
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(23.0, 0.42, 2.05), plankMat);
+      slat.position.set(0, 9.35, i * 2.55);
+      addInkOutline(slat, '#3b210e', 0.42);
+      g.add(slat);
+    }
+
+    // Soft slanted golden sunbeam curtains pouring down through the gaps between the giant overhead floorboards!
+    for (const sz of [-1.28, 1.28]){
+      const ray = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 9.6), rayMat);
+      ray.position.set(0.6, 4.7, sz);
+      ray.rotation.z = -0.18;
+      ray.userData.noShadow = true;
+      g.add(ray);
+    }
+
+    // Warm fairy-light bulb garland draped gracefully high overhead (y = 7.15m .. 7.85m, well clear of riders!)
+    for (let i = -4; i <= 4; i++){
+      const bx = i * 1.82;
+      const sag = (1 - (i * i) / 18) * 0.85;
+      const by = 7.90 - sag;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.20, 8, 6), bulbMat);
+      bulb.position.set(bx, by, 0.68);
+      bulb.userData.noShadow = true;
+      g.add(bulb);
+    }
+    return g;
+  }
+
+  // 2. True Clear-Span Botanical Flower & Vine Archway (Roots planted strictly at x = ±6.8m, crown at y = 6.8m — ZERO road obstruction!)
+  function createGardenVineArch3D(){
+    const g = new THREE.Group();
+    const woodMat  = makeToonMat('#6b4628');
+    const leafMatA = makeToonMat('#4e943a');
+    const leafMatB = makeToonMat('#7ec256');
+    const flwCols  = ['#fbcfe8', '#fef08a', '#fffdf7', '#fda4af'];
+    const bulbMat  = new THREE.MeshBasicMaterial({ color:'#fff4b8' });
+
+    const R = 6.8;
+    // Semicircular twin twisted rustic vine arch centered at (0, 0, 0) -> planted at x = -6.8 and x = +6.8!
+    const arch1 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.24, 8, 26, Math.PI), woodMat);
+    arch1.position.set(0, 0.2, 0);
+    g.add(arch1);
+    const arch2 = new THREE.Mesh(new THREE.TorusGeometry(R + 0.34, 0.14, 6, 24, Math.PI), leafMatA);
+    arch2.position.set(0, 0.2, 0.18);
+    g.add(arch2);
+
+    // Base mossy root collars at x = ±6.8m
+    for (const side of [-1, 1]){
+      const base = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 6), leafMatA);
+      base.scale.set(1.2, 0.65, 1.2);
+      base.position.set(side * R, 0.45, 0);
+      g.add(base);
+    }
+
+    // Lush leaves, blooming pastel garden flowers & tiny warm glowing drops decorating ONLY the perimeter of the arch!
+    const steps = 11;
+    for (let i = 1; i < steps; i++){
+      const th = (i / steps) * Math.PI;
+      const lx = Math.cos(th) * R;
+      const ly = 0.2 + Math.sin(th) * R;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.72, 7, 6), i % 2 === 0 ? leafMatA : leafMatB);
+      leaf.scale.set(1.35, 0.45, 0.95);
+      leaf.position.set(lx, ly, (i % 2 === 0 ? 0.38 : -0.38));
+      leaf.rotation.z = th - Math.PI * 0.5;
+      g.add(leaf);
+
+      if (i % 2 === 1){
+        const blm = new THREE.Mesh(new THREE.SphereGeometry(0.42, 7, 6), makeToonMat(flwCols[i % flwCols.length]));
+        blm.position.set(lx * 0.96, ly - 0.12, 0.42);
+        g.add(blm);
+      }
+      if (i >= 3 && i <= 8 && i % 2 === 0){
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), bulbMat);
+        drop.position.set(lx * 0.95, ly - 0.48, 0);
+        drop.userData.noShadow = true;
+        g.add(drop);
       }
     }
     return g;
   }
 
-  // 2. Cute Plump Spotted Fairy Toadstool Mushrooms (Classic Red, Coral & Peach Storybook Cluster!)
-  function createArriettyMushroom3D(variant=0){
+  // 3. Upgraded Adorable Storybook Spotted Mushrooms (Curved Tapered Stem + Cream Gills + Polka-Dot Cap + Moss Tufts!)
+  function createGardenMushroom3D(variant=0){
     const g = new THREE.Group();
-    addPropShadow(g, 2.2);
-    const stemMat = makeToonMat('#fef3d6');
+    addPropShadow(g, 2.3);
+    const stemMat = makeToonMat('#fdf2d6');
+    const gillMat = makeToonMat('#edd6b0');
     const spotMat = makeToonMat('#fffef8');
-    const capCols = ['#e5484d', '#f97316', '#f472b6', '#e05a6d'];
-    const capMat = makeToonMat(capCols[variant % capCols.length]);
+    const mossMat = makeToonMat('#63a346');
+    const capCols = ['#e14b4b', '#f28430', '#ec6b98', '#d9536f'];
+    const capMat  = makeToonMat(capCols[variant % capCols.length]);
 
-    const addShroom = (ox, oz, h, rCap) => {
+    const addShroom = (ox, oz, h, rCap, tiltZ=0) => {
       const sg = new THREE.Group();
       sg.position.set(ox, 0, oz);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(rCap * 0.28, rCap * 0.44, h, 10), stemMat);
-      stem.position.y = h * 0.5;
-      addToonOutline(stem, 1.04, 1.0, 1.04);
+      sg.rotation.z = tiltZ;
+
+      // Plump bulbous storybook stem
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(rCap * 0.25, rCap * 0.46, h, 10), stemMat);
+      stem.position.y = h * 0.48;
       sg.add(stem);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(rCap * 0.30, rCap * 0.08, 6, 12), gillMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = h * 0.72;
+      sg.add(collar);
+
+      // Soft cream underside gills + plump rounded cap dome
+      const gills = new THREE.Mesh(new THREE.CylinderGeometry(rCap * 0.96, rCap * 0.34, rCap * 0.22, 14), gillMat);
+      gills.position.y = h - rCap * 0.14;
+      sg.add(gills);
+
       const cap = new THREE.Mesh(new THREE.SphereGeometry(rCap, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
-      cap.scale.set(1.05, 0.72, 1.05);
-      cap.position.y = h - rCap * 0.16;
+      cap.scale.set(1.06, 0.76, 1.06);
+      cap.position.y = h - rCap * 0.10;
       sg.add(cap);
-      // Cute cream polka-dots around the mushroom cap!
+
+      // Crisp cream polka dots around dome & crown
+      const topDot = new THREE.Mesh(new THREE.SphereGeometry(rCap * 0.20, 7, 6), spotMat);
+      topDot.scale.set(1, 0.35, 1);
+      topDot.position.set(0, h + rCap * 0.64, 0);
+      sg.add(topDot);
       for (let i = 0; i < 6; i++){
         const ang = (i / 6) * Math.PI * 2 + ox;
         const spot = new THREE.Mesh(new THREE.SphereGeometry(rCap * 0.17, 6, 6), spotMat);
         spot.scale.set(1, 0.45, 1);
-        spot.position.set(Math.cos(ang) * rCap * 0.68, h + rCap * 0.16, Math.sin(ang) * rCap * 0.68);
+        spot.position.set(Math.cos(ang) * rCap * 0.72, h + rCap * 0.22, Math.sin(ang) * rCap * 0.72);
         sg.add(spot);
       }
       g.add(sg);
     };
 
-    addShroom(0, 0, 5.2 + (variant % 2) * 1.4, 2.75);
-    addShroom(-2.2, 1.6, 3.0, 1.45);
-    addShroom(1.9, -1.3, 2.2, 1.05);
+    addShroom(0, 0, 4.6 + (variant % 2) * 1.1, 2.45, variant % 2 === 0 ? 0.06 : -0.05);
+    addShroom(-2.0, 1.4, 2.7, 1.35, -0.10);
+    addShroom(1.8, -1.2, 2.0, 0.98, 0.12);
+
+    // Cute moss cushion tucked around the mushroom stems
+    for (const [mx, mz, mr] of [[-1.1, 0.7, 0.9], [1.2, 0.6, 0.75], [0, -1.0, 0.85]]){
+      const m = new THREE.Mesh(new THREE.SphereGeometry(mr, 7, 6), mossMat);
+      m.scale.set(1.2, 0.45, 1.2);
+      m.position.set(mx, 0.25, mz);
+      g.add(m);
+    }
     return g;
   }
 
-  // 3. Giant Cute Garden Wildflowers & Four-Leaf Clover (Oversized Daisies & Pastel Tulips!)
-  function createArriettyFlower3D(variant=0){
+  // 4. Giant Storybook Garden Wildflowers, Four-Leaf Clovers & Pastel Bellflowers
+  function createGardenFlower3D(variant=0){
     const g = new THREE.Group();
-    const stemMat = makeToonMat('#4d8f3b');
-    const leafMat = makeToonMat('#69b24e');
+    const stemMat = makeToonMat('#468c38');
+    const leafMat = makeToonMat('#6ab54e');
     const isDaisy = (variant % 2 === 0);
-    const height = 8.2 + (variant % 3) * 1.6;
+    const height = 7.4 + (variant % 3) * 1.4;
 
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, height, 8), stemMat);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, height, 8), stemMat);
     stem.position.y = height * 0.5;
     stem.rotation.z = variant % 2 === 0 ? 0.08 : -0.08;
     g.add(stem);
 
-    // Cute heart-like basal clover leaves at bottom
-    for (let i = 0; i < 3; i++){
-      const ang = (i / 3) * Math.PI * 2 + 0.4;
-      const cl = new THREE.Mesh(new THREE.SphereGeometry(1.45, 8, 6), leafMat);
+    // Iconic Giant Four-Leaf Clover leaves clustered at the base!
+    for (let i = 0; i < 4; i++){
+      const ang = (i / 4) * Math.PI * 2 + 0.35;
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(1.35, 8, 6), leafMat);
       cl.scale.set(1.15, 0.22, 1.15);
-      cl.position.set(Math.cos(ang) * 1.35, 1.25 + i * 0.2, Math.sin(ang) * 1.35);
+      cl.position.set(Math.cos(ang) * 1.30, 1.15 + (i % 2) * 0.18, Math.sin(ang) * 1.30);
       g.add(cl);
     }
 
     const head = new THREE.Group();
     head.position.set(variant % 2 === 0 ? -0.35 : 0.35, height, 0);
-    head.rotation.x = 0.28;
+    head.rotation.x = 0.26;
     if (isDaisy){
-      const center = new THREE.Mesh(new THREE.SphereGeometry(1.35, 10, 8), makeToonMat('#facc15'));
+      const center = new THREE.Mesh(new THREE.SphereGeometry(1.25, 10, 8), makeToonMat('#facc15'));
       center.scale.set(1, 0.52, 1);
       head.add(center);
       const petMat = makeToonMat(variant % 4 === 0 ? '#fffef8' : '#ffe4f0');
       for (let i = 0; i < 10; i++){
         const a = (i / 10) * Math.PI * 2;
-        const p = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), petMat);
-        p.scale.set(0.75, 0.22, 1.65);
-        p.position.set(Math.sin(a) * 2.25, -0.05, Math.cos(a) * 2.25);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.88, 8, 6), petMat);
+        p.scale.set(0.75, 0.22, 1.60);
+        p.position.set(Math.sin(a) * 2.1, -0.05, Math.cos(a) * 2.1);
         p.rotation.y = a;
         head.add(p);
       }
     } else {
-      // Adorable giant pastel tulip cup!
       const tCols = ['#fda4af', '#fde047', '#f9a8d4', '#fdba74'];
       const tMat = makeToonMat(tCols[variant % tCols.length]);
-      const cup = new THREE.Mesh(new THREE.SphereGeometry(2.1, 12, 10, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75), tMat);
+      const cup = new THREE.Mesh(new THREE.SphereGeometry(1.95, 12, 10, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75), tMat);
       cup.scale.set(1.0, 1.25, 1.0);
-      cup.position.y = 1.2;
+      cup.position.y = 1.1;
       head.add(cup);
     }
     g.add(head);
     return g;
   }
 
-  // 4. Borrowers' Miniature Hideaway Props (Thread Spool Table, Cute Arched Garden Door, Floral Teacup & Sugar Cubes!)
-  function createArriettySpoolHouse3D(variant=0){
+  // 5. Cozy Miniature Diorama Landmarks (Under-Floorboard Tiny Cottage, Thread Spool Tea Table & Giant Clothespin + Teacup!)
+  function createGardenHouse3D(variant=0){
     const g = new THREE.Group();
     const woodMat  = makeToonMat('#a67042');
     const woodDark = makeToonMat('#6e4626');
     const brassMat = makeToonMat('#eab308');
-    const glowMat  = new THREE.MeshBasicMaterial({ color:'#fff3b0' });
+    const glowMat  = new THREE.MeshBasicMaterial({ color:'#fff2a6' });
 
     if (variant % 3 === 0){
-      // Giant Wooden Thread Spool wound with soft mint/rose yarn + cute Button Stool!
-      const yarnMat = makeToonMat(variant === 0 ? '#5ec2b7' : '#f48ca8');
-      const botFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.75, 16), woodMat);
+      // Cozy Miniature Under-Floorboard Timber Cottage with Warm Glowing Round Window & Leaf Roof!
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 5.2, 5.8), makeToonMat('#f3e6cf'));
+      wall.position.set(0, 2.6, 0);
+      addInkOutline(wall, '#4a3220', 0.55);
+      // Timber framing posts & red storybook door
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 3.2, 4), makeToonMat('#b8543d'));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.set(0, 6.65, 0);
+      addInkOutline(roof, '#3b1d14', 0.55);
+      const chim = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.4, 1.1), makeToonMat('#8c8882'));
+      chim.position.set(1.8, 7.2, -0.8);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.9, 3.1, 0.25), makeToonMat('#8c4a26'));
+      door.position.set(-1.1, 1.55, 2.92);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), brassMat);
+      knob.position.set(-0.45, 1.55, 3.10);
+      // Glowing warm cottage window
+      const win = new THREE.Mesh(new THREE.CircleGeometry(0.92, 14), glowMat);
+      win.position.set(1.45, 2.75, 2.94);
+      const wRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 6, 14), woodDark);
+      wRing.position.set(1.45, 2.75, 2.98);
+      g.add(wall, roof, chim, door, knob, win, wRing);
+    } else if (variant % 3 === 1){
+      // Giant Wooden Thread Spool Tea Table + Giant Shirt-Button Stools + Sugar Cubes!
+      const yarnMat = makeToonMat('#5ec2b7');
+      const botFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.75, 16), woodMat);
       botFlange.position.y = 0.375;
-      const yarn = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, 4.4, 16), yarnMat);
+      const yarn = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 4.4, 16), yarnMat);
       yarn.position.y = 2.95;
-      const topFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.75, 16), woodMat);
+      const topFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.75, 16), woodMat);
       topFlange.position.y = 5.52;
       addInkOutline(topFlange, '#3b2412', 0.45);
-      // Giant pastel shirt button leaning against the spool
-      const btn = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.30, 16), makeToonMat('#fde68a'));
-      btn.rotation.x = Math.PI / 2 - 0.35;
-      btn.position.set(3.2, 1.4, 1.2);
-      g.add(botFlange, yarn, topFlange, btn);
-    } else if (variant % 3 === 1){
-      // Cute Tiny Borrowers' Arched Wooden Doorway nestled into mossy garden rock!
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(4.6, 1), makeToonMat('#8a9e7e'));
-      rock.scale.set(1.25, 0.95, 1.05);
-      rock.position.set(0, 3.2, -1.6);
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.8, 0.65), woodDark);
-      frame.position.set(0, 2.4, 1.8);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.2, 0.72), makeToonMat('#c86446'));
-      door.position.set(0, 2.2, 1.82);
-      addInkOutline(door, '#3b2012', 0.55);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), brassMat);
-      knob.position.set(0.95, 2.1, 2.25);
-      const win = new THREE.Mesh(new THREE.CircleGeometry(0.62, 12), glowMat);
-      win.position.set(0, 3.1, 2.22);
-      // Warm little fairy lantern hanging beside doorway
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), glowMat);
-      bulb.position.set(-2.35, 3.6, 2.15);
-      g.add(rock, frame, door, knob, win, bulb);
+      // Cute pastel pearl button stools & white sugar cubes!
+      const btn1 = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.34, 16), makeToonMat('#fde68a'));
+      btn1.position.set(3.8, 1.25, 1.4);
+      const bLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.60, 1.15, 8), woodDark);
+      bLeg.position.set(3.8, 0.58, 1.4);
+      const sc1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 1.8), makeToonMat('#f8fafc'));
+      sc1.position.set(-0.6, 6.8, 0.2); sc1.rotation.y = 0.22;
+      addInkOutline(sc1, '#cbd5e1', 0.65);
+      g.add(botFlange, yarn, topFlange, btn1, bLeg, sc1);
     } else {
-      // Giant White Floral Porcelain Teacup & Stacked Sugar Cubes (iconic Borrowers borrowing loot!)
+      // Giant Floral Porcelain Teacup on Saucer + Giant Wooden Clothespin leaning beside it!
       const cupMat = makeToonMat('#fffdf7');
       const rimMat = makeToonMat('#60a5fa');
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 2.8, 4.4, 18), cupMat);
@@ -11854,36 +12056,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const handle = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.34, 8, 16, Math.PI * 1.15), cupMat);
       handle.position.set(3.35, 2.4, 0);
       handle.rotation.z = -Math.PI * 0.58;
-      // Giant white sugar cubes stacked right next to the saucer!
-      const sMat = makeToonMat('#f8fafc');
-      const sc1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), sMat);
-      sc1.position.set(-4.6, 1.1, 1.8); sc1.rotation.y = 0.25;
-      const sc2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), sMat);
-      sc2.position.set(-4.3, 3.3, 1.6); sc2.rotation.y = -0.18;
-      addInkOutline(sc1, '#cbd5e1', 0.65); addInkOutline(sc2, '#cbd5e1', 0.65);
-      g.add(saucer, cup, stripe, handle, sc1, sc2);
+      // Giant wooden clothespin leaning playfully next to the teacup!
+      const pinG = new THREE.Group();
+      pinG.position.set(-4.6, 3.2, 1.6);
+      pinG.rotation.z = -0.24;
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 6.8, 1.05), makeToonMat('#d69e66'));
+      p1.position.x = -0.36;
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 6.8, 1.05), makeToonMat('#c88d52'));
+      p2.position.x = 0.36;
+      const spring = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.25, 10), makeToonMat('#94a3b8'));
+      spring.rotation.x = Math.PI / 2;
+      pinG.add(p1, p2, spring);
+      g.add(saucer, cup, stripe, handle, pinG);
     }
     g.userData.mirrorOnRight = true;
     return g;
   }
 
-  // 5. Cute Bent-Twig Warm Fairy Garden Lantern
-  function createArriettyLantern3D(){
+  // 6. Cute Bent-Twig Warm Fairy Garden Lantern (planted safely outside the wooden deck at x = ±6.1m)
+  function createGardenLantern3D(){
     const g = new THREE.Group();
-    const twigMat = makeToonMat('#7a5436');
-    const bulbMat = new THREE.MeshBasicMaterial({ color:'#ffefa8' });
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 4.4, 7), twigMat);
-    post.position.y = 2.2;
+    const twigMat = makeToonMat('#6b4628');
+    const bulbMat = new THREE.MeshBasicMaterial({ color:'#fff2a8' });
+    const haloMat = new THREE.MeshBasicMaterial({ color:'#fde047', transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 4.3, 7), twigMat);
+    post.position.y = 2.15;
     g.add(post);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.4, 6), twigMat);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.3, 6), twigMat);
     arm.rotation.z = Math.PI / 2 - 0.18;
-    arm.position.set(-0.65, 4.3, 0);
+    arm.position.set(-0.62, 4.2, 0);
     g.add(arm);
-    const jar = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), bulbMat);
-    jar.position.set(-1.25, 3.82, 0);
+    const jar = new THREE.Mesh(new THREE.SphereGeometry(0.40, 10, 8), bulbMat);
+    jar.position.set(-1.18, 3.74, 0);
     g.add(jar);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.1, 12), haloMat);
+    halo.position.set(-1.18, 3.74, 0.05);
+    halo.userData.noShadow = true;
+    g.add(halo);
     const cap = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.34, 8), makeToonMat('#c86446'));
-    cap.position.set(-1.25, 4.18, 0);
+    cap.position.set(-1.18, 4.10, 0);
     g.add(cap);
     g.userData.mirrorOnLeft = true;
     return g;
@@ -12085,11 +12296,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       giantCube:       makePool(() => createGiantCube3D(), 8, false),
       giantSoda:       makePool(() => createGiantSodaCan3D(), 8, false),
       giantDice:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      arrLeafArch:     makePool(() => createArriettyLeafArch3D(), 8, false),
-      arrMushroom:     Array.from({ length: 22 }, (_, idx) => { const m = createArriettyMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      arrFlower:       Array.from({ length: 24 }, (_, idx) => { const m = createArriettyFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      arrHouse:        Array.from({ length: 14 }, (_, idx) => { const m = createArriettySpoolHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      arrLantern:      makePool(() => createArriettyLantern3D(), 20, false),
+      sgPorchBeam:     makePool(() => createGardenPorchBeam3D(), 12, false),
+      sgVineArch:      makePool(() => createGardenVineArch3D(), 8, false),
+      sgMushroom:      Array.from({ length: 22 }, (_, idx) => { const m = createGardenMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      sgFlower:        Array.from({ length: 24 }, (_, idx) => { const m = createGardenFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      sgHouse:         Array.from({ length: 14 }, (_, idx) => { const m = createGardenHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      sgLantern:       makePool(() => createGardenLantern3D(), 20, false),
       calmFence:       makePool(() => createCalmFence3D(), 36, false),
       calmTree:        Array.from({ length: 22 }, (_, idx) => { const m = createCalmTree3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       calmBench:       makePool(() => createCalmBench3D(), 6, false)
@@ -12155,7 +12367,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matRoadUndersea
         : (env === 'night_highway' ? matRoadNightHwy
         : (env === 'giant_room' ? matRoadGiant
-        : (env === 'arrietty' ? matRoadArrietty
+        : (env === 'secret_garden' ? matRoadSecretGarden
         : (env === 'calm_trail' ? matRoadCalm
         : (canyonRoadEnv ? matRoadCanyon
         : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))))));
@@ -12168,7 +12380,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matGroundSeabed
         : (env === 'night_highway' ? matGroundNightHwy
         : (env === 'giant_room' ? matGroundGiant
-        : (env === 'arrietty' ? matGroundArrietty
+        : (env === 'secret_garden' ? matGroundSecretGarden
         : (env === 'calm_trail' ? matGroundCalmWater
         : (env === 'city' ? matGroundSidewalk
         : (riverWaterEnv ? matGroundRiver
@@ -12181,7 +12393,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'undersea' ? matGroundSeabed
         : (env === 'night_highway' ? matGroundNightHwy
         : (env === 'giant_room' ? matGroundGiant
-        : (env === 'arrietty' ? matGroundArrietty
+        : (env === 'secret_garden' ? matGroundSecretGarden
         : (env === 'calm_trail' ? matGroundCalmGrass
         : (env === 'city' ? matGroundSidewalk
         : (rockRight ? matGroundRock : matGroundGrass)))))))))));
@@ -12409,20 +12621,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#9c6234');
       gLInY = -0.18; gLOutY = -0.18;
       gRInY = -0.18; gROutY = -0.18;
-    } else if (env === 'arrietty'){
-      // Arrietty Secret Miniature Garden: Soft Robin's-Egg Morning Sky + Warm Cozy Sunbeams!
-      skySpec = ['#78b7d4', '#bfe2ea', '#f4f1df', '#96bd93', true, 'arrietty_garden', 'arrietty'];
-      scene.fog.color.set('#e5eadc'); scene.fog.density = 0.00095;
-      sunLight.color.set('#fff2d2');
-      sunLight.intensity = 0.96;
-      hemiLight.intensity = 0.72;
+    } else if (env === 'secret_garden'){
+      // Secret Garden Under Wooden Floorboards: Warm Sunlit Morning Garden Sky + Honey Timber Curbs!
+      skySpec = ['#72b6d6', '#bde2ec', '#f6f0dc', '#8cb88a', true, 'secret_garden_horizon', 'secret_garden'];
+      scene.fog.color.set('#e8e7d6'); scene.fog.density = 0.00088;
+      sunLight.color.set('#fff1cc');
+      sunLight.intensity = 1.02;
+      hemiLight.intensity = 0.74;
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#6ca14d');
-      curbRMesh.material.color.set('#6ca14d');
-      gLInY = -0.08; gLOutY = 1.6;
-      gRInY = -0.08; gROutY = 1.6;
+      curbLMesh.material.color.set('#7a4e2a');
+      curbRMesh.material.color.set('#7a4e2a');
+      gLInY = -0.14; gLOutY = 1.4;
+      gRInY = -0.14; gROutY = 1.4;
     } else if (env === 'calm_trail'){
       // Calm Waterside Healing Trail: Restful Overcast Morning Mist + Still Lake + Low-Contrast Sage Banks!
       skySpec = ['#9eb7c7', '#cddce5', '#e6eceb', '#a8b8b0', true, 'calm_lake', 'calm_trail'];
@@ -12468,8 +12680,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (!isIndoorTrack){
-      const horStyle = env === 'arrietty' ? 'arrietty_garden' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))));
-      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway');
+      const horStyle = env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))));
+      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
         skySpec = env === 'cyber'
@@ -12737,7 +12949,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'arrietty' || env === 'calm_trail' || env === 'city' || env === 'japan_sakura';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'city' || env === 'japan_sakura';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -13037,13 +13249,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.giantCube,        82, s => (s % 2 === 0 ? -15.5 : 15.5), false, false, 56);
       placeAlong(propPools.giantSoda,        76, s => (s % 2 === 0 ? 13.2 : -13.2), false, false, 18);
       placeAlong(propPools.giantDice,        36, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
-    } else if (env === 'arrietty'){
-      // Arrietty Secret Miniature Garden: Arching Botanical Leaf Canopies + Cute Spotted Toadstools + Giant Daisies/Tulips + Thread Spools, Arched Garden Doors & Teacups + Warm Fairy Twig Lanterns!
-      placeAlong(propPools.arrLeafArch, 78, 0, false, false, 24);
-      placeAlong(propPools.arrMushroom, 24, s => (s % 2 === 0 ? -8.4 : 8.6), false, true, 0);
-      placeAlong(propPools.arrFlower,   22, s => (s % 2 === 0 ? 11.2 : -11.4), false, true, 10);
-      placeAlong(propPools.arrHouse,    52, s => (s % 2 === 0 ? -13.2 : 13.4), false, true, 18);
-      placeAlong(propPools.arrLantern,  30, s => (s % 2 === 0 ? 6.2 : -6.2), false, false, 6);
+    } else if (env === 'secret_garden'){
+      // Secret Garden Under Wooden Floorboards: Giant Overhead Wooden Floorboard Beams + Clear-Span Flower Vine Arches + Storybook Mushrooms + Giant Clovers/Daisies + Miniature Cottages/Spools/Teacups + Warm Fairy Lanterns!
+      placeAlong(propPools.sgPorchBeam, 46, 0, false, false, 16);
+      placeAlong(propPools.sgVineArch,  92, 0, false, false, 62);
+      placeAlong(propPools.sgMushroom,  24, s => (s % 2 === 0 ? -9.2 : 9.4), false, true, 0);
+      placeAlong(propPools.sgFlower,    22, s => (s % 2 === 0 ? 11.6 : -11.8), false, true, 10);
+      placeAlong(propPools.sgHouse,     54, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 22);
+      placeAlong(propPools.sgLantern,   32, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
     } else if (env === 'calm_trail'){
       // Calm Waterside Healing Trail: Minimalist Low Timber Fence + Quiet Spaced Birch/Olive Trees + Occasional Wooden Benches!
       placeAlong(propPools.calmFence, 14, -5.15, false, false, 0);
@@ -13411,8 +13624,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // Gentle drifting warm dandelion/pollen specks in the Arrietty Secret Garden (no bubbles in undersea!)
-    if (S && S.course && S.course.env === 'arrietty'){
+    // Gentle warm golden pollen & sun-mote specks drifting softly in the Secret Garden
+    if (S && S.course && S.course.env === 'secret_garden'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -13923,7 +14136,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   const COURSE_GROUPS = [
-    { key:'special',   label:'🍀 NEW 아리에티 · 수변힐링 · 거인 · 해저 · 야간 · 사이버 (70~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'special',   label:'🌿 NEW 비밀정원 · 수변힐링 · 거인 · 해저 · 야간 · 사이버 (70~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',                     test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
     { key:'korea',     label:'🌏 테마 · 서킷 코스',                         test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
@@ -13975,7 +14188,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.arrietty70 || Object.values(COURSES)[0];
+    const c = COURSES[courseId] || COURSES.secret_garden70 || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -14055,7 +14268,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function openCourseModal(){
-    const cur = $('fCourse')?.value || 'arrietty70';
+    const cur = $('fCourse')?.value || 'secret_garden70';
     renderCourseChoices(cur);
     $('courseModal').hidden = false;
     $('coursePickerBtn').setAttribute('aria-expanded', 'true');
@@ -14082,7 +14295,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     const listWrap = $('courseModalList');
-    const valid = COURSES[selectedId] ? selectedId : (COURSES.arrietty70 ? 'arrietty70' : Object.keys(COURSES)[0]);
+    const valid = COURSES[selectedId] ? selectedId : (COURSES.secret_garden70 ? 'secret_garden70' : Object.keys(COURSES)[0]);
     sel.value = valid;
 
     const curC = COURSES[valid];
@@ -14165,7 +14378,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('arrietty70');
+    renderCourseChoices('secret_garden70');
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -14220,7 +14433,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
-      course: (cVal && COURSES[cVal]) ? cVal : 'arrietty70',
+      course: (cVal && COURSES[cVal]) ? cVal : 'secret_garden70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -14252,7 +14465,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (saved && saved.course === 'snow12') saved.course = 'snow30';
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
-    renderCourseChoices(saved?.course || 'arrietty70');
+    renderCourseChoices(saved?.course || 'secret_garden70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -14296,7 +14509,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const course = COURSES[c.course] || COURSES.arrietty70 || Object.values(COURSES)[0];
+    const course = COURSES[c.course] || COURSES.secret_garden70 || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
@@ -16581,7 +16794,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'arrietty' ? `마루 밑 아리에티 비밀정원 ${S.course.km}킬로 출발! 거대한 클로버와 귀여운 버섯 숲을 따라 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))));
+          : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
