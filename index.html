@@ -1245,6 +1245,24 @@ body{
   border-color:rgba(125,211,252,.90);
   box-shadow:0 0 12px rgba(56,189,248,.34);
 }
+.tag.venice{
+  background:linear-gradient(135deg,rgba(20,184,166,.36),rgba(234,88,12,.28));
+  color:#fef3c7;
+  border-color:rgba(94,234,212,.88);
+  box-shadow:0 0 12px rgba(20,184,166,.32);
+}
+.tag.swiss{
+  background:linear-gradient(135deg,rgba(220,38,38,.36),rgba(56,189,248,.30));
+  color:#f0f9ff;
+  border-color:rgba(248,113,113,.88);
+  box-shadow:0 0 12px rgba(56,189,248,.32);
+}
+.tag.bakery{
+  background:linear-gradient(135deg,rgba(244,114,182,.38),rgba(251,191,36,.32));
+  color:#fffbeb;
+  border-color:rgba(249,168,212,.92);
+  box-shadow:0 0 12px rgba(244,114,182,.36);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:2px}
@@ -2780,7 +2798,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 우주 정거장 은하수(60km)·고대 사막 피라미드(70km)·구름 위 하늘섬 열기구(80km)·비밀정원(70km)·심해 해저 유리터널(75km)·거인의 방(75km) 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2795,14 +2813,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 19종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 22종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
-          <input type="hidden" id="fCourse" value="space_station60">
+          <input type="hidden" id="fCourse" value="venice_canal70">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
-              <span class="csb-title" id="coursePickerTitle">우주 정거장 · 은하수 스카이웨이 60km</span>
-              <span class="csb-sub" id="coursePickerSub">(60.0km · 상승 586m)</span>
+              <span class="csb-title" id="coursePickerTitle">이탈리아 베네치아 운하 · 석조 아치길 70km</span>
+              <span class="csb-sub" id="coursePickerSub">(70.0km · 상승 654m)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
           </button>
@@ -2822,6 +2840,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
+              <option value="venice_canal">🚤 이탈리아 베네치아 운하 (대리석 운하길·석조 아치 다리·곤돌라·베네치아 저택)</option>
+              <option value="swiss_alps">🏔️ 스위스 알프스 · 빙하 열차 (만년설·에메랄드 호수·빨간 산악열차·석조 고가교·샬레)</option>
+              <option value="dessert_bakery">🍩 디저트 베이커리 타운 (와플 도로·도넛 아치·휘낭시에 오두막·크림빵 집·마카롱 가로등)</option>
               <option value="space_station">🌌 우주 정거장 · 은하수 스카이웨이 (궤도 유리다리·회전 링 게이트·지구·토성·태양광 타워)</option>
               <option value="desert_oasis">🏜️ 고대 사막 · 피라미드 오아시스 (사암 신전 기둥·거대 피라미드·야자수·횃불)</option>
               <option value="sky_island">🎈 구름 위 하늘섬 · 열기구 축제 (구름 바다·하늘다리·형형색색 열기구·풍차 하늘섬)</option>
@@ -3143,7 +3164,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     calm_trail:    { label:'수변 힐링',     tagClass:'calmtrail' },
     space_station: { label:'우주 은하수',   tagClass:'spacestation' },
     desert_oasis:  { label:'사막 피라미드', tagClass:'desertoasis' },
-    sky_island:    { label:'하늘섬 열기구', tagClass:'skyisland' }
+    sky_island:    { label:'하늘섬 열기구', tagClass:'skyisland' },
+    venice_canal:  { label:'베네치아 운하', tagClass:'venice' },
+    swiss_alps:    { label:'스위스 알프스', tagClass:'swiss' },
+    dessert_bakery:{ label:'디저트 서킷',   tagClass:'bakery' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -3166,6 +3190,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       segs.push([91, 0, -0.34]);   // Turn 1-2 (Banked Keirin oval)
       segs.push([76, 0, 0]);       // Back straight
       segs.push([90, 0, -0.34]);   // Turn 3-4 (Banked Keirin oval)
+    }
+    return segs;
+  }
+
+  // Build 20 Laps x 3.0km Dessert Bakery Town Circuit (60.0 km)
+  function buildDessertCircuitSegs(laps){
+    const segs = [];
+    for (let i = 0; i < laps; i++){
+      segs.push([700,  0.3,  0.03]);  // Waffle main avenue
+      segs.push([450,  2.2, -0.20]);  // Cream-bun hill climb
+      segs.push([650, -1.6,  0.05]);  // Chocolate swirl fast descent
+      segs.push([500,  0.4,  0.22]);  // Macaron plaza sweeping corner
+      segs.push([700, -0.3, -0.04]);  // Financier finish straight
     }
     return segs;
   }
@@ -3366,6 +3403,67 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         { name:'파이널 벨 랩',       kind:'sprint', start:19750, end:20000 }
       ],
       segs:buildVelodromeSegs(80)
+    },
+    venice_canal70: {
+      name:'이탈리아 베네치아 운하 · 석조 아치길 70km', env:'venice_canal',
+      longBadge:'🚤 베네치아 70km', badgeClass:'venice',
+      desc:'에메랄드 운하 산책로 · 흰 대리석 석조 아치 다리 · 곤돌라 · 테라코타 베네치아 저택 · 클래식 가로등 70km 수변 투어',
+      segments:[
+        { name:'대운하 1차 SPRINT',       kind:'sprint', start:11000, end:12000 },
+        { name:'리알토 석조 아치 KOM',    kind:'kom',    start:21000, end:24000 },
+        { name:'산마르코 광장 SPRINT',    kind:'sprint', start:35000, end:36000 },
+        { name:'운하 종탑 메인 KOM',      kind:'kom',    start:48000, end:52000 },
+        { name:'곤돌라 대로 SPRINT',      kind:'sprint', start:60000, end:61000 },
+        { name:'베네치아 피니시 SPRINT',  kind:'sprint', start:68000, end:70000 }
+      ],
+      tdfMarks:[
+        { d:12000, text:'🚤 대운하 1차 스프린트 통과! 에메랄드빛 운하 위로 곤돌라들이 미끄러집니다!' },
+        { d:24000, text:'🌉 리알토 석조 아치 정상 정복! 클래식한 베네치아 저택을 따라 내려갑니다!' },
+        { d:35000, text:'🏛️ 베네치아 35km 반환점! 산마르코 종탑과 아치 다리가 어우러진 절경입니다!' },
+        { d:52000, text:'✨ 운하 종탑 메인 KOM 정복! 물빛이 반짝이는 운하 직선 구간 진입!' },
+        { d:68000, text:'🏁 베네치아 운하 마지막 2km! 대운하 피니시 아치까지 힘차게 달려볼까요!' }
+      ],
+      segs:[[3000, 0.2, 0.05], [2500, 1.2, -0.08], [2500, -1.0, 0.07], [3000, 0.4, -0.05], [1000, 0.0, 0.02], [3000, 0.6, 0.06], [3000, 1.4, -0.09], [3000, 2.0, 0.1], [1500, 3.4, -0.13], [1500, 4.2, 0.14], [3000, -3.2, -0.11], [2500, -1.6, 0.08], [2500, 0.3, -0.05], [3000, 0.6, 0.06], [1000, 0.0, 0.02], [3000, 0.9, -0.07], [3000, -0.8, 0.06], [3000, 1.4, -0.08], [3000, 2.2, 0.1], [2000, 3.6, -0.13], [2000, 4.4, 0.14], [3000, -3.4, -0.11], [2500, -1.8, 0.08], [2500, 0.4, -0.05], [1000, 0.0, 0.02], [2500, 1.0, 0.07], [2500, -0.9, -0.06], [2000, 0.3, 0.04], [1000, 0.2, -0.02], [1000, 0.0, 0.01]]
+    },
+    swiss_alps70: {
+      name:'스위스 알프스 · 빙하 열차 로드 70km', env:'swiss_alps',
+      longBadge:'🏔️ 알프스 70km', badgeClass:'swiss',
+      desc:'만년설 봉우리 · 에메랄드 빙하 호수 · 도로 옆을 달리는 빨간 산악열차 · 석조 철교 아치 · 알프스 샬레 70km 고산 투어',
+      segments:[
+        { name:'알프스 호숫가 SPRINT',   kind:'sprint', start:11000, end:12000 },
+        { name:'빙하 철교 1차 KOM',      kind:'kom',    start:20000, end:24000 },
+        { name:'그린델발트 초원 SPRINT', kind:'sprint', start:35000, end:36000 },
+        { name:'마터호른 패스 메인 KOM', kind:'kom',    start:47000, end:51000 },
+        { name:'알프스 계곡 SPRINT',     kind:'sprint', start:60000, end:61000 },
+        { name:'빙하역 피니시 SPRINT',   kind:'sprint', start:68000, end:70000 }
+      ],
+      tdfMarks:[
+        { d:12000, text:'🚂 알프스 호숫가 스프린트 통과! 오른편 언덕 위로 빨간 빙하 열차가 나란히 달립니다!' },
+        { d:24000, text:'⛰️ 빙하 철교 1차 KOM 정복! 만년설을 보며 시원한 알프스 다운힐 시작!' },
+        { d:35000, text:'🏡 스위스 알프스 35km 반환점! 꽃이 만발한 샬레 마을과 초록 초원이 펼쳐집니다!' },
+        { d:51000, text:'🏔️ 마터호른 패스 메인 KOM 정복! 가슴이 뻥 뚫리는 빙하 계곡 활강!' },
+        { d:68000, text:'🔔 스위스 알프스 마지막 2km! 빙하 열차 종착역 결승선까지 전력 질주!' }
+      ],
+      segs:[[3000, 0.4, 0.05], [2500, 1.8, -0.09], [2500, -1.4, 0.08], [3000, 0.8, -0.06], [1000, 0.0, 0.02], [3000, 1.4, 0.08], [3000, 2.6, -0.11], [2000, 4.2, 0.14], [2000, 5.8, -0.18], [2000, 7.0, 0.2], [3000, -5.2, -0.16], [3000, -3.6, 0.12], [2000, 0.4, -0.06], [3000, 0.8, 0.07], [1000, 0.0, 0.02], [3000, 1.6, -0.09], [3000, -1.2, 0.08], [3000, 2.4, -0.11], [2000, 4.4, 0.15], [2000, 6.2, -0.19], [2000, 7.2, 0.21], [3500, -5.6, -0.16], [3000, -3.2, 0.11], [2500, 0.4, -0.05], [1000, 0.0, 0.02], [2500, 1.8, 0.09], [2500, -1.6, -0.08], [2000, 0.4, 0.04], [1000, 0.2, -0.02], [1000, 0.0, 0.01]]
+    },
+    dessert_bakery60: {
+      name:'디저트 베이커리 타운 서킷 60km', env:'dessert_bakery',
+      longBadge:'🍩 베이커리 20랩', badgeClass:'bakery',
+      desc:'황금 와플 도로 · 초대형 도넛 아치 · 크림빵 돔하우스 · 휘낭시에 벽돌 오두막 · 마카롱 가로등 · 3km 20랩(60km) 서킷',
+      lapLen:3000, totalLaps:20,
+      segments:[
+        { name:'5랩 도넛 아치 SPRINT',     kind:'sprint', start:14200, end:15000 },
+        { name:'10랩 크림빵 언덕 SPRINT',  kind:'sprint', start:29200, end:30000 },
+        { name:'15랩 휘낭시에 거리 SPRINT', kind:'sprint', start:44200, end:45000 },
+        { name:'파이널 베이커리 SPRINT',   kind:'sprint', start:58000, end:60000 }
+      ],
+      tdfMarks:[
+        { d:15000, text:'🍩 5랩(15km) 돌파! 거대한 슈가 글레이즈 도넛 아치를 시원하게 통과!' },
+        { d:30000, text:'🥐 10랩(30km) 반환점! 달콤한 크림빵과 휘낭시에 향기 속에서 칼로리 폭발!' },
+        { d:45000, text:'🧁 15랩(45km) 통과! 마카롱 가로등과 딸기 쇼트케이크 언덕을 질주합니다!' },
+        { d:58000, text:'🔥 파이널 랩 구간! 디저트 베이커리 타운 마지막 2km 달콤한 풀 스퍼트!' }
+      ],
+      segs:buildDessertCircuitSegs(20)
     },
     osaka_sakura40: {
       name:'일본 오사카 벚꽃길 40km', env:'japan_sakura',
@@ -4652,9 +4750,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4680,7 +4778,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
-  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null;
+  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null, texVeniceRoad = null, texVeniceWater = null, texVeniceTerrace = null, texSwissRoad = null, texSwissLake = null, texSwissMeadow = null, texDessertRoad = null, texDessertGround = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
   let pacerMesh = null;
@@ -6421,14 +6519,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    // 35. Sky Island Floating Ivory-Marble & Honey-Wood Sky-Bridge Road
+    // 35. Sky Island Floating Warm-Travertine & Timber Sky-Bridge Road (Eye-Friendly Matte Stone!)
     texSkyBridgeRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#d6c8b6');
-      gr.addColorStop(0.14, '#efe6da');
-      gr.addColorStop(0.50, '#faf5ee');
-      gr.addColorStop(0.86, '#efe6da');
-      gr.addColorStop(1.00, '#d6c8b6');
+      gr.addColorStop(0.00, '#9e958a');
+      gr.addColorStop(0.14, '#bdb4a8');
+      gr.addColorStop(0.50, '#cec5b9');
+      gr.addColorStop(0.86, '#bdb4a8');
+      gr.addColorStop(1.00, '#9e958a');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
 
@@ -6462,6 +6560,192 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.beginPath(); g.ellipse(cx, cy, r * 1.25, r * 0.85, 0, 0, Math.PI * 2); g.fill();
       }
     }, 3, 2);
+
+    // 36. Venice Canal Promenade Road (Warm Matte Istrian-Stone Paving + Terracotta Edge Strips — low-glare!)
+    texVeniceRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#8d867e');
+      gr.addColorStop(0.16, '#a9a198');
+      gr.addColorStop(0.50, '#b9b1a6');
+      gr.addColorStop(0.84, '#a9a198');
+      gr.addColorStop(1.00, '#8d867e');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Authentic rectangular Venetian masegni stone block paving
+      const rows = 8, rh = h / rows;
+      for (let r = 0; r < rows; r++){
+        const y0 = r * rh;
+        const cols = 4, cw = (w - 64) / cols;
+        for (let c = 0; c < cols; c++){
+          const x0 = 32 + c * cw + ((r % 2) * (cw * 0.35)) % cw;
+          const tint = (tileHash(c, r, 4101) - 0.5) * 18;
+          g.fillStyle = `rgba(${176 + tint},${168 + tint},${158 + tint},.45)`;
+          g.fillRect(x0, y0 + 2, cw - 3, rh - 3);
+        }
+        g.strokeStyle = 'rgba(72,66,62,.30)';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(24, y0); g.lineTo(w - 24, y0); g.stroke();
+      }
+      // Warm Istrian white-stone canal coping edge & subtle terracotta promenade accent
+      g.fillStyle = '#ddd6ca';
+      g.fillRect(0, 0, 22, h);
+      g.fillRect(w - 22, 0, 22, h);
+      g.fillStyle = '#c46848';
+      g.fillRect(24, 0, 7, h);
+      g.fillRect(w - 31, 0, 7, h);
+      // Soft cream dashed center guide
+      g.fillStyle = 'rgba(246,240,228,.55)';
+      for (let y = 26; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 48);
+    });
+
+    // 36.5 Venetian Lagoon Emerald-Teal Canal Water with Warm Palazzo Light Reflections
+    texVeniceWater = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#0f5c66');
+      gr.addColorStop(0.45, '#19828c');
+      gr.addColorStop(0.82, '#249ca2');
+      gr.addColorStop(0.95, '#59b5b2');
+      gr.addColorStop(1.00, '#8d867e');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 65; i++){
+        const rx = tileHash(i, 1, 4153) * (w * 0.88);
+        const ry = tileHash(i, 2, 4153) * h;
+        const rw = 24 + tileHash(i, 3, 4153) * 58;
+        g.fillStyle = i % 3 === 0 ? 'rgba(255,222,158,.24)' : (i % 3 === 1 ? 'rgba(154,236,232,.26)' : 'rgba(10,56,64,.28)');
+        g.fillRect(rx - rw * 0.5, ry, rw, 5);
+      }
+    }, 1, 1, true);
+
+    // 36.8 Warm Terracotta & Ochre Venetian Waterfront Piazza Paving
+    texVeniceTerrace = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#b9835e';
+      g.fillRect(0, 0, w, h);
+      const step = 32;
+      for (let y = 0; y < h; y += step){
+        for (let x = 0; x < w; x += step){
+          const sh = Math.floor((tileHash(x, y, 4177) - 0.5) * 16);
+          g.fillStyle = `rgb(${186 + sh},${130 + sh},${94 + sh})`;
+          g.fillRect(x + 1, y + 1, step - 2, step - 2);
+        }
+      }
+    }, 3, 2);
+
+    // 37. Swiss Alps Mountain Pass Road (Clean Dark-Slate Alpine Tarmac + Crisp White Edges + Swiss Yellow Bike Strip!)
+    texSwissRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#3a4250');
+      gr.addColorStop(0.20, '#4a5464');
+      gr.addColorStop(0.50, '#556072');
+      gr.addColorStop(0.80, '#4a5464');
+      gr.addColorStop(1.00, '#3a4250');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 28; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.04)' : 'rgba(12,18,28,.06)';
+        g.fillRect(tileHash(i, 1, 4211) * w, tileHash(i, 2, 4211) * h, 18, 72);
+      }
+      // Crisp white alpine road borders + Swiss yellow cycle-route shoulder dashes!
+      g.fillStyle = '#f1f5f9';
+      g.fillRect(14, 0, 10, h);
+      g.fillRect(w - 24, 0, 10, h);
+      g.fillStyle = '#facc15';
+      for (let y = 18; y < h; y += 96){
+        g.fillRect(w - 58, y, 7, 46);
+      }
+      g.fillStyle = 'rgba(241,245,249,.82)';
+      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 4, y, 8, 52);
+    });
+
+    // 37.5 Crystal Alpine Glacial Turquoise Lake (Brienz / Thun Emerald-Cyan!)
+    texSwissLake = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#0d7b8a');
+      gr.addColorStop(0.45, '#19a8b2');
+      gr.addColorStop(0.84, '#4fd0cc');
+      gr.addColorStop(0.93, '#a7d6c8');
+      gr.addColorStop(1.00, '#6a9e50');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 42; i++){
+        const rx = tileHash(i, 1, 4253) * (w * 0.84);
+        const ry = tileHash(i, 2, 4253) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(220,252,250,.28)' : 'rgba(8,72,88,.20)';
+        g.fillRect(rx, ry, 44, 5);
+      }
+    }, 1, 1, true);
+
+    // 37.8 Lush Swiss Alpine Wildflower Meadow
+    texSwissMeadow = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#5ca442';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 82; i++){
+        const px = tileHash(i, 1, 4289) * w, py = tileHash(i, 2, 4289) * h;
+        const r = 20 + tileHash(i, 3, 4289) * 44;
+        g.fillStyle = i % 3 === 0 ? 'rgba(136,198,74,.48)' : (i % 3 === 1 ? 'rgba(42,108,48,.36)' : 'rgba(176,216,96,.30)');
+        g.beginPath(); g.ellipse(px, py, r * 1.3, r * 0.78, tileHash(i, 4, 4289) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+      // Tiny white alpine edelweiss & golden buttercup blossoms
+      for (let i = 0; i < 76; i++){
+        const fx = tileHash(i, 5, 4289) * w, fy = tileHash(i, 6, 4289) * h;
+        g.fillStyle = i % 3 === 0 ? '#fef08a' : (i % 4 === 0 ? '#e0f2fe' : '#ffffff');
+        g.beginPath(); g.arc(fx, fy, 3.0, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 1);
+
+    // 38. Dessert Bakery Town Waffle-Grid Biscuit Road (Warm Toasted Caramel Waffle + Strawberry & Vanilla Glaze Trim!)
+    texDessertRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#a8723a');
+      gr.addColorStop(0.16, '#c89050');
+      gr.addColorStop(0.50, '#d8a262');
+      gr.addColorStop(0.84, '#c89050');
+      gr.addColorStop(1.00, '#a8723a');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Iconic baked Belgian waffle pocket grid!
+      const cell = 64;
+      for (let y = 0; y < h; y += cell){
+        for (let x = 44; x < w - 44; x += cell){
+          g.fillStyle = 'rgba(116,66,22,.28)';
+          g.fillRect(x + 6, y + 6, cell - 14, cell - 14);
+          g.fillStyle = 'rgba(255,232,184,.18)';
+          g.fillRect(x + 8, y + 8, cell - 18, 6);
+        }
+      }
+      // Soft strawberry-pink icing & vanilla-cream lane edge borders
+      g.fillStyle = '#f472b6';
+      g.fillRect(10, 0, 16, h);
+      g.fillRect(w - 26, 0, 16, h);
+      g.fillStyle = '#fef3c7';
+      g.fillRect(28, 0, 6, h);
+      g.fillRect(w - 34, 0, 6, h);
+      // Warm cream-icing dashed center runner
+      g.fillStyle = 'rgba(255,248,232,.75)';
+      for (let y = 22; y < h; y += 128) g.fillRect(w * 0.5 - 4, y, 8, 52);
+    });
+
+    // 38.5 Dessert Bakery Town Pastel Mint-Pistachio & Biscuit-Cream Meadow Ground
+    texDessertGround = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#9ec99a';
+      g.fillRect(0, 0, w, h);
+      const cols = ['rgba(249,168,212,.34)', 'rgba(253,230,138,.36)', 'rgba(126,184,132,.36)', 'rgba(216,180,254,.24)'];
+      for (let i = 0; i < 72; i++){
+        const px = tileHash(i, 1, 4349) * w, py = tileHash(i, 2, 4349) * h;
+        const r = 22 + tileHash(i, 3, 4349) * 48;
+        g.fillStyle = cols[i % cols.length];
+        g.beginPath(); g.ellipse(px, py, r * 1.25, r * 0.85, tileHash(i, 4, 4349) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+      // Tiny colorful candy sprinkles scattered softly across the meadow
+      const spCols = ['#f43f5e', '#facc15', '#38bdf8', '#a855f7', '#fffbeb'];
+      for (let i = 0; i < 64; i++){
+        const sx = tileHash(i, 5, 4349) * w, sy = tileHash(i, 6, 4349) * h;
+        g.fillStyle = spCols[i % spCols.length];
+        g.fillRect(sx, sy, 6, 3);
+      }
+    }, 3, 1);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -6540,6 +6824,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isSpaceOrbit = style === 'space_orbit';
     const isDesertPyramids = style === 'desert_pyramids';
     const isSkyIslands = style === 'sky_islands';
+    const isVeniceCanal = style === 'venice_canal';
+    const isSwissAlps = style === 'swiss_alps';
+    const isDessertBakery = style === 'dessert_bakery';
     const isOsakaSakura = style === 'osaka_sakura';
     const isKyotoAutumn = style === 'kyoto_autumn';
 
@@ -7007,6 +7294,134 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const fade = g.createLinearGradient(0, H * 0.84, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
       g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.984 Italian Venice Grand Canal Horizon: Terracotta Palazzos + St. Mark's Campanile Bell Tower & Renaissance Domes!
+    if (isVeniceCanal){
+      const palCols = ['#e09f68', '#d4785a', '#e8c48a', '#cf8a6e', '#dec8a4', '#c96f56'];
+      for (let i = 0; i < 62; i++){
+        const bx = (i / 62) * W;
+        const bw = 24 + (i % 4) * 10;
+        const bh = 58 + (i % 5) * 18;
+        const by = H * 0.85 - bh;
+        g.fillStyle = palCols[i % palCols.length];
+        g.fillRect(bx, by, bw, bh + 40);
+        // Sloped Venetian terracotta roof
+        g.fillStyle = '#a84e34';
+        g.beginPath(); g.moveTo(bx - 3, by); g.lineTo(bx + bw * 0.5, by - 14); g.lineTo(bx + bw + 3, by); g.closePath(); g.fill();
+        // Arched Venetian windows
+        g.fillStyle = 'rgba(42,56,74,.65)';
+        for (let wy = by + 12; wy < H * 0.80; wy += 18){
+          for (let wx = bx + 5; wx < bx + bw - 8; wx += 11){
+            g.fillRect(wx, wy, 5, 9);
+          }
+        }
+      }
+      // Iconic St. Mark's Campanile Bell Tower & Basilica Domes rising gracefully twice around the panorama
+      for (const tx of [W * 0.28, W * 0.76]){
+        // Campanile red-brick shaft + belfry + pyramid spire
+        g.fillStyle = '#b8533b';
+        g.fillRect(tx - 16, H * 0.24, 32, H * 0.62);
+        g.fillStyle = '#efe6d8';
+        g.fillRect(tx - 18, H * 0.20, 36, 28);
+        g.fillStyle = '#2d4a52';
+        g.beginPath(); g.moveTo(tx - 18, H * 0.20); g.lineTo(tx, H * 0.08); g.lineTo(tx + 18, H * 0.20); g.closePath(); g.fill();
+        // Adjacent Santa Maria della Salute white marble dome!
+        g.fillStyle = '#f2ede4';
+        g.beginPath(); g.arc(tx + 78, H * 0.58, 44, Math.PI, Math.PI * 2); g.fill();
+        g.fillRect(tx + 34, H * 0.58, 88, H * 0.28);
+        g.fillStyle = '#cbd5e1';
+        g.beginPath(); g.arc(tx + 78, H * 0.56, 36, Math.PI, Math.PI * 2); g.fill();
+      }
+      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.985 Swiss Alps Glacier Horizon: Majestic Snow-Capped Matterhorn & Alpine Glaciers + Pine Foothills!
+    if (isSwissAlps){
+      // Distant majestic jagged snow-covered Alpine mountain range
+      const pts = [];
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 180; i++){
+        const u = i / 180, a = u * Math.PI * 2;
+        const hn = Math.pow(Math.max(0.14, 0.54 + Math.sin(a * 6 + 0.4) * 0.26 + Math.cos(a * 11 - 0.8) * 0.18 + Math.sin(a * 19) * 0.08), 1.35);
+        const px = u * W, py = H * 0.84 - hn * H * 0.64;
+        pts.push([px, py, hn]);
+        g.lineTo(px, py);
+      }
+      g.lineTo(W, H); g.closePath();
+      const aGr = g.createLinearGradient(0, H * 0.18, 0, H);
+      aGr.addColorStop(0.0, '#7898b8'); aGr.addColorStop(0.55, '#4b6b88'); aGr.addColorStop(1.0, hexOf(cFog));
+      g.fillStyle = aGr; g.fill();
+
+      // Gleaming snow-capped ridges & Matterhorn-style hooked summit peaks!
+      g.fillStyle = 'rgba(248,252,255,.92)';
+      g.beginPath();
+      for (let i = 0; i < pts.length - 1; i++){
+        const [x1, y1, h1] = pts[i], [x2, y2, h2] = pts[i + 1];
+        if (h1 > 0.42 || h2 > 0.42){
+          const drop = Math.max(18, (Math.max(h1, h2) - 0.36) * 110);
+          g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2, y2 + drop); g.lineTo(x1, y1 + drop);
+        }
+      }
+      g.fill();
+
+      // Closer lush emerald pine foothills
+      g.fillStyle = '#3b7a42';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.22 + Math.sin(a * 8 + 1.2) * 0.10 + Math.cos(a * 15) * 0.05;
+        g.lineTo(u * W, H * 0.88 - hn * H * 0.34);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.986 Dessert Bakery Town Horizon: Rolling Frosted Cake Hills + Giant Whipped-Cream Peaks + Wafer Towers!
+    if (isDessertBakery){
+      // Soft rolling pastel strawberry-sponge & vanilla-frosted cake hills
+      g.fillStyle = '#f2b8c8';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.32 + Math.sin(a * 5 + 0.3) * 0.15 + Math.cos(a * 9) * 0.08;
+        g.lineTo(u * W, H * 0.84 - hn * H * 0.44);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      // Dripping cream-icing caps & giant red strawberries atop the distant cake mountains!
+      for (let i = 0; i < 8; i++){
+        const cx = ((i + 0.4) / 8) * W;
+        const cy = H * (0.58 + (i % 2) * 0.06);
+        g.fillStyle = '#fff8ee';
+        g.beginPath(); g.arc(cx, cy, 48, Math.PI, Math.PI * 2); g.fill();
+        g.fillStyle = '#ef4444';
+        g.beginPath(); g.arc(cx, cy - 52, 14, 0, Math.PI * 2); g.fill();
+      }
+      // Closer butter-cookie & mint-cream storybook hills
+      g.fillStyle = '#e8c488';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 140; i++){
+        const u = i / 140, a = u * Math.PI * 2;
+        const hn = 0.20 + Math.sin(a * 7 - 0.5) * 0.09 + Math.cos(a * 13) * 0.05;
+        g.lineTo(u * W, H * 0.88 - hn * H * 0.32);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      const fade = g.createLinearGradient(0, H * 0.83, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.83, W, H * 0.17);
       horizonTex.needsUpdate = true;
       return;
     }
@@ -7480,6 +7895,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       bloom.addColorStop(1, 'rgba(255,253,235,0)');
       g.fillStyle = bloom;
       g.fillRect(sx - 165, sy - 165, 330, 330);
+    } else if (skyStyle === 'venice_canal'){
+      // Warm Mediterranean Venetian Azure-to-Apricot Sky with Painterly Clouds!
+      for (let i = 0; i < 10; i++){
+        const cx = ((i + 0.35) / 10) * w;
+        const baseY = h * (0.43 + (i % 3) * 0.018);
+        drawCloudBank(cx, baseY, 0.78 + (i % 2) * 0.26, 'rgba(232,188,154,.74)', 'rgba(255,244,228,.92)', '#fffef8');
+      }
+      const sx = w * 0.52, sy = h * 0.42;
+      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 145);
+      bloom.addColorStop(0, 'rgba(255,248,216,.86)');
+      bloom.addColorStop(1, 'rgba(255,248,216,0)');
+      g.fillStyle = bloom; g.fillRect(sx - 150, sy - 150, 300, 300);
+    } else if (skyStyle === 'swiss_alps'){
+      // Crisp High-Altitude Swiss Cobalt-Azure Sky with Clean Fluffy White Alpine Clouds!
+      for (let i = 0; i < 11; i++){
+        const cx = ((i + 0.3) / 11) * w;
+        const baseY = h * (0.40 + (i % 3) * 0.022);
+        drawCloudBank(cx, baseY, 0.72 + (i % 3) * 0.24, 'rgba(154,198,238,.78)', 'rgba(238,248,255,.95)', '#ffffff');
+      }
+    } else if (skyStyle === 'dessert_bakery'){
+      // Sweet Pastel Cotton-Candy Sky with Fluffy Cream Clouds & Soft Confetti Glow!
+      for (let i = 0; i < 11; i++){
+        const cx = ((i + 0.4) / 11) * w;
+        const baseY = h * (0.42 + (i % 3) * 0.018);
+        drawCloudBank(cx, baseY, 0.86 + (i % 2) * 0.28, 'rgba(244,194,218,.78)', 'rgba(255,244,248,.94)', '#fffef9');
+      }
+      const sx = w * 0.50, sy = h * 0.41;
+      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 145);
+      bloom.addColorStop(0, 'rgba(255,250,224,.85)');
+      bloom.addColorStop(1, 'rgba(255,250,224,0)');
+      g.fillStyle = bloom; g.fillRect(sx - 150, sy - 150, 300, 300);
     } else if (skyStyle === 'rainbow_pop'){
       // Ref 5: Vivid azure sky + bold TWIN giant pastel-pop rainbows + giant pure-white marshmallow clouds!
       for (const rx of [w * 0.14, w * 0.36, w * 0.64, w * 0.86]){
@@ -7602,6 +8048,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSpace     = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceRoad, side:THREE.DoubleSide });
       matRoadDesert    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertRoad, side:THREE.DoubleSide });
       matRoadSkyIsland = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSkyBridgeRoad, side:THREE.DoubleSide });
+      matRoadVenice    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceRoad, side:THREE.DoubleSide });
+      matRoadSwiss     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRoad, side:THREE.DoubleSide });
+      matRoadDessert   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDessertRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield,   side:THREE.DoubleSide });
       matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater,     side:THREE.DoubleSide });
@@ -7626,7 +8075,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
       matGroundSpace       = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceVoid, side:THREE.DoubleSide });
       matGroundDesert      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertSand, side:THREE.DoubleSide });
-      matGroundSkyIsland   = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texCloudSea, side:THREE.DoubleSide });
+      matGroundSkyIsland   = new THREE.MeshLambertMaterial({ color:'#dce8f5', map:texCloudSea, side:THREE.DoubleSide });
+      matGroundVeniceWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceWater, side:THREE.DoubleSide });
+      matGroundVeniceTerrace = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceTerrace, side:THREE.DoubleSide });
+      matGroundSwissLake     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissLake, side:THREE.DoubleSide });
+      matGroundSwissMeadow   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissMeadow, side:THREE.DoubleSide });
+      matGroundDessert       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDessertGround, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -13043,6 +13497,443 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // =========================================================================
+  // ITALIAN VENICE GRAND CANAL (이탈리아 베네치아 운하 · 석조 아치길) 3D PROPS
+  // =========================================================================
+  // 1. Classic White Istrian-Stone Venetian Arched Footbridge (Clear-span x = ±6.8m, crown y = 7.4m — ZERO road obstruction!)
+  function createVeniceArchBridge3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#ece6dc');
+    const trimMat  = makeToonMat('#cfc5b8');
+    const lampMat  = new THREE.MeshBasicMaterial({ color:'#ffefa8' });
+    const R = 6.8;
+
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.52, 8, 26, Math.PI), stoneMat);
+    arch.position.set(0, 0.6, 0);
+    g.add(arch);
+    // Decorative upper parapet coping & bridge abutments anchored outside the road at x = ±6.8m
+    for (const side of [-1, 1]){
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.2, 2.4), trimMat);
+      pier.position.set(side * R, 1.4, 0);
+      addInkOutline(pier, '#6b635a', 0.50);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), lampMat);
+      orb.position.set(side * R, 3.35, 0);
+      g.add(pier, orb);
+    }
+    // Overhead carved stone walkway deck & balustrade spanning above the arch at y = 7.6m
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.55, 2.6), stoneMat);
+    deck.position.set(0, 7.6, 0);
+    addInkOutline(deck, '#6b635a', 0.45);
+    g.add(deck);
+    for (const dz of [-1.15, 1.15]){
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.22, 0.22), trimMat);
+      rail.position.set(0, 8.65, dz);
+      g.add(rail);
+      for (let bx = -6.4; bx <= 6.4; bx += 1.6){
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.85, 6), stoneMat);
+        post.position.set(bx, 8.2, dz);
+        g.add(post);
+      }
+    }
+    return g;
+  }
+
+  // 2. Colorful Venetian Waterfront Palazzo (warm ochre, coral-red, pastel terracotta w/ arched windows & warm glow!)
+  function createVenicePalazzo3D(variant=0){
+    const g = new THREE.Group();
+    const wallCols = ['#de9b62', '#cf6e54', '#e4c28a', '#d88c74'];
+    const wallMat = makeToonMat(wallCols[variant % wallCols.length]);
+    const trimMat = makeToonMat('#efe8dc');
+    const roofMat = makeToonMat('#a64b32');
+    const winMat  = new THREE.MeshBasicMaterial({ color:'#fff0b5' });
+    const shutMat = makeToonMat('#2d5a46');
+
+    const h = 11.5 + (variant % 3) * 2.4;
+    const w = 8.4, d = 9.2;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+    body.position.y = h * 0.5;
+    addInkOutline(body, '#4a3022', 0.50);
+    g.add(body);
+
+    // White Istrian stone floor cornices & pitched terracotta tile roof
+    for (const cy of [h * 0.36, h * 0.70, h - 0.15]){
+      const corn = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.34, d + 0.3), trimMat);
+      corn.position.y = cy;
+      g.add(corn);
+    }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 2.8, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = h + 1.4;
+    g.add(roof);
+
+    // Classic Venetian arched windows facing the canal (-X side)
+    for (let fl = 0; fl < 3; fl++){
+      const wy = 2.4 + fl * 3.1;
+      if (wy > h - 1.4) continue;
+      for (const wz of [-2.4, 0, 2.4]){
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.65, 1.05), winMat);
+        win.position.set(-w * 0.5 - 0.04, wy, wz);
+        const sL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.36), shutMat);
+        sL.position.set(-w * 0.5 - 0.06, wy, wz - 0.74);
+        const sR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.36), shutMat);
+        sR.position.set(-w * 0.5 - 0.06, wy, wz + 0.74);
+        g.add(win, sL, sR);
+      }
+    }
+    return g;
+  }
+
+  // 3. Sleek Black Venetian Gondola gliding gently on the canal water!
+  function createVeniceGondola3D(variant=0){
+    const g = new THREE.Group();
+    const boat = new THREE.Group();
+    const hullMat = makeToonMat('#161b26');
+    const goldMat = makeToonMat('#facc15');
+    const seatMat = makeToonMat(variant % 2 === 0 ? '#dc2626' : '#1d4ed8');
+    const lanternMat = new THREE.MeshBasicMaterial({ color:'#fef08a' });
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 7.2), hullMat);
+    hull.position.y = 0.28;
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.8, 4), hullMat);
+    bow.rotation.x = -Math.PI / 2;
+    bow.position.set(0, 0.45, -4.4);
+    const stern = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.6, 4), hullMat);
+    stern.rotation.x = Math.PI / 2;
+    stern.position.set(0, 0.45, 4.3);
+    // Iconic silver-gold prow ornament (ferro) & plush crimson cabin seat
+    const ferro = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.42), goldMat);
+    ferro.position.set(0, 1.15, -5.0);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 2.2), seatMat);
+    seat.position.set(0, 0.72, 0.2);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 6), lanternMat);
+    lamp.position.set(0, 1.48, -4.7);
+    boat.add(hull, bow, stern, ferro, seat, lamp);
+    g.add(boat);
+    g.userData = { boat, phase:variant * 1.9 };
+    return g;
+  }
+
+  // 4. Striped Venetian Wooden Mooring Poles (Pali da Casada) standing in the canal!
+  function createVeniceMooring3D(variant=0){
+    const g = new THREE.Group();
+    const colA = variant % 3 === 0 ? '#dc2626' : (variant % 3 === 1 ? '#1d4ed8' : '#d97706');
+    const matA = makeToonMat(colA);
+    const matW = makeToonMat('#f8f4ec');
+    for (let i = 0; i < 4; i++){
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.95, 8), i % 2 === 0 ? matA : matW);
+      seg.position.y = -0.6 + i * 0.95;
+      g.add(seg);
+    }
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), makeToonMat('#facc15'));
+    knob.position.y = 2.85;
+    g.add(knob);
+    return g;
+  }
+
+  // 5. Vintage Venetian Triple-Globe Cast-Iron Canal Streetlamp
+  function createVeniceLamp3D(){
+    const g = new THREE.Group();
+    const ironMat = makeToonMat('#26303d');
+    const glowMat = new THREE.MeshBasicMaterial({ color:'#fff1b0' });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 4.6, 8), ironMat);
+    post.position.y = 2.3;
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.09), ironMat);
+    cross.position.y = 4.45;
+    g.add(post, cross);
+    for (const [gx, gy] of [[-0.58, 4.72], [0, 4.95], [0.58, 4.72]]){
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), glowMat);
+      orb.position.set(gx, gy, 0);
+      g.add(orb);
+    }
+    return g;
+  }
+
+  // =========================================================================
+  // SWISS ALPS GLACIER EXPRESS ROAD (스위스 알프스 · 빙하 열차 로드) 3D PROPS
+  // =========================================================================
+  // 1. Iconic Swiss Landwasser-Style Curved Stone Railway Viaduct Overhead (Clear-span x = ±7.8m, deck y = 8.8m!)
+  function createSwissViaduct3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#b8b2a6');
+    const darkMat  = makeToonMat('#8a847a');
+    const redMat   = makeToonMat('#dc2626');
+    const winMat   = new THREE.MeshBasicMaterial({ color:'#bae6fd' });
+
+    for (const side of [-1, 1]){
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9.2, 2.8), stoneMat);
+      pier.position.set(side * 7.8, 4.5, 0);
+      addInkOutline(pier, '#57534e', 0.48);
+      g.add(pier);
+    }
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.65, 8, 22, Math.PI), darkMat);
+    arch.position.set(0, 1.8, 0);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.15, 3.2), stoneMat);
+    deck.position.set(0, 8.9, 0);
+    addInkOutline(deck, '#57534e', 0.50);
+    g.add(arch, deck);
+
+    // Miniature Iconic Red Swiss Glacier Express Crossing High Atop the Stone Viaduct!
+    const topTrain = new THREE.Group();
+    topTrain.position.set(0, 10.25, 0);
+    for (const tx of [-5.2, 0, 5.2]){
+      const car = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.65, 1.55), redMat);
+      car.position.x = tx;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.72, 1.62), winMat);
+      win.position.set(tx, 0.25, 0);
+      topTrain.add(car, win);
+    }
+    g.add(topTrain);
+    return g;
+  }
+
+  // 2. Parallel Red Swiss Glacier Express Mountain Train gliding along the hillside track!
+  function createSwissTrain3D(){
+    const g = new THREE.Group();
+    const redMat   = makeToonMat('#dc2626');
+    const whiteMat = makeToonMat('#f8fafc');
+    const roofMat  = makeToonMat('#cbd5e1');
+    const winMat   = new THREE.MeshBasicMaterial({ color:'#7dd3fc' });
+    const railMat  = makeToonMat('#64748b');
+
+    // Stone gravel railway bed + steel track rails
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.45, 38), makeToonMat('#94a3b8'));
+    bed.position.y = 0.22;
+    g.add(bed);
+    for (const rx of [-0.95, 0.95]){
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 38), railMat);
+      rail.position.set(rx, 0.52, 0);
+      g.add(rail);
+    }
+
+    // Articulated 3-Car Red Panoramic Swiss Mountain Train (animates smoothly forward!)
+    const trainBody = new THREE.Group();
+    for (let c = -1; c <= 1; c++){
+      const cz = c * 10.2;
+      const car = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.8, 9.2), redMat);
+      car.position.set(0, 2.0, cz);
+      addInkOutline(car, '#450a0a', 0.55);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.42, 9.24), whiteMat);
+      stripe.position.set(0, 1.25, cz);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.15, 8.2), winMat);
+      win.position.set(0, 2.45, cz);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.30, 9.0), roofMat);
+      roof.position.set(0, 3.55, cz);
+      trainBody.add(car, stripe, win, roof);
+    }
+    g.add(trainBody);
+    g.userData.trainBody = trainBody;
+    return g;
+  }
+
+  // 3. Cozy Wooden Swiss Alpine Chalet with Wide Eaves & Red Flower Boxes!
+  function createSwissChalet3D(variant=0){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#e7e2d8');
+    const woodMat  = makeToonMat(variant % 2 === 0 ? '#7c4a26' : '#8c5a32');
+    const roofMat  = makeToonMat('#4a3a30');
+    const winMat   = new THREE.MeshBasicMaterial({ color:'#fff2a6' });
+    const flwMat   = makeToonMat('#ef4444');
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.0, 8.2), stoneMat);
+    base.position.y = 1.5;
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(8.0, 3.2, 8.6), woodMat);
+    upper.position.y = 4.6;
+    addInkOutline(upper, '#2e180a', 0.50);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 3.0, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 7.6;
+    const balcony = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 7.6), woodMat);
+    balcony.position.set(-4.35, 3.55, 0);
+    const flowers = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.32, 7.2), flwMat);
+    flowers.position.set(-4.85, 4.02, 0);
+    const win1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 1.4), winMat);
+    win1.position.set(-4.04, 4.7, -1.8);
+    const win2 = win1.clone();
+    win2.position.z = 1.8;
+    g.add(base, upper, roof, balcony, flowers, win1, win2);
+    return g;
+  }
+
+  // 4. Crisp Alpine Spruce Pine Tree (layered green boughs with subtle snow-dusted tips)
+  function createSwissPine3D(variant=0){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.2);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 2.6, 7), makeToonMat('#6b4226'));
+    trunk.position.y = 1.3;
+    g.add(trunk);
+    const matA = makeToonMat(variant % 2 === 0 ? '#246b3a' : '#2d7d44');
+    const matB = makeToonMat('#3c944c');
+    for (let i = 0; i < 4; i++){
+      const c = new THREE.Mesh(new THREE.ConeGeometry(2.1 - i * 0.38, 2.4, 8), i < 2 ? matA : matB);
+      c.position.y = 2.8 + i * 1.45;
+      g.add(c);
+    }
+    return g;
+  }
+
+  // 5. Towering Snow-Capped Alpine Granite Peak
+  function createSwissPeak3D(variant=0){
+    const g = new THREE.Group();
+    const rockMat = makeToonMat(variant % 2 === 0 ? '#687b92' : '#586c82');
+    const snowMat = makeToonMat('#eef6ff');
+    const h = variant % 2 === 0 ? 34 : 26;
+    const r = variant % 2 === 0 ? 20 : 15;
+    const mtn = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), rockMat);
+    mtn.position.y = h * 0.45;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, h * 0.42, 5), snowMat);
+    cap.position.y = h * 0.74;
+    g.add(mtn, cap);
+    return g;
+  }
+
+  // =========================================================================
+  // DESSERT BAKERY TOWN CIRCUIT (디저트 베이커리 타운 서킷) 3D PROPS
+  // =========================================================================
+  // 1. Giant Glazed Donut & Wafer-Roll Clear-Span Archway (x = ±6.8m, crown y = 7.4m — ZERO road obstruction!)
+  function createDessertDonutArch3D(variant=0){
+    const g = new THREE.Group();
+    const doughMat = makeToonMat('#d69854');
+    const glazeMat = makeToonMat(variant % 2 === 0 ? '#f472b6' : '#78350f');
+    const waferMat = makeToonMat('#e4b472');
+    const spCols   = ['#fde047', '#38bdf8', '#ffffff', '#4ade80', '#fb7185'];
+    const R = 6.8;
+
+    // Twin baked wafer-roll pillars planted safely outside road at x = ±6.8m
+    for (const side of [-1, 1]){
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 3.2, 10), waferMat);
+      pil.position.set(side * R, 1.6, 0);
+      g.add(pil);
+    }
+    // Giant semicircular glazed donut arch soaring overhead!
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.78, 10, 26, Math.PI), doughMat);
+    arch.position.set(0, 1.0, 0);
+    const icing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.14, 0.68, 8, 24, Math.PI), glazeMat);
+    icing.position.set(0, 1.15, 0.08);
+    g.add(arch, icing);
+
+    // Playful colorful sugar sprinkles along the upper donut arch
+    for (let i = 2; i <= 10; i++){
+      const th = (i / 12) * Math.PI;
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.20), new THREE.MeshBasicMaterial({ color:spCols[i % spCols.length] }));
+      sp.position.set(Math.cos(th) * (R + 0.25), 1.15 + Math.sin(th) * (R + 0.25), 0.76);
+      sp.rotation.z = th + 0.5;
+      g.add(sp);
+    }
+    return g;
+  }
+
+  // 2. Giant Bakery Cottages (Golden Financier Brick Cottage & Plump Cream-Bun Dome House!)
+  function createDessertBakeryHouse3D(variant=0){
+    const g = new THREE.Group();
+    const glowMat = new THREE.MeshBasicMaterial({ color:'#fff2a6' });
+    const chocMat = makeToonMat('#5c321c');
+
+    if (variant % 2 === 0){
+      // Golden Financier (휘낭시에) Brick Bakery Cottage with Caramel Roof & Butter Chimney!
+      const finMat  = makeToonMat('#d68b38');
+      const edgeMat = makeToonMat('#a86220');
+      const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.6, 6.2), finMat);
+      body.position.y = 2.3;
+      addInkOutline(body, '#6b3b10', 0.55);
+      // Iconic tapered financier trapezoid loaf roof!
+      const loafTop = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.8, 1.8, 4), edgeMat);
+      loafTop.rotation.y = Math.PI / 4;
+      loafTop.position.y = 5.45;
+      const butter = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.75, 1.5), makeToonMat('#fde68a'));
+      butter.position.set(0.4, 6.6, 0.2);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.7, 0.22), chocMat);
+      door.position.set(-1.3, 1.35, 3.14);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.6, 0.22), glowMat);
+      win.position.set(1.5, 2.4, 3.14);
+      g.add(body, loafTop, butter, door, win);
+    } else {
+      // Plump Cream-Bun (크림빵) Dome Bakery House with Whipped-Cream Swirl & Berry Topping!
+      const bunMat   = makeToonMat('#dfa058');
+      const creamMat = makeToonMat('#fff8ec');
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(4.2, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), bunMat);
+      dome.scale.set(1.08, 0.92, 1.05);
+      dome.position.y = 0.2;
+      // Rich vanilla cream filling band peeking around the middle!
+      const creamBand = new THREE.Mesh(new THREE.TorusGeometry(4.15, 0.48, 8, 20), creamMat);
+      creamBand.rotation.x = Math.PI / 2;
+      creamBand.position.y = 1.6;
+      const swirl = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.8, 10), creamMat);
+      swirl.position.y = 4.55;
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.58, 8, 6), makeToonMat('#ef4444'));
+      berry.position.y = 5.55;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 0.4), chocMat);
+      door.position.set(0, 1.1, 4.1);
+      g.add(dome, creamBand, swirl, berry, door);
+    }
+    g.userData.mirrorOnRight = true;
+    return g;
+  }
+
+  // 3. Stacked Pastel Macaron Streetlamp (x = ±6.1m)
+  function createDessertMacaronLamp3D(variant=0){
+    const g = new THREE.Group();
+    const pal = ['#f9a8d4', '#86efac', '#fde047', '#c4b5fd', '#7dd3fc'];
+    const creamMat = makeToonMat('#fff8ee');
+    const stickMat = makeToonMat('#d6a874');
+    const bulbMat  = new THREE.MeshBasicMaterial({ color:'#fff4b8' });
+
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 4.2, 7), stickMat);
+    pole.position.y = 2.1;
+    g.add(pole);
+    // 3 cute stacked pastel macarons forming the lamp base!
+    for (let i = 0; i < 3; i++){
+      const my = 0.45 + i * 0.72;
+      const mMat = makeToonMat(pal[(variant + i) % pal.length]);
+      const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.24, 12), mMat);
+      bot.position.y = my;
+      const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 12), creamMat);
+      fill.position.y = my + 0.18;
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.24, 12), mMat);
+      top.position.y = my + 0.36;
+      g.add(bot, fill, top);
+    }
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), bulbMat);
+    globe.position.y = 4.45;
+    g.add(globe);
+    return g;
+  }
+
+  // 4. Giant Strawberry Shortcake & Cupcake Sculpture (x = ±11.2m)
+  function createDessertCake3D(variant=0){
+    const g = new THREE.Group();
+    const spongeMat = makeToonMat('#f4d28c');
+    const creamMat  = makeToonMat('#fff9f0');
+    const jamMat    = makeToonMat('#f43f5e');
+    const cupMat    = makeToonMat(variant % 2 === 0 ? '#60a5fa' : '#f472b6');
+
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.9, 2.8, 12), cupMat);
+    cup.position.y = 1.4;
+    const frosting = new THREE.Mesh(new THREE.SphereGeometry(2.75, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), creamMat);
+    frosting.position.y = 2.6;
+    const drip = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.38, 8, 16), variant % 2 === 0 ? jamMat : spongeMat);
+    drip.rotation.x = Math.PI / 2;
+    drip.position.y = 2.75;
+    const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.68, 8, 8), jamMat);
+    cherry.position.y = 5.45;
+    g.add(cup, frosting, drip, cherry);
+    return g;
+  }
+
+  // 5. Giant Pastel Candy Lollipop Signpost (x = ±8.2m)
+  function createDessertLollipop3D(variant=0){
+    const g = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.2, 8), makeToonMat('#f8fafc'));
+    stick.position.y = 2.6;
+    const discCols = ['#fb7185', '#38bdf8', '#a855f7', '#fbbf24'];
+    const candy = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.42, 16), makeToonMat(discCols[variant % discCols.length]));
+    candy.rotation.x = Math.PI / 2;
+    candy.position.y = 5.4;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.16, 6, 16), makeToonMat('#ffffff'));
+    ring.position.set(0, 5.4, 0.22);
+    g.add(stick, candy, ring);
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n, castSh=true) => {
       const arr = [];
@@ -13174,7 +14065,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       skyBalloon:      Array.from({ length: 20 }, (_, idx) => { const m = createSkyBalloon3D(idx % 4); m.visible = false; scene.add(m); return m; }),
       skyIslandProp:   Array.from({ length: 12 }, (_, idx) => { const m = createFloatingIsland3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       skyArch:         makePool(() => createSkyRibbonArch3D(), 8, false),
-      skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false)
+      skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false),
+      venArchBridge:   makePool(() => createVeniceArchBridge3D(), 8, false),
+      venPalazzo:      Array.from({ length: 24 }, (_, idx) => { const m = createVenicePalazzo3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      venGondola:      Array.from({ length: 12 }, (_, idx) => { const m = createVeniceGondola3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      venMooring:      Array.from({ length: 24 }, (_, idx) => { const m = createVeniceMooring3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      venLamp:         makePool(() => createVeniceLamp3D(), 24, false),
+      swViaduct:       makePool(() => createSwissViaduct3D(), 6, false),
+      swTrain:         makePool(() => createSwissTrain3D(), 6, false),
+      swChalet:        Array.from({ length: 14 }, (_, idx) => { const m = createSwissChalet3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      swPine:          Array.from({ length: 28 }, (_, idx) => { const m = createSwissPine3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      swPeak:          Array.from({ length: 10 }, (_, idx) => { const m = createSwissPeak3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desDonutArch:    Array.from({ length: 8 }, (_, idx) => { const m = createDessertDonutArch3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desBakeryHouse:  Array.from({ length: 16 }, (_, idx) => { const m = createDessertBakeryHouse3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desMacaronLamp:  Array.from({ length: 22 }, (_, idx) => { const m = createDessertMacaronLamp3D(idx % 5); m.visible = false; scene.add(m); return m; }),
+      desCake:         Array.from({ length: 16 }, (_, idx) => { const m = createDessertCake3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desLollipop:     Array.from({ length: 20 }, (_, idx) => { const m = createDessertLollipop3D(idx % 4); m.visible = false; scene.add(m); return m; })
     };
   }
 
@@ -13216,7 +14122,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail');
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail' || env === 'venice_canal' || env === 'swiss_alps');
     const waterRight = (env === 'japan_sakura');
     const riverWaterEnv = (env === 'hanriver');
     const canyonRoadEnv = (env === 'taebaek');
@@ -13242,8 +14148,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'space_station' ? matRoadSpace
         : (env === 'desert_oasis' ? matRoadDesert
         : (env === 'sky_island' ? matRoadSkyIsland
+        : (env === 'venice_canal' ? matRoadVenice
+        : (env === 'swiss_alps' ? matRoadSwiss
+        : (env === 'dessert_bakery' ? matRoadDessert
         : (canyonRoadEnv ? matRoadCanyon
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt)))))))))))))))));
+        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))))))))))));
       groundLMesh.material = isIndoorTrack ? matGroundInfield
         : (env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakura
@@ -13258,9 +14167,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'space_station' ? matGroundSpace
         : (env === 'desert_oasis' ? matGroundDesert
         : (env === 'sky_island' ? matGroundSkyIsland
+        : (env === 'venice_canal' ? matGroundVeniceTerrace
+        : (env === 'swiss_alps' ? matGroundSwissMeadow
+        : (env === 'dessert_bakery' ? matGroundDessert
+        : (env === 'venice_canal' ? matGroundVeniceWater
+        : (env === 'swiss_alps' ? matGroundSwissLake
+        : (env === 'dessert_bakery' ? matGroundDessert
         : (env === 'city' ? matGroundSidewalk
         : (riverWaterEnv ? matGroundRiver
-        : (waterLeft ? matGroundWater : matGroundGrass))))))))))))))));
+        : (waterLeft ? matGroundWater : matGroundGrass)))))))))))))))))));
       groundRMesh.material = env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakuraWater
         : (env === 'countryside' ? matGroundCountry
@@ -13275,7 +14190,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'desert_oasis' ? matGroundDesert
         : (env === 'sky_island' ? matGroundSkyIsland
         : (env === 'city' ? matGroundSidewalk
-        : (rockRight ? matGroundRock : matGroundGrass))))))))))))));
+        : (rockRight ? matGroundRock : matGroundGrass)))))))))))))))));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -13570,6 +14485,50 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#efe6da');
       gLInY = -11.5; gLOutY = -11.5;
       gRInY = -11.5; gROutY = -11.5;
+    } else if (env === 'venice_canal'){
+      // Italian Venice Grand Canal: Warm Mediterranean Sky + Emerald Lagoon Left + Terracotta Piazza Right!
+      skySpec = ['#2b7cc4', '#72b6e6', '#f2dfc2', '#c88862', true, 'venice_canal', 'venice_canal'];
+      scene.fog.color.set('#e8d8c2'); scene.fog.density = 0.00078;
+      sunLight.color.set('#ffebd0');
+      sunLight.intensity = 0.96;
+      hemiLight.intensity = 0.70;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#d8d0c4');
+      curbRMesh.material.color.set('#c88e68');
+      gLInY = -1.25; gLOutY = -1.35;
+      gRInY = 0.0; gROutY = 2.0;
+      lUvScroll = waterAnimOffset * 0.45;
+    } else if (env === 'swiss_alps'){
+      // Swiss Alps Glacier Express Road: Crisp Alpine Cobalt Sky + Turquoise Glacial Lake Left + Wildflower Mountain Slope Right!
+      skySpec = ['#1f6ec2', '#64b2ec', '#d8eefc', '#7492b0', true, 'swiss_alps', 'swiss_alps'];
+      scene.fog.color.set('#cfe4f4'); scene.fog.density = 0.00072;
+      sunLight.color.set('#fff8eb');
+      sunLight.intensity = 0.98;
+      hemiLight.intensity = 0.72;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#cbd5e1');
+      curbRMesh.material.color.set('#cbd5e1');
+      gLInY = -1.10; gLOutY = -1.15;
+      gRInY = 0.0; gROutY = 14.5;
+      lUvScroll = waterAnimOffset * 0.35;
+    } else if (env === 'dessert_bakery'){
+      // Dessert Bakery Town Circuit: Soft Pastel Cotton-Candy Sky + Waffle Road + Cozy Biscuit Meadow!
+      skySpec = ['#56a6e6', '#a8d6f6', '#fce4ec', '#e8b0c4', true, 'dessert_bakery', 'dessert_bakery'];
+      scene.fog.color.set('#f4dce4'); scene.fog.density = 0.00080;
+      sunLight.color.set('#fff3db');
+      sunLight.intensity = 0.94;
+      hemiLight.intensity = 0.72;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f472b6');
+      curbRMesh.material.color.set('#f472b6');
+      gLInY = -0.10; gLOutY = 2.4;
+      gRInY = -0.10; gROutY = 2.4;
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Luminous Anime Spring Riverside Sky (Clear Cobalt Azure + Giant Fluffy White Cumulus Clouds!)
       skySpec = ['#2274d4', '#64b4f2', '#dceeff', '#85a4c4', true, 'osaka_sakura', 'clear_valley'];
@@ -13601,49 +14560,61 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (!isIndoorTrack){
-      const horStyle = env === 'space_station' ? 'space_orbit' : (env === 'desert_oasis' ? 'desert_pyramids' : (env === 'sky_island' ? 'sky_islands' : (env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain'))))))))))))))));
-      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island');
+      const horStyle = env === 'venice_canal' ? 'venice_canal' : (env === 'swiss_alps' ? 'swiss_alps' : (env === 'dessert_bakery' ? 'dessert_bakery' : (env === 'space_station' ? 'space_orbit' : (env === 'desert_oasis' ? 'desert_pyramids' : (env === 'sky_island' ? 'sky_islands' : (env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))))))))));
+      // Only inherently nocturnal / cosmic / underwater / indoor-room / progress-lit courses stay fixed in auto mode;
+      // outdoor scenic worlds (sky_island, desert_oasis, secret_garden, etc.) smoothly follow real-time 낮 -> 노을 -> 야간!
+      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
         skySpec = env === 'cyber'
           ? ['#140524', '#6d124e', '#d92662', '#1a062c', true, 'cyber_grid', 'cyber']
+          : (env === 'space_station'
+          ? ['#080620', '#2a124a', '#5c2458', '#160c32', true, 'space_orbit', 'space_station']
           : (env === 'undersea'
           ? ['#081a3e', '#1a3c74', '#2e6896', '#0a2248', true, 'undersea_reef', 'undersea']
           : (env === 'night_highway'
           ? ['#1c1444', '#6e2c5c', '#df6b52', '#1e163c', true, 'night_express', 'night_highway']
-          : ['#422284', '#e85864', '#ffc658', '#682c46', true, horStyle]));
-        scene.fog.color.set(env === 'cyber' ? '#4a1040' : (env === 'undersea' ? '#124672' : (env === 'night_highway' ? '#48284e' : '#ffaa58')));
-        scene.fog.density = 0.00105;
-        sunLight.color.set(env === 'cyber' ? '#ffb8e0' : (env === 'undersea' ? '#8ee2ff' : '#ffd288'));
-        sunLight.intensity = 0.96;
-        hemiLight.intensity = 0.62;
-        showHeadBeam = (env === 'cyber' || env === 'night_highway');
+          : ['#422284', '#e85864', '#ffc658', '#682c46', true, horStyle])));
+        scene.fog.color.set(env === 'cyber' ? '#4a1040' : (env === 'space_station' ? '#241442' : (env === 'undersea' ? '#124672' : (env === 'night_highway' ? '#48284e' : '#e89658'))));
+        scene.fog.density = 0.00095;
+        sunLight.color.set(env === 'cyber' ? '#ffb8e0' : (env === 'undersea' ? '#8ee2ff' : '#ffd086'));
+        sunLight.intensity = 0.88;
+        hemiLight.intensity = 0.56;
+        showHeadBeam = (env === 'cyber' || env === 'night_highway' || env === 'space_station');
       } else if (applyTimeOverride && phase === 'night'){
         skySpec = env === 'cyber'
           ? ['#02030c', '#090b24', '#161442', '#040614', true, 'cyber_grid', 'cyber']
+          : (env === 'space_station'
+          ? ['#020410', '#0a1030', '#18184a', '#0a0f2c', true, 'space_orbit', 'space_station']
           : (env === 'undersea'
           ? ['#010c1c', '#032242', '#063d62', '#02152a', true, 'undersea_reef', 'undersea']
           : (env === 'night_highway'
           ? ['#02050e', '#08122b', '#122246', '#060e22', true, 'night_express', 'night_highway']
-          : ['#060d28', '#142a66', '#224488', '#0c183c', false, horStyle]));
-        scene.fog.color.set(env === 'cyber' ? '#0b0e28' : (env === 'undersea' ? '#042a48' : (env === 'night_highway' ? '#0b1630' : '#183068')));
-        scene.fog.density = 0.00110;
+          : ['#060d28', '#142a66', '#224488', '#0c183c', false, horStyle])));
+        scene.fog.color.set(env === 'cyber' ? '#0b0e28' : (env === 'space_station' ? '#0b102c' : (env === 'undersea' ? '#042a48' : (env === 'night_highway' ? '#0b1630' : '#162856'))));
+        scene.fog.density = 0.00102;
         sunLight.color.set('#a8d0ff');
-        sunLight.intensity = (env === 'cyber' || env === 'undersea' || env === 'night_highway') ? 0.78 : 0.50;
-        hemiLight.intensity = (env === 'cyber' || env === 'undersea' || env === 'night_highway') ? 0.60 : 0.52;
+        sunLight.intensity = (env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station') ? 0.68 : 0.48;
+        hemiLight.intensity = (env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station') ? 0.52 : 0.44;
         showHeadBeam = true;
       }
-      // Global Daytime Glare Guard: keep combined sun + hemi + rim near ~1.0 so daylight never clips to washed-out white!
-      if (phase === 'day' && !showHeadBeam){
-        sunLight.intensity = Math.min(0.68, sunLight.intensity * 0.62);
-        hemiLight.intensity = Math.min(0.48, hemiLight.intensity * 0.64);
+      // Global Glare Guard (based on ACTUAL rendered lighting phase so protected daytime/indoor courses never clip white at night!)
+      const isDarkScene = (applyTimeOverride && phase === 'night')
+        || (!applyTimeOverride && (env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || (env === 'hanriver' && pStep > 0.65)));
+      const isSunsetScene = (applyTimeOverride && phase === 'sunset')
+        || (!applyTimeOverride && env === 'hanriver' && pStep >= 0.35 && pStep <= 0.65);
+      if (!isDarkScene && !isSunsetScene){
+        sunLight.intensity = Math.min(0.66, sunLight.intensity * 0.62);
+        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.64);
         if (rimLight) rimLight.intensity = 0.16;
-      } else if (phase === 'sunset'){
-        sunLight.intensity = Math.min(0.76, sunLight.intensity * 0.78);
-        hemiLight.intensity = Math.min(0.48, hemiLight.intensity * 0.76);
-        if (rimLight) rimLight.intensity = 0.22;
+      } else if (isSunsetScene){
+        sunLight.intensity = Math.min(0.74, sunLight.intensity * 0.78);
+        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.76);
+        if (rimLight) rimLight.intensity = 0.20;
       } else {
-        if (rimLight) rimLight.intensity = 0.24;
+        sunLight.intensity = Math.min(0.66, sunLight.intensity);
+        hemiLight.intensity = Math.min(0.50, hemiLight.intensity);
+        if (rimLight) rimLight.intensity = 0.22;
       }
       sunLight.position.set(28, 46, 22);
       sunLight.target.position.set(0, 0, -10);
@@ -13862,7 +14833,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island');
+    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
     const isAutumnValleyR = false;
     const gLInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
@@ -13891,7 +14862,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'city' || env === 'japan_sakura';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_sakura';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -14253,6 +15224,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           isl.userData.rotor.rotation.z = -skT * 1.15;
         }
       }
+    } else if (env === 'venice_canal'){
+      // Italian Venice Grand Canal: Arched White Stone Footbridges + Colorful Waterfront Palazzos + Gliding Gondolas + Striped Mooring Poles + Vintage Canal Streetlamps!
+      placeAlong(propPools.venArchBridge, 96, 0, false, false, 36);
+      placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
+      placeAlong(propPools.venGondola,    42, s => -12.5 - (s % 3) * 4.2, false, false, 12);
+      placeAlong(propPools.venMooring,    18, -6.9, false, false, 6);
+      placeAlong(propPools.venLamp,       26, s => (s % 2 === 0 ? -5.35 : 5.65), false, false, 10);
+      const vT = performance.now() * 0.001;
+      for (const gn of propPools.venGondola){
+        if (gn.visible && gn.userData.boat){
+          gn.userData.boat.position.y = Math.sin(vT * 1.8 + gn.userData.phase) * 0.14;
+          gn.userData.boat.rotation.z = Math.sin(vT * 1.3 + gn.userData.phase) * 0.04;
+        }
+      }
+    } else if (env === 'swiss_alps'){
+      // Swiss Alps Glacier Express Road: Overhead Stone Railway Viaducts + Parallel Red Glacier Express Trains + Wooden Chalets + Alpine Spruce Pines + Snow Peaks!
+      placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
+      placeAlong(propPools.swTrain,    96, 11.8, false, false, 24);
+      placeAlong(propPools.swChalet,   42, 18.2, false, false, 14);
+      placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.8 : 24.5), false, false, 4);
+      placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
+      const trT = performance.now() * 0.001;
+      for (const tr of propPools.swTrain){
+        if (tr.visible && tr.userData.trainBody){
+          tr.userData.trainBody.position.z = ((trT * 5.5) % 14) - 7;
+        }
+      }
+    } else if (env === 'dessert_bakery'){
+      // Dessert Bakery Town Circuit: Glazed Donut Arches + Golden Financier & Cream-Bun Cottages + Macaron Streetlamps + Cupcakes + Candy Lollipops!
+      placeAlong(propPools.desDonutArch,   92, 0, false, false, 32);
+      placeAlong(propPools.desBakeryHouse, 38, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
+      placeAlong(propPools.desMacaronLamp, 26, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
+      placeAlong(propPools.desCake,        34, s => (s % 2 === 0 ? 11.4 : -11.4), false, true, 20);
+      placeAlong(propPools.desLollipop,    24, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Sunlit Pale Stone Sakura Promenade + Overhead Arching Sakura Canopy Tunnel + Yellow Park Benches on Left + Classic Dark Iron Riverside Railing & Vintage Cast-Iron Streetlamps on Right!
       placeAlong(propPools.ironRail,    14,  5.10);
@@ -14658,6 +15663,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         f.x = (f.x + Math.sin(nowMs * 0.0012 + i * 1.6) * 0.014 * sDt + 1) % 1;
         fxCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.55)' : 'rgba(254,240,138,.45)';
         fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.75 + 0.8, 0, Math.PI * 2); fxCtx.fill();
+      }
+    }
+
+    // Sweet pastel powdered-sugar & rainbow sprinkle sparkles in Dessert Bakery Town!
+    if (S && S.course && S.course.env === 'dessert_bakery'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const count = highQuality ? 26 : 12;
+      const bakePal = ['rgba(255,248,232,.68)', 'rgba(249,168,212,.65)', 'rgba(253,224,71,.62)', 'rgba(125,211,252,.58)'];
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.24 * sDt) % 1;
+        f.x = (f.x + Math.sin(nowMs * 0.0014 + i * 1.5) * 0.015 * sDt + 1) % 1;
+        fxCtx.fillStyle = bakePal[i % bakePal.length];
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.85 + 0.8, 0, Math.PI * 2); fxCtx.fill();
+      }
+    }
+
+    // Crisp sunlit alpine breeze specks in Swiss Alps!
+    if (S && S.course && S.course.env === 'swiss_alps'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const count = highQuality ? 18 : 9;
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.18 * sDt) % 1;
+        f.x = (f.x + Math.sin(nowMs * 0.0011 + i) * 0.012 * sDt + 1) % 1;
+        fxCtx.fillStyle = 'rgba(240,250,255,.48)';
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.7 + 0.7, 0, Math.PI * 2); fxCtx.fill();
       }
     }
 
@@ -15176,7 +16212,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     { key:'special',   label:'🌌 NEW 우주 · 사막 · 하늘섬 · 비밀정원 · 수변 · 거인 · 해저 (42~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬 (20km)',              test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
-    { key:'korea',     label:'🌏 테마 · 서킷 코스',                         test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
+    { key:'korea',     label:'🌏 NEW 테마 · 서킷 코스 (베네치아 · 알프스 · 베이커리 · 오사카)', test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
     { key:'custom',    label:'📍 내 동네 GPX 코스',                         test:c => !!c.custom }
   ];
 
@@ -15225,7 +16261,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.space_station60 || Object.values(COURSES)[0];
+    const c = COURSES[courseId] || COURSES.venice_canal70 || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -15305,7 +16341,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function openCourseModal(){
-    const cur = $('fCourse')?.value || 'space_station60';
+    const cur = $('fCourse')?.value || 'venice_canal70';
     renderCourseChoices(cur);
     $('courseModal').hidden = false;
     $('coursePickerBtn').setAttribute('aria-expanded', 'true');
@@ -15332,7 +16368,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     const listWrap = $('courseModalList');
-    const valid = COURSES[selectedId] ? selectedId : (COURSES.space_station60 ? 'space_station60' : Object.keys(COURSES)[0]);
+    const valid = COURSES[selectedId] ? selectedId : (COURSES.venice_canal70 ? 'venice_canal70' : Object.keys(COURSES)[0]);
     sel.value = valid;
 
     const curC = COURSES[valid];
@@ -15415,7 +16451,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('space_station60');
+    renderCourseChoices('venice_canal70');
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -15470,7 +16506,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
-      course: (cVal && COURSES[cVal]) ? cVal : 'space_station60',
+      course: (cVal && COURSES[cVal]) ? cVal : 'venice_canal70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -15499,10 +16535,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function initSetup(){
     loadAllCourses();
     const saved = store.get('pr3d-setup');
-    if (saved && (saved.course === 'snow12' || saved.course === 'snow30' || saved.course === 'city10')) saved.course = 'space_station60';
+    if (saved && (saved.course === 'snow12' || saved.course === 'snow30' || saved.course === 'city10')) saved.course = 'venice_canal70';
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
-    renderCourseChoices(saved?.course || 'space_station60');
+    renderCourseChoices(saved?.course || 'venice_canal70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -15546,7 +16582,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const course = COURSES[c.course] || COURSES.space_station60 || Object.values(COURSES)[0];
+    const course = COURSES[c.course] || COURSES.venice_canal70 || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
@@ -17831,7 +18867,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))));
+          : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
