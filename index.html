@@ -3106,8 +3106,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     mountain:      { label:'산악 성곽',     tagClass:'mountain' },
     hanriver:      { label:'한강 강변',     tagClass:'hanriver' },
     coast:         { label:'제주 해안',     tagClass:'coast' },
-    velodrome:     { label:'트랙 10km',     tagClass:'velodrome' },
-    keirin:        { label:'경륜 10km',     tagClass:'keirin' },
+    velodrome:     { label:'트랙 20km',     tagClass:'velodrome' },
+    keirin:        { label:'경륜 20km',     tagClass:'keirin' },
     taebaek:       { label:'태백 고원',     tagClass:'taebaek' },
     snow:          { label:'겨울 눈길',     tagClass:'snow' },
     city:          { label:'네온 도심',     tagClass:'city' },
@@ -3320,27 +3320,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ]
     },
     keirin10: {
-      name:'광명 경륜 그랑프리', env:'keirin', longBadge:'경륜 10km',
-      desc:'333m 30랩 · 7인 장거리 경륜 · 중간 스프린트 & 타종 승부',
-      lapLen:333, totalLaps:30, isKeirin:true, bellDist:9490,
+      name:'광명 경륜 그랑프리', env:'keirin', longBadge:'경륜 20km',
+      desc:'333m 60랩 · 7인 장거리 경륜 · 중간 스프린트 & 타종 승부',
+      lapLen:333, totalLaps:60, isKeirin:true, bellDist:19480,
       segments:[
-        { name:'10랩 포인트 스프린트', kind:'sprint', start:2997, end:3330 },
-        { name:'20랩 포인트 스프린트', kind:'sprint', start:6327, end:6660 },
-        { name:'타종 최종 500m 승부', kind:'sprint', start:9490, end:9990 }
+        { name:'15랩 포인트 스프린트', kind:'sprint', start:4662,  end:4995 },
+        { name:'30랩 중간 스프린트',   kind:'sprint', start:9657,  end:9990 },
+        { name:'45랩 어택 스프린트',   kind:'sprint', start:14652, end:14985 },
+        { name:'타종 최종 500m 승부',  kind:'sprint', start:19480, end:19980 }
       ],
-      segs:buildKeirinSegs(30)
+      segs:buildKeirinSegs(60)
     },
     velodrome10: {
-      name:'실내 벨로드롬 트랙', env:'velodrome', longBadge:'트랙 10km',
-      desc:'250m 목재 오벌 40랩 · 뱅크 코너 · 파이널 벨',
-      lapLen:250, totalLaps:40,
+      name:'실내 벨로드롬 트랙', env:'velodrome', longBadge:'트랙 20km',
+      desc:'250m 목재 오벌 80랩 · 뱅크 코너 · 파이널 벨',
+      lapLen:250, totalLaps:80,
       segments:[
-        { name:'10랩 스프린트', kind:'sprint', start:2250, end:2500 },
-        { name:'20랩 중간 스프린트', kind:'sprint', start:4750, end:5000 },
-        { name:'30랩 어택 스프린트', kind:'sprint', start:7250, end:7500 },
-        { name:'파이널 벨 랩', kind:'sprint', start:9750, end:10000 }
+        { name:'20랩 스프린트',      kind:'sprint', start:4750,  end:5000 },
+        { name:'40랩 중간 스프린트', kind:'sprint', start:9750,  end:10000 },
+        { name:'60랩 어택 스프린트', kind:'sprint', start:14750, end:15000 },
+        { name:'파이널 벨 랩',       kind:'sprint', start:19750, end:20000 }
       ],
-      segs:buildVelodromeSegs(40)
+      segs:buildVelodromeSegs(80)
     },
     snow30: {
       name:'대관령 겨울 눈길', env:'snow', longBadge:'❄️ 눈길 30km', badgeClass:'snow',
@@ -14138,7 +14139,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const COURSE_GROUPS = [
     { key:'special',   label:'🌿 NEW 비밀정원 · 수변힐링 · 거인 · 해저 · 야간 · 사이버 (70~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
-    { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬',                     test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
+    { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬 (20km)',              test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
     { key:'korea',     label:'🌏 테마 · 서킷 코스',                         test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
     { key:'custom',    label:'📍 내 동네 GPX 코스',                         test:c => !!c.custom }
   ];
@@ -15726,7 +15727,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           toast(`🔔 파이널 랩! 마지막 ${lapDistLabel} 전력 스퍼트!`, 3.6);
           SoundFX.bellChime();
           Coach.say('파이널 랩입니다! 마지막 한 바퀴 전력으로 밀어붙여요!', true);
-        } else if (S.pacer && S.course.totalLaps >= 20 && curLap % 5 === 0 && curLap < S.course.totalLaps){
+        } else if (S.pacer && S.course.totalLaps >= 20 && curLap % (S.course.totalLaps >= 50 ? 10 : 5) === 0 && curLap < S.course.totalLaps){
           toast(`🏟️ 경륜 LAP ${curLap} / ${S.course.totalLaps} 통과!`, 2.6);
           SoundFX.splitChime();
           Coach.say(`${curLap}랩 통과! 유도원 뒤에서 페이스를 잘 유지하고 있어요!`);
@@ -16793,8 +16794,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     setTimeout(() => {
       if (S && S.state === 'race'){
         const greet = S.pacer
-          ? (S.len >= 5000 ? '경륜 그랑프리 10킬로 출발! 유도원 뒤에서 30랩 페이스 조절하며 달려볼까요?' : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))));
+          ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
+          : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
