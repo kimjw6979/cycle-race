@@ -1264,10 +1264,13 @@ body{
   box-shadow:0 0 12px rgba(244,114,182,.36);
 }
 
-/* Keirin 7-Rider Ultra-Compact Leaderboard */
+/* Keirin 7-Rider & Large 15-20 Peloton Compact Leaderboard */
 #board.keirin-board{gap:2px}
 #board.keirin-board li{grid-template-columns:22px 16px 1fr auto auto;font-size:10.5px;padding:2px 5px}
 #board.keirin-board .pos{font-size:10.5px}
+#board.large-pack{gap:2px}
+#board.large-pack li{font-size:10.5px;padding:2px 5px}
+#board.large-pack .pos{font-size:10.5px}
 .knum{
   display:inline-grid;
   place-items:center;
@@ -2798,7 +2801,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 최대 20인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2877,10 +2880,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <fieldset>
       <legend>라이벌 수준</legend>
       <div class="choices">
-        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">기준 142 W · 매 판 랜덤 팩 (약 122~150 W)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">기준 166 W · 매 판 랜덤 팩 (약 143~175 W)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">기준 202 W · 매 판 랜덤 팩 (약 174~212 W)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 245 W · 매 판 랜덤 팩 (약 210~258 W)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">기준 166 W · 10인 팩 (약 145~178 W · 저항 +1단)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">기준 195 W · 10인 팩 (약 170~210 W · 저항 +2단)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">기준 245 W · 15인 팩 (약 214~264 W · 저항 +6단)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 305 W · 20인 팩 (약 265~330 W · 저항 +10단)</span></label>
       </div>
     </fieldset>
 
@@ -3129,6 +3132,104 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     { name:'케빈보클랭',     style:'sprinter', color:'#ec4899', accent:'#fffdf7', stripe2:'#38bdf8', sleeve:'#facc15', helmet:'#ec4899', skin:'ebony', lane: 0.65, tier:0.93 },
     { name:'톰피드콕',       style:'steady',   color:'#fffdf7', accent:'#eab308', stripe2:'#ef4444', sleeve:'#0095e8', helmet:'#facc15', skin:'brown', lane:-2.35, tier:0.91 }
   ];
+
+  // International Random Rival Pools for Hard (15-Rider) & Pro (20-Rider) Pelotons (Japan, France, USA, Africa)
+  const FOREIGN_RIVALS_BY_REGION = {
+    jp: [
+      { name:'🇯🇵 유키야 아라시로', style:'attacker', skin:'ivory' },
+      { name:'🇯🇵 켄토 타카하시',   style:'climber',  skin:'ivory' },
+      { name:'🇯🇵 하루토 사토',     style:'sprinter', skin:'fair'  },
+      { name:'🇯🇵 렌 와타나베',     style:'steady',   skin:'ivory' },
+      { name:'🇯🇵 소라 나카무라',   style:'climber',  skin:'fair'  },
+      { name:'🇯🇵 카이토 다나카',   style:'attacker', skin:'ivory' },
+      { name:'🇯🇵 유토 야마모토',   style:'steady',   skin:'tan'   },
+      { name:'🇯🇵 다이키 코바야시', style:'sprinter', skin:'ivory' }
+    ],
+    fr: [
+      { name:'🇫🇷 줄리앙 알라필립', style:'attacker', skin:'fair'  },
+      { name:'🇫🇷 로맹 바르데',     style:'climber',  skin:'fair'  },
+      { name:'🇫🇷 루이 모로',       style:'steady',   skin:'ivory' },
+      { name:'🇫🇷 테오 로랑',       style:'sprinter', skin:'fair'  },
+      { name:'🇫🇷 앙투안 베르나르', style:'climber',  skin:'ivory' },
+      { name:'🇫🇷 휴고 뒤부아',     style:'attacker', skin:'tan'   },
+      { name:'🇫🇷 마티유 르페브르', style:'steady',   skin:'fair'  },
+      { name:'🇫🇷 클레망 로슈',     style:'sprinter', skin:'ivory' }
+    ],
+    us: [
+      { name:'🇺🇸 셉 쿠스',         style:'climber',  skin:'fair'  },
+      { name:'🇺🇸 마테오 조르겐슨', style:'attacker', skin:'ivory' },
+      { name:'🇺🇸 브랜든 맥널티',   style:'steady',   skin:'fair'  },
+      { name:'🇺🇸 닐슨 파울레스',   style:'attacker', skin:'tan'   },
+      { name:'🇺🇸 콜 비숍',         style:'sprinter', skin:'amber' },
+      { name:'🇺🇸 타일러 리드',     style:'steady',   skin:'brown' },
+      { name:'🇺🇸 로건 브룩스',     style:'climber',  skin:'ivory' },
+      { name:'🇺🇸 메이슨 카터',     style:'sprinter', skin:'fair'  }
+    ],
+    af: [
+      { name:'🇪🇷 비니암 기르마이',   style:'sprinter', skin:'ebony' },
+      { name:'🇿🇦 루이스 메인티스',   style:'climber',  skin:'tan'   },
+      { name:'🇰🇪 킵초게 켐보이',     style:'climber',  skin:'ebony' },
+      { name:'🇳🇬 사무엘 아데바요',   style:'attacker', skin:'ebony' },
+      { name:'🇲🇦 타리크 만수르',     style:'steady',   skin:'amber' },
+      { name:'🇬🇭 코피 멘사',         style:'sprinter', skin:'ebony' },
+      { name:'🇪🇹 다윗 테스파이',     style:'climber',  skin:'brown' },
+      { name:'🇷🇼 쟝피에르 은다히로', style:'attacker', skin:'ebony' }
+    ]
+  };
+
+  const FOREIGN_KIT_PALETTES = [
+    { color:'#38bdf8', accent:'#0f172a', stripe2:'#facc15', sleeve:'#0284c7', helmet:'#fffdf7' },
+    { color:'#f43f5e', accent:'#fffdf7', stripe2:'#fde047', sleeve:'#e11d48', helmet:'#f43f5e' },
+    { color:'#a855f7', accent:'#fde047', stripe2:'#22d3ee', sleeve:'#7e22ce', helmet:'#fffdf7' },
+    { color:'#10b981', accent:'#fffdf7', stripe2:'#0f172a', sleeve:'#059669', helmet:'#10b981' },
+    { color:'#fb923c', accent:'#162036', stripe2:'#fffdf7', sleeve:'#ea580c', helmet:'#fb923c' },
+    { color:'#fffdf7', accent:'#6366f1', stripe2:'#ec4899', sleeve:'#4f46e5', helmet:'#6366f1' },
+    { color:'#eab308', accent:'#15803d', stripe2:'#fffdf7', sleeve:'#ca8a04', helmet:'#eab308' },
+    { color:'#06b6d4', accent:'#fffdf7', stripe2:'#f43f5e', sleeve:'#0891b2', helmet:'#06b6d4' },
+    { color:'#1e293b', accent:'#22d3ee', stripe2:'#f97316', sleeve:'#334155', helmet:'#22d3ee' },
+    { color:'#ec4899', accent:'#fde047', stripe2:'#fffdf7', sleeve:'#db2777', helmet:'#fffdf7' }
+  ];
+
+  function shuffleArr(arr){
+    const a = [...arr];
+    for (let k = a.length - 1; k > 0; k--){
+      const j = Math.floor(Math.random() * (k + 1));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    return a;
+  }
+
+  function pickForeignRivals(extraCount){
+    if (extraCount <= 0) return [];
+    const regionOrder = shuffleArr(['jp', 'fr', 'us', 'af']);
+    const regionPools = {};
+    for (const rk of regionOrder) regionPools[rk] = shuffleArr(FOREIGN_RIVALS_BY_REGION[rk]);
+    const kits = shuffleArr(FOREIGN_KIT_PALETTES);
+    const chosen = [];
+    let cursor = 0;
+    while (chosen.length < extraCount){
+      const rk = regionOrder[cursor % regionOrder.length];
+      const cand = regionPools[rk].pop();
+      cursor++;
+      if (!cand) continue;
+      const kp = kits[(chosen.length) % kits.length];
+      // Spread foreign rivals across wider peloton lanes (-3.2..+3.2)
+      const laneSlots = [-3.15, -2.55, -1.65, -0.75, 0.75, 1.65, 2.55, 3.15];
+      const lane = laneSlots[chosen.length % laneSlots.length];
+      chosen.push({
+        name: cand.name,
+        style: cand.style,
+        skin: cand.skin,
+        color: kp.color,
+        accent: kp.accent,
+        stripe2: kp.stripe2,
+        sleeve: kp.sleeve,
+        helmet: kp.helmet,
+        lane
+      });
+    }
+    return chosen;
+  }
 
   // Official Korean Keirin (경륜) 7-Color Numbered Lineup with Diverse Skin Tones
   const KEIRIN_RIVALS = [
@@ -4238,7 +4339,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   /* =========================================================================
      5. CYCLING PHYSICS (80kg, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
-  const DIFF = { easy:142, normal:166, hard:202, pro:245 };
+  const DIFF = { easy:166, normal:195, hard:245, pro:305 };
+  const DIFF_PELOTON = { easy:10, normal:10, hard:15, pro:20 };
 
   function targetSpeed(P, grade, draft, draftFactor=0.70){
     const m = 80, g = 9.81, crr = 0.004, rho = 1.2, cda = 0.32 * (draft ? draftFactor : 1);
@@ -9182,7 +9284,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function animateCyclist3D(meshObj, r, dt, grade, curveVal, bankRad, showHeadBeam){
+  function animateCyclist3D(meshObj, r, dt, grade, curveVal, bankRad, showHeadBeam, lodDist=0){
     const speed = r.v || 0;
     const rpm = r.rpm || 0;
     const wheelRot = (speed / 0.368) * dt;
@@ -9284,8 +9386,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       legObj.footGroup.rotation.set(anklePitch, 0, 0);
     }
 
-    updateLegIK(meshObj.leftLeg,  meshObj.pedalL, -1, r.phase);
-    updateLegIK(meshObj.rightLeg, meshObj.pedalR,  1, r.phase + Math.PI);
+    // Distant-rider IK LOD throttle (keeps 20-rider pelotons silky smooth on both desktop & mobile!)
+    meshObj.ikTick = ((meshObj.ikTick || 0) + 1) & 1023;
+    const ikStep = (!r.me && meshObj.ikInit) ? (lodDist > 120 ? 4 : (lodDist > 75 ? 2 : 1)) : 1;
+    const doIK = !meshObj.ikInit || (meshObj.ikTick % ikStep === 0);
+    if (doIK){
+      meshObj.ikInit = true;
+      updateLegIK(meshObj.leftLeg,  meshObj.pedalL, -1, r.phase);
+      updateLegIK(meshObj.rightLeg, meshObj.pedalR,  1, r.phase + Math.PI);
+    }
 
     // --- ANALYTICAL 2-BONE ARM IK LOCKED TO CURVED DROP HANDLEBAR HOODS ---
     // Compute exact shoulder position in bikeGroup space from torsoPivot rotation
@@ -9327,8 +9436,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       alignLimb(armObj.forearm, eX, eY, eZ, tX, tY, tZ);
     }
 
-    updateArmIK(meshObj.leftArm, -1);
-    updateArmIK(meshObj.rightArm, 1);
+    if (doIK){
+      updateArmIK(meshObj.leftArm, -1);
+      updateArmIK(meshObj.rightArm, 1);
+    }
 
     // Headlight beam & subtle pulsing taillight halo
     if (meshObj.headBeam) meshObj.headBeam.visible = !!showHeadBeam;
@@ -14673,7 +14784,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         mObj.root.position.set(rp.x, rp.y, rp.z);
         mObj.root.rotation.order = 'YXZ';
         mObj.root.rotation.set(0, -rp.yaw, 0);
-        animateCyclist3D(mObj, r, dt, 0, 0, rp.bank, false);
+        animateCyclist3D(mObj, r, dt, 0, 0, rp.bank, false, Math.abs(r.d - me.d));
       });
 
       // Position & animate Keirin Derny Pacer on the closed oval!
@@ -15386,7 +15497,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
       mObj.root.rotation.order = 'YXZ';
       mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
-      animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam);
+      animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam, Math.abs(r.d - me.d));
     });
 
     // 6.5 Position & Animate 3D Keirin Derny Pacer (경륜 유도원)
@@ -16561,27 +16672,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     finishConfetti = [];
     cfg = c;
     const course = COURSES[c.course] || COURSES.venice_canal70 || Object.values(COURSES)[0];
-    const base = DIFF[c.diff] || 150;
+    const base = DIFF[c.diff] || 195;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
-    const rivalPool = isKeirinCourse ? KEIRIN_RIVALS : RIVALS;
+    const isOvalCourse = isKeirinCourse || course.env === 'velodrome';
+    const targetPeloton = isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10);
+    const extraForeignCount = isKeirinCourse ? 0 : Math.max(0, targetPeloton - 1 - RIVALS.length);
+    const rivalPool = isKeirinCourse
+      ? KEIRIN_RIVALS
+      : [...RIVALS, ...pickForeignRivals(extraForeignCount)];
 
-    // Fisher-Yates shuffle of balanced peloton ability slots every single race (Aces / Tight Main Pack / Slight Off-Form)
-    const rawSlots = isKeirinCourse
-      ? [1.05, 1.02, 0.99, 0.96, 0.93, 0.90]
-      : [1.05, 1.02, 1.00, 0.98, 0.96, 0.94, 0.92, 0.89, 0.86];
-    const shuffledSlots = [...rawSlots];
-    for (let k = shuffledSlots.length - 1; k > 0; k--){
-      const j = Math.floor(Math.random() * (k + 1));
-      [shuffledSlots[k], shuffledSlots[j]] = [shuffledSlots[j], shuffledSlots[k]];
+    // Raised & balanced ability slots (1.08 down to 0.88) shuffled every race so all 4 tiers feel genuinely competitive!
+    const rCount = rivalPool.length;
+    const rawSlots = [];
+    for (let i = 0; i < rCount; i++){
+      const t = rCount > 1 ? (i / (rCount - 1)) : 0;
+      const topSlot = isKeirinCourse ? 1.07 : 1.08;
+      const botSlot = isKeirinCourse ? 0.92 : 0.88;
+      rawSlots.push(Number((topSlot - t * (topSlot - botSlot)).toFixed(3)));
     }
-    // Also shuffle starting grid rows so different rivals line up front/mid/back each run
-    const gridOrder = rivalPool.map((_, idx) => idx);
-    for (let k = gridOrder.length - 1; k > 0; k--){
-      const j = Math.floor(Math.random() * (k + 1));
-      [gridOrder[k], gridOrder[j]] = [gridOrder[j], gridOrder[k]];
-    }
+    const shuffledSlots = shuffleArr(rawSlots);
+    const gridOrder = shuffleArr(rivalPool.map((_, idx) => idx));
+    // 4-wide peloton grid for 15~20 rider packs, 3-wide for 10-rider packs, 2-wide for 7-rider Keirin!
+    const gridCols = isKeirinCourse ? 2 : (rCount >= 12 ? 4 : 3);
+    const gridLanes4 = isOvalCourse ? [-2.15, -0.75, 0.75, 2.15] : [-3.05, -1.05, 1.05, 3.05];
+    const gridLanes3 = isOvalCourse ? [-1.95, 0.0, 1.95] : [-2.65, 0.0, 2.65];
 
     const riders = [
       {
@@ -16590,26 +16706,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         color:kit.jersey, skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
-        const slot = shuffledSlots[i] !== undefined ? shuffledSlots[i] : (0.88 + Math.random() * 0.16);
-        const jitter = 0.978 + Math.random() * 0.044; // ±2.2% daily condition variance
+        const slot = shuffledSlots[i] !== undefined ? shuffledSlots[i] : (0.90 + Math.random() * 0.16);
+        const jitter = 0.980 + Math.random() * 0.042; // ±2.1% daily condition variance
         const effSlot = slot * jitter;
         const gIdx = gridOrder[i];
+        const row = Math.floor(gIdx / gridCols);
+        const col = gIdx % gridCols;
         const startOffset = isKeirinCourse
-          ? (2.2 + Math.floor(gIdx / 2) * 2.3)
-          : (1.0 + Math.floor(gIdx / 3) * 2.6 + (gIdx % 3) * 0.6);
+          ? (2.2 + row * 2.3)
+          : (gridCols === 4
+              ? (1.6 + row * 2.55 + (col % 2) * 0.55)
+              : (1.2 + row * 2.65 + (col % 2) * 0.55));
+        const initLane = isKeirinCourse
+          ? r.lane
+          : (gridCols === 4 ? gridLanes4[col] : (col === 1 ? (r.lane >= 0 ? 1.05 : -1.05) : gridLanes3[col]));
+        const maxBaseLane = isOvalCourse ? 2.35 : 3.25;
+        const clampedLane = Math.max(-maxBaseLane, Math.min(maxBaseLane, initLane));
         return {
-          ...r, baseLane:r.lane, targetLane:r.lane, laneT:3.0 + Math.random() * 5,
+          ...r, lane:clampedLane, baseLane:clampedLane, targetLane:clampedLane, laneT:3.0 + Math.random() * 5,
           me:false,
           d:Math.min(course.len - 20, startD + startOffset),
           v:0, phase:i * 0.9, fin:null,
           slot:effSlot,
           base:base * effSlot,
-          stamina:0.78 + Math.random() * 0.22, // Individual endurance (gentle realistic fade on climbs, recovers on flats)
+          stamina:0.80 + Math.random() * 0.20, // Stronger individual endurance across all 4 tiers
           fatigue:0,
           wavePhase:Math.random() * Math.PI * 2,
           waveFreq:0.06 + Math.random() * 0.07, // Natural 45~100s pace rhythm
           waveAmp:0.035 + Math.random() * 0.035, // ±3.5~7% organic pace ups & downs
-          surge:0, surgeT:28 + Math.random() * 52, rpm:78 + effSlot * 12, P:0
+          surge:0, surgeT:26 + Math.random() * 48, rpm:80 + effSlot * 12, P:0
         };
       })
     ];
@@ -16671,6 +16796,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('hudStatusRow').hidden = !S.pacer;
     $('stage').classList.remove('fever-on');
     $('board').classList.toggle('keirin-board', isKeirinCourse);
+    $('board').classList.toggle('large-pack', riders.length > 10);
     if (S.autoRes && !resumeData){
       S.res = recRes(segAt(course, startD).g);
     }
@@ -17111,7 +17237,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     else if (e.key === 'p' || e.key === 'P'){ togglePause(); }
   });
 
-  const DIFF_RES_OFF = { easy:0, normal:0, hard:0.10, pro:0.20 };
+  const DIFF_RES_OFF = { easy:0.032, normal:0.063, hard:0.188, pro:0.313 };
   function recRes(g){
     const step = cfg.max / 10;
     const diffOff = (DIFF_RES_OFF[cfg.diff] || 0) * cfg.max;
@@ -17356,9 +17482,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Grade-matched climbing effort by specialty ONLY (no double-penalty from slot!)
     let gMul = 1.0;
+    const diffTierBoost = cfg.diff === 'pro' ? 1.025 : (cfg.diff === 'hard' ? 1.015 : 1.0);
     if (g > 0){
-      const climbSkill = r.style === 'climber' ? 0.048 : (r.style === 'sprinter' ? 0.032 : 0.040);
-      gMul = 1 + Math.min(0.36, g * climbSkill);
+      const climbSkill = r.style === 'climber' ? 0.050 : (r.style === 'sprinter' ? 0.034 : 0.042);
+      gMul = (1 + Math.min(0.38, g * climbSkill)) * diffTierBoost;
     } else if (g < -1.5){
       gMul = Math.max(0.86, 1 + g * 0.020);
     }
@@ -17540,30 +17667,31 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       r.d += r.v * dt;
       r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
       if (!r.me){
-        const maxLane = S.pacer ? 2.4 : 3.15;
+        const isOvalTrack = (S.course.env === 'velodrome' || S.course.env === 'keirin');
+        const maxLane = isOvalTrack ? 2.45 : 3.30;
         r.laneT -= dt;
         if (r.laneT <= 0){
-          r.laneT = 4.0 + Math.random() * 6.5;
-          // Shift smoothly when near player or overtaking in the 10-rider peloton
+          r.laneT = 3.8 + Math.random() * 6.0;
+          // Shift smoothly when near player or overtaking across full -3.3m..+3.3m peloton width
           const nearPlayer = Math.abs(r.d - me.d) < 14;
-          if (nearPlayer && Math.abs(r.lane) < 0.72){
-            r.targetLane = r.baseLane >= 0 ? 1.55 : -1.55;
+          if (nearPlayer && Math.abs(r.lane) < 0.78){
+            r.targetLane = r.baseLane >= 0 ? 1.75 : -1.75;
           } else {
-            r.targetLane = Math.max(-maxLane, Math.min(maxLane, r.baseLane + (Math.random() - 0.5) * 1.15));
+            r.targetLane = Math.max(-maxLane, Math.min(maxLane, r.baseLane + (Math.random() - 0.5) * 1.55));
           }
         }
-        // Subtle lateral separation so riders in a 10-person peloton never clip through each other
+        // Subtle lateral separation so riders in a 15~20-rider peloton spread naturally without clipping
         for (const o of S.riders){
           if (o === r) continue;
-          if (Math.abs(o.d - r.d) < 2.1){
+          if (Math.abs(o.d - r.d) < 2.25){
             const latDiff = r.lane - o.lane;
-            if (Math.abs(latDiff) < 0.68){
-              const push = (latDiff >= 0 ? 1 : -1) * 0.9 * dt;
+            if (Math.abs(latDiff) < 0.74){
+              const push = (latDiff >= 0 ? 1 : -1) * 1.05 * dt;
               r.targetLane = Math.max(-maxLane, Math.min(maxLane, r.targetLane + push));
             }
           }
         }
-        r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.8);
+        r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.9);
       }
       if (prev < S.len && r.d >= S.len){
         r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
@@ -18693,7 +18821,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const totalRiders = order.length;
     const myIdx = order.findIndex(o => o.r.me);
     const bt = $('boardTitle');
-    if (bt) bt.textContent = `실시간 순위 ${myIdx + 1}/${totalRiders} · W/kg`;
+    if (bt) bt.textContent = `실시간 순위 · 현재 ${myIdx + 1}/${totalRiders}위`;
 
     // Render Active Rival 1:1 Duel Mission Card
     const dc = $('duelCard');
@@ -18728,22 +18856,43 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // For 10-rider peloton, show a smart 5-row window (Leader + riders around player + active 1:1 duel target)
+    // Smart Leaderboard Window:
+    // - Hard (15명) & Pro (20명): Leader 1~2위 + riders around player (±3 window, compact 7~8 rows)
+    // - Standard 10-rider pack: Leader 1위 + riders around player (5 rows)
     let visibleSet = null;
-    let hasLeaderGap = false;
-    if (totalRiders > 7){
+    let gapAnchorIdx = -1;
+    if (totalRiders > 10){
+      visibleSet = new Set([0, 1]);
+      if (myIdx <= 5){
+        for (let k = 0; k < Math.min(8, totalRiders); k++) visibleSet.add(k);
+      } else if (myIdx >= totalRiders - 3){
+        const startK = Math.max(2, totalRiders - 6);
+        for (let k = startK; k < totalRiders; k++) visibleSet.add(k);
+        if (startK > 2) gapAnchorIdx = 1;
+      } else {
+        // Show 1~2위 + 3 ahead + me + 2 behind = 8 rows total (keeps minimap clear while tracking pack ahead & behind!)
+        const startK = myIdx - 3;
+        const endK = Math.min(totalRiders - 1, myIdx + 2);
+        for (let k = startK; k <= endK; k++) visibleSet.add(k);
+        if (startK > 2) gapAnchorIdx = 1;
+      }
+      if (duelTargetRider){
+        const tIdx = order.findIndex(o => o.r === duelTargetRider);
+        if (tIdx >= 0) visibleSet.add(tIdx);
+      }
+    } else if (totalRiders > 7){
       visibleSet = new Set([0]);
       if (myIdx <= 3){
         for (let k = 0; k < Math.min(5, totalRiders); k++) visibleSet.add(k);
       } else if (myIdx >= totalRiders - 2){
         for (let k = Math.max(1, totalRiders - 4); k < totalRiders; k++) visibleSet.add(k);
-        hasLeaderGap = (totalRiders - 4) > 1;
+        if ((totalRiders - 4) > 1) gapAnchorIdx = 0;
       } else {
         visibleSet.add(myIdx - 1);
         visibleSet.add(myIdx);
         visibleSet.add(myIdx + 1);
         visibleSet.add(myIdx + 2);
-        hasLeaderGap = (myIdx - 1) > 1;
+        if ((myIdx - 1) > 1) gapAnchorIdx = 0;
       }
       if (duelTargetRider){
         const tIdx = order.findIndex(o => o.r === duelTargetRider);
@@ -18754,7 +18903,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     order.forEach((o, i) => {
       const show = !visibleSet || visibleSet.has(i);
       o.li.hidden = !show;
-      o.li.classList.toggle('leader-gap', show && i === 0 && hasLeaderGap);
+      o.li.classList.toggle('leader-gap', show && i === gapAnchorIdx);
       o.li.classList.toggle('duel-target', !!duelTargetRider && o.r === duelTargetRider);
       if (!show) return;
       o.li.style.order = i;
