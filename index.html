@@ -1227,6 +1227,24 @@ body{
   color:#e2e8f0;
   border-color:rgba(148,163,184,.65);
 }
+.tag.spacestation{
+  background:linear-gradient(135deg,rgba(79,70,229,.42),rgba(14,165,233,.34));
+  color:#e0f2fe;
+  border-color:rgba(129,140,248,.90);
+  box-shadow:0 0 14px rgba(99,102,241,.42);
+}
+.tag.desertoasis{
+  background:linear-gradient(135deg,rgba(217,119,6,.42),rgba(245,158,11,.30));
+  color:#fef3c7;
+  border-color:rgba(251,191,36,.90);
+  box-shadow:0 0 12px rgba(245,158,11,.35);
+}
+.tag.skyisland{
+  background:linear-gradient(135deg,rgba(56,189,248,.36),rgba(244,114,182,.26),rgba(253,224,71,.24));
+  color:#ffffff;
+  border-color:rgba(125,211,252,.90);
+  box-shadow:0 0 12px rgba(56,189,248,.34);
+}
 
 /* Keirin 7-Rider Ultra-Compact Leaderboard */
 #board.keirin-board{gap:2px}
@@ -2762,7 +2780,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 비밀정원(70km)·고요한 수변 힐링(70km)·심해 해저 유리터널(75km)·거인의 방(75km)·야간 고속(80km)·네온 사이버 고가(80km) 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 10인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 우주 정거장 은하수(60km)·고대 사막 피라미드(70km)·구름 위 하늘섬 열기구(80km)·비밀정원(70km)·심해 해저 유리터널(75km)·거인의 방(75km) 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2777,14 +2795,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 18종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (기본 19종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
-          <input type="hidden" id="fCourse" value="secret_garden70">
+          <input type="hidden" id="fCourse" value="space_station60">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
-              <span class="csb-title" id="coursePickerTitle">비밀정원 70km</span>
-              <span class="csb-sub" id="coursePickerSub">(70.0km · 상승 778m)</span>
+              <span class="csb-title" id="coursePickerTitle">우주 정거장 · 은하수 스카이웨이 60km</span>
+              <span class="csb-sub" id="coursePickerSub">(60.0km · 상승 586m)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
           </button>
@@ -2804,6 +2822,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
+              <option value="space_station">🌌 우주 정거장 · 은하수 스카이웨이 (궤도 유리다리·회전 링 게이트·지구·토성·태양광 타워)</option>
+              <option value="desert_oasis">🏜️ 고대 사막 · 피라미드 오아시스 (사암 신전 기둥·거대 피라미드·야자수·횃불)</option>
+              <option value="sky_island">🎈 구름 위 하늘섬 · 열기구 축제 (구름 바다·하늘다리·형형색색 열기구·풍차 하늘섬)</option>
               <option value="secret_garden">🌿 비밀정원 (나무 마루판 길·마루 밑 들보 햇살·덩굴 아치·버섯·실타래·작은 집)</option>
               <option value="calm_trail">🌿 고요한 수변 힐링 (담백한 무채색 도로·잔잔한 호수·자작나무)</option>
               <option value="undersea">🌊 심해 해저 유리터널 (차분한 바닥·가오리·상어·돌고래·해파리)</option>
@@ -3119,7 +3140,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     night_highway: { label:'야간 고속',     tagClass:'nighthwy' },
     giant_room:    { label:'거인의 방',     tagClass:'giant' },
     secret_garden: { label:'비밀정원',      tagClass:'secretgarden' },
-    calm_trail:    { label:'수변 힐링',     tagClass:'calmtrail' }
+    calm_trail:    { label:'수변 힐링',     tagClass:'calmtrail' },
+    space_station: { label:'우주 은하수',   tagClass:'spacestation' },
+    desert_oasis:  { label:'사막 피라미드', tagClass:'desertoasis' },
+    sky_island:    { label:'하늘섬 열기구', tagClass:'skyisland' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -3343,34 +3367,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ],
       segs:buildVelodromeSegs(80)
     },
-    snow30: {
-      name:'대관령 겨울 눈길', env:'snow', longBadge:'❄️ 눈길 30km', badgeClass:'snow',
-      desc:'눈발 흩날리는 30km 대관령 대장정 · 전나무 설원 · 선자령 · 풍력 능선',
-      segments:[
-        { name:'전나무 눈꽃 SPRINT',   kind:'sprint', start:4000,  end:5000 },
-        { name:'설원 고원 SPRINT',     kind:'sprint', start:13000, end:14000 },
-        { name:'대관령 설산 메인 KOM', kind:'kom',    start:17500, end:22000 },
-        { name:'대관령 정상 SPRINT',   kind:'sprint', start:28500, end:30000 }
-      ],
-      booths:[
-        { d:10000, name:'10km 선자령 쉼터' },
-        { d:20000, name:'20km 대관령 눈꽃 보급소' }
-      ],
-      tdfMarks:[
-        { d:5000,  text:'❄️ 눈 덮인 대관령 전나무 숲길 진입!' },
-        { d:16000, text:'⛄ 대관령 설산 메인 업힐 구간 시작! 다이얼을 조여주세요!' },
-        { d:22000, text:'🌬️ 대관령 정상 풍력 능선 정복! 장쾌한 설원 다운힐!' },
-        { d:27000, text:'🔥 대관령 겨울 눈길 마지막 3km! 정상 피니시가 눈앞입니다!' }
-      ],
-      segs:[
-        [1500,  0.8,  0.07], [1200,  2.2, -0.11], [1300, -1.4,  0.09], [1000,  1.6, -0.08],
-        [1200,  3.4,  0.14], [1300,  4.8, -0.18], [1200,  5.8,  0.20], [1300, -2.5, -0.14],
-        [1500, -3.2,  0.12], [1500,  0.6, -0.06], [1500,  0.4,  0.05], [1500,  2.0, -0.12],
-        [1500,  3.8,  0.16], [1500,  5.6, -0.20], [1500,  7.2,  0.24], [1500,  8.6, -0.26],
-        [1500, -5.8,  0.18], [1200, -4.2, -0.15], [1300,  2.6,  0.12], [1000, -2.0, -0.10],
-        [1000,  3.5,  0.14], [1000, -1.2, -0.08], [1000,  0.8,  0.04]
-      ]
-    },
     osaka_sakura40: {
       name:'일본 오사카 벚꽃길 40km', env:'japan_sakura',
       longBadge:'🌸 오사카 벚꽃 40km', badgeClass:'sakura',
@@ -3394,21 +3390,67 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ],
       segs:[[2500, 0.3, 0.05], [2000, 1.2, -0.09], [2000, -1.0, 0.08], [1500, 0.5, -0.06], [1000, 0.2, 0.03], [2500, 0.6, -0.08], [2000, 1.8, 0.11], [2000, -1.4, -0.09], [1000, 1.2, 0.07], [1250, 3.6, -0.14], [1250, 4.8, 0.16], [1500, -3.4, -0.12], [1500, -2.2, 0.1], [2000, 0.2, -0.06], [2000, 1.0, 0.08], [2000, -0.8, -0.07], [1000, 0.0, 0.03], [2000, 0.5, -0.07], [2000, 1.6, 0.1], [2000, -1.4, -0.09], [1500, 0.6, 0.06], [1500, -0.4, -0.05], [1000, 0.2, 0.03], [1000, 0.0, 0.02]]
     },
-    city10: {
-      name:'서울 시티 크리테리움', env:'city', longBadge:'🏙️ 애니 도심 13랩', badgeClass:'city',
-      desc:'애니 네온 간판 빌딩 숲 · 벚꽃 가로수 · 전망 타워 · 2km 13랩(26km) 고속 서킷',
-      lapLen:2000, totalLaps:13,
+    space_station60: {
+      name:'우주 정거장 · 은하수 스카이웨이 60km', env:'space_station', group:'special',
+      longBadge:'🌌 우주정거장 60km', badgeClass:'spacestation',
+      desc:'우주 궤도 유리 스카이웨이 · 회전 링 게이트 · 푸른 지구 & 토성 고리 · 태양광 어레이 · 별똥별 60km 우주 질주',
       segments:[
-        { name:'테헤란로 4랩 SPRINT', kind:'sprint', start:7400,  end:8000 },
-        { name:'강남 대로 9랩 SPRINT', kind:'sprint', start:17400, end:18000 },
-        { name:'시티 파이널 SPRINT',   kind:'sprint', start:25000, end:26000 }
+        { name:'저궤도 1차 SPRINT',     kind:'sprint', start:10000, end:11000 },
+        { name:'은하수 브릿지 KOM',     kind:'kom',    start:20000, end:23000 },
+        { name:'토성 관측소 SPRINT',    kind:'sprint', start:33000, end:34000 },
+        { name:'성운 스카이웨이 KOM',   kind:'kom',    start:44000, end:47000 },
+        { name:'우주정거장 피니시',     kind:'sprint', start:58000, end:60000 }
       ],
       tdfMarks:[
-        { d:8000,  text:'🏙️ 시티 서킷 4랩(8km) 돌파! 애니풍 빌딩 숲 질주!' },
-        { d:18000, text:'☀️ 도심 고속 서킷 9랩(18km) 통과! 페이스 좋아요!' },
-        { d:24000, text:'🔥 파이널 랩 구간 진입! 도심 마지막 2km 전력 스퍼트!' }
+        { d:11000, text:'🛰️ 저궤도 1차 스프린트 통과! 회전하는 우주 정거장 링 게이트를 통과합니다!' },
+        { d:23000, text:'🌌 은하수 브릿지 정상 정복! 발아래 푸른 지구와 별빛 바다가 펼쳐집니다!' },
+        { d:34000, text:'🪐 토성 관측소 34km 돌파! 황금빛 고리를 두른 행성이 시야에 들어옵니다!' },
+        { d:47000, text:'✨ 성운 스카이웨이 메인 KOM 정복! 무중력 활강 구간으로 내려갑니다!' },
+        { d:58000, text:'🚀 우주 정거장 마지막 2km! 최종 도킹 결승선까지 전력 스퍼트!' }
       ],
-      segs:buildCityCircuitSegs(13)
+      segs:[[2500, 0.2, 0.05], [2500, 1.2, -0.08], [2500, -1.0, 0.07], [2500, 0.4, -0.04], [1000, 0.0, 0.02], [3000, 0.6, -0.07], [3000, 1.4, 0.09], [3000, 2.0, -0.1], [1500, 3.8, 0.14], [1500, 4.8, -0.16], [2500, -3.6, 0.12], [2500, -2.0, -0.09], [2500, 0.4, 0.06], [2500, 0.8, -0.07], [1000, 0.0, 0.02], [2500, 1.2, 0.08], [2500, -1.0, -0.07], [2500, 1.6, 0.09], [2500, 2.2, -0.11], [1500, 4.2, 0.15], [1500, 5.2, -0.17], [3000, -4.0, 0.13], [2500, -2.2, -0.09], [2500, 0.6, 0.06], [3000, 0.2, -0.05], [1000, 0.2, 0.03], [1000, 0.0, 0.01]]
+    },
+    desert_oasis70: {
+      name:'고대 사막 · 피라미드 오아시스 70km', env:'desert_oasis', group:'special',
+      longBadge:'🏜️ 사막 70km', badgeClass:'desertoasis',
+      desc:'황금 사암 도로 · 거대 신전 기둥 아치 · 태양빛 피라미드 · 야자수 오아시스 · 타오르는 횃불 70km 대장정',
+      segments:[
+        { name:'사막 대상로 1차 SPRINT', kind:'sprint', start:11000, end:12000 },
+        { name:'피라미드 언덕 KOM',      kind:'kom',    start:21000, end:24000 },
+        { name:'오아시스 야자길 SPRINT', kind:'sprint', start:35000, end:36000 },
+        { name:'태양 신전 메인 KOM',     kind:'kom',    start:48000, end:52000 },
+        { name:'황금 사구 SPRINT',       kind:'sprint', start:60000, end:61000 },
+        { name:'피라미드 피니시 SPRINT', kind:'sprint', start:68000, end:70000 }
+      ],
+      tdfMarks:[
+        { d:12000, text:'🏜️ 사막 대상로 1차 스프린트 통과! 거대한 고대 신전 기둥 아치가 반겨줍니다!' },
+        { d:24000, text:'🔺 피라미드 언덕 정복! 황금빛 사막 능선을 따라 시원하게 내려갑니다!' },
+        { d:35000, text:'🌴 고대 사막 35km 반환점! 초록 야자수가 우거진 오아시스 구간입니다!' },
+        { d:52000, text:'🔥 태양 신전 메인 KOM 정복! 횃불이 타오르는 황금 사구 고속 구간!' },
+        { d:68000, text:'🌅 피라미드 오아시스 마지막 2km! 붉은 사막 석양을 뚫고 결승선으로!' }
+      ],
+      segs:[[3000, 0.3, 0.04], [2500, 1.4, -0.07], [2500, -1.2, 0.06], [3000, 0.5, -0.05], [1000, 0.0, 0.02], [3000, 0.8, 0.07], [3000, 1.6, -0.09], [3000, 2.4, 0.11], [1500, 4.4, -0.15], [1500, 5.6, 0.17], [3000, -4.0, -0.13], [2500, -2.0, 0.09], [2500, 0.4, -0.06], [3000, 0.8, 0.07], [1000, 0.0, 0.02], [3000, 1.2, -0.08], [3000, -1.0, 0.07], [3000, 1.8, -0.09], [3000, 2.6, 0.11], [2000, 4.8, -0.16], [2000, 6.0, 0.18], [3000, -4.6, -0.14], [2500, -2.4, 0.1], [2500, 0.4, -0.05], [1000, 0.0, 0.02], [2500, 1.4, 0.08], [2500, -1.2, -0.07], [2000, 0.4, 0.04], [1000, 0.2, -0.02], [1000, 0.0, 0.01]]
+    },
+    sky_island80: {
+      name:'구름 위 하늘섬 · 열기구 축제 80km', env:'sky_island', group:'special',
+      longBadge:'🎈 하늘섬 80km', badgeClass:'skyisland',
+      desc:'구름 바다 위 천공 다리 · 형형색색 초대형 열기구 · 풍차 도는 공중 섬과 폭포 · 축제 리본 아치 80km 힐링 투어',
+      segments:[
+        { name:'구름다리 1차 SPRINT',    kind:'sprint', start:13000, end:14000 },
+        { name:'바람개비 섬 KOM',        kind:'kom',    start:23000, end:26000 },
+        { name:'열기구 광장 SPRINT',     kind:'sprint', start:39000, end:40000 },
+        { name:'천공 성채 메인 KOM',     kind:'kom',    start:52000, end:56000 },
+        { name:'무지개 구름길 SPRINT',   kind:'sprint', start:66000, end:67000 },
+        { name:'하늘섬 피니시 SPRINT',   kind:'sprint', start:78000, end:80000 }
+      ],
+      tdfMarks:[
+        { d:14000, text:'🎈 구름다리 1차 스프린트 통과! 형형색색 초대형 열기구들이 하늘을 수놓습니다!' },
+        { d:26000, text:'🌬️ 바람개비 하늘섬 정상 정복! 구름 바다 위를 시원하게 활강합니다!' },
+        { d:40000, text:'☁️ 하늘섬 40km 반환점 돌파! 폭포가 쏟아지는 떠 있는 섬 옆을 지나갑니다!' },
+        { d:56000, text:'✨ 천공 성채 메인 KOM 정복! 탁 트인 파스텔 하늘 아래 리듬 최고!' },
+        { d:78000, text:'🎉 열기구 축제 마지막 2km! 구름 위 결승선까지 기분 좋게 피니시!' }
+      ],
+      segs:[[3500, 0.2, 0.04], [3000, 1.2, -0.07], [3000, -1.0, 0.06], [3500, 0.4, -0.05], [1000, 0.0, 0.02], [3000, 0.6, 0.06], [3000, 1.4, -0.08], [3000, 2.0, 0.1], [1500, 3.8, -0.13], [1500, 4.6, 0.15], [3000, -3.6, -0.12], [3000, -1.6, 0.08], [3500, 0.3, -0.05], [3500, 0.8, 0.06], [1000, 0.0, 0.02], [3000, 1.0, -0.07], [3000, -0.8, 0.06], [3000, 1.6, -0.08], [3000, 2.2, 0.1], [2000, 4.0, -0.14], [2000, 5.0, 0.16], [3000, -3.8, -0.13], [3000, -2.0, 0.09], [4000, 0.3, -0.05], [1000, 0.0, 0.02], [3000, 1.2, 0.07], [3000, -1.0, -0.06], [3000, 0.8, 0.05], [2000, -0.4, -0.04], [1000, 0.2, 0.02], [1000, 0.0, 0.01]]
     },
     secret_garden70: {
       name:'비밀정원 70km', env:'secret_garden', group:'special',
@@ -4610,9 +4652,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null, matRoadSakura = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadCyber = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null, matGroundSakura = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundSakuraWater = null, matGroundAutumnRiver = null, matGroundCyber = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4638,7 +4680,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
-  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null;
+  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
   let pacerMesh = null;
@@ -6243,6 +6285,183 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillRect(rx, ry, 42, 4);
       }
     }, 1, 1, true);
+
+    // 33. Space Station Orbital Glass & Titanium Skyway Road (Self-Lit Starlight Deck + Clean Cyan/Indigo Edge Trim!)
+    texSpaceRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#101834');
+      gr.addColorStop(0.16, '#18244a');
+      gr.addColorStop(0.50, '#1e2f5e');
+      gr.addColorStop(0.84, '#18244a');
+      gr.addColorStop(1.00, '#101834');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Sleek orbital glass-panel transverse seams & starlight shimmer specks seen through deck
+      g.strokeStyle = 'rgba(148,197,255,.22)';
+      g.lineWidth = 3;
+      for (let y = 0; y < h; y += 128){
+        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      }
+      g.strokeStyle = 'rgba(129,140,248,.16)';
+      g.lineWidth = 2;
+      for (const vx of [w * 0.25, w * 0.75]){
+        g.beginPath(); g.moveTo(vx, 0); g.lineTo(vx, h); g.stroke();
+      }
+      // Subtle starlight reflections beneath the translucent orbital deck
+      for (let i = 0; i < 48; i++){
+        const sx = 44 + tileHash(i, 1, 3607) * (w - 88);
+        const sy = tileHash(i, 2, 3607) * h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(165,243,252,.35)' : (i % 3 === 1 ? 'rgba(196,181,253,.30)' : 'rgba(255,255,255,.28)');
+        g.beginPath(); g.arc(sx, sy, 1.8 + (i % 3) * 0.7, 0, Math.PI * 2); g.fill();
+      }
+      // Luminous titanium-cyan & violet orbital deck side rails
+      g.fillStyle = '#38bdf8';
+      g.fillRect(10, 0, 10, h);
+      g.fillRect(w - 20, 0, 10, h);
+      g.fillStyle = '#a78bfa';
+      g.fillRect(26, 0, 5, h);
+      g.fillRect(w - 31, 0, 5, h);
+      // Clean soft starlight runway guide dashes down center
+      g.fillStyle = 'rgba(224,242,254,.72)';
+      for (let y = 26; y < h; y += 128){
+        g.fillRect(w * 0.5 - 4, y, 8, 52);
+      }
+    });
+
+    // 33.5 Deep Cosmic Nebula & Starfield Abyss Below the Orbital Bridge
+    texSpaceVoid = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#040614';
+      g.fillRect(0, 0, w, h);
+      // Soft swirling cosmic nebula clouds far below the elevated glass skyway
+      const nebCols = ['rgba(56,189,248,.16)', 'rgba(129,140,248,.18)', 'rgba(192,132,252,.14)', 'rgba(244,114,182,.10)'];
+      for (let i = 0; i < 24; i++){
+        const nx = tileHash(i, 1, 3631) * w, ny = tileHash(i, 2, 3631) * h;
+        const r = 48 + tileHash(i, 3, 3631) * 90;
+        const rg = g.createRadialGradient(nx, ny, 4, nx, ny, r);
+        rg.addColorStop(0, nebCols[i % nebCols.length]);
+        rg.addColorStop(1, 'rgba(4,6,20,0)');
+        g.fillStyle = rg;
+        g.fillRect(nx - r, ny - r, r * 2, r * 2);
+      }
+      // Crisp twinkling distant starfield
+      for (let i = 0; i < 160; i++){
+        const sx = tileHash(i, 4, 3631) * w, sy = tileHash(i, 5, 3631) * h;
+        const br = 0.35 + tileHash(i, 6, 3631) * 0.65;
+        g.fillStyle = i % 5 === 0 ? `rgba(165,243,252,${br.toFixed(2)})` : `rgba(255,252,240,${br.toFixed(2)})`;
+        const sr = i % 9 === 0 ? 2.4 : 1.3;
+        g.fillRect(sx, sy, sr, sr);
+      }
+    }, 3, 2);
+
+    // 34. Ancient Desert Sandstone Causeway Road (Sunlit Limestone Slabs + Turquoise-Gold Temple Trim + Wind-Blown Sand Edges!)
+    texDesertRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#c69352');
+      gr.addColorStop(0.14, '#dfba7c');
+      gr.addColorStop(0.50, '#ecd09a');
+      gr.addColorStop(0.86, '#dfba7c');
+      gr.addColorStop(1.00, '#c69352');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Ancient hand-cut sandstone block masonry lines
+      const rows = 8, rh = h / rows;
+      for (let r = 0; r < rows; r++){
+        const y0 = r * rh;
+        const cols = 4, cw = (w - 72) / cols;
+        for (let c = 0; c < cols; c++){
+          const x0 = 36 + c * cw + ((r % 2) * (cw * 0.25)) % cw;
+          const tint = (tileHash(c, r, 3701) - 0.5) * 16;
+          g.fillStyle = `rgba(${232 + tint},${198 + tint},${142 + tint},.45)`;
+          g.fillRect(x0, y0 + 2, cw - 3, rh - 3);
+        }
+        g.strokeStyle = 'rgba(138,94,44,.28)';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(28, y0); g.lineTo(w - 28, y0); g.stroke();
+      }
+      // Iconic Ancient Egyptian Turquoise & Gold temple edge trim lines
+      g.fillStyle = '#0e9f9c';
+      g.fillRect(22, 0, 10, h);
+      g.fillRect(w - 32, 0, 10, h);
+      g.fillStyle = '#f59e0b';
+      g.fillRect(34, 0, 5, h);
+      g.fillRect(w - 39, 0, 5, h);
+      // Soft wind-blown golden sand drifting softly over outer stone shoulders
+      for (let i = 0; i < 30; i++){
+        const onL = i % 2 === 0;
+        const sx = onL ? (8 + tileHash(i, 1, 3719) * 32) : (w - 8 - tileHash(i, 1, 3719) * 32);
+        const sy = tileHash(i, 2, 3719) * h;
+        g.fillStyle = 'rgba(232,188,118,.68)';
+        g.beginPath(); g.ellipse(sx, sy, 22, 12, 0.25, 0, Math.PI * 2); g.fill();
+      }
+      // Subtle ivory-gold centerline dashes
+      g.fillStyle = 'rgba(255,248,220,.58)';
+      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 4, y, 8, 48);
+    });
+
+    // 34.5 Golden Wind-Rippled Desert Sand Dunes Terrain
+    texDesertSand = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.0, '#d89b4c');
+      gr.addColorStop(0.5, '#e6b266');
+      gr.addColorStop(1.0, '#cf8f42');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Smooth sweeping wind-carved sand dune ripples
+      for (let y = 0; y < h; y += 36){
+        g.strokeStyle = y % 72 === 0 ? 'rgba(255,236,184,.36)' : 'rgba(156,96,34,.18)';
+        g.lineWidth = 6;
+        g.beginPath();
+        for (let x = 0; x <= w; x += 32){
+          const wy = y + Math.sin(x * 0.025 + y * 0.03) * 8;
+          x === 0 ? g.moveTo(x, wy) : g.lineTo(x, wy);
+        }
+        g.stroke();
+      }
+    }, 3, 1);
+
+    // 35. Sky Island Floating Ivory-Marble & Honey-Wood Sky-Bridge Road
+    texSkyBridgeRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#d6c8b6');
+      gr.addColorStop(0.14, '#efe6da');
+      gr.addColorStop(0.50, '#faf5ee');
+      gr.addColorStop(0.86, '#efe6da');
+      gr.addColorStop(1.00, '#d6c8b6');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      // Elegant sunlit travertine sky-bridge slab joints
+      g.strokeStyle = 'rgba(148,134,118,.26)';
+      g.lineWidth = 2.5;
+      for (let y = 0; y < h; y += 64){
+        g.beginPath(); g.moveTo(30, y); g.lineTo(w - 30, y); g.stroke();
+      }
+      // Soft sky-blue & warm gold ceremonial festival lane trim
+      g.fillStyle = '#38bdf8';
+      g.fillRect(16, 0, 12, h);
+      g.fillRect(w - 28, 0, 12, h);
+      g.fillStyle = '#facc15';
+      g.fillRect(32, 0, 5, h);
+      g.fillRect(w - 37, 0, 5, h);
+      // Soft pastel sky-blue dashed center ribbon
+      g.fillStyle = 'rgba(56,189,248,.62)';
+      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 4, y, 8, 52);
+    });
+
+    // 35.5 Fluffy Sunlit Sea of Pastel Clouds Beneath the Sky-Bridge
+    texCloudSea = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#dbeeff';
+      g.fillRect(0, 0, w, h);
+      const puffs = ['rgba(255,255,255,.88)', 'rgba(240,248,255,.78)', 'rgba(196,226,252,.58)', 'rgba(255,238,224,.55)'];
+      for (let i = 0; i < 84; i++){
+        const cx = tileHash(i, 1, 3821) * w, cy = tileHash(i, 2, 3821) * h;
+        const r = 34 + tileHash(i, 3, 3821) * 56;
+        g.fillStyle = puffs[i % puffs.length];
+        g.beginPath(); g.ellipse(cx, cy, r * 1.25, r * 0.85, 0, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 2);
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -6318,6 +6537,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isGiantInterior = style === 'giant_interior';
     const isSecretGarden = style === 'secret_garden_horizon';
     const isCalmLake = style === 'calm_lake';
+    const isSpaceOrbit = style === 'space_orbit';
+    const isDesertPyramids = style === 'desert_pyramids';
+    const isSkyIslands = style === 'sky_islands';
     const isOsakaSakura = style === 'osaka_sakura';
     const isKyotoAutumn = style === 'kyoto_autumn';
 
@@ -6629,6 +6851,158 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           g.lineTo(u * W, L.baseY - hn * L.amp);
         }
         g.lineTo(W, H); g.closePath(); g.fill();
+      }
+      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.981 Space Station Orbit Horizon: Giant Curving Blue Earth Limb + Ringed Saturn + Distant Orbital Station Silhouettes!
+    if (isSpaceOrbit){
+      // Soft glowing blue atmospheric limb of Planet Earth rising across the left/front arc!
+      const ex = W * 0.36, ey = H * 1.18, er = H * 0.92;
+      const eAtmo = g.createRadialGradient(ex, ey, er * 0.88, ex, ey, er * 1.12);
+      eAtmo.addColorStop(0.0, 'rgba(56,189,248,.85)');
+      eAtmo.addColorStop(0.5, 'rgba(99,102,241,.28)');
+      eAtmo.addColorStop(1.0, 'rgba(14,165,233,0)');
+      g.fillStyle = eAtmo;
+      g.beginPath(); g.arc(ex, ey, er * 1.12, 0, Math.PI * 2); g.fill();
+      const eBody = g.createRadialGradient(ex - 90, ey - 180, 40, ex, ey, er);
+      eBody.addColorStop(0.0, '#38bdf8');
+      eBody.addColorStop(0.5, '#0369a1');
+      eBody.addColorStop(1.0, '#081b3a');
+      g.fillStyle = eBody;
+      g.beginPath(); g.arc(ex, ey, er, 0, Math.PI * 2); g.fill();
+      // Swirling white cloud bands over the glowing blue Earth
+      g.save();
+      g.beginPath(); g.arc(ex, ey, er - 2, 0, Math.PI * 2); g.clip();
+      g.fillStyle = 'rgba(255,255,255,.38)';
+      for (let k = 0; k < 14; k++){
+        g.beginPath();
+        g.ellipse(ex - 180 + k * 34, ey - er + 44 + (k % 3) * 28, 68, 12, -0.16, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+
+      // Majestic Ringed Golden Saturn floating in the opposite sky!
+      const sx = W * 0.74, sy = H * 0.42, sr = 42;
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(-0.24);
+      g.strokeStyle = 'rgba(253,230,138,.58)';
+      g.lineWidth = 10;
+      g.beginPath(); g.ellipse(0, 0, sr * 2.25, sr * 0.48, 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(186,230,253,.42)';
+      g.lineWidth = 4;
+      g.beginPath(); g.ellipse(0, 0, sr * 1.80, sr * 0.36, 0, 0, Math.PI * 2); g.stroke();
+      const sGr = g.createLinearGradient(0, -sr, 0, sr);
+      sGr.addColorStop(0.0, '#fef3c7'); sGr.addColorStop(0.5, '#d97706'); sGr.addColorStop(1.0, '#78350f');
+      g.fillStyle = sGr;
+      g.beginPath(); g.arc(0, 0, sr, 0, Math.PI * 2); g.fill();
+      // Front half of Saturn ring crossing in front of planet
+      g.strokeStyle = 'rgba(254,240,138,.78)';
+      g.lineWidth = 9;
+      g.beginPath(); g.ellipse(0, 0, sr * 2.25, sr * 0.48, 0, 0, Math.PI); g.stroke();
+      g.restore();
+
+      // Distant glowing orbital space station truss silhouettes
+      g.fillStyle = 'rgba(148,163,184,.55)';
+      for (const ox of [W * 0.12, W * 0.58, W * 0.90]){
+        g.fillRect(ox - 55, H * 0.56, 110, 4);
+        g.fillRect(ox - 34, H * 0.50, 12, 24);
+        g.fillRect(ox + 22, H * 0.50, 12, 24);
+        g.fillStyle = '#38bdf8';
+        g.fillRect(ox - 3, H * 0.53, 6, 12);
+        g.fillStyle = 'rgba(148,163,184,.55)';
+      }
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.982 Ancient Desert & Great Pyramids Horizon: Sweeping Golden Dunes + Monumental Giza Pyramids + Oasis Palms!
+    if (isDesertPyramids){
+      // Far warm rose-apricot desert mesas & dune ridge
+      g.fillStyle = '#d99a5e';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.24 + Math.sin(a * 4 + 0.5) * 0.10 + Math.cos(a * 9) * 0.05;
+        g.lineTo(u * W, H * 0.84 - hn * H * 0.36);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      // Iconic Great Pyramids of Giza (two clusters around panorama, sunlit gold left face + shaded sienna right face!)
+      const drawPyr = (px, baseY, halfW, pH) => {
+        g.fillStyle = '#f2b85c';
+        g.beginPath(); g.moveTo(px - halfW, baseY); g.lineTo(px, baseY - pH); g.lineTo(px + halfW * 0.24, baseY); g.closePath(); g.fill();
+        g.fillStyle = '#b46528';
+        g.beginPath(); g.moveTo(px, baseY - pH); g.lineTo(px + halfW, baseY); g.lineTo(px + halfW * 0.24, baseY); g.closePath(); g.fill();
+        // Golden sunlit capstone tip
+        g.fillStyle = '#fef08a';
+        g.beginPath(); g.moveTo(px - halfW * 0.14, baseY - pH * 0.86); g.lineTo(px, baseY - pH); g.lineTo(px + halfW * 0.14, baseY - pH * 0.86); g.closePath(); g.fill();
+      };
+      drawPyr(W * 0.20, H * 0.84, 130, 148);
+      drawPyr(W * 0.27, H * 0.84, 102, 114);
+      drawPyr(W * 0.32, H * 0.84,  68,  76);
+      drawPyr(W * 0.72, H * 0.84, 140, 158);
+      drawPyr(W * 0.79, H * 0.84,  96, 108);
+
+      // Closer sweeping golden sand dunes & turquoise oasis shimmer
+      g.fillStyle = '#e0a04e';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 140; i++){
+        const u = i / 140, a = u * Math.PI * 2;
+        const hn = 0.14 + Math.sin(a * 6 - 0.8) * 0.08 + Math.cos(a * 11) * 0.04;
+        g.lineTo(u * W, H * 0.88 - hn * H * 0.28);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
+      horizonTex.needsUpdate = true;
+      return;
+    }
+
+    // 1.983 Sky Island & Hot-Air Balloon Festival Horizon: Floating Green Islands w/ Waterfalls + Distant Colorful Balloons + Cloud Sea!
+    if (isSkyIslands){
+      // Soft rolling white-and-peach cloud sea along lower horizon
+      for (let i = 0; i < 42; i++){
+        const cx = (i / 42) * W;
+        const cy = H * 0.82 + (i % 3) * 10;
+        const cr = 54 + (i % 4) * 18;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.88)' : 'rgba(232,246,255,.82)';
+        g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+      }
+      // Floating Emerald Sky-Islands with rocky undersides & glistening waterfalls!
+      for (let i = 0; i < 7; i++){
+        const ix = ((i + 0.35) / 7) * W;
+        const iy = H * (0.44 + (i % 3) * 0.09);
+        const iw = 62 + (i % 3) * 26;
+        // Rocky tapering underside
+        g.fillStyle = '#9c7c62';
+        g.beginPath(); g.moveTo(ix - iw, iy); g.lineTo(ix + iw, iy); g.lineTo(ix + iw * 0.35, iy + 54); g.lineTo(ix - iw * 0.15, iy + 68); g.closePath(); g.fill();
+        // Lush green top turf
+        g.fillStyle = '#65c458';
+        g.beginPath(); g.ellipse(ix, iy - 4, iw * 1.04, 18, 0, 0, Math.PI * 2); g.fill();
+        // Glistening waterfall ribbon dropping into cloud sea
+        g.fillStyle = 'rgba(186,238,255,.72)';
+        g.fillRect(ix + iw * 0.18, iy + 2, 10, H * 0.86 - iy);
+      }
+      // Distant joyful festival hot-air balloons dotting the horizon sky!
+      const bCols = ['#f43f5e', '#f59e0b', '#38bdf8', '#a855f7', '#22c55e', '#ec4899'];
+      for (let i = 0; i < 24; i++){
+        const bx = ((i + 0.2) / 24) * W + (tileHash(i, 1, 3877) - 0.5) * 40;
+        const by = H * (0.18 + tileHash(i, 2, 3877) * 0.42);
+        const br = 8 + (i % 3) * 5;
+        g.fillStyle = bCols[i % bCols.length];
+        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fef9c3';
+        g.fillRect(bx - br * 0.28, by - br * 0.85, br * 0.56, br * 1.7);
+        g.fillStyle = '#78350f';
+        g.fillRect(bx - 3, by + br + 4, 6, 5);
       }
       const fade = g.createLinearGradient(0, H * 0.84, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
@@ -7050,6 +7424,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillStyle = 'rgba(245,248,250,.32)';
         g.beginPath(); g.ellipse(cx, h * (0.36 + (i % 2) * 0.03), 120, 22, 0, 0, Math.PI * 2); g.fill();
       }
+    } else if (skyStyle === 'space_station'){
+      // Deep Galaxy Milky Way Sky Dome: Diagonal Luminous Star-River + Soft Violet/Cyan Nebulae + Crisp Starfield!
+      g.save();
+      g.translate(w * 0.5, h * 0.25);
+      g.rotate(-0.24);
+      const mw = g.createLinearGradient(0, -85, 0, 85);
+      mw.addColorStop(0.0, 'rgba(56,189,248,0)');
+      mw.addColorStop(0.32, 'rgba(99,102,241,.28)');
+      mw.addColorStop(0.50, 'rgba(196,181,253,.42)');
+      mw.addColorStop(0.68, 'rgba(56,189,248,.24)');
+      mw.addColorStop(1.0, 'rgba(56,189,248,0)');
+      g.fillStyle = mw;
+      g.fillRect(-w * 0.7, -85, w * 1.4, 170);
+      g.restore();
+      for (let s = 0; s < 260; s++){
+        const sx = tileHash(s, 1, 3671) * w;
+        const sy = h * (0.04 + tileHash(s, 2, 3671) * 0.44);
+        const br = 0.35 + tileHash(s, 3, 3671) * 0.65;
+        g.fillStyle = s % 5 === 0 ? `rgba(125,211,252,${br.toFixed(2)})` : (s % 7 === 0 ? `rgba(244,114,182,${br.toFixed(2)})` : `rgba(255,253,242,${br.toFixed(2)})`);
+        const sz = s % 11 === 0 ? 2.4 : 1.3;
+        g.fillRect(sx, sy, sz, sz);
+      }
+      // Subtle distant shooting star streak
+      g.strokeStyle = 'rgba(224,242,254,.82)';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(w * 0.62, h * 0.22); g.lineTo(w * 0.68, h * 0.27); g.stroke();
+    } else if (skyStyle === 'desert_oasis'){
+      // Rich Golden-Hour Desert Sky: Radiant Sun Disc + Soft Apricot Horizon Haze + Subtle High Wispy Clouds!
+      const sx = w * 0.50, sy = h * 0.43;
+      const halo = g.createRadialGradient(sx, sy, 14, sx, sy, 175);
+      halo.addColorStop(0.0, 'rgba(255,252,216,.96)');
+      halo.addColorStop(0.25, 'rgba(253,216,120,.65)');
+      halo.addColorStop(0.65, 'rgba(245,158,66,.22)');
+      halo.addColorStop(1.0, 'rgba(245,158,66,0)');
+      g.fillStyle = halo;
+      g.fillRect(sx - 180, sy - 180, 360, 360);
+      g.fillStyle = '#fffbeb';
+      g.beginPath(); g.arc(sx, sy, 26, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 8; i++){
+        const cx = ((i + 0.3) / 8) * w;
+        g.fillStyle = 'rgba(255,232,190,.36)';
+        g.beginPath(); g.ellipse(cx, h * (0.34 + (i % 3) * 0.03), 95, 12, 0, 0, Math.PI * 2); g.fill();
+      }
+    } else if (skyStyle === 'sky_island'){
+      // Joyful Pastel Sky-Island Festival Sky: Fluffy Sunlit Clouds + Soft Warm Sunbeams!
+      for (let i = 0; i < 12; i++){
+        const cx = ((i + 0.35) / 12) * w;
+        const baseY = h * (0.42 + (i % 3) * 0.02);
+        drawCloudBank(cx, baseY, 0.85 + (i % 2) * 0.32, 'rgba(186,222,250,.76)', 'rgba(248,252,255,.94)', '#ffffff');
+      }
+      const sx = w * 0.52, sy = h * 0.38;
+      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 160);
+      bloom.addColorStop(0, 'rgba(255,253,235,.90)');
+      bloom.addColorStop(1, 'rgba(255,253,235,0)');
+      g.fillStyle = bloom;
+      g.fillRect(sx - 165, sy - 165, 330, 330);
     } else if (skyStyle === 'rainbow_pop'){
       // Ref 5: Vivid azure sky + bold TWIN giant pastel-pop rainbows + giant pure-white marshmallow clouds!
       for (const rx of [w * 0.14, w * 0.36, w * 0.64, w * 0.86]){
@@ -7169,6 +7599,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadGiant     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantRoad, side:THREE.DoubleSide });
       matRoadSecretGarden  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenRoad, side:THREE.DoubleSide });
       matRoadCalm      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmRoad, side:THREE.DoubleSide });
+      matRoadSpace     = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceRoad, side:THREE.DoubleSide });
+      matRoadDesert    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertRoad, side:THREE.DoubleSide });
+      matRoadSkyIsland = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSkyBridgeRoad, side:THREE.DoubleSide });
 
       matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield,   side:THREE.DoubleSide });
       matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater,     side:THREE.DoubleSide });
@@ -7191,6 +7624,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundSecretGarden    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenGround, side:THREE.DoubleSide });
       matGroundCalmGrass   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmGrass, side:THREE.DoubleSide });
       matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
+      matGroundSpace       = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceVoid, side:THREE.DoubleSide });
+      matGroundDesert      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertSand, side:THREE.DoubleSide });
+      matGroundSkyIsland   = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texCloudSea, side:THREE.DoubleSide });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -12232,6 +12668,381 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // =========================================================================
+  // SPACE STATION MILKY WAY SKYWAY (우주 정거장 · 은하수 스카이웨이) 3D PROPS
+  // =========================================================================
+  // 1. Rotating Orbital Habitat Ring Gate (Clear-span R=8.4m — ZERO road obstruction!)
+  function createSpaceRingGate3D(){
+    const g = new THREE.Group();
+    const hullMat = makeToonMat('#dbe6f4');
+    const darkMat = makeToonMat('#1e293b');
+    const cyanMat = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const purpMat = new THREE.MeshBasicMaterial({ color:'#a78bfa' });
+
+    // Outer static orbital docking arch anchored cleanly at x = ±8.4m
+    const outerArch = new THREE.Mesh(new THREE.TorusGeometry(8.4, 0.42, 8, 28, Math.PI), hullMat);
+    outerArch.position.set(0, 0.2, 0);
+    g.add(outerArch);
+    for (const side of [-1, 1]){
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 1.8), darkMat);
+      base.position.set(side * 8.4, 0.6, 0);
+      addInkOutline(base, '#38bdf8', 0.65);
+      g.add(base);
+    }
+    // Inner rotating holographic habitat ring hovering centered at y=4.2m (inner clearance > 7.1m!)
+    const rotGroup = new THREE.Group();
+    rotGroup.position.set(0, 4.2, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(7.6, 0.16, 6, 30), cyanMat);
+    rotGroup.add(ring);
+    for (let i = 0; i < 6; i++){
+      const a = (i / 6) * Math.PI * 2;
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.65), i % 2 === 0 ? hullMat : purpMat);
+      pod.position.set(Math.cos(a) * 7.6, Math.sin(a) * 7.6, 0);
+      pod.rotation.z = a;
+      rotGroup.add(pod);
+    }
+    g.add(rotGroup);
+    g.userData.rotRing = rotGroup;
+    return g;
+  }
+
+  // 2. Gleaming Orbital Solar Array Tower (planted outside skyway at x = ±10.5m)
+  function createSpaceSolarPylon3D(){
+    const g = new THREE.Group();
+    const mastMat  = makeToonMat('#cbd5e1');
+    const solarMat = new THREE.MeshBasicMaterial({ color:'#1d4ed8' });
+    const gridMat  = new THREE.MeshBasicMaterial({ color:'#60a5fa' });
+    const glowMat  = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 22, 8), mastMat);
+    mast.position.y = -2.0;
+    g.add(mast);
+    // Twin wide sapphire solar wing panels
+    for (const py of [4.8, 7.6]){
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.9, 0.14), solarMat);
+      wing.position.set(0, py, 0);
+      wing.rotation.x = 0.32;
+      addInkOutline(wing, '#93c5fd', 0.72);
+      g.add(wing);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.12, 0.22), gridMat);
+      bar.position.set(0, py, 0);
+      g.add(bar);
+    }
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), glowMat);
+    beacon.position.y = 9.4;
+    g.add(beacon);
+    return g;
+  }
+
+  // 3. Floating Ringed Mini-Planet / Glowing Crystal Asteroid (far off skyway at x = ±26m)
+  function createSpacePlanet3D(variant=0){
+    const g = new THREE.Group();
+    const body = new THREE.Group();
+    if (variant % 3 === 0){
+      const p = new THREE.Mesh(new THREE.SphereGeometry(4.4, 16, 12), makeToonMat('#38bdf8'));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(5.6, 8.4, 24), new THREE.MeshBasicMaterial({ color:'#fde047', transparent:true, opacity:0.65, side:THREE.DoubleSide }));
+      ring.rotation.x = Math.PI * 0.42;
+      ring.rotation.y = 0.35;
+      body.add(p, ring);
+    } else if (variant % 3 === 1){
+      const p = new THREE.Mesh(new THREE.SphereGeometry(3.8, 14, 10), makeToonMat('#c084fc'));
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), makeToonMat('#e2e8f0'));
+      moon.position.set(5.4, 1.8, 0);
+      body.add(p, moon);
+    } else {
+      const rockMat = makeToonMat('#475569');
+      const crysMat = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
+      const ast = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), rockMat);
+      const c1 = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), crysMat);
+      c1.position.set(2.4, 1.8, 0.8);
+      const c2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), new THREE.MeshBasicMaterial({ color:'#f472b6' }));
+      c2.position.set(-2.2, -1.4, 1.1);
+      body.add(ast, c1, c2);
+    }
+    const baseY = 9.5 + (variant % 3) * 4.0;
+    body.position.y = baseY;
+    g.add(body);
+    g.userData = { floater:body, baseY, phase:variant * 2.1 };
+    return g;
+  }
+
+  // 4. Low Translucent Orbital Skyway Glass Guardrail (x = ±5.15m)
+  function createSpaceRail3D(){
+    const g = new THREE.Group();
+    const postMat = makeToonMat('#cbd5e1');
+    const railMat = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
+    const glassMat = new THREE.MeshBasicMaterial({ color:'#7dd3fc', transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false });
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 13.8), glassMat);
+    panel.position.y = 0.50;
+    panel.userData.noShadow = true;
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 14.0), railMat);
+    topBar.position.y = 0.96;
+    g.add(panel, topBar);
+    for (const pz of [-5.2, 0, 5.2]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), postMat);
+      post.position.set(0, 0.5, pz);
+      g.add(post);
+    }
+    return g;
+  }
+
+  // =========================================================================
+  // ANCIENT DESERT PYRAMID OASIS (고대 사막 · 피라미드 오아시스) 3D PROPS
+  // =========================================================================
+  // 1. Colossal Ancient Sandstone Temple Pylon Gate (Clear-span x = ±7.2m, beam y = 8.2m — ZERO road obstruction!)
+  function createDesertTempleGate3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#dfa862');
+    const darkMat  = makeToonMat('#b37a38');
+    const tealMat  = makeToonMat('#0d9488');
+    const goldMat  = makeToonMat('#facc15');
+
+    for (const side of [-1, 1]){
+      const px = side * 7.2;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 2.4), darkMat);
+      base.position.set(px, 0.6, 0);
+      addInkOutline(base, '#5c3814', 0.55);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.05, 7.2, 10), stoneMat);
+      col.position.set(px, 4.6, 0);
+      // Decorative lotus capital & turquoise ring
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.55, 10), tealMat);
+      band.position.set(px, 7.2, 0);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 0.90, 0.95, 10), goldMat);
+      cap.position.set(px, 7.9, 0);
+      g.add(base, col, band, cap);
+    }
+    // Monumental Overhead Winged-Sun Lintel Beam at y = 8.8m
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(17.8, 1.45, 2.1), stoneMat);
+    lintel.position.set(0, 8.95, 0);
+    addInkOutline(lintel, '#5c3814', 0.62);
+    const frieze = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.36, 2.18), tealMat);
+    frieze.position.set(0, 8.95, 0);
+    const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), goldMat);
+    sunDisc.scale.set(1.0, 1.0, 0.35);
+    sunDisc.position.set(0, 8.95, 1.05);
+    g.add(lintel, frieze, sunDisc);
+    return g;
+  }
+
+  // 2. Towering Roadside Golden Sandstone Pyramid (far out in dunes at x = ±34m)
+  function createDesertPyramid3D(variant=0){
+    const g = new THREE.Group();
+    const sandMat = makeToonMat(variant % 2 === 0 ? '#e5ab58' : '#d69546');
+    const goldMat = makeToonMat('#fde047');
+    const r = variant % 2 === 0 ? 18.0 : 13.5;
+    const h = variant % 2 === 0 ? 22.0 : 16.5;
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(r, h, 4), sandMat);
+    pyr.rotation.y = Math.PI / 4;
+    pyr.position.y = h * 0.45;
+    addInkOutline(pyr, '#7c4a18', 0.45);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 0.16, h * 0.16, 4), goldMat);
+    tip.rotation.y = Math.PI / 4;
+    tip.position.y = h * 0.87;
+    g.add(pyr, tip);
+    return g;
+  }
+
+  // 3. Swaying Desert Oasis Palm Tree (planted along road edges at x = ±8.6m)
+  function createDesertPalm3D(){
+    const g = new THREE.Group();
+    addPropShadow(g, 2.4);
+    const trunkMat = makeToonMat('#8c5a34');
+    const leafMat1 = makeToonMat('#3f9c42');
+    const leafMat2 = makeToonMat('#5ec250');
+
+    // Segmented gracefully curved palm trunk
+    for (let i = 0; i < 6; i++){
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.26 - i * 0.02, 0.30 - i * 0.02, 1.25, 7), trunkMat);
+      seg.position.set(Math.sin(i * 0.25) * 0.65, 0.6 + i * 1.12, 0);
+      seg.rotation.z = -0.06 - i * 0.03;
+      g.add(seg);
+    }
+    const crown = new THREE.Group();
+    crown.position.set(0.65, 7.1, 0);
+    for (let i = 0; i < 7; i++){
+      const ang = (i / 7) * Math.PI * 2;
+      const frond = new THREE.Mesh(new THREE.SphereGeometry(1.15, 7, 5), i % 2 === 0 ? leafMat1 : leafMat2);
+      frond.scale.set(2.3, 0.18, 0.62);
+      frond.position.set(Math.cos(ang) * 2.1, -0.15, Math.sin(ang) * 2.1);
+      frond.rotation.y = -ang;
+      frond.rotation.z = -0.34;
+      crown.add(frond);
+    }
+    g.add(crown);
+    return g;
+  }
+
+  // 4. Flaming Sandstone Temple Fire Brazier (x = ±6.1m)
+  function createDesertBrazier3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#c89250');
+    const bowlMat  = makeToonMat('#443020');
+    const flameMat = new THREE.MeshBasicMaterial({ color:'#fb923c' });
+    const coreMat  = new THREE.MeshBasicMaterial({ color:'#fef08a' });
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 2.3, 8), stoneMat);
+    ped.position.y = 1.15;
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.36, 0.48, 8), bowlMat);
+    bowl.position.y = 2.45;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.15, 7), flameMat);
+    flame.position.y = 3.15;
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 6), coreMat);
+    core.position.y = 3.00;
+    g.add(ped, bowl, flame, core);
+    g.userData.flame = flame;
+    return g;
+  }
+
+  // 5. Ancient Carved Sandstone Obelisk & Turquoise Oasis Pool (x = ±14.5m)
+  function createDesertObelisk3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#d9a05b');
+    const goldMat  = makeToonMat('#facc15');
+    const waterMat = new THREE.MeshBasicMaterial({ color:'#14b8a6' });
+    const pool = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.4, 0.18, 14), waterMat);
+    pool.position.y = 0.08;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 2.2), makeToonMat('#a67034'));
+    base.position.y = 0.6;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.88, 10.5, 4), stoneMat);
+    shaft.rotation.y = Math.PI / 4;
+    shaft.position.y = 6.3;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 4), goldMat);
+    tip.rotation.y = Math.PI / 4;
+    tip.position.y = 12.15;
+    g.add(pool, base, shaft, tip);
+    return g;
+  }
+
+  // =========================================================================
+  // SKY ISLAND & HOT-AIR BALLOON FESTIVAL (구름 위 하늘섬 · 열기구 축제) 3D PROPS
+  // =========================================================================
+  // 1. Giant Colorful Festival Hot-Air Balloon (floating gracefully alongside & high above the sky-bridge!)
+  function createSkyBalloon3D(variant=0){
+    const g = new THREE.Group();
+    const bGroup = new THREE.Group();
+    const palettes = [
+      ['#f43f5e', '#fef08a', '#ffffff'],
+      ['#0ea5e9', '#fde047', '#f472b6'],
+      ['#a855f7', '#38bdf8', '#fef9c3'],
+      ['#f97316', '#4ade80', '#ffffff']
+    ];
+    const pal = palettes[variant % palettes.length];
+    const mainMat = makeToonMat(pal[0]);
+    const bandMat = makeToonMat(pal[1]);
+    const trimMat = makeToonMat(pal[2]);
+    const basketMat = makeToonMat('#9a6234');
+    const flameMat = new THREE.MeshBasicMaterial({ color:'#fde047' });
+
+    const envTop = new THREE.Mesh(new THREE.SphereGeometry(3.8, 14, 12), mainMat);
+    envTop.scale.set(1.0, 1.15, 1.0);
+    envTop.position.y = 5.4;
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(3.82, 3.65, 1.55, 14), bandMat);
+    belt.position.y = 5.1;
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 1.15, 2.4, 12), trimMat);
+    skirt.position.y = 2.4;
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 6), flameMat);
+    flame.position.y = 1.1;
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 1.5), basketMat);
+    basket.position.y = -0.6;
+    addInkOutline(basket, '#4a2c10', 0.60);
+    bGroup.add(envTop, belt, skirt, flame, basket);
+
+    const baseY = 7.5 + (variant % 4) * 3.2;
+    bGroup.position.y = baseY;
+    g.add(bGroup);
+    g.userData = { balloon:bGroup, baseY, phase:variant * 1.7 };
+    return g;
+  }
+
+  // 2. Floating Emerald Sky-Island with Spinning White-Sail Windmill & Cascading Waterfall!
+  function createFloatingIsland3D(variant=0){
+    const g = new THREE.Group();
+    const rockMat = makeToonMat('#9c7858');
+    const grassMat = makeToonMat('#5ec454');
+    const whiteMat = makeToonMat('#fffdf7');
+    const roofMat = makeToonMat(variant % 2 === 0 ? '#ef4444' : '#0ea5e9');
+    const waterMat = new THREE.MeshBasicMaterial({ color:'#7dd3fc', transparent:true, opacity:0.78, side:THREE.DoubleSide });
+
+    const under = new THREE.Mesh(new THREE.ConeGeometry(8.2, 11.5, 7), rockMat);
+    under.rotation.x = Math.PI;
+    under.position.y = -3.8;
+    const turf = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.2, 1.5, 10), grassMat);
+    turf.position.y = 2.4;
+
+    // Cute Storybook Windmill Tower atop the floating island
+    const mill = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, 5.4, 8), whiteMat);
+    mill.position.set(0, 5.6, 0);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.9, 8), roofMat);
+    roof.position.set(0, 9.2, 0);
+    const sails = new THREE.Group();
+    sails.position.set(0, 7.6, 1.35);
+    for (let i = 0; i < 4; i++){
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.6, 0.08), whiteMat);
+      blade.position.y = 1.8;
+      const piv = new THREE.Group();
+      piv.rotation.z = (i * Math.PI) / 2;
+      piv.add(blade);
+      sails.add(piv);
+    }
+    // Cascading silver-blue waterfall plunging into the cloud sea below
+    const fall = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 16.0), waterMat);
+    fall.position.set(-4.6, -5.2, 5.2);
+    fall.userData.noShadow = true;
+
+    g.add(under, turf, mill, roof, sails, fall);
+    g.userData.rotor = sails;
+    return g;
+  }
+
+  // 3. Festive White-Marble & Pastel Bunting Sky-Bridge Archway (Clear-span x = ±6.6m, crown y = 7.6m — ZERO road obstruction!)
+  function createSkyRibbonArch3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#f8f4ee');
+    const goldMat  = makeToonMat('#facc15');
+    const penCols  = ['#f43f5e', '#38bdf8', '#fde047', '#4ade80', '#c084fc'];
+
+    const R = 6.6;
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.34, 8, 24, Math.PI), stoneMat);
+    arch.position.set(0, 1.0, 0);
+    g.add(arch);
+    for (const side of [-1, 1]){
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.2, 1.25), stoneMat);
+      ped.position.set(side * R, 1.0, 0);
+      addInkOutline(ped, '#94a3b8', 0.45);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), goldMat);
+      cap.position.set(side * R, 2.35, 0);
+      g.add(ped, cap);
+    }
+    // Colorful festival pennants hanging cleanly along upper arch perimeter (y >= 6.0m)
+    for (let i = 2; i <= 8; i++){
+      const th = (i / 10) * Math.PI;
+      const px = Math.cos(th) * R;
+      const py = 1.0 + Math.sin(th) * R;
+      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.85, 3), new THREE.MeshBasicMaterial({ color:penCols[i % penCols.length] }));
+      flag.rotation.x = Math.PI;
+      flag.position.set(px, py - 0.55, 0);
+      g.add(flag);
+    }
+    return g;
+  }
+
+  // 4. Elegant Ivory & Timber Sky-Bridge Balustrade Railing (x = ±5.15m)
+  function createSkyBridgeRail3D(){
+    const g = new THREE.Group();
+    const stoneMat = makeToonMat('#f1ece4');
+    const woodMat  = makeToonMat('#d49a62');
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 14.0), woodMat);
+    topRail.position.y = 1.02;
+    const botCurb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 14.0), stoneMat);
+    botCurb.position.y = 0.14;
+    g.add(topRail, botCurb);
+    for (let z = -5.6; z <= 5.6; z += 1.6){
+      const bal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.78, 6), stoneMat);
+      bal.position.set(0, 0.58, z);
+      g.add(bal);
+    }
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n, castSh=true) => {
       const arr = [];
@@ -12350,7 +13161,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sgLantern:       makePool(() => createGardenLantern3D(), 20, false),
       calmFence:       makePool(() => createCalmFence3D(), 36, false),
       calmTree:        Array.from({ length: 22 }, (_, idx) => { const m = createCalmTree3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      calmBench:       makePool(() => createCalmBench3D(), 6, false)
+      calmBench:       makePool(() => createCalmBench3D(), 6, false),
+      spRingGate:      makePool(() => createSpaceRingGate3D(), 8, false),
+      spSolarPylon:    makePool(() => createSpaceSolarPylon3D(), 16, false),
+      spPlanet:        Array.from({ length: 10 }, (_, idx) => { const m = createSpacePlanet3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      spRail:          makePool(() => createSpaceRail3D(), 56, false),
+      desTempleGate:   makePool(() => createDesertTempleGate3D(), 8, false),
+      desPyramid:      Array.from({ length: 10 }, (_, idx) => { const m = createDesertPyramid3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desPalm:         makePool(() => createDesertPalm3D(), 24, false),
+      desBrazier:      makePool(() => createDesertBrazier3D(), 20, false),
+      desObelisk:      makePool(() => createDesertObelisk3D(), 10, false),
+      skyBalloon:      Array.from({ length: 20 }, (_, idx) => { const m = createSkyBalloon3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      skyIslandProp:   Array.from({ length: 12 }, (_, idx) => { const m = createFloatingIsland3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      skyArch:         makePool(() => createSkyRibbonArch3D(), 8, false),
+      skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false)
     };
   }
 
@@ -12415,8 +13239,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'giant_room' ? matRoadGiant
         : (env === 'secret_garden' ? matRoadSecretGarden
         : (env === 'calm_trail' ? matRoadCalm
+        : (env === 'space_station' ? matRoadSpace
+        : (env === 'desert_oasis' ? matRoadDesert
+        : (env === 'sky_island' ? matRoadSkyIsland
         : (canyonRoadEnv ? matRoadCanyon
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))))));
+        : (isCoastRoad ? matRoadCoast : matRoadAsphalt)))))))))))))))));
       groundLMesh.material = isIndoorTrack ? matGroundInfield
         : (env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakura
@@ -12428,9 +13255,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'giant_room' ? matGroundGiant
         : (env === 'secret_garden' ? matGroundSecretGarden
         : (env === 'calm_trail' ? matGroundCalmWater
+        : (env === 'space_station' ? matGroundSpace
+        : (env === 'desert_oasis' ? matGroundDesert
+        : (env === 'sky_island' ? matGroundSkyIsland
         : (env === 'city' ? matGroundSidewalk
         : (riverWaterEnv ? matGroundRiver
-        : (waterLeft ? matGroundWater : matGroundGrass)))))))))))));
+        : (waterLeft ? matGroundWater : matGroundGrass))))))))))))))));
       groundRMesh.material = env === 'snow' ? matGroundSnow
         : (env === 'japan_sakura' ? matGroundSakuraWater
         : (env === 'countryside' ? matGroundCountry
@@ -12441,8 +13271,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (env === 'giant_room' ? matGroundGiant
         : (env === 'secret_garden' ? matGroundSecretGarden
         : (env === 'calm_trail' ? matGroundCalmGrass
+        : (env === 'space_station' ? matGroundSpace
+        : (env === 'desert_oasis' ? matGroundDesert
+        : (env === 'sky_island' ? matGroundSkyIsland
         : (env === 'city' ? matGroundSidewalk
-        : (rockRight ? matGroundRock : matGroundGrass)))))))))));
+        : (rockRight ? matGroundRock : matGroundGrass))))))))))))));
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -12695,6 +13528,48 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#8d978a');
       gLInY = -0.55; gLOutY = -0.55;
       gRInY = -0.05; gROutY = 1.2;
+    } else if (env === 'space_station'){
+      // Space Station Milky Way Skyway: Deep Cosmic Indigo Sky + Elevated Glass Bridge 18m Above Starfield Abyss!
+      skySpec = ['#020410', '#0a1030', '#18184a', '#0a0f2c', true, 'space_orbit', 'space_station'];
+      scene.fog.color.set('#0b102c'); scene.fog.density = 0.00058;
+      sunLight.color.set('#bae6fd');
+      sunLight.intensity = 0.92;
+      hemiLight.intensity = 0.72;
+      showHeadBeam = true;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#38bdf8');
+      curbRMesh.material.color.set('#a78bfa');
+      gLInY = -18.0; gLOutY = -18.0;
+      gRInY = -18.0; gROutY = -18.0;
+    } else if (env === 'desert_oasis'){
+      // Ancient Desert Pyramid Oasis: Rich Turquoise-to-Golden-Hour Desert Sky + Rolling Golden Dunes!
+      skySpec = ['#1b6ba8', '#e6a85c', '#f8d594', '#c97e38', true, 'desert_pyramids', 'desert_oasis'];
+      scene.fog.color.set('#f2c886'); scene.fog.density = 0.00078;
+      sunLight.color.set('#ffdfa0');
+      sunLight.intensity = 1.02;
+      hemiLight.intensity = 0.68;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#b87c38');
+      curbRMesh.material.color.set('#b87c38');
+      gLInY = -0.15; gLOutY = 2.8;
+      gRInY = -0.15; gROutY = 3.6;
+    } else if (env === 'sky_island'){
+      // Sky Island & Hot-Air Balloon Festival: Joyful Pastel Azure Sky + Floating Bridge 11.5m Above Sea of Clouds!
+      skySpec = ['#389ee8', '#8ad2fa', '#e8f5ff', '#b8dcf5', true, 'sky_islands', 'sky_island'];
+      scene.fog.color.set('#dceeff'); scene.fog.density = 0.00068;
+      sunLight.color.set('#fff7de');
+      sunLight.intensity = 0.98;
+      hemiLight.intensity = 0.76;
+      showHeadBeam = false;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#efe6da');
+      curbRMesh.material.color.set('#efe6da');
+      gLInY = -11.5; gLOutY = -11.5;
+      gRInY = -11.5; gROutY = -11.5;
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Luminous Anime Spring Riverside Sky (Clear Cobalt Azure + Giant Fluffy White Cumulus Clouds!)
       skySpec = ['#2274d4', '#64b4f2', '#dceeff', '#85a4c4', true, 'osaka_sakura', 'clear_valley'];
@@ -12726,8 +13601,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (!isIndoorTrack){
-      const horStyle = env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))));
-      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden');
+      const horStyle = env === 'space_station' ? 'space_orbit' : (env === 'desert_oasis' ? 'desert_pyramids' : (env === 'sky_island' ? 'sky_islands' : (env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain'))))))))))))))));
+      const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island');
       const applyTimeOverride = (timeMode !== 'auto') || (!isScenicTimeCourse && phase !== 'day');
       if (applyTimeOverride && phase === 'sunset'){
         skySpec = env === 'cyber'
@@ -12783,7 +13658,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Animate clouds & hide outdoor sky decor in indoor Velodrome
     if (cloudGroup){
-      cloudGroup.visible = !isIndoorTrack && env !== 'cyber' && env !== 'undersea' && env !== 'night_highway' && env !== 'giant_room' && env !== 'calm_trail' && highQuality;
+      cloudGroup.visible = !isIndoorTrack && env !== 'cyber' && env !== 'undersea' && env !== 'night_highway' && env !== 'giant_room' && env !== 'calm_trail' && env !== 'space_station' && highQuality;
       if (cloudGroup.visible){
         cloudGroup.position.set(camera.position.x, camera.position.y * 0.25, camera.position.z);
         cloudGroup.children.forEach(cg => {
@@ -12987,10 +13862,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail');
+    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island');
     const isAutumnValleyR = false;
-    const gLInnerX = (env === 'cyber') ? 0 : (-ROAD_HALF_W - CURB_W);
-    const gRInnerX = (env === 'cyber') ? 0 : (ROAD_HALF_W + CURB_W);
+    const gLInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
+    const gRInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false);
     if (groundRMesh.visible){
       updateTerrainRibbon(groundRMesh, gRInnerX, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, waterRight ? 28 : 26, rUvScroll, !flatSide && env !== 'japan_sakura', false, isAutumnValleyR);
@@ -13016,7 +13891,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'city' || env === 'japan_sakura';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'city' || env === 'japan_sakura';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -13329,6 +14204,55 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.calmFence, 14, -5.15, false, false, 0);
       placeAlong(propPools.calmTree,  30, s => (s % 2 === 0 ? 8.8 : 13.5), false, false, 8);
       placeAlong(propPools.calmBench, 120, 6.2, false, false, 40);
+    } else if (env === 'space_station'){
+      // Space Station Milky Way Skyway: Translucent Orbital Rails + Rotating Habitat Ring Gates + Solar Array Towers + Floating Ringed Planets & Crystal Asteroids!
+      placeAlong(propPools.spRail,       14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
+      placeAlong(propPools.spRingGate,   72, 0, false, false, 28);
+      placeAlong(propPools.spSolarPylon, 40, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 12);
+      placeAlong(propPools.spPlanet,     92, s => (s % 2 === 0 ? 25.5 : -25.5), false, false, 40);
+      const spT = performance.now() * 0.001;
+      for (const rg of propPools.spRingGate){
+        if (rg.visible && rg.userData.rotRing) rg.userData.rotRing.rotation.z = spT * 0.45;
+      }
+      for (const pl of propPools.spPlanet){
+        if (pl.visible && pl.userData.floater){
+          pl.userData.floater.rotation.y = spT * 0.28 + pl.userData.phase;
+          pl.userData.floater.position.y = pl.userData.baseY + Math.sin(spT * 0.8 + pl.userData.phase) * 1.1;
+        }
+      }
+    } else if (env === 'desert_oasis'){
+      // Ancient Desert Pyramid Oasis: Monumental Sandstone Temple Pylon Gates + Giant Pyramids + Swaying Oasis Palms + Flaming Braziers + Obelisks!
+      placeAlong(propPools.desTempleGate, 96, 0, false, false, 36);
+      placeAlong(propPools.desPyramid,   112, s => (s % 2 === 0 ? -34.0 : 34.0), false, false, 24);
+      placeAlong(propPools.desPalm,       26, s => (s % 2 === 0 ? 8.8 : -8.8), false, true, 6);
+      placeAlong(propPools.desBrazier,    32, s => (s % 2 === 0 ? -6.1 : 6.1), false, false, 16);
+      placeAlong(propPools.desObelisk,    76, s => (s % 2 === 0 ? 15.2 : -15.2), false, false, 44);
+      const dT = performance.now() * 0.006;
+      for (let i = 0; i < propPools.desBrazier.length; i++){
+        const br = propPools.desBrazier[i];
+        if (br.visible && br.userData.flame){
+          const fl = 0.88 + Math.sin(dT * 2.4 + i * 1.7) * 0.18;
+          br.userData.flame.scale.set(1.0, fl, 1.0);
+        }
+      }
+    } else if (env === 'sky_island'){
+      // Sky Island & Hot-Air Balloon Festival: Floating Ivory Sky-Bridge Rails + Festive Ribbon Arches + Bobbing Hot-Air Balloons + Spinning Windmill Sky-Islands!
+      placeAlong(propPools.skyRail,       14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
+      placeAlong(propPools.skyArch,       96, 0, false, false, 34);
+      placeAlong(propPools.skyBalloon,    34, s => (s % 2 === 0 ? -15.5 : 15.5) + ((s % 3) - 1) * 4.5, false, false, 8);
+      placeAlong(propPools.skyIslandProp, 64, s => (s % 2 === 0 ? 25.0 : -25.0), false, false, 22);
+      const skT = performance.now() * 0.001;
+      for (const bl of propPools.skyBalloon){
+        if (bl.visible && bl.userData.balloon){
+          bl.userData.balloon.position.y = bl.userData.baseY + Math.sin(skT * 0.95 + bl.userData.phase) * 1.65;
+          bl.userData.balloon.rotation.y = Math.sin(skT * 0.4 + bl.userData.phase) * 0.25;
+        }
+      }
+      for (const isl of propPools.skyIslandProp){
+        if (isl.visible && isl.userData.rotor){
+          isl.userData.rotor.rotation.z = -skT * 1.15;
+        }
+      }
     } else if (env === 'japan_sakura'){
       // Ref Image 1: Sunlit Pale Stone Sakura Promenade + Overhead Arching Sakura Canopy Tunnel + Yellow Park Benches on Left + Classic Dark Iron Riverside Railing & Vintage Cast-Iron Streetlamps on Right!
       placeAlong(propPools.ironRail,    14,  5.10);
@@ -13688,6 +14612,52 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         fxCtx.beginPath();
         fxCtx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
         fxCtx.fill();
+      }
+    }
+
+    // Starlight warp motes & occasional shooting stars in Space Station Milky Way Skyway!
+    if (S && S.course && S.course.env === 'space_station'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const spdBoost = 1 + Math.min(2.2, (speedKmh || 0) / 30);
+      const count = highQuality ? 28 : 14;
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.28 * spdBoost * sDt) % 1;
+        f.x = (f.x + Math.sin(nowMs * 0.0008 + i) * 0.008 * sDt + 1) % 1;
+        fxCtx.fillStyle = i % 3 === 0 ? 'rgba(125,211,252,.65)' : (i % 4 === 0 ? 'rgba(196,181,253,.55)' : 'rgba(255,255,255,.55)');
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.7 + 0.7, 0, Math.PI * 2); fxCtx.fill();
+      }
+    }
+
+    // Subtle sunlit golden desert sand shimmer motes in Ancient Desert Pyramid Oasis!
+    if (S && S.course && S.course.env === 'desert_oasis'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const count = highQuality ? 22 : 10;
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.x = (f.x + f.spd * 0.35 * sDt) % 1;
+        f.y = (f.y + Math.sin(nowMs * 0.0015 + i) * 0.01 * sDt + 1) % 1;
+        fxCtx.fillStyle = 'rgba(255,232,174,.40)';
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.6 + 0.7, 0, Math.PI * 2); fxCtx.fill();
+      }
+    }
+
+    // Airy sunlit cloud-wisp sparkles drifting in Sky Island & Balloon Festival!
+    if (S && S.course && S.course.env === 'sky_island'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const count = highQuality ? 20 : 10;
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y - f.spd * 0.14 * sDt + 1) % 1;
+        f.x = (f.x + Math.sin(nowMs * 0.0012 + i * 1.6) * 0.014 * sDt + 1) % 1;
+        fxCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.55)' : 'rgba(254,240,138,.45)';
+        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.75 + 0.8, 0, Math.PI * 2); fxCtx.fill();
       }
     }
 
@@ -14203,7 +15173,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   const COURSE_GROUPS = [
-    { key:'special',   label:'🌿 NEW 비밀정원 · 수변힐링 · 거인 · 해저 · 야간 · 사이버 (70~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'special',   label:'🌌 NEW 우주 · 사막 · 하늘섬 · 비밀정원 · 수변 · 거인 · 해저 (42~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬 (20km)',              test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
     { key:'korea',     label:'🌏 테마 · 서킷 코스',                         test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
@@ -14255,7 +15225,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.secret_garden70 || Object.values(COURSES)[0];
+    const c = COURSES[courseId] || COURSES.space_station60 || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -14335,7 +15305,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function openCourseModal(){
-    const cur = $('fCourse')?.value || 'secret_garden70';
+    const cur = $('fCourse')?.value || 'space_station60';
     renderCourseChoices(cur);
     $('courseModal').hidden = false;
     $('coursePickerBtn').setAttribute('aria-expanded', 'true');
@@ -14362,7 +15332,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     const listWrap = $('courseModalList');
-    const valid = COURSES[selectedId] ? selectedId : (COURSES.secret_garden70 ? 'secret_garden70' : Object.keys(COURSES)[0]);
+    const valid = COURSES[selectedId] ? selectedId : (COURSES.space_station60 ? 'space_station60' : Object.keys(COURSES)[0]);
     sel.value = valid;
 
     const curC = COURSES[valid];
@@ -14445,7 +15415,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('secret_garden70');
+    renderCourseChoices('space_station60');
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -14500,7 +15470,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
-      course: (cVal && COURSES[cVal]) ? cVal : 'secret_garden70',
+      course: (cVal && COURSES[cVal]) ? cVal : 'space_station60',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -14529,10 +15499,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function initSetup(){
     loadAllCourses();
     const saved = store.get('pr3d-setup');
-    if (saved && saved.course === 'snow12') saved.course = 'snow30';
+    if (saved && (saved.course === 'snow12' || saved.course === 'snow30' || saved.course === 'city10')) saved.course = 'space_station60';
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
-    renderCourseChoices(saved?.course || 'secret_garden70');
+    renderCourseChoices(saved?.course || 'space_station60');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -14576,7 +15546,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const course = COURSES[c.course] || COURSES.secret_garden70 || Object.values(COURSES)[0];
+    const course = COURSES[c.course] || COURSES.space_station60 || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 150;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
@@ -16861,7 +17831,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))));
+          : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
