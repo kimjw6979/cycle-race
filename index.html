@@ -14132,65 +14132,35 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (lastRoadEnv !== env){
       lastRoadEnv = env;
       const isCoastRoad = (env === 'coast');
-      roadMesh.material = isKeirin ? matRoadKeirin
-        : (isVelodrome ? matRoadVelodrome
-        : (env === 'snow' ? matRoadSnow
-        : (env === 'city' ? matRoadCity
-        : (env === 'japan_sakura' ? matRoadSakura
-        : (env === 'countryside' ? matRoadCountry
-        : (env === 'rainbow_pop' ? matRoadRainbow
-        : (env === 'cyber' ? matRoadCyber
-        : (env === 'undersea' ? matRoadUndersea
-        : (env === 'night_highway' ? matRoadNightHwy
-        : (env === 'giant_room' ? matRoadGiant
-        : (env === 'secret_garden' ? matRoadSecretGarden
-        : (env === 'calm_trail' ? matRoadCalm
-        : (env === 'space_station' ? matRoadSpace
-        : (env === 'desert_oasis' ? matRoadDesert
-        : (env === 'sky_island' ? matRoadSkyIsland
-        : (env === 'venice_canal' ? matRoadVenice
-        : (env === 'swiss_alps' ? matRoadSwiss
-        : (env === 'dessert_bakery' ? matRoadDessert
-        : (canyonRoadEnv ? matRoadCanyon
-        : (isCoastRoad ? matRoadCoast : matRoadAsphalt))))))))))))))))))));
-      groundLMesh.material = isIndoorTrack ? matGroundInfield
-        : (env === 'snow' ? matGroundSnow
-        : (env === 'japan_sakura' ? matGroundSakura
-        : (env === 'countryside' ? matGroundCountry
-        : (env === 'rainbow_pop' ? matGroundPopL
-        : (env === 'cyber' ? matGroundCyber
-        : (env === 'undersea' ? matGroundSeabed
-        : (env === 'night_highway' ? matGroundNightHwy
-        : (env === 'giant_room' ? matGroundGiant
-        : (env === 'secret_garden' ? matGroundSecretGarden
-        : (env === 'calm_trail' ? matGroundCalmWater
-        : (env === 'space_station' ? matGroundSpace
-        : (env === 'desert_oasis' ? matGroundDesert
-        : (env === 'sky_island' ? matGroundSkyIsland
-        : (env === 'venice_canal' ? matGroundVeniceTerrace
-        : (env === 'swiss_alps' ? matGroundSwissMeadow
-        : (env === 'dessert_bakery' ? matGroundDessert
-        : (env === 'venice_canal' ? matGroundVeniceWater
-        : (env === 'swiss_alps' ? matGroundSwissLake
-        : (env === 'dessert_bakery' ? matGroundDessert
-        : (env === 'city' ? matGroundSidewalk
-        : (riverWaterEnv ? matGroundRiver
-        : (waterLeft ? matGroundWater : matGroundGrass)))))))))))))))))));
-      groundRMesh.material = env === 'snow' ? matGroundSnow
-        : (env === 'japan_sakura' ? matGroundSakuraWater
-        : (env === 'countryside' ? matGroundCountry
-        : (env === 'rainbow_pop' ? matGroundPopR
-        : (env === 'cyber' ? matGroundCyber
-        : (env === 'undersea' ? matGroundSeabed
-        : (env === 'night_highway' ? matGroundNightHwy
-        : (env === 'giant_room' ? matGroundGiant
-        : (env === 'secret_garden' ? matGroundSecretGarden
-        : (env === 'calm_trail' ? matGroundCalmGrass
-        : (env === 'space_station' ? matGroundSpace
-        : (env === 'desert_oasis' ? matGroundDesert
-        : (env === 'sky_island' ? matGroundSkyIsland
-        : (env === 'city' ? matGroundSidewalk
-        : (rockRight ? matGroundRock : matGroundGrass)))))))))))))))));
+      const ROAD_MAT_MAP = {
+        keirin: matRoadKeirin, velodrome: matRoadVelodrome, snow: matRoadSnow, city: matRoadCity,
+        japan_sakura: matRoadSakura, countryside: matRoadCountry, rainbow_pop: matRoadRainbow,
+        cyber: matRoadCyber, undersea: matRoadUndersea, night_highway: matRoadNightHwy,
+        giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
+        space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
+        venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
+        taebaek: matRoadCanyon, coast: matRoadCoast
+      };
+      const GROUND_L_MAP = {
+        keirin: matGroundInfield, velodrome: matGroundInfield, snow: matGroundSnow,
+        japan_sakura: matGroundSakura, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
+        cyber: matGroundCyber, undersea: matGroundSeabed, night_highway: matGroundNightHwy,
+        giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
+        space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
+        venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
+        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
+      };
+      const GROUND_R_MAP = {
+        snow: matGroundSnow, japan_sakura: matGroundSakuraWater, countryside: matGroundCountry,
+        rainbow_pop: matGroundPopR, cyber: matGroundCyber, undersea: matGroundSeabed,
+        night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
+        calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
+        sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
+        dessert_bakery: matGroundDessert, city: matGroundSidewalk
+      };
+      roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
+      groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
+      groundRMesh.material = GROUND_R_MAP[env] || (rockRight ? matGroundRock : matGroundGrass);
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -14560,7 +14530,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (!isIndoorTrack){
-      const horStyle = env === 'venice_canal' ? 'venice_canal' : (env === 'swiss_alps' ? 'swiss_alps' : (env === 'dessert_bakery' ? 'dessert_bakery' : (env === 'space_station' ? 'space_orbit' : (env === 'desert_oasis' ? 'desert_pyramids' : (env === 'sky_island' ? 'sky_islands' : (env === 'secret_garden' ? 'secret_garden_horizon' : (env === 'calm_trail' ? 'calm_lake' : (env === 'giant_room' ? 'giant_interior' : (env === 'undersea' ? 'undersea_reef' : (env === 'night_highway' ? 'night_express' : (env === 'cyber' ? 'cyber_grid' : (env === 'city' ? 'anime_neon_city' : (env === 'rainbow_pop' ? 'pop_skyline' : (env === 'countryside' ? 'country_hills' : (env === 'taebaek' ? 'canyon_spires' : (env === 'japan_sakura' ? 'osaka_sakura' : (env === 'snow' ? 'alps' : (env === 'coast' ? 'coast' : (env === 'hanriver' ? 'urban' : 'mountain')))))))))))))))))));
+      const HOR_STYLE_MAP = {
+        venice_canal:'venice_canal', swiss_alps:'swiss_alps', dessert_bakery:'dessert_bakery',
+        space_station:'space_orbit', desert_oasis:'desert_pyramids', sky_island:'sky_islands',
+        secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
+        undersea:'undersea_reef', night_highway:'night_express', cyber:'cyber_grid',
+        city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
+        taebaek:'canyon_spires', japan_sakura:'osaka_sakura', snow:'alps', coast:'coast', hanriver:'urban'
+      };
+      const horStyle = HOR_STYLE_MAP[env] || 'mountain';
       // Only inherently nocturnal / cosmic / underwater / indoor-room / progress-lit courses stay fixed in auto mode;
       // outdoor scenic worlds (sky_island, desert_oasis, secret_garden, etc.) smoothly follow real-time 낮 -> 노을 -> 야간!
       const isScenicTimeCourse = (env === 'hanriver' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
