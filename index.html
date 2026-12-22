@@ -4605,7 +4605,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
   let roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh;
   // True Closed 360-degree 3D Oval Indoor Stadium (Velodrome 250m & Gwangmyeong Speedom 333m)
-  let indoorStadiumGroup = null, indoorStadiumEnv = '', indoorRoofDomeMesh = null;
+  let indoorStadiumGroup = null, indoorStadiumEnv = '', indoorRoofDomeMesh = null, indoorFinishArch = null, indoorFinishCarpet = null, indoorLapLine = null;
   let camSmoothPos = null, camSmoothLook = null;
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
@@ -7570,6 +7570,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       scene.remove(indoorStadiumGroup);
       indoorStadiumGroup = null;
       indoorRoofDomeMesh = null;
+      indoorFinishArch = null;
+      indoorFinishCarpet = null;
+      indoorLapLine = null;
     }
     const isKeirin = course.env === 'keirin';
     const { lap, R, S } = getOvalSpec(course);
@@ -7725,17 +7728,38 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.add(jb);
     }
 
-    // 9. Championship Checkered Start/Finish Line + Overhead Illuminated Finish Gantry on Home Straight (d = 0)
+    // 9. Clean Track Lap Timing Line (regular laps) + Final-Lap-Only Checkered FINISH Carpet & Overhead Gantry (d = 0)
     const sfSp = sampleClosedOval(course, 0);
+    const sfMid = sampleOvalWorld(course, 0, 0);
+
+    // 9a. Classic official velodrome/keirin Start & Lap Timing Line (white band with crisp black center stripe — visible on regular laps)
+    const lapTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, Math.round(h * 0.38), w, Math.round(h * 0.24));
+    }, 1, 1, true);
+    const lapLine = new THREE.Mesh(
+      new THREE.PlaneGeometry(OVAL_TRACK_W, 0.76),
+      new THREE.MeshBasicMaterial({ color:'#ffffff', map:lapTex, side:THREE.DoubleSide })
+    );
+    lapLine.position.set(sfMid.x, sfMid.y + 0.035, sfMid.z);
+    lapLine.rotation.order = 'YXZ';
+    lapLine.rotation.set(-Math.PI / 2, 0, sfSp.bank);
+    g.add(lapLine);
+    indoorLapLine = lapLine;
+
+    // 9b. Final-Lap-Only Checkered FINISH Carpet (hidden until final lap!)
     const sfMat = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texFinishCheck, side:THREE.DoubleSide });
     const sfLine = new THREE.Mesh(new THREE.PlaneGeometry(OVAL_TRACK_W, 2.2), sfMat);
-    const sfMid = sampleOvalWorld(course, 0, 0);
     sfLine.position.set(sfMid.x, sfMid.y + 0.04, sfMid.z);
     sfLine.rotation.order = 'YXZ';
     sfLine.rotation.set(-Math.PI / 2, 0, sfSp.bank);
+    sfLine.visible = false;
     g.add(sfLine);
+    indoorFinishCarpet = sfLine;
 
-    // Overhead Indoor Track Start/Finish Gantry Arch spanning the banked home straight!
+    // 9c. Final-Lap-Only Overhead Illuminated FINISH Gantry Arch + Ceremonial Snapping Tape (hidden until final lap!)
     const inArch = new THREE.Group();
     inArch.position.set(sfMid.x, sfMid.y, sfMid.z);
     const tSteel = makeToonMat('#1e293b');
@@ -7761,7 +7785,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     gantryBox.position.set(0, 6.4, 0);
     addInkOutline(gantryBox, '#facc15', 0.85);
     inArch.add(gantryBox);
+
+    // Ceremonial Red & Gold Finish Tape spanning the banked home straight on the final lap
+    const inTapeMat = new THREE.MeshBasicMaterial({ color:'#ff2442', side:THREE.DoubleSide });
+    const inTrimMat = new THREE.MeshBasicMaterial({ color:'#fde047', side:THREE.DoubleSide });
+    const makeInTape = side => {
+      const piv = new THREE.Group();
+      const halfSpan = OVAL_TRACK_W * 0.5;
+      piv.position.set(side * halfSpan, 1.12 + (side > 0 ? 0.52 : -0.32), 0.06);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(halfSpan, 0.20, 0.03), inTapeMat);
+      rib.position.x = -side * (halfSpan * 0.5);
+      const trm = new THREE.Mesh(new THREE.BoxGeometry(halfSpan, 0.045, 0.04), inTrimMat);
+      trm.position.set(-side * (halfSpan * 0.5), 0, 0);
+      piv.add(rib, trm);
+      return piv;
+    };
+    const inTapeL = makeInTape(-1);
+    const inTapeR = makeInTape(1);
+    inArch.add(inTapeL, inTapeR);
+    inArch.userData = { tapeL:inTapeL, tapeR:inTapeR };
+    inArch.visible = false;
     g.add(inArch);
+    indoorFinishArch = inArch;
 
     // 10. Subtle Infield Center Timing Tower & Blue Safety Barriers (gives depth across infield!)
     const towerBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 3.2), new THREE.MeshLambertMaterial({ color:'#e2e8f0' }));
@@ -12773,6 +12818,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           rm.rotation.set(0, -rp.yaw, 0);
         }
       }
+
+      // Show FINISH Gantry Arch & Checkered Carpet ONLY during the Final Lap (never on Lap 1..N-1!)
+      const { lap: ovalLap } = getOvalSpec(course);
+      const showFinalFinish = (me.d >= course.len - ovalLap * 0.72) || S.state === 'done';
+      if (indoorFinishArch){
+        indoorFinishArch.visible = showFinalFinish;
+        const itd = indoorFinishArch.userData;
+        if (showFinalFinish && itd && itd.tapeL && itd.tapeR){
+          const nowS = performance.now() * 0.001;
+          const crossed = me.d >= course.len - 0.6;
+          const targetOpen = crossed ? 1.32 : 0;
+          const flutter = crossed ? Math.sin(nowS * 14) * 0.14 : Math.sin(nowS * 3.5) * 0.015;
+          itd.tapeL.rotation.y += (( targetOpen + flutter) - itd.tapeL.rotation.y) * Math.min(1, dt * 11);
+          itd.tapeR.rotation.y += ((-targetOpen - flutter) - itd.tapeR.rotation.y) * Math.min(1, dt * 11);
+        } else if (!showFinalFinish && itd && itd.tapeL && itd.tapeR){
+          itd.tapeL.rotation.y = 0;
+          itd.tapeR.rotation.y = 0;
+        }
+      }
+      if (indoorFinishCarpet) indoorFinishCarpet.visible = showFinalFinish;
+      if (indoorLapLine) indoorLapLine.visible = !showFinalFinish;
 
       // Position & animate all cyclists cleanly on the rigid closed banked oval!
       S.riders.forEach((r, idx) => {
