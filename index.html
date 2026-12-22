@@ -1571,6 +1571,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within
 .sheet h1 b{color:var(--jersey)}
 .sheet h1 span{color:var(--blue-hi)}
 .lede{color:var(--mute);margin:0;line-height:1.6;max-width:68ch;font-size:14px}
+#rLine{max-width:none;word-break:keep-all}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
 legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);margin-bottom:2px;padding:0;text-transform:uppercase}
 
@@ -17184,7 +17185,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     rankEl.className = 'res-rank early-title';
 
     const dwE = (S.arcade && S.arcade.duelWins) || 0;
-    const dwETxt = dwE > 0 ? ` · ⚔️ 1:1 추월 ${dwE}승` : '';
+    const dwETxt = dwE > 0 ? ` · ⚔️\u00A01:1\u00A0추월\u00A0${dwE}승` : '';
     $('rLine').textContent = `${S.course.name} · ${riddenKm.toFixed(2)} km / ${(S.len / 1000).toFixed(2)} km 주행 (${pct}%) · ${fmt(elapsed)}${dwETxt}`;
 
     const standings = [...S.riders].sort((a, b) => {
@@ -18261,7 +18262,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pbText = ` 개인 최고 ${fmt(pb)}.`;
     }
     const dw = (S.arcade && S.arcade.duelWins) || 0;
-    const dwTxt = dw > 0 ? ` · ⚔️ 1:1 추월 ${dw}승` : '';
+    const dwTxt = dw > 0 ? ` · ⚔️\u00A01:1\u00A0추월\u00A0${dw}승` : '';
     $('rLine').textContent = `${S.course.name} ${S.course.km} km를 ${fmt(me.fin)}에 완주했습니다.${pbText}${dwTxt}`;
 
     const tb = $('rTable'); tb.textContent = '';
