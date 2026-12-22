@@ -2801,7 +2801,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 최대 20인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 최대 15인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2810,7 +2810,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     </fieldset>
 
     <fieldset>
-      <legend>내 라이더 피부색 선택 (다양한 인종 · 피부 톤 · 펠로톤 9명 다인종 구성)</legend>
+      <legend>내 라이더 피부색 선택 (다양한 인종 · 피부 톤 · 다국적 랜덤 펠로톤)</legend>
       <div class="skin-grid" id="skinChoices"></div>
     </fieldset>
 
@@ -2883,7 +2883,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <label class="choice"><input type="radio" name="diff" value="easy" id="d-easy"><span class="t">입문</span><span class="d">기준 166 W · 10인 팩 (약 145~178 W · 저항 +1단)</span></label>
         <label class="choice"><input type="radio" name="diff" value="normal" id="d-normal" checked><span class="t">동호인</span><span class="d">기준 195 W · 10인 팩 (약 170~210 W · 저항 +2단)</span></label>
         <label class="choice"><input type="radio" name="diff" value="hard" id="d-hard"><span class="t">상급</span><span class="d">기준 245 W · 15인 팩 (약 214~264 W · 저항 +6단)</span></label>
-        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 305 W · 20인 팩 (약 265~330 W · 저항 +10단)</span></label>
+        <label class="choice"><input type="radio" name="diff" value="pro" id="d-pro"><span class="t">프로</span><span class="d">기준 305 W · 15인 팩 (약 265~330 W · 저항 +10단)</span></label>
       </div>
     </fieldset>
 
@@ -3199,36 +3199,48 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return a;
   }
 
-  function pickForeignRivals(extraCount){
-    if (extraCount <= 0) return [];
-    const regionOrder = shuffleArr(['jp', 'fr', 'us', 'af']);
-    const regionPools = {};
-    for (const rk of regionOrder) regionPools[rk] = shuffleArr(FOREIGN_RIVALS_BY_REGION[rk]);
+  function pickMultinationalRivals(count){
+    if (count <= 0) return [];
+    // Include the 9 user-named pros ('stars') alongside Japan, France, USA, and Africa in one unified multinational random pool!
+    const bucketKeys = shuffleArr(['stars', 'jp', 'fr', 'us', 'af']);
+    const buckets = {
+      stars: shuffleArr(RIVALS.map(r => ({ ...r }))),
+      jp: shuffleArr(FOREIGN_RIVALS_BY_REGION.jp),
+      fr: shuffleArr(FOREIGN_RIVALS_BY_REGION.fr),
+      us: shuffleArr(FOREIGN_RIVALS_BY_REGION.us),
+      af: shuffleArr(FOREIGN_RIVALS_BY_REGION.af)
+    };
     const kits = shuffleArr(FOREIGN_KIT_PALETTES);
+    const laneSlots = [-3.15, -2.55, -1.65, -0.75, 0.75, 1.65, 2.55, 3.15];
     const chosen = [];
     let cursor = 0;
-    while (chosen.length < extraCount){
-      const rk = regionOrder[cursor % regionOrder.length];
-      const cand = regionPools[rk].pop();
+    let kitIdx = 0;
+    let guard = 0;
+    while (chosen.length < count && guard < 200){
+      guard++;
+      const bk = bucketKeys[cursor % bucketKeys.length];
       cursor++;
+      const cand = buckets[bk].pop();
       if (!cand) continue;
-      const kp = kits[(chosen.length) % kits.length];
-      // Spread foreign rivals across wider peloton lanes (-3.2..+3.2)
-      const laneSlots = [-3.15, -2.55, -1.65, -0.75, 0.75, 1.65, 2.55, 3.15];
-      const lane = laneSlots[chosen.length % laneSlots.length];
-      chosen.push({
-        name: cand.name,
-        style: cand.style,
-        skin: cand.skin,
-        color: kp.color,
-        accent: kp.accent,
-        stripe2: kp.stripe2,
-        sleeve: kp.sleeve,
-        helmet: kp.helmet,
-        lane
-      });
+      if (bk === 'stars'){
+        chosen.push({ ...cand });
+      } else {
+        const kp = kits[kitIdx % kits.length];
+        kitIdx++;
+        chosen.push({
+          name: cand.name,
+          style: cand.style,
+          skin: cand.skin,
+          color: kp.color,
+          accent: kp.accent,
+          stripe2: kp.stripe2,
+          sleeve: kp.sleeve,
+          helmet: kp.helmet,
+          lane: laneSlots[chosen.length % laneSlots.length]
+        });
+      }
     }
-    return chosen;
+    return shuffleArr(chosen);
   }
 
   // Official Korean Keirin (경륜) 7-Color Numbered Lineup with Diverse Skin Tones
@@ -4340,7 +4352,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
      5. CYCLING PHYSICS (80kg, Rolling + Aero Drag, -30% Drafting)
      ========================================================================= */
   const DIFF = { easy:166, normal:195, hard:245, pro:305 };
-  const DIFF_PELOTON = { easy:10, normal:10, hard:15, pro:20 };
+  const DIFF_PELOTON = { easy:10, normal:10, hard:15, pro:15 };
 
   function targetSpeed(P, grade, draft, draftFactor=0.70){
     const m = 80, g = 9.81, crr = 0.004, rho = 1.2, cda = 0.32 * (draft ? draftFactor : 1);
@@ -4845,7 +4857,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   let threeReady = false;
   let renderer = null, scene = null, camera = null, hemiLight = null, sunLight = null, rimLight = null;
-  let roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh;
+  let roadMesh, curbLMesh, curbRMesh, seawallLMesh, swissRailMesh, swissRailWallMesh, groundLMesh, groundRMesh, dashMesh;
   // True Closed 360-degree 3D Oval Indoor Stadium (Velodrome 250m & Gwangmyeong Speedom 333m)
   let indoorStadiumGroup = null, indoorStadiumEnv = '', indoorRoofDomeMesh = null, indoorFinishArch = null, indoorFinishCarpet = null, indoorLapLine = null;
   let camSmoothPos = null, camSmoothLook = null;
@@ -4880,7 +4892,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
-  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null, texVeniceRoad = null, texVeniceWater = null, texVeniceTerrace = null, texSwissRoad = null, texSwissLake = null, texSwissMeadow = null, texDessertRoad = null, texDessertGround = null;
+  let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null, texVeniceRoad = null, texVeniceWater = null, texVeniceTerrace = null, texSwissRoad = null, texSwissLake = null, texSwissMeadow = null, texSwissRailway = null, texDessertRoad = null, texDessertGround = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
   let pacerMesh = null;
@@ -6796,6 +6808,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
+    // 37.9 Continuous Swiss Alpine Gravel Ballast + Dark Timber Sleepers + Twin Steel Railway Track Texture
+    texSwissRailway = makeCanvasTex(256, 512, (g, w, h) => {
+      // Crushed alpine granite ballast bed
+      const bg = g.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0.00, '#64748b');
+      bg.addColorStop(0.14, '#8b95a5');
+      bg.addColorStop(0.50, '#9aa4b2');
+      bg.addColorStop(0.86, '#8b95a5');
+      bg.addColorStop(1.00, '#64748b');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 180; i++){
+        const sx = tileHash(i, 1, 4311) * w, sy = tileHash(i, 2, 4311) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(51,65,85,.28)' : 'rgba(226,232,240,.24)';
+        g.fillRect(sx, sy, 5, 5);
+      }
+      // Crisp wooden railway sleepers (crossties) evenly spaced along the continuous bed
+      for (let y = 8; y < h; y += 32){
+        g.fillStyle = '#3b2416';
+        g.fillRect(36, y + 3, w - 72, 12);
+        g.fillStyle = '#5c3a21';
+        g.fillRect(36, y, w - 72, 11);
+      }
+      // Twin gleaming brushed-steel mountain rails with dark flanges
+      for (const rx of [68, w - 82]){
+        g.fillStyle = '#334155';
+        g.fillRect(rx - 3, 0, 20, h);
+        g.fillStyle = '#e2e8f0';
+        g.fillRect(rx + 2, 0, 10, h);
+        g.fillStyle = '#ffffff';
+        g.fillRect(rx + 5, 0, 4, h);
+      }
+    }, 1, 1);
+
     // 38. Dessert Bakery Town Waffle-Grid Biscuit Road (Warm Toasted Caramel Waffle + Strawberry & Vanilla Glaze Trim!)
     texDessertRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
@@ -8198,6 +8244,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       seawallLMesh = createRibbonMesh('#b88962', texRock);
       seawallLMesh.material = new THREE.MeshLambertMaterial({ color:'#c29874', map:texRock, side:THREE.DoubleSide });
       seawallLMesh.visible = false;
+      swissRailMesh = createRibbonMesh('#ffffff', texSwissRailway);
+      swissRailMesh.material = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRailway, side:THREE.DoubleSide });
+      swissRailMesh.visible = false;
+      swissRailWallMesh = createRibbonMesh('#8e96a2', texRock);
+      swissRailWallMesh.material = new THREE.MeshLambertMaterial({ color:'#9ba3b0', map:texRock, side:THREE.DoubleSide });
+      swissRailWallMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
 
@@ -8218,11 +8270,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         m.visible = false;
       }
 
-      for (const rm of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh]){
+      for (const rm of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, swissRailMesh, swissRailWallMesh, groundLMesh, groundRMesh]){
         if (rm) rm.receiveShadow = true;
       }
       scene.add(
-        roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh,
+        roadMesh, curbLMesh, curbRMesh, seawallLMesh, swissRailMesh, swissRailWallMesh, groundLMesh, groundRMesh,
         arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh
       );
 
@@ -13797,42 +13849,114 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 2. Parallel Red Swiss Glacier Express Mountain Train gliding along the hillside track!
-  function createSwissTrain3D(){
+  // 2. Articulated Red Swiss Glacier Express Car (6 cars couple seamlessly along the continuous mountain railway!)
+  function createSwissTrainCar3D(carIdx=0, totalCars=6){
     const g = new THREE.Group();
-    const redMat   = makeToonMat('#dc2626');
-    const whiteMat = makeToonMat('#f8fafc');
-    const roofMat  = makeToonMat('#cbd5e1');
-    const winMat   = new THREE.MeshBasicMaterial({ color:'#7dd3fc' });
-    const railMat  = makeToonMat('#64748b');
+    const isLoco = (carIdx === 0);
+    const isTail = (carIdx === totalCars - 1);
+    const redMat    = makeToonMat('#dc2626');
+    const whiteMat  = makeToonMat('#f8fafc');
+    const roofMat   = makeToonMat('#cbd5e1');
+    const darkMat   = makeToonMat('#1e293b');
+    const bellowMat = makeToonMat('#334155');
+    const winMat    = new THREE.MeshBasicMaterial({ color:'#7dd3fc' });
+    const headGlow  = new THREE.MeshBasicMaterial({ color:'#fef08a' });
+    const tailGlow  = new THREE.MeshBasicMaterial({ color:'#ff2e4c' });
 
-    // Stone gravel railway bed + steel track rails
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.45, 38), makeToonMat('#94a3b8'));
-    bed.position.y = 0.22;
-    g.add(bed);
-    for (const rx of [-0.95, 0.95]){
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 38), railMat);
-      rail.position.set(rx, 0.52, 0);
-      g.add(rail);
+    // Undercarriage chassis & twin bogie wheel trucks sitting flush on the rails
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.44, 8.8), darkMat);
+    chassis.position.y = 0.46;
+    g.add(chassis);
+    for (const bz of [-2.85, 2.85]){
+      const bogie = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.38, 1.75), bellowMat);
+      bogie.position.set(0, 0.24, bz);
+      g.add(bogie);
     }
 
-    // Articulated 3-Car Red Panoramic Swiss Mountain Train (animates smoothly forward!)
-    const trainBody = new THREE.Group();
-    for (let c = -1; c <= 1; c++){
-      const cz = c * 10.2;
-      const car = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.8, 9.2), redMat);
-      car.position.set(0, 2.0, cz);
-      addInkOutline(car, '#450a0a', 0.55);
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.42, 9.24), whiteMat);
-      stripe.position.set(0, 1.25, cz);
-      const win = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.15, 8.2), winMat);
-      win.position.set(0, 2.45, cz);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.30, 9.0), roofMat);
-      roof.position.set(0, 3.55, cz);
-      trainBody.add(car, stripe, win, roof);
+    // Main iconic Glacier Express Crimson-Red body + crisp White side stripe
+    const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.58, 2.55, 8.95), redMat);
+    carBody.position.y = 1.92;
+    addInkOutline(carBody, '#450a0a', 0.55);
+    g.add(carBody);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.44, 8.98), whiteMat);
+    stripe.position.y = 1.18;
+    g.add(stripe);
+
+    // Sweeping Wrap-Around Glacier Express Panoramic Sightseeing Windows!
+    const winSide = new THREE.Mesh(new THREE.BoxGeometry(2.66, 1.12, isLoco ? 6.6 : 8.15), winMat);
+    winSide.position.set(0, 2.38, isLoco ? 0.55 : 0);
+    g.add(winSide);
+
+    // Panoramic curved upper sky-windows along roof bevel (Glacier Express signature!)
+    for (const sx of [-1.06, 1.06]){
+      const skyWin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, isLoco ? 6.4 : 8.0), winMat);
+      skyWin.position.set(sx, 3.16, isLoco ? 0.55 : 0);
+      skyWin.rotation.z = sx > 0 ? -0.45 : 0.45;
+      g.add(skyWin);
     }
-    g.add(trainBody);
-    g.userData.trainBody = trainBody;
+
+    // Silver-gray alpine roof + AC units
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.28, 8.85), roofMat);
+    roof.position.y = 3.30;
+    g.add(roof);
+    const acPod = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 2.1), bellowMat);
+    acPod.position.set(0, 3.52, 0);
+    g.add(acPod);
+
+    // Seamless Accordion Rubber Gangway Bellows coupling each car into ONE unbroken train!
+    if (!isLoco){
+      const frontBellow = new THREE.Mesh(new THREE.BoxGeometry(2.12, 2.30, 0.72), bellowMat);
+      frontBellow.position.set(0, 1.92, -4.65);
+      g.add(frontBellow);
+    }
+    if (!isTail){
+      const rearBellow = new THREE.Mesh(new THREE.BoxGeometry(2.12, 2.30, 0.72), bellowMat);
+      rearBellow.position.set(0, 1.92, 4.65);
+      g.add(rearBellow);
+    }
+
+    // Lead Locomotive Nose: Slanted Cab Windshield + Swiss Cross Emblem (+) + Warm Twin Headlights + Pantograph!
+    if (isLoco){
+      const cabWin = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.96, 0.14), winMat);
+      cabWin.position.set(0, 2.42, -4.50);
+      g.add(cabWin);
+      // Iconic white Swiss cross (+) on the crimson nose
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.22, 0.08), whiteMat);
+      crossH.position.set(0, 1.48, -4.51);
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.76, 0.08), whiteMat);
+      crossV.position.set(0, 1.48, -4.51);
+      g.add(crossH, crossV);
+      for (const hx of [-0.82, 0.82]){
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.10), headGlow);
+        hl.position.set(hx, 0.96, -4.52);
+        g.add(hl);
+      }
+      // Rooftop electric diamond pantograph
+      const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 1.1), darkMat);
+      pBase.position.set(0, 3.50, -2.1);
+      const pArm1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.08), roofMat);
+      pArm1.position.set(0, 4.02, -1.85);
+      pArm1.rotation.x = 0.42;
+      const pArm2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.08), roofMat);
+      pArm2.position.set(0, 4.02, -2.35);
+      pArm2.rotation.x = -0.42;
+      const pBar = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.16), roofMat);
+      pBar.position.set(0, 4.52, -2.1);
+      g.add(pBase, pArm1, pArm2, pBar);
+    }
+
+    // Rear Observation Coach: Panoramic Rear Window + Glowing Twin Red Taillights
+    if (isTail){
+      const rearWin = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.96, 0.14), winMat);
+      rearWin.position.set(0, 2.38, 4.50);
+      g.add(rearWin);
+      for (const tx of [-0.82, 0.82]){
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.10), tailGlow);
+        tl.position.set(tx, 1.02, 4.52);
+        g.add(tl);
+      }
+    }
     return g;
   }
 
@@ -14183,7 +14307,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       venMooring:      Array.from({ length: 24 }, (_, idx) => { const m = createVeniceMooring3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       venLamp:         makePool(() => createVeniceLamp3D(), 24, false),
       swViaduct:       makePool(() => createSwissViaduct3D(), 6, false),
-      swTrain:         makePool(() => createSwissTrain3D(), 6, false),
+      swTrain:         Array.from({ length: 6 }, (_, idx) => { const m = createSwissTrainCar3D(idx, 6); m.visible = false; scene.add(m); return m; }),
       swChalet:        Array.from({ length: 14 }, (_, idx) => { const m = createSwissChalet3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       swPine:          Array.from({ length: 28 }, (_, idx) => { const m = createSwissPine3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       swPeak:          Array.from({ length: 10 }, (_, idx) => { const m = createSwissPeak3D(idx % 2); m.visible = false; scene.add(m); return m; }),
@@ -14921,6 +15045,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
     }
+    // Continuous unbroken Swiss Alpine Mountain Railway Track + Stone Retaining Wall along right hillside!
+    if (swissRailMesh && swissRailWallMesh){
+      const showSwissRail = (env === 'swiss_alps') && !isIndoorTrack;
+      swissRailMesh.visible = showSwissRail;
+      swissRailWallMesh.visible = showSwissRail;
+      if (showSwissRail){
+        updateRibbon(swissRailMesh, 10.0, 13.6, 1.38, 1.38, 8, false, 0);
+        updateRibbon(swissRailWallMesh, 9.85, 10.02, -0.45, 1.38, 10, false, 0);
+      }
+    }
     groundRMesh.visible = !isIndoorTrack;
     const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
     const isAutumnValleyR = false;
@@ -15328,17 +15462,42 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
     } else if (env === 'swiss_alps'){
-      // Swiss Alps Glacier Express Road: Overhead Stone Railway Viaducts + Parallel Red Glacier Express Trains + Wooden Chalets + Alpine Spruce Pines + Snow Peaks!
+      // Swiss Alps Glacier Express Road: Overhead Stone Railway Viaducts + Continuous Articulated 6-Car Glacier Express + Wooden Chalets + Alpine Spruce Pines + Snow Peaks!
       placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
-      placeAlong(propPools.swTrain,    96, 11.8, false, false, 24);
-      placeAlong(propPools.swChalet,   42, 18.2, false, false, 14);
-      placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.8 : 24.5), false, false, 4);
+      placeAlong(propPools.swChalet,   42, 19.2, false, false, 14);
+      placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.3 : 24.8), false, false, 4);
       placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
-      const trT = performance.now() * 0.001;
-      for (const tr of propPools.swTrain){
-        if (tr.visible && tr.userData.trainBody){
-          tr.userData.trainBody.position.z = ((trT * 5.5) % 14) - 7;
+
+      // Advance ONE continuous articulated 6-car Glacier Express smoothly along the unbroken hillside railway (zero snapping/teleporting!)
+      const trainCars = propPools.swTrain;
+      const carSpacing = 9.5;
+      const trainTotalLen = trainCars.length * carSpacing;
+      if (S.swissTrainD === undefined || !isFinite(S.swissTrainD)) S.swissTrainD = me.d + 26;
+      if (!S.paused){
+        S.swissTrainD += 13.6 * dt; // Steady ~49 km/h scenic alpine Glacier Express glide
+      }
+      // Wrap ONLY when the ENTIRE 6-car train is completely off-screen (far past horizon or well behind camera)
+      if (S.swissTrainD - trainTotalLen > me.d + 440){
+        S.swissTrainD = me.d - 36;
+      } else if (S.swissTrainD < me.d - 105){
+        S.swissTrainD = me.d + 430;
+      }
+      for (let c = 0; c < trainCars.length; c++){
+        const car = trainCars[c];
+        const carD = S.swissTrainD - c * carSpacing;
+        if (carD < spineBaseD - 6 || carD > maxVisibleD + 6){
+          car.visible = false;
+          continue;
         }
+        car.visible = true;
+        const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, carD)));
+        const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+        const lat = 11.8;
+        const carGrade = segAt(course, Math.max(0, Math.min(course.len, carD))).g;
+        const carPitch = Math.atan(carGrade / 100);
+        car.position.set(sp.x + cosY * lat, sp.y + 1.38, sp.z - sinY * lat);
+        car.rotation.order = 'YXZ';
+        car.rotation.set(carPitch, -sp.yaw, 0);
       }
     } else if (env === 'dessert_bakery'){
       // Dessert Bakery Town Circuit: Glazed Donut Arches + Golden Financier & Cream-Bun Cottages + Macaron Streetlamps + Cupcakes + Candy Lollipops!
@@ -16678,10 +16837,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
     const isOvalCourse = isKeirinCourse || course.env === 'velodrome';
     const targetPeloton = isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10);
-    const extraForeignCount = isKeirinCourse ? 0 : Math.max(0, targetPeloton - 1 - RIVALS.length);
     const rivalPool = isKeirinCourse
       ? KEIRIN_RIVALS
-      : [...RIVALS, ...pickForeignRivals(extraForeignCount)];
+      : pickMultinationalRivals(Math.max(1, targetPeloton - 1));
 
     // Raised & balanced ability slots (1.08 down to 0.88) shuffled every race so all 4 tiers feel genuinely competitive!
     const rCount = rivalPool.length;
@@ -16771,7 +16929,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sumV: resumeData ? (Number(resumeData.sumV) || 0) : 0,
       resumed: !!resumeData,
       lastOrder:null, paused:false, draft:false, toastT:0, overdrive:false,
-      pwrLog:[], pwrSampleT:0, activeSeg:null, lastLap:Math.floor(startD / (course.lapLen || 250)) + 1,
+      pwrLog:[], pwrSampleT:0, activeSeg:null, lastLap:Math.floor(startD / (course.lapLen || 250)) + 1, swissTrainD:startD + 26,
       pacer: isKeirinCourse ? { d:startD + 14, v:10.0, lane:-0.85, pulledOff:startD >= (course.bellDist || 1498), bellRung:startD >= (course.bellDist || 1498) } : null,
       arcade: { fever:0, feverT:0, combo:0, sessionPts:0, missIdx:0, missProg:0, lastRingIdx:Math.floor(startD / 250), lowPaceT:0, nextCoachT:14, duel:null, duelCd:16, duelWins:0 }
     };
