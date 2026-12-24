@@ -470,11 +470,32 @@ body{
 .route-meta{
   display:flex;
   justify-content:center;
+  align-items:center;
   gap:6px;
   font-size:10.5px;
   color:#cbd5e1;
   font-variant-numeric:tabular-nums;
-  line-height:1.1;
+  line-height:1.15;
+  flex-wrap:wrap;
+}
+.rzone-pill{
+  color:#fde047;
+  background:rgba(37,99,235,.28);
+  border:1px solid rgba(125,211,252,.42);
+  border-radius:999px;
+  padding:1px 7px;
+  font-size:9.5px;
+  font-weight:700;
+  max-width:190px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.tag.multitour{
+  background:linear-gradient(135deg,rgba(14,165,233,.36),rgba(168,85,247,.34),rgba(250,204,21,.28));
+  color:#ffffff;
+  border-color:rgba(125,211,252,.92);
+  box-shadow:0 0 12px rgba(56,189,248,.34);
 }
 .seg-banner{
   background:rgba(12,24,42,.88);
@@ -2680,7 +2701,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </div>
         </div>
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
-        <div class="route-meta"><span id="rProgDist">0.00 / 42.0 km</span><span id="rProgPct">0%</span></div>
+        <div class="route-meta"><span id="rProgDist">0.00 / 42.0 km</span><span id="rProgPct">0%</span><span class="rzone-pill" id="rZoneName" hidden>📍 구역 1</span></div>
       </div>
       <div class="duel-card" id="duelCard" hidden>
         <div class="duel-top">
@@ -2721,7 +2742,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="util-menu" id="utilMenu" hidden>
           <button type="button" class="pill-btn on" id="duelStartBtn">⚔️ 1:1 추월 도전 (D)</button>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
-          <button type="button" class="pill-btn on" id="styleBtn">📸 실사 PBR (G)</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
           <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
           <button type="button" class="pill-btn on" id="rpmLockBtn">🔒 다이얼 존 강제 ON</button>
@@ -2803,7 +2823,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 아케이드 코치 실내자전거 앱 펀라(FUN-RIDE)! 최대 15인 펠로톤 레이스·한국어 보이스 코치·실시간 미션·🔥피버 타임과 함께, 이탈리아 베네치아 운하(70km)·스위스 알프스 빙하 열차(70km)·디저트 베이커리 서킷(60km)·우주 정거장·고대 사막·하늘섬·비밀정원 및 내 동네 GPX를 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 구간마다 터널을 지나며 풍경·건물·계절이 바뀌는 🌍 멀티-테마 투어(국토종주·월드투어·사계절·타임워프)와 4단계 구역 변화가 적용된 전 코스, 넓어진 RPM 그린존으로 지루할 틈 없이 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset>
@@ -2818,7 +2838,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (기본 22종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 22종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="venice_canal70">
@@ -2864,6 +2884,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
               <option value="snow">눈길 · 겨울 설원 (실시간 눈발)</option>
               <option value="city">애니 네온 도심 시티 (네온간판·타워·벚꽃)</option>
               <option value="japan_sakura">일본 오사카 벚꽃길 (벚꽃잎 날림)</option>
+              <option value="japan_autumn">🍁 가을 단풍 계곡 (붉은 단풍·에메랄드 계곡·석조 아치교·낙엽)</option>
               <option value="countryside">🌈 무지개 시골 언덕길 (전봇대·시골마을·무지개)</option>
               <option value="rainbow_pop">🌈 레인보우 팝 하이웨이 (블루·핑크 트랙·쌍무지개)</option>
               <option value="velodrome">실내 벨로드롬 목재 트랙</option>
@@ -2946,17 +2967,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       </span>
     </label>
 
-    <label class="auto-res-box" for="fRealistic">
-      <div class="auto-res-info">
-        <strong>📸 실사(PBR) 3D 그래픽 엔진</strong>
-        <span>물리 기반 재질(PBR)·하늘 환경 반사·노면/수면 입체 범프맵·영화급 ACES 톤매핑을 적용합니다. (주행 중 ⚙️ 메뉴 또는 G 키로 카툰 모드와 즉시 전환)</span>
-      </div>
-      <span class="toggle-switch">
-        <input type="checkbox" id="fRealistic" checked>
-        <span class="toggle-slider" aria-hidden="true"></span>
-      </span>
-    </label>
-
     <button class="go" type="submit">3D 레이스 시작</button>
     <div class="pb" id="pbLine"></div>
 
@@ -2965,7 +2975,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <li><b>연출</b>: 95+ RPM <b>⚡ OVERDRIVE</b>(네온 오라·스피드 라인·FOV 확장), 6.5%+ 오르막 <b>댄싱(스탠딩 클라임)</b>, 2–12m 뒤 <b>드래프팅(−30%)</b></li>
       <li><b>장거리 편의</b>: 10km+ 코스 매 <b>5km 스플릿 알림</b> · 중도 종료 시 <b>현재 위치 저장(이어 타기)</b> 및 BLE 연결 유지</li>
       <li><b>펀라 코치 &amp; HUD</b>: 한국어 보이스 코치 · 실시간 미션 · <b>🔥 FEVER 타임</b> · <b>W/kg · Z1–Z6 파워존</b> · SPRINT/KOM 구간 측정 · <b>⚡ 응원 (R 키)</b></li>
-      <li><b>단축키</b>: G 실사/카툰 전환 · M 코스맵 2배 확대 · A 자동 저항 ON/OFF · S 권장 맞춤 · P 일시정지 · C 카메라 · D 1:1 추월 도전 · T 조명 전환 · R 응원 · ESC 종료</li>
+      <li><b>단축키</b>: M 코스맵 2배 확대 · A 자동 저항 ON/OFF · S 권장 맞춤 · P 일시정지 · C 카메라 · D 1:1 추월 도전 · T 조명 전환 · R 응원 · ESC 종료</li>
     </ul>
   </form>
 </section>
@@ -3293,7 +3303,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     sky_island:    { label:'하늘섬 열기구', tagClass:'skyisland' },
     venice_canal:  { label:'베네치아 운하', tagClass:'venice' },
     swiss_alps:    { label:'스위스 알프스', tagClass:'swiss' },
-    dessert_bakery:{ label:'디저트 서킷',   tagClass:'bakery' }
+    dessert_bakery:{ label:'디저트 서킷',   tagClass:'bakery' },
+    japan_autumn:  { label:'단풍 계곡',     tagClass:'autumn' },
+    multitour:     { label:'멀티 투어',     tagClass:'multitour' }
   };
 
   // Build 40 Laps x 250m Olympic Wooden Velodrome (10.0 km)
@@ -3347,6 +3359,124 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   const BUILTIN_COURSES = {
+    korea_tour80: {
+      name:'🇰🇷 대한민국 국토종주 80km (6테마)', env:'city', group:'multitour',
+      longBadge:'🇰🇷 6테마 80km', badgeClass:'multitour',
+      desc:'서울 네온 도심 → 한강 강변 → 무지개 시골길 → 태백 붉은 협곡 → 에메랄드 해안 노을 → 심야 고속도로 야경까지 6개 풍경 종주!',
+      zones:[
+        { start:0,     end:12000, env:'city',          name:'1구간 · 서울 네온 도심',      phase:'day' },
+        { start:12000, end:26000, env:'hanriver',      name:'2구간 · 한강 강변 자전거길',  phase:'day' },
+        { start:26000, end:40000, env:'countryside',   name:'3구간 · 양평 무지개 시골길',  phase:'day' },
+        { start:40000, end:55000, env:'taebaek',       name:'4구간 · 태백 붉은 협곡 고개', phase:'day' },
+        { start:55000, end:68000, env:'coast',         name:'5구간 · 동해 에메랄드 노을 해안', phase:'sunset' },
+        { start:68000, end:80000, env:'night_highway', name:'6구간 · 심야 익스프레스 피니시', phase:'night' }
+      ],
+      segments:[
+        { name:'도심 대로 SPRINT',       kind:'sprint', start:10000, end:11000 },
+        { name:'한강 강변 SPRINT',       kind:'sprint', start:23000, end:24000 },
+        { name:'태백 협곡 메인 KOM',     kind:'kom',    start:45000, end:49000 },
+        { name:'동해 해안 SPRINT',       kind:'sprint', start:63000, end:64000 },
+        { name:'국토종주 피니시 SPRINT', kind:'sprint', start:78000, end:80000 }
+      ],
+      bridges:[
+        { d:16500, name:'반포대교' },
+        { d:22500, name:'팔당대교' }
+      ],
+      lighthouses:[
+        { d:59500, name:'동해 하얀 등대', red:false },
+        { d:65000, name:'포항 빨간 등대', red:true }
+      ],
+      booths:[
+        { d:20000, name:'20km 여의도 인증센터' },
+        { d:49000, name:'49km 이화령 정상 인증센터' },
+        { d:66000, name:'66km 동해안 인증센터' }
+      ],
+      segs:[
+        [3000, 0.3, 0.05], [3000, 1.4, -0.09], [3000, -1.0, 0.08], [3000, 0.2, -0.04],
+        [3500, 0.2, 0.04], [3500, 0.8, -0.06], [3500, -0.8, 0.05], [3500, 0.3, -0.04],
+        [3500, 1.2, 0.08], [3500, 2.2, -0.11], [3500, -1.8, 0.09], [3500, 0.6, -0.06],
+        [3000, 2.2, 0.12], [2000, 3.8, -0.15], [2000, 5.4, 0.18], [2000, 6.6, -0.20], [3000, -5.0, 0.15], [3000, -3.2, -0.11],
+        [3500, 0.4, 0.06], [3000, 1.8, -0.09], [3500, -1.6, 0.08], [3000, 0.2, -0.05],
+        [3000, 0.4, 0.05], [3000, 1.2, -0.07], [3000, -1.0, 0.06], [2000, 0.2, -0.03], [1000, 0.0, 0.01]
+      ]
+    },
+    world_tour70: {
+      name:'🌍 월드 그랜드 투어 70km (4개국)', env:'venice_canal', group:'multitour',
+      longBadge:'🌍 4개국 70km', badgeClass:'multitour',
+      desc:'이탈리아 베네치아 운하 → 스위스 알프스 빙하열차 → 일본 오사카 벚꽃 강변 → 네온 메트로폴리스 야경까지 세계 4대 명소 일주!',
+      zones:[
+        { start:0,     end:18000, env:'venice_canal', name:'1국 · 이탈리아 베네치아 운하',     phase:'day' },
+        { start:18000, end:36000, env:'swiss_alps',   name:'2국 · 스위스 알프스 빙하 열차',   phase:'day' },
+        { start:36000, end:54000, env:'japan_sakura', name:'3국 · 일본 오사카 벚꽃 강변길',   phase:'day' },
+        { start:54000, end:70000, env:'city',         name:'4국 · 메트로폴리스 네온 야경',    phase:'night' }
+      ],
+      segments:[
+        { name:'베네치아 대운하 SPRINT', kind:'sprint', start:12000, end:13000 },
+        { name:'알프스 빙하 패스 KOM',   kind:'kom',    start:24000, end:28000 },
+        { name:'오사카 벚꽃 터널 SPRINT', kind:'sprint', start:46000, end:47000 },
+        { name:'월드 투어 피니시 SPRINT', kind:'sprint', start:68000, end:70000 }
+      ],
+      segs:[
+        [3000, 0.2, 0.05], [3000, 1.0, -0.08], [3000, -0.8, 0.07], [3000, 0.4, -0.05], [3000, 0.2, 0.04], [3000, 0.8, -0.06],
+        [3000, 1.8, 0.09], [3000, 3.2, -0.13], [2000, 5.2, 0.17], [2000, 6.6, -0.19], [4000, -4.8, 0.14], [4000, -2.6, -0.10],
+        [3500, 0.3, 0.05], [3500, 1.4, -0.08], [3500, -1.2, 0.07], [3500, 0.4, -0.05], [4000, 0.2, 0.04],
+        [3500, 0.5, -0.06], [3500, 2.0, 0.10], [3500, -1.6, -0.08], [3500, 0.4, 0.05], [1000, 0.2, -0.02], [1000, 0.0, 0.01]
+      ]
+    },
+    four_seasons60: {
+      name:'🌸☀️🍁❄️ 사계절 4-Season 투어 60km', env:'japan_sakura', group:'multitour',
+      longBadge:'🍀 사계절 60km', badgeClass:'multitour',
+      desc:'봄(흩날리는 벚꽃 터널) → 여름(에메랄드 바다와 야자수) → 가을(붉은 단풍 계곡과 석교) → 겨울(눈발 날리는 설원) 사계절 완주!',
+      zones:[
+        { start:0,     end:15000, env:'japan_sakura', name:'🌸 봄 · 벚꽃 강변 터널',      phase:'day' },
+        { start:15000, end:30000, env:'coast',        name:'☀️ 여름 · 에메랄드 바다 해안', phase:'day' },
+        { start:30000, end:45000, env:'japan_autumn', name:'🍁 가을 · 붉은 단풍 계곡',     phase:'sunset' },
+        { start:45000, end:60000, env:'snow',         name:'❄️ 겨울 · 눈발 날리는 설원',   phase:'day' }
+      ],
+      segments:[
+        { name:'봄 벚꽃 SPRINT',      kind:'sprint', start:11000, end:12000 },
+        { name:'여름 해안 SPRINT',    kind:'sprint', start:25000, end:26000 },
+        { name:'가을 단풍 고개 KOM',  kind:'kom',    start:35000, end:39000 },
+        { name:'겨울 설원 피니시',    kind:'sprint', start:58000, end:60000 }
+      ],
+      lighthouses:[
+        { d:21500, name:'여름 하얀 등대', red:false }
+      ],
+      segs:[
+        [3000, 0.3, 0.05], [3000, 1.2, -0.08], [3000, -1.0, 0.07], [3000, 0.4, -0.05], [3000, 0.2, 0.04],
+        [3000, 0.4, -0.06], [3000, 1.6, 0.09], [3000, -1.4, -0.08], [3000, 0.6, 0.06], [3000, 0.2, -0.04],
+        [3000, 1.6, 0.08], [2000, 3.0, -0.12], [2000, 4.8, 0.16], [2000, 6.0, -0.18], [3000, -4.4, 0.14], [3000, -2.4, -0.10],
+        [3000, 0.6, 0.06], [3000, 2.2, -0.10], [3000, -1.8, 0.08], [3000, 0.8, -0.05], [2000, 0.2, 0.03], [1000, 0.0, 0.01]
+      ]
+    },
+    timewarp80: {
+      name:'🚀 시공간 타임워프 80km (6차원)', env:'calm_trail', group:'multitour',
+      longBadge:'🚀 6차원 80km', badgeClass:'multitour',
+      desc:'고요한 호숫길 → 동화 비밀정원 → 고대 사막 피라미드 → 구름 위 하늘섬 → 네온 사이버 고가 → 은하수 우주 정거장까지 6차원 워프!',
+      zones:[
+        { start:0,     end:12000, env:'calm_trail',    name:'1차원 · 고요한 아침 호숫길',     phase:'day' },
+        { start:12000, end:26000, env:'secret_garden', name:'2차원 · 동화 속 비밀정원',       phase:'day' },
+        { start:26000, end:40000, env:'desert_oasis',  name:'3차원 · 고대 이집트 피라미드',   phase:'day' },
+        { start:40000, end:54000, env:'sky_island',    name:'4차원 · 구름 위 하늘섬 열기구',  phase:'day' },
+        { start:54000, end:67000, env:'cyber',         name:'5차원 · 네온 사이버 고가도로',   phase:'night' },
+        { start:67000, end:80000, env:'space_station', name:'6차원 · 은하수 우주 정거장',     phase:'night' }
+      ],
+      segments:[
+        { name:'비밀정원 1차 SPRINT',    kind:'sprint', start:21000, end:22000 },
+        { name:'피라미드 사구 KOM',      kind:'kom',    start:32000, end:35500 },
+        { name:'하늘섬 열기구 SPRINT',   kind:'sprint', start:48000, end:49000 },
+        { name:'사이버 스카이램프 KOM',  kind:'kom',    start:59000, end:62500 },
+        { name:'은하수 워프 피니시',     kind:'sprint', start:78000, end:80000 }
+      ],
+      segs:[
+        [3000, 0.2, 0.04], [3000, 0.8, -0.05], [3000, -0.6, 0.04], [3000, 0.2, -0.03],
+        [3500, 0.6, 0.06], [3500, 1.8, -0.09], [3500, -1.4, 0.08], [3500, 0.4, -0.05],
+        [3000, 1.4, 0.07], [3000, 2.2, -0.10], [1750, 4.4, 0.14], [1750, 5.4, -0.16], [2500, -4.0, 0.12], [2000, -1.8, -0.08],
+        [3500, 0.4, 0.06], [3500, 1.6, -0.08], [3500, -1.2, 0.07], [3500, 0.3, -0.05],
+        [2500, 1.2, 0.08], [2500, 2.0, -0.10], [1750, 4.6, 0.15], [1750, 5.8, -0.17], [2500, -4.4, 0.13], [2000, -2.0, -0.09],
+        [3000, 0.4, 0.06], [3000, 1.4, -0.08], [3000, -1.2, 0.07], [2000, 0.4, -0.04], [1000, 0.2, 0.02], [1000, 0.0, 0.01]
+      ]
+    },
     taebaek100: {
       name:'2026 어라운드 태백 그란폰도', env:'taebaek', group:'granfondo',
       longBadge:'그란폰도 100km', badgeClass:'taebaek',
@@ -4272,6 +4402,188 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return p[p.length - 1][1];
   }
 
+  /* ---------- Dynamic Multi-Zone & Sub-District Scenery Resolver ---------- */
+  const SUB_DISTRICTS = {
+    venice_canal: [
+      { name:'대운하 팔라초 저택가', phase:'day' },
+      { name:'산마르코 석조 아치 회랑', phase:'day' },
+      { name:'부라노 운하 정원길', phase:'day' },
+      { name:'리알토 황금 노을 대운하', phase:'sunset' }
+    ],
+    swiss_alps: [
+      { name:'브리엔츠 호숫가 샬레 마을', phase:'day' },
+      { name:'빙하 철교 석조 고가 협곡', phase:'day' },
+      { name:'융프라우 만년설 눈발 고원', phase:'day', weather:'snow' },
+      { name:'그린델발트 석양 초원 활강', phase:'sunset' }
+    ],
+    city: [
+      { name:'테헤란로 초고층 오피스', phase:'day' },
+      { name:'여의도 벚꽃 가로수길', phase:'day', weather:'sakura' },
+      { name:'강남 네온 번화가 노을', phase:'sunset' },
+      { name:'광화문 미드나잇 야경 시티', phase:'night' }
+    ],
+    hanriver: [
+      { name:'아라뱃길 유채꽃 수변길' },
+      { name:'여의도 스카이라인 강변' },
+      { name:'잠실 노을 단풍 강변' },
+      { name:'팔당 별빛 야경 대교' }
+    ],
+    coast: [
+      { name:'김녕 야자수 에메랄드 해변', phase:'day' },
+      { name:'월정 풍력발전 해안 절벽', phase:'day' },
+      { name:'성산 유채꽃 오름 전망길', phase:'day' },
+      { name:'표선 황금 노을 등대 해안', phase:'sunset' }
+    ],
+    taebaek: [
+      { name:'구문소 테라코타 암봉 협곡', phase:'day' },
+      { name:'만항재 붉은 단풍 숲 능선', phase:'day', weather:'autumn' },
+      { name:'삼수령 바람의 언덕 풍차길', phase:'day' },
+      { name:'매봉산 황금 노을 협곡 활강', phase:'sunset' }
+    ],
+    japan_sakura: [
+      { name:'오사카성 석축 벚꽃 터널', phase:'day' },
+      { name:'도리이 신사·교토 벚꽃 회랑', phase:'day' },
+      { name:'게마사쿠라노미야 겹벚꽃 강변', phase:'day' },
+      { name:'오카와 밤벚꽃 등불 야경길', phase:'sunset' }
+    ],
+    japan_autumn: [
+      { name:'아라시야마 붉은 단풍 계곡', phase:'day', weather:'autumn' },
+      { name:'도리이 신사 은행나무 회랑', phase:'day', weather:'autumn' },
+      { name:'석조 아치교 에메랄드 계곡', phase:'sunset', weather:'autumn' },
+      { name:'교토 황혼 오층탑 단풍길', phase:'sunset', weather:'autumn' }
+    ],
+    snow: [
+      { name:'대관령 눈 덮인 전나무 숲', phase:'day', weather:'snow' },
+      { name:'설원 풍력발전 고원 능선', phase:'day', weather:'snow' },
+      { name:'알프스 설봉 빙하 전망길', phase:'sunset', weather:'snow' },
+      { name:'별빛 야간 설원 가로등길', phase:'night', weather:'snow' }
+    ],
+    countryside: [
+      { name:'햇살 전봇대 시골 숲길', phase:'day' },
+      { name:'시골 마을·초록 들판길', phase:'day' },
+      { name:'무지개 벚꽃·유채꽃 언덕', phase:'day', weather:'sakura' },
+      { name:'노을빛 전원 오두막 귀갓길', phase:'sunset' }
+    ],
+    rainbow_pop: [
+      { name:'스카이 아치 팝 하이웨이', phase:'day' },
+      { name:'파스텔 블록 토이 시티', phase:'day' },
+      { name:'열기구 쌍무지개 광장', phase:'day' },
+      { name:'선셋 팝 아케이드 피니시', phase:'sunset' }
+    ],
+    cyber: [
+      { name:'트론 네온 고가 하이웨이' },
+      { name:'입체 교차 메가타워 지구' },
+      { name:'홀로그램 링 워프 터널' },
+      { name:'하이퍼 코어 시티 피니시' }
+    ],
+    night_highway: [
+      { name:'심야 도심 고속도로 진입' },
+      { name:'IC 대형 표지판 갠트리 구간' },
+      { name:'하이패스 톨게이트 야경 직선' },
+      { name:'강변 스카이라인 야경 피니시' }
+    ],
+    undersea: [
+      { name:'형광 산호초 유리 터널' },
+      { name:'만타가오리·돌고래 아쿠아 돔' },
+      { name:'심해 상어·해파리 해구 구간' },
+      { name:'아틀란티스 심해 중앙 기지' }
+    ],
+    giant_room: [
+      { name:'나무 자·연필 아치 책상길' },
+      { name:'거인의 책탑·레고 캐년' },
+      { name:'커피 머그잔·콜라캔 광장' },
+      { name:'루빅스 큐브·주사위 타운' }
+    ],
+    secret_garden: [
+      { name:'마루 밑 들보 햇살 길', phase:'day' },
+      { name:'점박이 버섯 요정 마을', phase:'day' },
+      { name:'꽃덩굴 아치·작은 집 정원', phase:'day' },
+      { name:'황혼 등불 비밀 꽃밭', phase:'sunset' }
+    ],
+    calm_trail: [
+      { name:'아침 안개 잔잔한 호숫길', phase:'day' },
+      { name:'자작나무 숲 수변 산책로', phase:'day' },
+      { name:'오후 햇살 쉼터 벤치 구간', phase:'day' },
+      { name:'노을빛 고요한 호수 귀환', phase:'sunset' }
+    ],
+    space_station: [
+      { name:'저궤도 회전 링 게이트' },
+      { name:'태양광 어레이 궤도 브릿지' },
+      { name:'토성·행성 관측 스카이웨이' },
+      { name:'은하수 최종 도킹 구역' }
+    ],
+    desert_oasis: [
+      { name:'사암 신전 열주 대로', phase:'day' },
+      { name:'대피라미드·오벨리스크 사구', phase:'day' },
+      { name:'초록 야자수 오아시스 마을', phase:'day' },
+      { name:'타오르는 횃불 사막 석양', phase:'sunset' }
+    ],
+    sky_island: [
+      { name:'구름 바다 천공 다리', phase:'day' },
+      { name:'초대형 열기구 축제 하늘', phase:'day' },
+      { name:'폭포·풍차 공중 섬 군락', phase:'day' },
+      { name:'황금 노을 하늘 성채', phase:'sunset' }
+    ],
+    dessert_bakery: [
+      { name:'슈가 도넛 아치 대로', phase:'day' },
+      { name:'휘낭시에·크림빵 오두막 마을', phase:'day' },
+      { name:'마카롱·롤리팝 캔디 광장', phase:'day' },
+      { name:'노을빛 딸기 케이크 피니시', phase:'sunset' }
+    ],
+    mountain: [
+      { name:'산악 성곽 침엽수 숲길', phase:'day' },
+      { name:'가을 단풍 능선 고갯길', phase:'day', weather:'autumn' },
+      { name:'암벽 전망대 산마루 구간', phase:'day' },
+      { name:'황금 노을 성곽 다운힐', phase:'sunset' }
+    ]
+  };
+
+  function activeZoneAt(course, d){
+    if (!course) return { env:'mountain', idx:0, total:1, sub:0, name:'', phase:null, weather:null, isMulti:false };
+    const dClamped = Math.max(0, Math.min(course.len || 1, d || 0));
+    if (Array.isArray(course.zones) && course.zones.length){
+      for (let i = 0; i < course.zones.length; i++){
+        const z = course.zones[i];
+        if (dClamped < z.end || i === course.zones.length - 1){
+          const localP = Math.max(0, Math.min(0.999, (dClamped - z.start) / Math.max(1, z.end - z.start)));
+          const sub = Math.min(3, Math.floor(localP * 2));
+          return {
+            env: z.env,
+            idx: i,
+            total: course.zones.length,
+            sub,
+            name: z.name || (ENV_META[z.env]?.label || ''),
+            phase: z.phase || null,
+            weather: z.weather || null,
+            isMulti: true
+          };
+        }
+      }
+    }
+    const baseEnv = course.env || 'mountain';
+    const isOval = (baseEnv === 'velodrome' || baseEnv === 'keirin');
+    if (isOval){
+      return { env:baseEnv, idx:0, total:1, sub:0, name:'', phase:null, weather:null, isMulti:false };
+    }
+    const subs = SUB_DISTRICTS[baseEnv];
+    if (!subs || !subs.length){
+      return { env:baseEnv, idx:0, total:1, sub:0, name:'', phase:null, weather:null, isMulti:false };
+    }
+    const prog = Math.max(0, Math.min(0.999, dClamped / Math.max(1, course.len || 1)));
+    const idx = Math.min(subs.length - 1, Math.floor(prog * subs.length));
+    const sd = subs[idx];
+    return {
+      env: baseEnv,
+      idx,
+      total: subs.length,
+      sub: idx,
+      name: sd.name,
+      phase: sd.phase || null,
+      weather: sd.weather || null,
+      isMulti: false
+    };
+  }
+
   /* =========================================================================
      4. GPX PARSER (Haversine + 5-Point Moving Average + Bearing Curvature)
      ========================================================================= */
@@ -4864,14 +5176,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   const CAM_MODES = ['3인칭', '근접', '1인칭'];
   let camModeIdx = 0;
   let highQuality = true;
-  let realisticMode = true;
-  let pmremGen = null, envRT = null, lastEnvKey = '';
-  let cloudMatRef = null;
-  let PBR_ROAD_MATS = null, PBR_GROUND_L_MATS = null, PBR_GROUND_R_MATS = null;
-  let matCurbPbr = null, matCurbToon = null, matSeawallPbr = null, matSeawallToon = null;
-  let matSwissRailPbr = null, matSwissRailToon = null, matSwissRailWallPbr = null, matSwissRailWallToon = null;
-  const _pbrToToonMap = new WeakMap();
-  const _toonToPbrMap = new WeakMap();
 
   const TIME_MODES = ['auto', 'day', 'sunset', 'night'];
   let timeModeIdx = 0;
@@ -4906,8 +5210,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Procedural Canvas Textures (zero external files, instant load!)
   let texAsphalt = null, texAsphaltBump = null, texVelodrome = null, texKeirin = null;
   let texWater = null, texWaterBump = null, texGrass = null, texGrassBump = null;
-  let texRock = null, texRockBump = null, texStoneBump = null, texWoodBump = null, texBark = null, texFoliage = null, texCloud = null, texCloudReal = null, texShadow = null;
-  let texAsphaltReal = null, texCoastRoadReal = null, texWaterReal = null, texRiverWaterReal = null, texVeniceWaterReal = null, texSwissLakeReal = null, texGrassReal = null, texRockReal = null;
+  let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null, texSakuraRoad = null, texSakuraGrass = null, texSakuraWater = null;
   let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texCyberRoad = null, texCyberGrid = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null;
@@ -4982,66 +5285,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return t;
   }
 
-  function getPairedMaterial(mat, wantRealistic){
-    if (!mat) return mat;
-    if (wantRealistic){
-      if (mat.isMeshStandardMaterial) return mat;
-      const pbr = _toonToPbrMap.get(mat);
-      return pbr || mat;
-    } else {
-      if (mat.isMeshToonMaterial) return mat;
-      let toon = _pbrToToonMap.get(mat);
-      if (!toon && mat.userData && mat.userData._toonSpec){
-        const sp = mat.userData._toonSpec;
-        toon = new THREE.MeshToonMaterial({ color:sp.color, gradientMap:texToonGrad, ...sp.rest });
-        _pbrToToonMap.set(mat, toon);
-        _toonToPbrMap.set(toon, mat);
-      }
-      return toon || mat;
-    }
-  }
-
   function makeToonMat(color, extra={}){
-    const { shininess, specular, bumpMap, bumpScale, roughness, metalness, envMapIntensity, ...rest } = extra;
-    let r = roughness;
-    let m = metalness;
-    if (r === undefined){
-      if (shininess !== undefined){
-        if (shininess >= 140){ r = 0.22; m = (m !== undefined ? m : 0.80); }
-        else if (shininess >= 90){ r = 0.26; m = (m !== undefined ? m : 0.34); }
-        else if (shininess >= 40){ r = 0.40; m = (m !== undefined ? m : 0.22); }
-        else if (shininess <= 20){ r = 0.88; m = (m !== undefined ? m : 0.04); }
-        else { r = 0.62; m = (m !== undefined ? m : 0.10); }
-      } else {
-        r = 0.78;
-        m = (m !== undefined ? m : 0.05);
-      }
-    } else if (m === undefined){
-      m = 0.06;
-    }
-    const pbrOpts = {
-      color,
-      roughness: r,
-      metalness: m,
-      envMapIntensity: envMapIntensity !== undefined ? envMapIntensity : (m > 0.3 ? 1.25 : 0.80),
-      ...rest
-    };
-    if (bumpMap){
-      pbrOpts.bumpMap = bumpMap;
-      pbrOpts.bumpScale = bumpScale !== undefined ? bumpScale : 0.04;
-    }
-    const pbrMat = new THREE.MeshStandardMaterial(pbrOpts);
-    pbrMat.userData._toonSpec = { color, rest };
-    if (realisticMode) return pbrMat;
-    return getPairedMaterial(pbrMat, false);
+    const { shininess, specular, bumpMap, bumpScale, ...rest } = extra;
+    return new THREE.MeshToonMaterial({ color, gradientMap:texToonGrad, ...rest });
   }
 
   function addInkOutline(mesh, color='#141b2d', opacity=0.72){
     const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
     const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent:true, opacity }));
     line.userData.noShadow = true;
-    line.userData.isCartoonOutline = true;
-    line.visible = !realisticMode;
     mesh.add(line);
     return line;
   }
@@ -5054,130 +5306,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const shell = new THREE.Mesh(mesh.geometry, _toonOutlineMat);
     shell.scale.set(sx, sy, sz);
     shell.userData.noShadow = true;
-    shell.userData.isCartoonOutline = true;
-    shell.visible = !realisticMode;
     mesh.add(shell);
     return shell;
-  }
-
-  function syncObjectRenderStyle(rootObj){
-    if (!rootObj || !rootObj.traverse) return;
-    rootObj.traverse(obj => {
-      if (obj.userData && obj.userData.isCartoonOutline){
-        obj.visible = !realisticMode;
-        return;
-      }
-      if (obj.isMesh && obj.material){
-        if (Array.isArray(obj.material)){
-          let changed = false;
-          const nextArr = obj.material.map(mt => {
-            const nxt = getPairedMaterial(mt, realisticMode);
-            if (nxt !== mt) changed = true;
-            return nxt;
-          });
-          if (changed) obj.material = nextArr;
-        } else {
-          const nxt = getPairedMaterial(obj.material, realisticMode);
-          if (nxt !== obj.material) obj.material = nxt;
-        }
-      }
-    });
-  }
-
-  function updatePbrEnvironment(topHex, midHex, botHex, isNight){
-    if (!threeReady || !renderer || !scene || !pmremGen) return;
-    if (!realisticMode){
-      scene.environment = null;
-      return;
-    }
-    const eKey = `${topHex}|${midHex}|${botHex}|${isNight ? 1 : 0}`;
-    if (eKey === lastEnvKey && envRT){
-      scene.environment = envRT.texture;
-      return;
-    }
-    lastEnvKey = eKey;
-    try {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 128;
-      const g = c.getContext('2d');
-      const gr = g.createLinearGradient(0, 0, 0, 128);
-      gr.addColorStop(0.00, topHex);
-      gr.addColorStop(0.38, midHex);
-      gr.addColorStop(0.50, botHex);
-      gr.addColorStop(0.58, isNight ? '#0e1628' : '#4a5248');
-      gr.addColorStop(1.00, isNight ? '#060a14' : '#262b26');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 256, 128);
-      if (!isNight){
-        const sg = g.createRadialGradient(128, 42, 3, 128, 42, 42);
-        sg.addColorStop(0.0, 'rgba(255,253,242,1.0)');
-        sg.addColorStop(0.35, 'rgba(255,244,210,0.55)');
-        sg.addColorStop(1.0, 'rgba(255,244,210,0)');
-        g.fillStyle = sg;
-        g.fillRect(80, 0, 96, 86);
-      }
-      const eqTex = new THREE.CanvasTexture(c);
-      eqTex.mapping = THREE.EquirectangularReflectionMapping;
-      const nextRT = pmremGen.fromEquirectangular(eqTex);
-      eqTex.dispose();
-      if (envRT) envRT.dispose();
-      envRT = nextRT;
-      scene.environment = envRT.texture;
-    } catch(e){}
-  }
-
-  function updateStyleUI(){
-    const btn = $('styleBtn');
-    if (btn){
-      btn.textContent = realisticMode ? '📸 실사 PBR (G)' : '🎨 카툰 모드 (G)';
-      btn.classList.toggle('on', realisticMode);
-    }
-    if ($('fRealistic')) $('fRealistic').checked = realisticMode;
-  }
-
-  function applyRenderStyle(silent=false){
-    updateStyleUI();
-    if (!threeReady || !renderer || !scene) return;
-    renderer.toneMapping = realisticMode ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-    renderer.toneMappingExposure = realisticMode ? 1.08 : 1.0;
-    if (!realisticMode){
-      scene.environment = null;
-    } else if (envRT){
-      scene.environment = envRT.texture;
-    }
-    if (cloudMatRef){
-      cloudMatRef.map = realisticMode ? texCloudReal : texCloud;
-      cloudMatRef.opacity = realisticMode ? 0.76 : 0.84;
-      cloudMatRef.needsUpdate = true;
-    }
-    if (curbLMesh && curbRMesh && matCurbPbr && matCurbToon){
-      const cm = realisticMode ? matCurbPbr : matCurbToon;
-      curbLMesh.material = cm;
-      curbRMesh.material = cm;
-    }
-    if (seawallLMesh && matSeawallPbr && matSeawallToon){
-      seawallLMesh.material = realisticMode ? matSeawallPbr : matSeawallToon;
-    }
-    if (swissRailMesh && matSwissRailPbr && matSwissRailToon){
-      swissRailMesh.material = realisticMode ? matSwissRailPbr : matSwissRailToon;
-    }
-    if (swissRailWallMesh && matSwissRailWallPbr && matSwissRailWallToon){
-      swissRailWallMesh.material = realisticMode ? matSwissRailWallPbr : matSwissRailWallToon;
-    }
-    syncObjectRenderStyle(scene);
-    // Rebuild indoor stadium material assignment if active
-    if (indoorStadiumGroup && S && S.course && (S.course.env === 'velodrome' || S.course.env === 'keirin')){
-      buildIndoorStadium(S.course);
-    }
-    // Force road/ground/sky refresh on next frame
-    lastRoadEnv = '';
-    lastSkyKey = '';
-    lastEnvKey = '';
-    if (!silent){
-      toast(realisticMode
-        ? '📸 실사 PBR 엔진 ON (ACES 톤매핑 · 하늘 반사 · 입체 범프맵)'
-        : '🎨 클래식 카툰 스포츠 모드 ON (셀 셰이딩 · 만화 외곽선)', 2.4);
-    }
   }
 
   const _jerseyTexCache = {};
@@ -5293,117 +5423,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillRect(w - 14, 0, 3, h);
     });
 
-    // Seamless FBM Height/Bump Texture Helper (fast single-pass ImageData generation!)
-    const makeHeightTex = (size, evalFn, repeatX=1, repeatY=1) => {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      const img = ctx.createImageData(size, size);
-      const d = img.data;
-      for (let y = 0; y < size; y++){
-        const v = y / size;
-        for (let x = 0; x < size; x++){
-          const u = x / size;
-          const val = Math.max(0, Math.min(255, Math.round(evalFn(u, v) * 255)));
-          const idx = (y * size + x) * 4;
-          d[idx] = val; d[idx + 1] = val; d[idx + 2] = val; d[idx + 3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = THREE.RepeatWrapping;
-      t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(repeatX, repeatY);
-      return t;
-    };
-
-    // High-frequency crushed aggregate asphalt bump + subtle longitudinal wheel-track polish
-    texAsphaltBump = makeHeightTex(192, (u, v) => {
-      const fine = tileFbm(u, v, 24, 24, 3, 71);
-      const med  = tileFbm(u, v, 8, 8, 2, 103);
-      const track = Math.sin(u * Math.PI * 4) * 0.05;
-      return 0.5 + (fine - 0.5) * 0.72 + (med - 0.5) * 0.34 + track;
-    }, 2, 2);
-
-    // Stone paving block mortar grooves + natural weathered surface micro-relief (Venice / Sakura / Desert)
-    texStoneBump = makeHeightTex(192, (u, v) => {
-      const row = Math.floor(v * 8);
-      const rv = (v * 8) % 1;
-      const ru = (u * 4 + (row % 2) * 0.35) % 1;
-      const groove = (rv < 0.06 || rv > 0.94 || ru < 0.05 || ru > 0.95) ? -0.34 : 0;
-      const grain = (tileFbm(u, v, 14, 14, 3, 251) - 0.5) * 0.42;
-      return 0.62 + groove + grain;
-    }, 1, 1);
-
-    // Longitudinal wooden plank joints + fine timber fiber relief (Velodrome / Keirin / Secret Garden)
-    texWoodBump = makeHeightTex(192, (u, v) => {
-      const pu = (u * 12) % 1;
-      const seam = (pu < 0.05 || pu > 0.95) ? -0.32 : 0;
-      const fiber = (tileFbm(u, v, 24, 4, 3, 307) - 0.5) * 0.36;
-      return 0.60 + seam + fiber;
-    }, 1, 1);
-
-    // Realistic PBR Asphalt Texture (Weathered Dark Charcoal Tarmac + Crushed Aggregate + Wheel Tracks + Realistic White Lines)
-    texAsphaltReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#363b44');
-      gr.addColorStop(0.14, '#444a54');
-      gr.addColorStop(0.32, '#3d424b');
-      gr.addColorStop(0.50, '#4c535e');
-      gr.addColorStop(0.68, '#3d424b');
-      gr.addColorStop(0.86, '#444a54');
-      gr.addColorStop(1.00, '#363b44');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      // Crushed basalt/granite mineral aggregate speckle
-      for (let i = 0; i < 3200; i++){
-        const px = tileHash(i, 1, 501) * w;
-        const py = tileHash(i, 2, 501) * h;
-        const lum = Math.floor(42 + tileHash(i, 3, 501) * 58);
-        g.fillStyle = `rgba(${lum},${lum + 2},${lum + 6},.42)`;
-        g.fillRect(px, py, 2.2, 2.2);
-      }
-      // Subtle weathered darker tire tracks & faint longitudinal asphalt sheen
-      g.fillStyle = 'rgba(20,24,30,.16)';
-      g.fillRect(w * 0.24, 0, w * 0.14, h);
-      g.fillRect(w * 0.62, 0, w * 0.14, h);
-      // Subtle tar-sealed hairline crack for tactile realism
-      g.strokeStyle = 'rgba(22,25,30,.36)';
-      g.lineWidth = 1.6;
-      g.beginPath();
-      g.moveTo(w * 0.35, 92); g.lineTo(w * 0.44, 154); g.lineTo(w * 0.41, 212);
-      g.moveTo(w * 0.68, 330); g.lineTo(w * 0.59, 396);
-      g.stroke();
-      // Slightly weathered realistic white road shoulder paint
-      g.fillStyle = 'rgba(240,244,248,.88)';
-      g.fillRect(15, 0, 11, h);
-      g.fillRect(w - 26, 0, 11, h);
-    });
-
-    // Realistic PBR Coastal Sun-Bleached Asphalt (Jeju / Seaside Route w/ Korean Sky-Blue Bike Shoulder)
-    texCoastRoadReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#4a5058');
-      gr.addColorStop(0.22, '#5a6068');
-      gr.addColorStop(0.50, '#666c74');
-      gr.addColorStop(0.78, '#5a6068');
-      gr.addColorStop(1.00, '#4a5058');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 2800; i++){
-        const px = tileHash(i, 1, 523) * w;
-        const py = tileHash(i, 2, 523) * h;
-        const lum = Math.floor(66 + tileHash(i, 3, 523) * 56);
-        g.fillStyle = `rgba(${lum + 4},${lum + 2},${lum},.36)`;
-        g.fillRect(px, py, 2.2, 2.2);
-      }
-      g.fillStyle = 'rgba(244,246,248,.90)';
-      g.fillRect(14, 0, 11, h);
-      g.fillRect(w - 25, 0, 11, h);
-      // Iconic Jeju coastal blue cycling lane edge lines
-      g.fillStyle = 'rgba(30,136,216,.84)';
-      g.fillRect(30, 0, 7, h);
-      g.fillRect(w - 37, 0, 7, h);
+    texAsphaltBump = makeCanvasTex(64, 64, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
     });
 
     // 1.5 Vivid Cartoon Coastal Golden-Sun Road
@@ -5496,91 +5517,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.stroke();
     }, 1, 1, true);
 
-    // Directional multi-octave water ripple heightmap (catches natural sunlight shimmer!)
-    texWaterBump = makeHeightTex(192, (u, v) => {
-      const w1 = tileFbm(u, v, 6, 18, 3, 137);
-      const w2 = tileFbm(u, v, 14, 34, 2, 179);
-      return 0.5 + (w1 - 0.5) * 0.65 + (w2 - 0.5) * 0.35;
-    }, 3, 3);
-
-    // Realistic PBR Oceanic / River / Venetian Lagoon / Alpine Glacial Water Albedos
-    texWaterReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0a3d62');
-      gr.addColorStop(0.45, '#0e6280');
-      gr.addColorStop(0.76, '#1a8da0');
-      gr.addColorStop(0.86, '#62b8be');
-      gr.addColorStop(0.91, '#c8b28e');
-      gr.addColorStop(1.00, '#9e8b6c');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 90; i++){
-        const rx = tileHash(i, 1, 541) * (w * 0.82);
-        const ry = tileHash(i, 2, 541) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(180,235,245,.12)' : 'rgba(6,38,64,.16)';
-        g.beginPath(); g.ellipse(rx, ry, 14 + (i % 5) * 6, 4 + (i % 3) * 2, 0, 0, Math.PI * 2); g.fill();
-      }
-      // Subtle translucent shore surf foam
-      g.strokeStyle = 'rgba(235,248,252,.52)';
-      g.lineWidth = 5;
-      g.beginPath();
-      for (let y = 0; y <= h; y += 8){
-        const wx = w * 0.875 + Math.sin((y / h) * Math.PI * 6) * 8;
-        y === 0 ? g.moveTo(wx, y) : g.lineTo(wx, y);
-      }
-      g.stroke();
-    }, 1, 1, true);
-
-    texRiverWaterReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#163d54');
-      gr.addColorStop(0.55, '#1f5368');
-      gr.addColorStop(0.86, '#2e6875');
-      gr.addColorStop(0.95, '#69786c');
-      gr.addColorStop(1.00, '#4f6148');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 80; i++){
-        const rx = tileHash(i, 1, 557) * (w * 0.86);
-        const ry = tileHash(i, 2, 557) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(185,220,235,.10)' : 'rgba(10,30,44,.14)';
-        g.fillRect(rx, ry, 28, 3);
-      }
-    }, 1, 1, true);
-
-    texVeniceWaterReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0f3c42');
-      gr.addColorStop(0.50, '#17545a');
-      gr.addColorStop(0.86, '#236b6e');
-      gr.addColorStop(0.96, '#507d79');
-      gr.addColorStop(1.00, '#78726a');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 80; i++){
-        const rx = tileHash(i, 1, 563) * (w * 0.88);
-        const ry = tileHash(i, 2, 563) * h;
-        g.fillStyle = i % 3 === 0 ? 'rgba(235,200,145,.10)' : 'rgba(140,210,210,.09)';
-        g.fillRect(rx, ry, 26, 3);
-      }
-    }, 1, 1, true);
-
-    texSwissLakeReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0c4f5c');
-      gr.addColorStop(0.48, '#147882');
-      gr.addColorStop(0.84, '#2c9b9a');
-      gr.addColorStop(0.93, '#889e92');
-      gr.addColorStop(1.00, '#4c703c');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 70; i++){
-        const rx = tileHash(i, 1, 571) * (w * 0.85);
-        const ry = tileHash(i, 2, 571) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(195,245,242,.11)' : 'rgba(6,44,54,.14)';
-        g.fillRect(rx, ry, 30, 3);
-      }
-    }, 1, 1, true);
+    texWaterBump = makeCanvasTex(64, 64, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    });
 
     // 4. Sunlit Cartoon Sports Lime-Chartreuse & Emerald Hills (matching reference left/right meadows!)
     texGrass = makeCanvasTex(512, 512, (g, w, h) => {
@@ -5603,30 +5542,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    texGrassBump = makeHeightTex(192, (u, v) => {
-      const turf = tileFbm(u, v, 14, 14, 3, 211);
-      const blade = tileFbm(u, v, 36, 36, 2, 233);
-      return 0.5 + (turf - 0.5) * 0.65 + (blade - 0.5) * 0.35;
-    }, 4, 2);
-
-    // Realistic Natural Meadow Grass Texture (Organic Olive / Sage / Deep Forest Green + Soil Micro-Texture)
-    texGrassReal = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#4b6e35';
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 160; i++){
-        const px = tileHash(i, 1, 587) * w, py = tileHash(i, 2, 587) * h;
-        const r = 16 + tileHash(i, 3, 587) * 46;
-        g.fillStyle = i % 4 === 0 ? 'rgba(98,128,54,.36)' : (i % 4 === 1 ? 'rgba(42,74,34,.40)' : (i % 4 === 2 ? 'rgba(116,132,68,.24)' : 'rgba(72,64,44,.22)'));
-        g.beginPath();
-        g.ellipse(px, py, r * 1.35, r * 0.80, tileHash(i, 4, 587) * Math.PI, 0, Math.PI * 2);
-        g.fill();
-      }
-      for (let i = 0; i < 1800; i++){
-        const gx = tileHash(i, 5, 587) * w, gy = tileHash(i, 6, 587) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(130,158,76,.22)' : 'rgba(28,48,22,.28)';
-        g.fillRect(gx, gy, 2, 6);
-      }
-    }, 3, 1);
+    texGrassBump = makeCanvasTex(64, 64, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    });
 
     // 5. Warm Terracotta-Sienna & Sunlit Apricot Cartoon Slopes (matching reference right canyon bank!)
     texRock = makeCanvasTex(512, 512, (g, w, h) => {
@@ -5644,31 +5562,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 2, 1);
 
-    texRockBump = makeHeightTex(192, (u, v) => {
-      const strata = tileFbm(u, v, 6, 16, 3, 353);
-      const crag = tileFbm(u, v, 18, 18, 2, 389);
-      return 0.5 + (strata - 0.5) * 0.72 + (crag - 0.5) * 0.36;
-    }, 2, 2);
-
-    // Realistic Natural Alpine Granite & Sandstone Rock Strata Texture
-    texRockReal = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0.0, '#8d8478');
-      gr.addColorStop(0.45, '#726a62');
-      gr.addColorStop(1.0, '#544e48');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 120; i++){
-        const rx = tileHash(i, 1, 601) * w, ry = tileHash(i, 2, 601) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(175,168,156,.20)' : 'rgba(38,35,32,.26)';
-        g.fillRect(rx, ry, 34 + (i % 5) * 18, 6 + (i % 3) * 5);
-      }
-      for (let i = 0; i < 1600; i++){
-        const px = tileHash(i, 3, 601) * w, py = tileHash(i, 4, 601) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(210,205,196,.18)' : 'rgba(28,26,24,.22)';
-        g.fillRect(px, py, 2.5, 2.5);
-      }
-    }, 2, 1);
+    texRockBump = makeCanvasTex(64, 64, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    });
 
     // 6. Crisp Stylized Tree Bark & Painterly Leaf Texture
     texBark = makeCanvasTex(128, 256, (g, w, h) => {
@@ -5712,32 +5608,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#fffef2';
       puffs.forEach(([x, y, r]) => {
         g.beginPath(); g.arc(x, y - 5, r * 0.86, 0, Math.PI * 2); g.fill();
-      });
-    }, 1, 1, true);
-
-    // Realistic Soft Atmospheric Cumulus Cloud Billboard Texture (Feathered Volumetric Gradients!)
-    texCloudReal = makeCanvasTex(256, 128, (g, w, h) => {
-      g.clearRect(0, 0, w, h);
-      const puffs = [
-        [62, 82, 42], [102, 58, 52], [150, 54, 48], [192, 78, 38], [126, 78, 46]
-      ];
-      // Soft cool atmospheric shadow base
-      puffs.forEach(([x, y, r]) => {
-        const rg = g.createRadialGradient(x, y + 6, r * 0.12, x, y + 6, r * 1.12);
-        rg.addColorStop(0.0, 'rgba(175,192,214,.72)');
-        rg.addColorStop(0.6, 'rgba(186,204,224,.34)');
-        rg.addColorStop(1.0, 'rgba(186,204,224,0)');
-        g.fillStyle = rg;
-        g.beginPath(); g.arc(x, y + 6, r * 1.12, 0, Math.PI * 2); g.fill();
-      });
-      // Soft sunlit bright silver-white cumulus crown
-      puffs.forEach(([x, y, r]) => {
-        const rg = g.createRadialGradient(x - r * 0.12, y - r * 0.22, r * 0.08, x, y - 3, r * 0.96);
-        rg.addColorStop(0.0, 'rgba(255,255,255,.94)');
-        rg.addColorStop(0.55, 'rgba(246,250,255,.58)');
-        rg.addColorStop(1.0, 'rgba(246,250,255,0)');
-        g.fillStyle = rg;
-        g.beginPath(); g.arc(x, y - 3, r * 0.96, 0, Math.PI * 2); g.fill();
       });
     }, 1, 1, true);
 
@@ -7368,11 +7238,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Soft Drifting Volumetric Cloud Billboards positioned right inside visible +7°..+19° sky band!
     cloudGroup = new THREE.Group();
     const cloudMat = new THREE.MeshBasicMaterial({
-      map: realisticMode ? texCloudReal : texCloud,
-      transparent:true, opacity: realisticMode ? 0.76 : 0.84,
-      side:THREE.DoubleSide, fog:false, depthWrite:false
+      map:texCloud, transparent:true, opacity:0.84, side:THREE.DoubleSide, fog:false, depthWrite:false
     });
-    cloudMatRef = cloudMat;
     for (let i = 0; i < 16; i++){
       const ang = (i / 16) * Math.PI * 2 + (i % 3) * 0.14;
       const rad = 240 + (i % 4) * 35;
@@ -8179,59 +8046,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    if (realisticMode){
-      // Soft atmospheric aerial-perspective haze blending distant silhouettes smoothly into horizon air!
-      const haze = g.createLinearGradient(0, H * 0.35, 0, H);
-      haze.addColorStop(0.0, 'rgba(255,255,255,0)');
-      haze.addColorStop(0.70, `rgba(${Math.round(cFog.r*255)},${Math.round(cFog.g*255)},${Math.round(cFog.b*255)},.24)`);
-      haze.addColorStop(1.0, hexOf(cFog));
-      g.fillStyle = haze; g.fillRect(0, H * 0.35, W, H * 0.65);
-    } else {
-      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
-      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
-    }
+    const fade = g.createLinearGradient(0, H * 0.84, 0, H);
+    fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+    g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
     horizonTex.needsUpdate = true;
   }
 
   function updateSkyPalette(topHex, midHex, botHex, ridgeHex, sunGlow=true, horizonStyle='mountain', skyStyle='sunburst'){
-    const key = `${topHex}|${midHex}|${botHex}|${ridgeHex}|${sunGlow}|${horizonStyle}|${skyStyle}|${realisticMode ? 'pbr' : 'toon'}`;
+    const key = `${topHex}|${midHex}|${botHex}|${ridgeHex}|${sunGlow}|${horizonStyle}|${skyStyle}`;
     if (key === lastSkyKey) return;
     lastSkyKey = key;
     const g = skyCtx, w = skyCanvas.width, h = skyCanvas.height;
 
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0.00, topHex);
-    gr.addColorStop(0.32, topHex);
-    gr.addColorStop(0.43, midHex);
+    gr.addColorStop(0.34, topHex);
+    gr.addColorStop(0.435, midHex);
     gr.addColorStop(0.502, botHex);
     gr.addColorStop(1.00, botHex);
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
 
-    // Helper: Paint soft volumetric realistic clouds (PBR) or crisp comic cloud banks (Cartoon)
+    // Helper: Paint crisp anime/3D cloud clusters in any color palette
     const drawCloudBank = (cx, baseY, sc, cShadow, cMid, cTop) => {
       const lobes = [[-40, 0, 24], [-18, -14, 30], [8, -20, 34], [32, -8, 26], [48, 2, 19], [0, 2, 26]];
-      if (realisticMode){
-        lobes.forEach(([ox, oy, rr]) => {
-          const x = cx + ox * sc, y = baseY + (oy + 4) * sc, r = rr * sc * 1.15;
-          const rg = g.createRadialGradient(x, y, r * 0.1, x, y, r);
-          rg.addColorStop(0.0, 'rgba(176,196,218,.48)');
-          rg.addColorStop(1.0, 'rgba(176,196,218,0)');
-          g.fillStyle = rg;
-          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-        });
-        lobes.forEach(([ox, oy, rr]) => {
-          const x = cx + ox * sc, y = baseY + (oy - 3) * sc, r = rr * sc * 1.05;
-          const rg = g.createRadialGradient(x - r * 0.12, y - r * 0.18, r * 0.08, x, y, r);
-          rg.addColorStop(0.0, 'rgba(255,255,255,.78)');
-          rg.addColorStop(0.55, 'rgba(244,248,255,.40)');
-          rg.addColorStop(1.0, 'rgba(244,248,255,0)');
-          g.fillStyle = rg;
-          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-        });
-        return;
-      }
       g.fillStyle = cShadow;
       lobes.forEach(([ox, oy, rr]) => { g.beginPath(); g.arc(cx + ox * sc, baseY + (oy + 5) * sc, rr * sc, 0, Math.PI * 2); g.fill(); });
       g.fillStyle = cMid;
@@ -8573,63 +8411,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         drawCloudBank(cx, baseY, 0.90 + (i % 3) * 0.25, 'rgba(182,216,252,.85)', 'rgba(246,251,255,.97)', '#ffffff');
       }
     } else {
-      if (realisticMode){
-        // Smooth Rayleigh/Mie Atmospheric Scattering Sky + Soft Solar Disc + Natural Cumulus Clouds
-        const sx = w * 0.50, sy = h * 0.435;
-        const mie = g.createRadialGradient(sx, sy, 8, sx, sy, 220);
-        mie.addColorStop(0.00, 'rgba(255,254,245,.92)');
-        mie.addColorStop(0.12, 'rgba(255,246,214,.56)');
-        mie.addColorStop(0.42, 'rgba(255,232,188,.20)');
-        mie.addColorStop(1.00, 'rgba(255,232,188,0)');
-        g.fillStyle = mie;
-        g.fillRect(sx - 225, sy - 225, 450, 450);
-        for (let i = 0; i < 10; i++){
-          const cx = ((i + 0.35) / 10) * w + (tileHash(i, 1, 613) - 0.5) * 38;
-          const baseY = h * (0.435 + (i % 3) * 0.018);
-          drawCloudBank(cx, baseY, 0.72 + tileHash(i, 2, 613) * 0.52, 'rgba(176,196,218,.48)', 'rgba(242,248,255,.78)', '#ffffff');
-        }
-      } else {
-        // Iconic Sunburst Cartoon Sports Sky (for warm coastal, autumn, sunset & TDF Paris/Barcelona!)
-        const rayOriginX = w * 0.50, rayOriginY = h * 0.505;
-        g.save();
-        g.beginPath(); g.rect(0, h * 0.24, w, h * 0.27); g.clip();
-        for (let i = 0; i < 22; i++){
-          const ang = Math.PI + (i + 0.5) / 22 * Math.PI;
-          const spread = (i % 3 === 0) ? 0.042 : 0.022;
-          const len = w * 0.45;
-          const rg = g.createLinearGradient(rayOriginX, rayOriginY, rayOriginX + Math.cos(ang) * len, rayOriginY + Math.sin(ang) * len);
-          rg.addColorStop(0.0, 'rgba(255,248,186,.62)');
-          rg.addColorStop(0.45, 'rgba(255,238,140,.34)');
-          rg.addColorStop(1.0, 'rgba(255,238,140,0)');
-          g.fillStyle = rg;
-          g.beginPath();
-          g.moveTo(rayOriginX, rayOriginY);
-          g.lineTo(rayOriginX + Math.cos(ang - spread) * len, rayOriginY + Math.sin(ang - spread) * len);
-          g.lineTo(rayOriginX + Math.cos(ang + spread) * len, rayOriginY + Math.sin(ang + spread) * len);
-          g.closePath();
-          g.fill();
-        }
-        g.restore();
+      // Iconic Sunburst Cartoon Sports Sky (for warm coastal, autumn, sunset & TDF Paris/Barcelona!)
+      const rayOriginX = w * 0.50, rayOriginY = h * 0.505;
+      g.save();
+      g.beginPath(); g.rect(0, h * 0.24, w, h * 0.27); g.clip();
+      for (let i = 0; i < 22; i++){
+        const ang = Math.PI + (i + 0.5) / 22 * Math.PI;
+        const spread = (i % 3 === 0) ? 0.042 : 0.022;
+        const len = w * 0.45;
+        const rg = g.createLinearGradient(rayOriginX, rayOriginY, rayOriginX + Math.cos(ang) * len, rayOriginY + Math.sin(ang) * len);
+        rg.addColorStop(0.0, 'rgba(255,248,186,.62)');
+        rg.addColorStop(0.45, 'rgba(255,238,140,.34)');
+        rg.addColorStop(1.0, 'rgba(255,238,140,0)');
+        g.fillStyle = rg;
+        g.beginPath();
+        g.moveTo(rayOriginX, rayOriginY);
+        g.lineTo(rayOriginX + Math.cos(ang - spread) * len, rayOriginY + Math.sin(ang - spread) * len);
+        g.lineTo(rayOriginX + Math.cos(ang + spread) * len, rayOriginY + Math.sin(ang + spread) * len);
+        g.closePath();
+        g.fill();
+      }
+      g.restore();
 
-        const sx = w * 0.50, sy = h * 0.46;
-        const bloom = g.createRadialGradient(sx, sy, 6, sx, sy, 145);
-        bloom.addColorStop(0.00, 'rgba(255,255,244,.98)');
-        bloom.addColorStop(0.18, 'rgba(255,244,176,.78)');
-        bloom.addColorStop(0.55, 'rgba(255,216,120,.26)');
-        bloom.addColorStop(1.00, 'rgba(255,216,120,0)');
-        g.fillStyle = bloom;
-        g.fillRect(sx - 150, sy - 150, 300, 300);
+      const sx = w * 0.50, sy = h * 0.46;
+      const bloom = g.createRadialGradient(sx, sy, 6, sx, sy, 145);
+      bloom.addColorStop(0.00, 'rgba(255,255,244,.98)');
+      bloom.addColorStop(0.18, 'rgba(255,244,176,.78)');
+      bloom.addColorStop(0.55, 'rgba(255,216,120,.26)');
+      bloom.addColorStop(1.00, 'rgba(255,216,120,0)');
+      g.fillStyle = bloom;
+      g.fillRect(sx - 150, sy - 150, 300, 300);
 
-        for (let i = 0; i < 12; i++){
-          const cx = ((i + 0.35) / 12) * w + (tileHash(i, 1, 613) - 0.5) * 38;
-          const baseY = h * (0.456 + (i % 3) * 0.014);
-          drawCloudBank(cx, baseY, 0.65 + tileHash(i, 2, 613) * 0.65, 'rgba(248,186,102,.88)', 'rgba(255,236,158,.95)', 'rgba(255,254,242,.96)');
-        }
+      for (let i = 0; i < 12; i++){
+        const cx = ((i + 0.35) / 12) * w + (tileHash(i, 1, 613) - 0.5) * 38;
+        const baseY = h * (0.456 + (i % 3) * 0.014);
+        drawCloudBank(cx, baseY, 0.65 + tileHash(i, 2, 613) * 0.65, 'rgba(248,186,102,.88)', 'rgba(255,236,158,.95)', 'rgba(255,254,242,.96)');
       }
     }
     skyTex.needsUpdate = true;
     paintHorizonPanorama(botHex, ridgeHex, horizonStyle);
-    updatePbrEnvironment(topHex, midHex, botHex, !sunGlow);
   }
 
   function initThree(){
@@ -8644,12 +8464,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
       renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
-      renderer.toneMapping = realisticMode ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-      renderer.toneMappingExposure = realisticMode ? 1.08 : 1.0;
+      renderer.toneMapping = THREE.NoToneMapping;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      pmremGen = new THREE.PMREMGenerator(renderer);
-      pmremGen.compileEquirectangularShader();
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color('#00a0ea');
@@ -8665,14 +8482,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sunLight = new THREE.DirectionalLight('#ffefc2', 1.04);
       sunLight.position.set(28, 46, 22);
       sunLight.castShadow = highQuality;
-      sunLight.shadow.mapSize.set(2048, 2048);
-      sunLight.shadow.camera.near = 8;
-      sunLight.shadow.camera.far = 185;
-      sunLight.shadow.camera.left = -36;
-      sunLight.shadow.camera.right = 36;
-      sunLight.shadow.camera.top = 44;
-      sunLight.shadow.camera.bottom = -24;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.near = 10;
+      sunLight.shadow.camera.far = 165;
+      sunLight.shadow.camera.left = -28;
+      sunLight.shadow.camera.right = 28;
+      sunLight.shadow.camera.top = 34;
+      sunLight.shadow.camera.bottom = -20;
+      sunLight.shadow.bias = -0.0008;
       scene.add(sunLight);
       scene.add(sunLight.target);
 
@@ -8743,121 +8560,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matArenaRoofDay   = new THREE.MeshBasicMaterial({ color:'#d6e1ee', map:texArenaRoof, side:THREE.DoubleSide });
       matArenaRoofNight = new THREE.MeshBasicMaterial({ color:'#4a5e7a', map:texArenaRoof, side:THREE.DoubleSide });
 
-      // Dedicated Realistic PBR Road & Terrain Materials (with restored FBM bumpMaps, specular water & glossy reflections!)
-      const mkPbrRoad = (map, bump, bScale, rough, metal, envI=0.9, emI=0) => {
-        const opts = { color:'#ffffff', map, roughness:rough, metalness:metal, envMapIntensity:envI, side:THREE.DoubleSide };
-        if (bump){ opts.bumpMap = bump; opts.bumpScale = bScale; }
-        if (emI > 0){ opts.emissive = new THREE.Color('#ffffff'); opts.emissiveMap = map; opts.emissiveIntensity = emI; }
-        return new THREE.MeshStandardMaterial(opts);
-      };
-      const mkPbrWater = (map, rough=0.16, metal=0.28, bScale=0.09) => new THREE.MeshStandardMaterial({
-        color:'#ffffff', map, bumpMap:texWaterBump, bumpScale:bScale,
-        roughness:rough, metalness:metal, envMapIntensity:1.45, side:THREE.DoubleSide
-      });
-      const mkPbrTerrain = (map, bump, bScale=0.08, rough=0.90, metal=0.02, col='#ffffff') => new THREE.MeshStandardMaterial({
-        color:col, map, bumpMap:bump, bumpScale:bScale, roughness:rough, metalness:metal, envMapIntensity:0.55, side:THREE.DoubleSide
-      });
-
-      const pbrRoadAsphalt   = mkPbrRoad(texAsphaltReal, texAsphaltBump, 0.045, 0.74, 0.08, 0.85);
-      const pbrRoadCoast     = mkPbrRoad(texCoastRoadReal, texAsphaltBump, 0.045, 0.72, 0.08, 0.90);
-      const pbrRoadVelodrome = mkPbrRoad(texVelodrome, texWoodBump, 0.032, 0.42, 0.06, 1.05);
-      const pbrRoadKeirin    = mkPbrRoad(texKeirin, texWoodBump, 0.032, 0.44, 0.06, 1.05);
-      const pbrRoadSnow      = mkPbrRoad(texSnowRoad, texAsphaltBump, 0.050, 0.62, 0.10, 1.05);
-      const pbrRoadCity      = mkPbrRoad(texCityRoad, texAsphaltBump, 0.040, 0.62, 0.12, 1.05);
-      const pbrRoadSakura    = mkPbrRoad(texSakuraRoad, texStoneBump, 0.055, 0.68, 0.06, 0.85);
-      const pbrRoadCanyon    = mkPbrRoad(texCanyonRoad, texAsphaltBump, 0.048, 0.74, 0.06, 0.80);
-      const pbrRoadCountry   = mkPbrRoad(texCountryRoad, texAsphaltBump, 0.045, 0.76, 0.05, 0.75);
-      const pbrRoadRainbow   = mkPbrRoad(texRainbowRoad, texAsphaltBump, 0.030, 0.56, 0.12, 1.05);
-      const pbrRoadCyber     = mkPbrRoad(texCyberRoad, texAsphaltBump, 0.028, 0.28, 0.30, 1.35, 0.72);
-      const pbrRoadUndersea  = mkPbrRoad(texUnderseaRoad, texStoneBump, 0.035, 0.44, 0.16, 1.15, 0.58);
-      const pbrRoadNightHwy  = mkPbrRoad(texNightHwyRoad, texAsphaltBump, 0.042, 0.38, 0.22, 1.25, 0.68);
-      const pbrRoadGiant     = mkPbrRoad(texGiantRoad, texWoodBump, 0.040, 0.54, 0.05, 0.85);
-      const pbrRoadSecret    = mkPbrRoad(texSecretGardenRoad, texWoodBump, 0.055, 0.68, 0.04, 0.75);
-      const pbrRoadCalm      = mkPbrRoad(texCalmRoad, texAsphaltBump, 0.036, 0.78, 0.06, 0.70);
-      const pbrRoadSpace     = mkPbrRoad(texSpaceRoad, texStoneBump, 0.025, 0.24, 0.38, 1.45, 0.72);
-      const pbrRoadDesert    = mkPbrRoad(texDesertRoad, texStoneBump, 0.060, 0.78, 0.04, 0.75);
-      const pbrRoadSkyIsland = mkPbrRoad(texSkyBridgeRoad, texStoneBump, 0.048, 0.66, 0.08, 0.90);
-      const pbrRoadVenice    = mkPbrRoad(texVeniceRoad, texStoneBump, 0.062, 0.64, 0.08, 0.95);
-      const pbrRoadSwiss     = mkPbrRoad(texSwissRoad, texAsphaltBump, 0.048, 0.70, 0.08, 0.95);
-      const pbrRoadDessert   = mkPbrRoad(texDessertRoad, texStoneBump, 0.045, 0.72, 0.04, 0.75);
-
-      const pbrGndGrass      = mkPbrTerrain(texGrassReal, texGrassBump, 0.09, 0.90, 0.02);
-      const pbrGndRock       = mkPbrTerrain(texRockReal, texRockBump, 0.12, 0.88, 0.04);
-      const pbrGndWater      = mkPbrWater(texWaterReal, 0.16, 0.30, 0.09);
-      const pbrGndRiver      = mkPbrWater(texRiverWaterReal, 0.18, 0.28, 0.08);
-      const pbrGndVeniceW    = mkPbrWater(texVeniceWaterReal, 0.14, 0.34, 0.085);
-      const pbrGndSwissLake  = mkPbrWater(texSwissLakeReal, 0.15, 0.32, 0.085);
-      const pbrGndSakuraW    = mkPbrWater(texSakuraWater, 0.18, 0.26, 0.075);
-      const pbrGndCalmWater  = mkPbrWater(texCalmWater, 0.22, 0.22, 0.055);
-      const pbrGndSwissMdw   = mkPbrTerrain(texSwissMeadow, texGrassBump, 0.08, 0.88, 0.02);
-      const pbrGndVeniceTer  = mkPbrTerrain(texVeniceTerrace, texStoneBump, 0.06, 0.76, 0.05);
-      const pbrGndSnow       = mkPbrTerrain(texSnow, texGrassBump, 0.06, 0.66, 0.06);
-      const pbrGndSidewalk   = mkPbrTerrain(texSidewalk, texStoneBump, 0.05, 0.78, 0.05);
-      const pbrGndSakuraG    = mkPbrTerrain(texSakuraGrass, texGrassBump, 0.08, 0.88, 0.02);
-      const pbrGndCountry    = mkPbrTerrain(texCountryGrass, texGrassBump, 0.08, 0.88, 0.02);
-      const pbrGndDesert     = mkPbrTerrain(texDesertSand, texRockBump, 0.09, 0.88, 0.02);
-      const pbrGndSecret     = mkPbrTerrain(texSecretGardenGround, texGrassBump, 0.08, 0.88, 0.02);
-      const pbrGndCalmG      = mkPbrTerrain(texCalmGrass, texGrassBump, 0.07, 0.90, 0.02);
-      const pbrGndGiant      = mkPbrTerrain(texGiantFloor, texWoodBump, 0.05, 0.56, 0.05);
-      const pbrGndDessert    = mkPbrTerrain(texDessertGround, texGrassBump, 0.07, 0.84, 0.02);
-      const pbrGndPopL       = mkPbrTerrain(texPopGroundL, texStoneBump, 0.04, 0.68, 0.06);
-      const pbrGndPopR       = mkPbrTerrain(texPopGroundR, texStoneBump, 0.04, 0.68, 0.06);
-      const pbrGndSkyCloud   = mkPbrTerrain(texCloudSea, texGrassBump, 0.04, 0.92, 0.0, '#dce8f5');
-      const pbrGndInfield    = mkPbrTerrain(texInfield, texAsphaltBump, 0.02, 0.65, 0.05);
-
-      PBR_ROAD_MATS = {
-        _default: pbrRoadAsphalt,
-        keirin: pbrRoadKeirin, velodrome: pbrRoadVelodrome, snow: pbrRoadSnow, city: pbrRoadCity,
-        japan_sakura: pbrRoadSakura, countryside: pbrRoadCountry, rainbow_pop: pbrRoadRainbow,
-        cyber: pbrRoadCyber, undersea: pbrRoadUndersea, night_highway: pbrRoadNightHwy,
-        giant_room: pbrRoadGiant, secret_garden: pbrRoadSecret, calm_trail: pbrRoadCalm,
-        space_station: pbrRoadSpace, desert_oasis: pbrRoadDesert, sky_island: pbrRoadSkyIsland,
-        venice_canal: pbrRoadVenice, swiss_alps: pbrRoadSwiss, dessert_bakery: pbrRoadDessert,
-        taebaek: pbrRoadCanyon, coast: pbrRoadCoast
-      };
-      PBR_GROUND_L_MATS = {
-        _default: pbrGndGrass, _water: pbrGndWater, _river: pbrGndRiver, _infield: pbrGndInfield,
-        keirin: pbrGndInfield, velodrome: pbrGndInfield, snow: pbrGndSnow,
-        japan_sakura: pbrGndSakuraG, countryside: pbrGndCountry, rainbow_pop: pbrGndPopL,
-        cyber: matGroundCyber, undersea: matGroundSeabed, night_highway: matGroundNightHwy,
-        giant_room: pbrGndGiant, secret_garden: pbrGndSecret, calm_trail: pbrGndCalmWater,
-        space_station: matGroundSpace, desert_oasis: pbrGndDesert, sky_island: pbrGndSkyCloud,
-        venice_canal: pbrGndVeniceW, swiss_alps: pbrGndSwissLake, dessert_bakery: pbrGndDessert,
-        city: pbrGndSidewalk, hanriver: pbrGndRiver, coast: pbrGndWater
-      };
-      PBR_GROUND_R_MATS = {
-        _default: pbrGndGrass, _rock: pbrGndRock,
-        snow: pbrGndSnow, japan_sakura: pbrGndSakuraW, countryside: pbrGndCountry,
-        rainbow_pop: pbrGndPopR, cyber: matGroundCyber, undersea: matGroundSeabed,
-        night_highway: matGroundNightHwy, giant_room: pbrGndGiant, secret_garden: pbrGndSecret,
-        calm_trail: pbrGndCalmG, space_station: matGroundSpace, desert_oasis: pbrGndDesert,
-        sky_island: pbrGndSkyCloud, venice_canal: pbrGndVeniceTer, swiss_alps: pbrGndSwissMdw,
-        dessert_bakery: pbrGndDessert, city: pbrGndSidewalk
-      };
-
-      matCurbToon = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
-      matCurbPbr  = new THREE.MeshStandardMaterial({ color:'#cfd6de', roughness:0.78, metalness:0.06, bumpMap:texStoneBump, bumpScale:0.03, side:THREE.DoubleSide });
-      matSeawallToon = new THREE.MeshLambertMaterial({ color:'#c29874', map:texRock, side:THREE.DoubleSide });
-      matSeawallPbr  = new THREE.MeshStandardMaterial({ color:'#a8a096', map:texRockReal, bumpMap:texRockBump, bumpScale:0.09, roughness:0.84, metalness:0.05, side:THREE.DoubleSide });
-      matSwissRailToon = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRailway, side:THREE.DoubleSide });
-      matSwissRailPbr  = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texSwissRailway, bumpMap:texRockBump, bumpScale:0.05, roughness:0.54, metalness:0.32, envMapIntensity:1.15, side:THREE.DoubleSide });
-      matSwissRailWallToon = new THREE.MeshLambertMaterial({ color:'#9ba3b0', map:texRock, side:THREE.DoubleSide });
-      matSwissRailWallPbr  = new THREE.MeshStandardMaterial({ color:'#9aa0a8', map:texRockReal, bumpMap:texRockBump, bumpScale:0.08, roughness:0.84, metalness:0.06, side:THREE.DoubleSide });
-
       roadMesh = createRibbonMesh('#ffffff', texAsphalt);
-      roadMesh.material = realisticMode ? pbrRoadAsphalt : matRoadAsphalt;
+      roadMesh.material = matRoadAsphalt;
       curbLMesh = createRibbonMesh('#cbd5e1', null);
-      curbLMesh.material = realisticMode ? matCurbPbr : matCurbToon;
+      curbLMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
       curbRMesh = createRibbonMesh('#cbd5e1', null);
-      curbRMesh.material = realisticMode ? matCurbPbr : matCurbToon;
+      curbRMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
       seawallLMesh = createRibbonMesh('#b88962', texRock);
-      seawallLMesh.material = realisticMode ? matSeawallPbr : matSeawallToon;
+      seawallLMesh.material = new THREE.MeshLambertMaterial({ color:'#c29874', map:texRock, side:THREE.DoubleSide });
       seawallLMesh.visible = false;
       swissRailMesh = createRibbonMesh('#ffffff', texSwissRailway);
-      swissRailMesh.material = realisticMode ? matSwissRailPbr : matSwissRailToon;
+      swissRailMesh.material = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRailway, side:THREE.DoubleSide });
       swissRailMesh.visible = false;
       swissRailWallMesh = createRibbonMesh('#8e96a2', texRock);
-      swissRailWallMesh.material = realisticMode ? matSwissRailWallPbr : matSwissRailWallToon;
+      swissRailWallMesh.material = new THREE.MeshLambertMaterial({ color:'#9ba3b0', map:texRock, side:THREE.DoubleSide });
       swissRailWallMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
@@ -9233,7 +8949,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const N = 180; // 180 smooth segments around the closed oval (~1.4m each — glass smooth!)
 
     // 1. Glass-Smooth 360° Closed Banked Wooden Track
-    const trackMat = (realisticMode && PBR_ROAD_MATS) ? (isKeirin ? PBR_ROAD_MATS.keirin : PBR_ROAD_MATS.velodrome) : (isKeirin ? matRoadKeirin : matRoadVelodrome);
+    const trackMat = isKeirin ? matRoadKeirin : matRoadVelodrome;
     const trackMesh = makeClosedOvalStripMesh(
       course, N,
       sp => ({ x: sp.x, y: 0, z: sp.z }),
@@ -9707,14 +9423,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Vibrant Cartoon Sports Team Materials (Multi-Stripe Jersey, Vented Helmet, Diverse Skin Tone & Blue Mirror Shades!)
     const jerseyTex = getCartoonJerseyTex(kit);
     const helmetTex = getCartoonHelmetTex(kit);
-    const matJersey = makeToonMat('#ffffff', { map:jerseyTex, roughness:0.84, metalness:0.02 });
-    const matSleeve = makeToonMat(kit.sleeve || kit.accent || '#00a8f0', { roughness:0.84, metalness:0.02 });
-    const matAccent = makeToonMat(kit.accent || '#ff542e', { roughness:0.82, metalness:0.03 });
-    const matGrip   = makeToonMat(kit.gripper || kit.stripe2 || '#facc15', { roughness:0.75, metalness:0.05 });
-    const matShorts = makeToonMat(kit.shorts || '#0e172a', { roughness:0.86, metalness:0.02 });
-    const matSkin   = makeToonMat(kit.skinHex || '#f5bc92', { roughness:0.74, metalness:0.01 });
-    const matHelmet = makeToonMat('#ffffff', { map:helmetTex, roughness:0.28, metalness:0.12 });
-    const matVisor  = makeToonMat('#0088ee', { roughness:0.08, metalness:0.88, envMapIntensity:1.6 });
+    const matJersey = makeToonMat('#ffffff', { map:jerseyTex });
+    const matSleeve = makeToonMat(kit.sleeve || kit.accent || '#00a8f0');
+    const matAccent = makeToonMat(kit.accent || '#ff542e');
+    const matGrip   = makeToonMat(kit.gripper || kit.stripe2 || '#facc15');
+    const matShorts = makeToonMat(kit.shorts || '#0e172a');
+    const matSkin   = makeToonMat(kit.skinHex || '#f5bc92');
+    const matHelmet = makeToonMat('#ffffff', { map:helmetTex });
+    const matVisor  = new THREE.MeshPhongMaterial({ color:'#0088ee', shininess:180, specular:'#d8f6ff' });
     const matShoe   = makeToonMat('#141b2d');
     const matSock   = makeToonMat('#fffef8');
     const matGlove  = makeToonMat('#162036');
@@ -14959,7 +14675,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!S || !threeReady) return;
     const me = S.riders[0];
     const course = S.course;
-    const env = course.env || 'mountain';
+    const zInfo = activeZoneAt(course, me.d);
+    const env = zInfo.env || course.env || 'mountain';
+    const sub = zInfo.sub || 0;
     const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
     const isVelodrome = env === 'velodrome';
     const isKeirin = env === 'keirin';
@@ -14967,51 +14685,44 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
     const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail' || env === 'venice_canal' || env === 'swiss_alps');
-    const waterRight = (env === 'japan_sakura');
+    const waterRight = (env === 'japan_sakura' || env === 'japan_autumn');
     const riverWaterEnv = (env === 'hanriver');
     const canyonRoadEnv = (env === 'taebaek');
     const rockRight = false;
 
-    // Swap dedicated immutable PBR or Cartoon materials when env or render mode changes!
-    const roadEnvKey = `${env}|${realisticMode ? 'pbr' : 'toon'}`;
-    if (lastRoadEnv !== roadEnvKey){
-      lastRoadEnv = roadEnvKey;
+    // Swap dedicated immutable materials when env changes (zero mobile WebGL black-shader glitches!)
+    if (lastRoadEnv !== env){
+      lastRoadEnv = env;
       const isCoastRoad = (env === 'coast');
-      if (realisticMode && PBR_ROAD_MATS){
-        roadMesh.material = PBR_ROAD_MATS[env] || (canyonRoadEnv ? PBR_ROAD_MATS.taebaek : (isCoastRoad ? PBR_ROAD_MATS.coast : PBR_ROAD_MATS._default));
-        groundLMesh.material = PBR_GROUND_L_MATS[env] || (isIndoorTrack ? PBR_GROUND_L_MATS._infield : (riverWaterEnv ? PBR_GROUND_L_MATS._river : (waterLeft ? PBR_GROUND_L_MATS._water : PBR_GROUND_L_MATS._default)));
-        groundRMesh.material = PBR_GROUND_R_MATS[env] || (rockRight ? PBR_GROUND_R_MATS._rock : PBR_GROUND_R_MATS._default);
-      } else {
-        const ROAD_MAT_MAP = {
-          keirin: matRoadKeirin, velodrome: matRoadVelodrome, snow: matRoadSnow, city: matRoadCity,
-          japan_sakura: matRoadSakura, countryside: matRoadCountry, rainbow_pop: matRoadRainbow,
-          cyber: matRoadCyber, undersea: matRoadUndersea, night_highway: matRoadNightHwy,
-          giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
-          space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
-          venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
-          taebaek: matRoadCanyon, coast: matRoadCoast
-        };
-        const GROUND_L_MAP = {
-          keirin: matGroundInfield, velodrome: matGroundInfield, snow: matGroundSnow,
-          japan_sakura: matGroundSakura, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
-          cyber: matGroundCyber, undersea: matGroundSeabed, night_highway: matGroundNightHwy,
-          giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
-          space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
-          venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
-          city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
-        };
-        const GROUND_R_MAP = {
-          snow: matGroundSnow, japan_sakura: matGroundSakuraWater, countryside: matGroundCountry,
-          rainbow_pop: matGroundPopR, cyber: matGroundCyber, undersea: matGroundSeabed,
-          night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
-          calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
-          sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
-          dessert_bakery: matGroundDessert, city: matGroundSidewalk
-        };
-        roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
-        groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
-        groundRMesh.material = GROUND_R_MAP[env] || (rockRight ? matGroundRock : matGroundGrass);
-      }
+      const ROAD_MAT_MAP = {
+        keirin: matRoadKeirin, velodrome: matRoadVelodrome, snow: matRoadSnow, city: matRoadCity,
+        japan_sakura: matRoadSakura, japan_autumn: matRoadAutumn, countryside: matRoadCountry, rainbow_pop: matRoadRainbow,
+        cyber: matRoadCyber, undersea: matRoadUndersea, night_highway: matRoadNightHwy,
+        giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
+        space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
+        venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
+        taebaek: matRoadCanyon, coast: matRoadCoast
+      };
+      const GROUND_L_MAP = {
+        keirin: matGroundInfield, velodrome: matGroundInfield, snow: matGroundSnow,
+        japan_sakura: matGroundSakura, japan_autumn: matGroundAutumn, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
+        cyber: matGroundCyber, undersea: matGroundSeabed, night_highway: matGroundNightHwy,
+        giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
+        space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
+        venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
+        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
+      };
+      const GROUND_R_MAP = {
+        snow: matGroundSnow, japan_sakura: matGroundSakuraWater, japan_autumn: matGroundAutumnRiver, countryside: matGroundCountry,
+        rainbow_pop: matGroundPopR, cyber: matGroundCyber, undersea: matGroundSeabed,
+        night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
+        calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
+        sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
+        dessert_bakery: matGroundDessert, city: matGroundSidewalk
+      };
+      roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
+      groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
+      groundRMesh.material = GROUND_R_MAP[env] || (rockRight ? matGroundRock : matGroundGrass);
       if (arenaLedMesh) arenaLedMesh.material = isKeirin ? matLedKeirin : matLedVelodrome;
     }
 
@@ -15031,10 +14742,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       displayHour = 21.5;
       phase = 'night';
     } else {
-      // Auto mode: real 24h phone time!
-      if (realHour >= 17.2 && realHour < 19.3) phase = 'sunset';
-      else if (realHour >= 19.3 || realHour < 5.8) phase = 'night';
-      else phase = 'day';
+      // Auto mode: follow dynamic zone/sub-district scenic time progression (day -> sunset -> night), falling back to 24h clock
+      if (zInfo.phase){
+        phase = zInfo.phase;
+        displayHour = phase === 'night' ? 21.5 : (phase === 'sunset' ? 18.4 : 13.5);
+      } else {
+        if (realHour >= 17.2 && realHour < 19.3) phase = 'sunset';
+        else if (realHour >= 19.3 || realHour < 5.8) phase = 'night';
+        else phase = 'day';
+      }
     }
     const isDomeNightShow = isIndoorTrack && (timeMode === 'night');
 
@@ -15365,6 +15081,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.04; gLOutY = 5.5;
       gRInY = -1.55; gROutY = -1.65;
       rUvScroll = waterAnimOffset * 0.35;
+    } else if (env === 'japan_autumn'){
+      // Radiant Kyoto Autumn Maple Valley + Turquoise Mountain River + Distant Alpine Peaks!
+      skySpec = ['#2b76c8', '#78bce8', '#f6dec0', '#c87e52', true, 'kyoto_autumn', 'clear_valley'];
+      scene.fog.color.set('#f0d8be'); scene.fog.density = 0.00078;
+      sunLight.color.set('#ffdfaa');
+      sunLight.intensity = 1.05;
+      hemiLight.intensity = 0.72;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#d8cbb8');
+      curbRMesh.material.color.set('#746458');
+      gLInY = 0.15; gLOutY = 18.0;
+      gRInY = -1.75; gROutY = 20.0;
+      rUvScroll = waterAnimOffset * 0.42;
     } else {
       // Iconic Sunburst Cartoon Mountain Daylight
       skySpec = ['#009ce8', '#4ee0f8', '#fff5b6', '#e68c32', true, 'mountain'];
@@ -15387,7 +15117,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
         undersea:'undersea_reef', night_highway:'night_express', cyber:'cyber_grid',
         city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
-        taebaek:'canyon_spires', japan_sakura:'osaka_sakura', snow:'alps', coast:'coast', hanriver:'urban'
+        taebaek:'canyon_spires', japan_sakura:'osaka_sakura', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban'
       };
       const horStyle = HOR_STYLE_MAP[env] || 'mountain';
       // Only inherently nocturnal / cosmic / underwater / indoor-room / progress-lit courses stay fixed in auto mode;
@@ -15432,44 +15162,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         || (!applyTimeOverride && (env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || (env === 'hanriver' && pStep > 0.65)));
       const isSunsetScene = (applyTimeOverride && phase === 'sunset')
         || (!applyTimeOverride && env === 'hanriver' && pStep >= 0.35 && pStep <= 0.65);
-      if (realisticMode){
-        // Calibrated PBR + ACESFilmic lighting (rich sunlight contrast, glowing highlights, deep grounded shadows!)
-        if (!isDarkScene && !isSunsetScene){
-          sunLight.intensity = Math.max(1.05, Math.min(1.38, sunLight.intensity * 1.24));
-          hemiLight.intensity = Math.max(0.52, Math.min(0.74, hemiLight.intensity * 0.92));
-          if (rimLight) rimLight.intensity = 0.28;
-        } else if (isSunsetScene){
-          sunLight.intensity = Math.max(0.95, Math.min(1.22, sunLight.intensity * 1.15));
-          hemiLight.intensity = Math.max(0.46, Math.min(0.64, hemiLight.intensity * 0.92));
-          if (rimLight) rimLight.intensity = 0.34;
-        } else {
-          sunLight.intensity = Math.min(0.86, sunLight.intensity * 1.12);
-          hemiLight.intensity = Math.min(0.62, hemiLight.intensity * 1.05);
-          if (rimLight) rimLight.intensity = 0.30;
-        }
+      if (!isDarkScene && !isSunsetScene){
+        sunLight.intensity = Math.min(0.66, sunLight.intensity * 0.62);
+        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.64);
+        if (rimLight) rimLight.intensity = 0.16;
+      } else if (isSunsetScene){
+        sunLight.intensity = Math.min(0.74, sunLight.intensity * 0.78);
+        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.76);
+        if (rimLight) rimLight.intensity = 0.20;
       } else {
-        if (!isDarkScene && !isSunsetScene){
-          sunLight.intensity = Math.min(0.66, sunLight.intensity * 0.62);
-          hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.64);
-          if (rimLight) rimLight.intensity = 0.16;
-        } else if (isSunsetScene){
-          sunLight.intensity = Math.min(0.74, sunLight.intensity * 0.78);
-          hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.76);
-          if (rimLight) rimLight.intensity = 0.20;
-        } else {
-          sunLight.intensity = Math.min(0.66, sunLight.intensity);
-          hemiLight.intensity = Math.min(0.50, hemiLight.intensity);
-          if (rimLight) rimLight.intensity = 0.22;
-        }
+        sunLight.intensity = Math.min(0.66, sunLight.intensity);
+        hemiLight.intensity = Math.min(0.50, hemiLight.intensity);
+        if (rimLight) rimLight.intensity = 0.22;
       }
       sunLight.position.set(28, 46, 22);
       sunLight.target.position.set(0, 0, -10);
       sunLight.target.updateMatrixWorld();
     } else {
-      // Indoor track balanced broadcast lighting
-      sunLight.intensity = realisticMode ? (isDomeNightShow ? 0.98 : 1.16) : (isDomeNightShow ? 0.68 : 0.72);
-      hemiLight.intensity = realisticMode ? (isDomeNightShow ? 0.62 : 0.74) : (isDomeNightShow ? 0.50 : 0.54);
-      if (rimLight) rimLight.intensity = realisticMode ? 0.26 : 0.18;
+      // Indoor track balanced broadcast lighting (avoid bright wooden track glare)
+      sunLight.intensity = isDomeNightShow ? 0.68 : 0.72;
+      hemiLight.intensity = isDomeNightShow ? 0.50 : 0.54;
+      if (rimLight) rimLight.intensity = 0.18;
     }
     if (skySpec) updateSkyPalette(...skySpec);
 
@@ -15690,7 +15403,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     groundRMesh.visible = !isIndoorTrack;
     const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'cyber' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
-    const isAutumnValleyR = false;
+    const isAutumnValleyR = (env === 'japan_autumn');
     const gLInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'cyber' || env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false);
@@ -15718,7 +15431,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_sakura';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'rainbow_pop' || env === 'cyber' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_sakura' || env === 'japan_autumn';
     dashMesh.visible = !hideDash;
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -15799,9 +15512,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.arenaArch, 33, 0);
     } else if (env === 'mountain'){
       placeAlong(propPools.wall, 15, -6.5);
-      placeAlong(propPools.pine, 22, s => (s % 2 === 0 ? 8.8 : -10.2));
-      placeAlong(propPools.autumn, 32, 12.0);
       placeAlong(propPools.guardrail, 26, 5.6);
+      if (sub === 1){
+        // Autumn mountain ridge: red maples & golden ginkgo!
+        placeAlong(propPools.mapleRed, 18, s => (s % 2 === 0 ? 8.8 : -10.4));
+        placeAlong(propPools.ginkgo, 28, 12.6, false, true, 10);
+      } else if (sub === 2){
+        // High rocky ridge with cliff walls & mountain observatory
+        placeAlong(propPools.cliff, 24, 13.5, false, true);
+        placeAlong(propPools.pine, 26, -10.5);
+        placeAlong(propPools.observatory, 220, 18.0, false, true, 80);
+      } else {
+        placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? 8.8 : -10.2));
+        placeAlong(propPools.autumn, 32, 12.0);
+        if (sub === 3) placeAlong(propPools.lamp, 36, 6.0);
+      }
     } else if (env === 'namsan'){
       placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -8.0 : 8.0));
       placeAlong(propPools.lamp, 36, s => (s % 2 === 0 ? 6.4 : -6.4));
@@ -15812,9 +15537,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     } else if (env === 'hanriver'){
       placeAlong(propPools.lamp, 20, 6.3);
-      placeAlong(propPools.pine, 24, 10.8);
       placeAlong(propPools.riverBoulder, 26, -7.2);
       placeAlong(propPools.guardrail, 24, -5.05);
+      if (sub === 0){
+        // Ara Waterway: canola blossoms + sakura trees + park benches
+        placeAlong(propPools.canola, 18, 7.0);
+        placeAlong(propPools.cherry, 28, 11.4, false, false, 8);
+        placeAlong(propPools.parkBench, 44, 6.4, false, false, 16);
+      } else if (sub === 1){
+        // Yeouido Skyline Riverside: skyscrapers & city buildings rising across right bank!
+        placeAlong(propPools.cityTree, 20, 9.2);
+        placeAlong(propPools.cityBldgA, 58, 16.5, false, false, 6);
+        placeAlong(propPools.cityBldgC, 58, 17.0, false, false, 34);
+        placeAlong(propPools.citySkyA, 92, 31.0, false, false, 18);
+      } else if (sub === 2){
+        // Jamsil Sunset Autumn Riverside: red maples & ginkgo trees + city towers
+        placeAlong(propPools.mapleRed, 22, 10.6);
+        placeAlong(propPools.ginkgo, 30, 14.5, false, false, 10);
+        placeAlong(propPools.citySkyB, 96, 30.0, false, false, 22);
+      } else {
+        // Paldang Starlit Night Bridges: illuminated nocturnal skyline & highway lamps
+        placeAlong(propPools.pine, 24, 10.8);
+        placeAlong(propPools.nightCityBlock, 38, 25.0, false, false, 12);
+        placeAlong(propPools.nightLamp, 30, 6.0, false, false, 8);
+      }
       if (course.bridges){
         let brUsed = 0;
         course.bridges.forEach(br => {
@@ -15842,9 +15588,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     } else if (env === 'coast'){
       placeAlong(propPools.coastFence, 16, -5.05);
-      placeAlong(propPools.turbine, 44, -14.5, true, false);
-      placeAlong(propPools.canola, 16, 6.4, false, false);
-      placeAlong(propPools.pine, 26, s => (s % 2 === 0 ? 10.8 : 15.5), false, true);
+      if (sub === 0){
+        // Gimnyeong Tropical Palm Beach: swaying palms + golden canola!
+        placeAlong(propPools.palm, 20, 9.2, false, true);
+        placeAlong(propPools.canola, 16, 6.4, false, false);
+        placeAlong(propPools.turbine, 76, -15.5, true, false);
+      } else if (sub === 1){
+        // Woljeong Wind-Farm Coastal Cliffs: dense spinning wind turbines + dramatic seaside rock cliffs!
+        placeAlong(propPools.turbine, 38, -14.5, true, false);
+        placeAlong(propPools.cliff, 24, 13.8, false, true);
+        placeAlong(propPools.pine, 28, 9.8, false, true);
+      } else if (sub === 2){
+        // Seongsan Canola & Oreum Observatory: canola meadows + mountain observatory + coastal houses!
+        placeAlong(propPools.canola, 14, 6.6, false, false);
+        placeAlong(propPools.countryHouse, 52, 14.5, false, true, 16);
+        placeAlong(propPools.observatory, 220, 20.0, false, true, 75);
+        placeAlong(propPools.pine, 24, 10.6, false, true);
+      } else {
+        // Pyoseon Sunset Lighthouse Promenade: glowing seaside lamps + palm trees + turbines!
+        placeAlong(propPools.palm, 24, 9.6, false, true);
+        placeAlong(propPools.lamp, 28, 5.9);
+        placeAlong(propPools.turbine, 54, -14.5, true, false);
+      }
       if (course.lighthouses){
         let rIdx = 0, wIdx = 0;
         course.lighthouses.forEach(lh => {
@@ -15872,244 +15637,438 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     } else if (env === 'taebaek'){
-      // Ref 3: Continuous Layered 3D Terracotta Mountain Walls on Both Sides + Lush Green Foothills + Panoramic Valley Bridge!
-      placeAlong(propPools.canyonSpire, 14, s => (s % 2 === 0 ? 22.5 : -22.5), false, true);
-      placeAlong(propPools.roundTree, 16, s => (s % 2 === 0 ? 8.6 : -8.8), false, true);
-      placeAlong(propPools.canyonBridge, 280, 0, false, false, 140);
-      placeAlong(propPools.turbine, 92, s => (s % 2 === 0 ? 28.0 : -28.0), true, true);
-      if (course.booths){
-        course.booths.forEach((bt, bi) => {
-          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
-            const sp = sampleSpinePosition(bt.d);
-            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
-            const bm = propPools.booth[bi];
-            bm.visible = true;
-            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
-            bm.rotation.set(0, -sp.yaw, 0);
-          }
-        });
+      placeAlong(propPools.canyonSpire, 16, s => (s % 2 === 0 ? 22.5 : -22.5), false, true);
+      placeAlong(propPools.canyonBridge, 260, 0, false, false, 130);
+      if (sub === 0){
+        placeAlong(propPools.roundTree, 16, s => (s % 2 === 0 ? 8.6 : -8.8), false, true);
+        placeAlong(propPools.turbine, 96, s => (s % 2 === 0 ? 28.0 : -28.0), true, true);
+      } else if (sub === 1){
+        // Manhangjae Crimson Autumn Ridge: fiery maple & ginkgo canopies lining the canyon!
+        placeAlong(propPools.autumnGlow, 16, s => (s % 2 === 0 ? 8.8 : -9.0), false, true);
+        placeAlong(propPools.ginkgo, 28, s => (s % 2 === 0 ? -12.8 : 12.8), false, true, 12);
+      } else if (sub === 2){
+        // Samsuryeong Wind Hill: dense giant wind turbines + stone fortress walls + summit observatory!
+        placeAlong(propPools.turbine, 46, s => (s % 2 === 0 ? 18.0 : -18.5), true, true);
+        placeAlong(propPools.wall, 20, -6.4);
+        placeAlong(propPools.observatory, 220, 17.5, false, true, 90);
+      } else {
+        // Maebongsan Sunset Descent: pine trees + glowing roadside lamps + sweeping canyon bridges!
+        placeAlong(propPools.pine, 18, s => (s % 2 === 0 ? 8.8 : -9.0), false, true);
+        placeAlong(propPools.lamp, 34, s => (s % 2 === 0 ? 5.9 : -5.9));
+        placeAlong(propPools.turbine, 84, 24.0, true, true);
       }
     } else if (env === 'snow'){
-      // Winter Snowfield: Snow-laden pine forest + snowy peaks + highland wind turbines + guardrails + winter rest booths!
-      placeAlong(propPools.snowPine, 16, s => (s % 2 === 0 ? 8.4 : -8.8), false, true);
-      placeAlong(propPools.alpinePeak, 48, s => (s % 2 === 0 ? 24.0 : -24.0), false, true);
+      placeAlong(propPools.snowPine, sub === 1 ? 22 : 16, s => (s % 2 === 0 ? 8.4 : -8.8), false, true);
+      placeAlong(propPools.alpinePeak, sub === 2 ? 36 : 48, s => (s % 2 === 0 ? 24.0 : -24.0), false, true);
       placeAlong(propPools.guardrail, 26, -5.15);
-      placeAlong(propPools.lamp, 44, 6.1);
-      placeAlong(propPools.turbine, 84, 18.0, true, true);
-      if (course.booths){
-        course.booths.forEach((bt, bi) => {
-          if (bt.d >= spineBaseD && bt.d <= maxVisibleD && propPools.booth[bi]){
-            const sp = sampleSpinePosition(bt.d);
-            const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
-            const bm = propPools.booth[bi];
-            bm.visible = true;
-            bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
-            bm.rotation.set(0, -sp.yaw, 0);
-          }
-        });
+      placeAlong(propPools.lamp, sub === 3 ? 24 : 44, sub === 3 ? (s => (s % 2 === 0 ? 6.0 : -6.0)) : 6.1);
+      if (sub === 1 || sub === 0){
+        placeAlong(propPools.turbine, sub === 1 ? 48 : 84, 18.0, true, true);
+      }
+      if (sub === 2 || sub === 3){
+        placeAlong(propPools.swChalet, 54, 15.8, false, true, 20);
       }
     } else if (env === 'city'){
-      // Ref 1: Anime Neon Metropolis — Dark Lit Glass Towers w/ Glowing Neon Signboards + Green Street Trees + Pink Sakura Trees + Distant Glowing Tower!
-      placeAlong(propPools.cityBldgA, 52,  13.6, false, false, 0);
-      placeAlong(propPools.cityBldgB, 52,  14.2, false, false, 17);
-      placeAlong(propPools.cityBldgC, 52,  13.4, false, false, 34);
-      placeAlong(propPools.cityBldgD, 52, -13.8, false, false, 8);
-      placeAlong(propPools.cityBldgE, 52, -14.4, false, false, 25);
-      placeAlong(propPools.cityBldgF, 52, -13.2, false, false, 42);
-      placeAlong(propPools.citySkyA,  86,  30.0, false, false, 12);
-      placeAlong(propPools.citySkyB,  86, -31.0, false, false, 38);
-      // Lush green street trees mixed with vibrant pink anime cherry blossom trees along both sidewalks!
-      placeAlong(propPools.cityTree,  18, s => (s % 2 === 0 ? -6.9 : 6.9), false, false, 0);
-      placeAlong(propPools.cherry,    34, s => (s % 2 === 0 ?  7.3 : -7.3), false, false, 9);
-      placeAlong(propPools.lamp,      26, s => (s % 2 === 0 ?  5.9 : -5.9));
+      if (sub === 0){
+        // Teheran-ro Skyscraper Financial District: dense soaring glass towers!
+        placeAlong(propPools.cityBldgA, 52,  13.6, false, false, 0);
+        placeAlong(propPools.cityBldgB, 52,  14.2, false, false, 17);
+        placeAlong(propPools.cityBldgC, 52,  13.4, false, false, 34);
+        placeAlong(propPools.cityBldgD, 52, -13.8, false, false, 8);
+        placeAlong(propPools.cityBldgE, 52, -14.4, false, false, 25);
+        placeAlong(propPools.cityBldgF, 52, -13.2, false, false, 42);
+        placeAlong(propPools.citySkyA,  76,  28.0, false, false, 10);
+        placeAlong(propPools.citySkyB,  76, -29.0, false, false, 32);
+        placeAlong(propPools.citySkyC,  92,  32.0, false, false, 52);
+        placeAlong(propPools.cityTree,  20, s => (s % 2 === 0 ? -6.9 : 6.9));
+      } else if (sub === 1){
+        // Yeouido Sakura Park Boulevard: lush cherry blossom canopy + park benches + distant skyline!
+        placeAlong(propPools.sakuraArch, 18, s => (s % 2 === 0 ? -6.6 : 6.6), false, false, 0);
+        placeAlong(propPools.cherry, 22, s => (s % 2 === 0 ? 10.4 : -10.4), false, false, 8);
+        placeAlong(propPools.parkBench, 36, s => (s % 2 === 0 ? -6.0 : 6.0), false, false, 14);
+        placeAlong(propPools.citySkyA, 88, 28.0, false, false, 12);
+        placeAlong(propPools.citySkyD, 88, -28.0, false, false, 42);
+      } else if (sub === 2){
+        // Gangnam Sunset Neon Strip: vibrant mixed retail buildings + cherry & city trees!
+        placeAlong(propPools.cityBldgB, 46,  13.5, false, false, 0);
+        placeAlong(propPools.cityBldgE, 46, -13.5, false, false, 14);
+        placeAlong(propPools.cityBldgF, 46,  14.0, false, false, 28);
+        placeAlong(propPools.cityBldgC, 46, -14.0, false, false, 36);
+        placeAlong(propPools.citySkyB,  84,  29.5, false, false, 16);
+        placeAlong(propPools.citySkyC,  84, -30.5, false, false, 44);
+        placeAlong(propPools.cherry,    28, s => (s % 2 === 0 ? 7.2 : -7.2));
+      } else {
+        // Gwanghwamun Midnight Neon Metropolis: glowing night city blocks + double streetlights + overhead gantries!
+        placeAlong(propPools.nightCityBlock, 26, s => (s % 2 === 0 ? 18.5 : -18.5), false, false, 4);
+        placeAlong(propPools.cityBldgA, 58,  14.2, false, false, 12);
+        placeAlong(propPools.cityBldgD, 58, -14.2, false, false, 28);
+        placeAlong(propPools.nightLamp, 22, s => (s % 2 === 0 ? 5.9 : -5.9), false, false, 0);
+        placeAlong(propPools.hwyGantry, 180, 0, false, false, 80);
+      }
+      placeAlong(propPools.lamp, 26, s => (s % 2 === 0 ? 5.9 : -5.9));
       placeAlong(propPools.trafficLight, 84, 5.8);
-      // Distant glowing red/amber anime observation tower rising above the boulevard skyline!
       if (cityTowerMesh){
         const tSp = sampleSpinePosition(Math.min(maxVisibleD, me.d + 240));
         cityTowerMesh.visible = true;
         cityTowerMesh.position.set(tSp.x + 22, tSp.y - 2, tSp.z - 55);
       }
     } else if (env === 'countryside'){
-      // Ref 4: Pastel Rainbow Anime Countryside Hill Road — Utility Poles w/ Power Lines + Mint Metal Fences + Hillside Village Houses + Dense Green Trees!
       placeAlong(propPools.countryFence, 16, s => (s % 2 === 0 ? -5.12 : 5.12));
       placeAlong(propPools.utilityPole,  26, -6.0, false, false, 0);
-      placeAlong(propPools.countryHouse, 38, s => (s % 2 === 0 ? 15.5 : -17.0), false, true, 12);
-      placeAlong(propPools.cityTree,     16, s => (s % 2 === 0 ?  8.2 : -8.8), false, true, 0);
-      placeAlong(propPools.pine,         22, s => (s % 2 === 0 ? -13.2 : 12.6), false, true, 7);
+      if (sub === 0){
+        placeAlong(propPools.countryHouse, 44, s => (s % 2 === 0 ? 15.5 : -17.0), false, true, 12);
+        placeAlong(propPools.cityTree,     16, s => (s % 2 === 0 ?  8.2 : -8.8), false, true, 0);
+        placeAlong(propPools.pine,         24, s => (s % 2 === 0 ? -13.2 : 12.6), false, true, 7);
+      } else if (sub === 1){
+        // Countryside Village Cluster: cozy houses & windmills + golden canola fields!
+        placeAlong(propPools.countryHouse, 28, s => (s % 2 === 0 ? 13.8 : -14.5), false, true, 6);
+        placeAlong(propPools.canola,       16, s => (s % 2 === 0 ? -7.4 : 7.4), false, true, 4);
+        placeAlong(propPools.roundTree,    22, s => (s % 2 === 0 ? 11.2 : -11.8), false, true, 12);
+      } else if (sub === 2){
+        // Blossom & Rainbow Hill: sakura trees + canola flowers + rolling pines!
+        placeAlong(propPools.cherry,       20, s => (s % 2 === 0 ? 8.6 : -8.8), false, true, 0);
+        placeAlong(propPools.canola,       18, s => (s % 2 === 0 ? -6.8 : 6.8), false, true, 8);
+        placeAlong(propPools.countryHouse, 48, 16.2, false, true, 20);
+      } else {
+        // Sunset Pastoral Lane: autumn maples + warm countryside cottages + lamps!
+        placeAlong(propPools.autumn,       20, s => (s % 2 === 0 ? 8.6 : -8.8), false, true, 0);
+        placeAlong(propPools.countryHouse, 34, s => (s % 2 === 0 ? -14.5 : 14.8), false, true, 10);
+        placeAlong(propPools.lamp,         34, 5.9);
+      }
     } else if (env === 'rainbow_pop'){
-      // Ref 5: Rainbow Pop Highway — Giant Overhead 3D Rainbow Arches + Playful Red/Blue Pop Sculptures + Pastel Toy-Block City Towers!
-      placeAlong(propPools.rainbowGate, 115, 0, false, false, 45);
+      placeAlong(propPools.rainbowGate, sub === 2 ? 86 : 115, 0, false, false, 45);
       placeAlong(propPools.popArchRed,  32, -8.8, false, false, 0);
       placeAlong(propPools.popArchBlue, 32,  8.8, false, false, 16);
-      placeAlong(propPools.popBlockA,   56,  18.5, false, false, 6);
-      placeAlong(propPools.popBlockB,   56, -19.5, false, false, 20);
-      placeAlong(propPools.popBlockC,   68,  25.0, false, false, 34);
-      placeAlong(propPools.popBlockD,   68, -26.0, false, false, 48);
+      if (sub === 2){
+        // Balloon & Rainbow Festival Plaza!
+        placeAlong(propPools.skyBalloon, 38, s => (s % 2 === 0 ? -16.5 : 16.5), false, false, 10);
+        placeAlong(propPools.popBlockA,  62,  19.5, false, false, 6);
+        placeAlong(propPools.popBlockB,  62, -20.5, false, false, 24);
+      } else {
+        placeAlong(propPools.popBlockA,  56,  18.5, false, false, 6);
+        placeAlong(propPools.popBlockB,  56, -19.5, false, false, 20);
+        placeAlong(propPools.popBlockC,  68,  25.0, false, false, 34);
+        placeAlong(propPools.popBlockD,  68, -26.0, false, false, 48);
+        if (sub === 3) placeAlong(propPools.desLollipop, 28, s => (s % 2 === 0 ? -7.2 : 7.2), false, false, 12);
+      }
     } else if (env === 'cyber'){
-      // Futuristic Elevated Cyber Highway (15m 고가도로): Continuous Bridge Deck & Glass Parapets + Y-Frame Support Piers + Multi-Level Crossing Overpasses + Neon Portals + Sky-High Megatowers!
       placeAlong(propPools.cyberViaduct,  14, 0, false, false, 0);
       placeAlong(propPools.cyberPier,     28, 0, false, false, 7);
-      placeAlong(propPools.cyberOverpass, 136, 0, false, false, 64);
-      placeAlong(propPools.cyberGate,     84, 0, false, false, 24);
       placeAlong(propPools.cyberPylon,    14, s => (s % 2 === 0 ? -5.78 : 5.78), false, false, 0);
-      placeAlong(propPools.cyberTower,    24, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 8);
-      placeAlong(propPools.cyberBeacon,   38, s => (s % 2 === 0 ? -11.8 : 11.8), true, false, 18);
+      if (sub === 0){
+        placeAlong(propPools.cyberOverpass, 136, 0, false, false, 64);
+        placeAlong(propPools.cyberGate,      84, 0, false, false, 24);
+        placeAlong(propPools.cyberTower,     24, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 8);
+        placeAlong(propPools.cyberBeacon,    38, s => (s % 2 === 0 ? -11.8 : 11.8), true, false, 18);
+      } else if (sub === 1){
+        // Mega-Tower Interchange District: dense twin cyber skyscrapers + frequent sky overpasses!
+        placeAlong(propPools.cyberOverpass, 96, 0, false, false, 42);
+        placeAlong(propPools.cyberTower,    18, s => (s % 2 === 0 ? 18.5 : -18.5), false, false, 4);
+        placeAlong(propPools.nightCityBlock, 30, s => (s % 2 === 0 ? -30.0 : 30.0), false, false, 12);
+      } else if (sub === 2){
+        // Holographic Ring Warp Corridor: rotating orbital ring gates + cyber gates!
+        placeAlong(propPools.spRingGate,    68, 0, false, false, 22);
+        placeAlong(propPools.cyberGate,     68, 0, false, false, 56);
+        placeAlong(propPools.cyberBeacon,   26, s => (s % 2 === 0 ? -10.5 : 10.5), true, false, 10);
+      } else {
+        // Hyper Core City: dense neon beacons + towers + overpasses!
+        placeAlong(propPools.cyberGate,     64, 0, false, false, 16);
+        placeAlong(propPools.cyberOverpass, 120, 0, false, false, 70);
+        placeAlong(propPools.cyberTower,    20, s => (s % 2 === 0 ? 20.0 : -20.0), false, false, 8);
+        placeAlong(propPools.cyberBeacon,   28, s => (s % 2 === 0 ? -11.2 : 11.2), true, false, 14);
+      }
     } else if (env === 'undersea'){
-      // Deep Ocean Undersea Glass Tunnel: Calm Matte Road + Crystal Acrylic Dome + Manta Rays, Sharks, Dolphins, Glowing Jellyfish & Coral Reefs!
       placeAlong(propPools.underseaArch, 14, 0, false, false, 0);
-      placeAlong(propPools.underseaHub, 140, 0, false, false, 56);
-      placeAlong(propPools.seaCoral,     16, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 4);
-      placeAlong(propPools.seaManta,     48, s => (s % 3 === 0 ? 0.0 : (s % 3 === 1 ? -10.8 : 10.8)), false, false, 10);
-      placeAlong(propPools.seaShark,     58, s => (s % 2 === 0 ? -11.8 : 11.8), false, false, 24);
-      placeAlong(propPools.seaDolphin,   52, s => (s % 2 === 0 ? 9.8 : -9.8), false, false, 36);
-      placeAlong(propPools.seaJellyfish, 28, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 6);
-      placeAlong(propPools.seaSchool,    34, s => (s % 2 === 0 ? 9.5 : -9.5), false, false, 18);
-
-      // Gentle graceful underwater animations (flapping manta wings, swaying shark tail, bobbing dolphins & pulsing jellyfish!)
-      const uT = performance.now() * 0.001;
-      for (const m of propPools.seaManta){
-        if (!m.visible) continue;
-        const u = m.userData;
-        const flap = Math.sin(uT * 2.2 + u.phase) * 0.28;
-        if (u.wingL) u.wingL.rotation.z = flap;
-        if (u.wingR) u.wingR.rotation.z = -flap;
-        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 1.1 + u.phase) * 0.45;
+      placeAlong(propPools.underseaHub, sub === 3 ? 96 : 140, 0, false, false, 56);
+      placeAlong(propPools.seaCoral,    sub === 0 ? 14 : 20, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 4);
+      if (sub === 0){
+        placeAlong(propPools.seaSchool,    28, s => (s % 2 === 0 ? 9.5 : -9.5), false, false, 14);
+        placeAlong(propPools.seaDolphin,   48, s => (s % 2 === 0 ? -10.2 : 10.2), false, false, 26);
+        placeAlong(propPools.seaJellyfish, 30, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 6);
+      } else if (sub === 1){
+        placeAlong(propPools.seaManta,     38, s => (s % 3 === 0 ? 0.0 : (s % 3 === 1 ? -10.4 : 10.4)), false, false, 10);
+        placeAlong(propPools.seaDolphin,   42, s => (s % 2 === 0 ? 9.6 : -9.6), false, false, 22);
+        placeAlong(propPools.seaSchool,    36, s => (s % 2 === 0 ? -10.5 : 10.5), false, false, 18);
+      } else if (sub === 2){
+        placeAlong(propPools.seaShark,     44, s => (s % 2 === 0 ? -11.4 : 11.4), false, false, 18);
+        placeAlong(propPools.seaJellyfish, 22, s => (s % 2 === 0 ? 8.4 : -8.4), false, false, 6);
+        placeAlong(propPools.seaManta,     54, 0.0, false, false, 30);
+      } else {
+        placeAlong(propPools.seaManta,     46, s => (s % 2 === 0 ? -10.2 : 10.2), false, false, 12);
+        placeAlong(propPools.seaShark,     54, s => (s % 2 === 0 ? 11.8 : -11.8), false, false, 26);
+        placeAlong(propPools.seaJellyfish, 26, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 8);
+        placeAlong(propPools.seaDolphin,   52, s => (s % 2 === 0 ? 9.8 : -9.8), false, false, 36);
       }
-      for (const sh of propPools.seaShark){
-        if (!sh.visible) continue;
-        const u = sh.userData;
-        if (u.tailPivot) u.tailPivot.rotation.y = Math.sin(uT * 4.0 + u.phase) * 0.34;
-        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 0.9 + u.phase) * 0.35;
-      }
-      for (const dl of propPools.seaDolphin){
-        if (!dl.visible) continue;
-        const u = dl.userData;
-        if (u.creature){
-          const wave = Math.sin(uT * 1.8 + u.phase);
-          u.creature.position.y = u.baseY + wave * 0.95;
-          u.creature.rotation.x = Math.cos(uT * 1.8 + u.phase) * 0.22;
-        }
-      }
-      for (const jf of propPools.seaJellyfish){
-        if (!jf.visible) continue;
-        const u = jf.userData;
-        const pulse = Math.sin(uT * 2.1 + u.phase);
-        if (u.creature) u.creature.position.y = u.baseY + Math.sin(uT * 1.0 + u.phase) * 0.65;
-        if (u.bell){
-          u.bell.scale.set(1.0 + pulse * 0.11, 1.0 - pulse * 0.08, 1.0 + pulse * 0.11);
-        }
-        if (u.tentGroup) u.tentGroup.rotation.z = Math.sin(uT * 1.6 + u.phase) * 0.10;
-      }
+      const nowS = performance.now() * 0.001;
+      propPools.seaManta.forEach((m, i) => {
+        if (!m.visible) return;
+        const ud = m.userData;
+        const fl = Math.sin(nowS * 2.2 + ud.phase + i) * 0.24;
+        if (ud.wingL) ud.wingL.rotation.z =  0.14 + fl;
+        if (ud.wingR) ud.wingR.rotation.z = -0.14 - fl;
+        m.position.y += Math.sin(nowS * 1.1 + ud.phase) * 0.65;
+      });
+      propPools.seaShark.forEach((m, i) => {
+        if (!m.visible) return;
+        const ud = m.userData;
+        if (ud.tail) ud.tail.rotation.y = Math.sin(nowS * 4.2 + ud.phase + i) * 0.34;
+        m.position.y += Math.sin(nowS * 1.3 + ud.phase) * 0.45;
+      });
+      propPools.seaDolphin.forEach((m, i) => {
+        if (!m.visible) return;
+        const ud = m.userData;
+        const arc = Math.sin(nowS * 2.6 + ud.phase + i);
+        m.position.y += arc * 0.72;
+        m.rotation.x = Math.cos(nowS * 2.6 + ud.phase + i) * 0.14;
+      });
+      propPools.seaJellyfish.forEach((m, i) => {
+        if (!m.visible) return;
+        const ud = m.userData;
+        const pulse = Math.sin(nowS * 2.1 + ud.phase + i);
+        m.position.y += pulse * 0.52;
+        if (ud.bell) ud.bell.scale.set(1 + pulse * 0.12, 1 - pulse * 0.08, 1 + pulse * 0.12);
+      });
+      propPools.seaSchool.forEach((m, i) => {
+        if (!m.visible) return;
+        m.position.y += Math.sin(nowS * 1.9 + m.userData.phase + i) * 0.38;
+      });
     } else if (env === 'night_highway'){
-      // Midnight Korean Expressway: Cobra-Head Streetlights + Reflective W-Beam Guardrails + Overhead Green Sign Gantries + Hi-Pass Tollgates + Parallel Traffic Light-Streams + Nocturnal Skyline!
-      placeAlong(propPools.hwyRail,        14, s => (s % 2 === 0 ? -5.18 : 5.18), false, false, 0);
-      placeAlong(propPools.nightLamp,      22, s => (s % 2 === 0 ? 5.65 : -5.65), false, false, 4);
-      placeAlong(propPools.hwyGantry,     135, 0, false, false, 48);
-      placeAlong(propPools.tollGate,      460, 0, false, false, 230);
-      placeAlong(propPools.nightCar,       42, s => (s % 2 === 0 ? 8.8 : -10.5), false, false, 16);
-      placeAlong(propPools.nightCityBlock, 26, s => (s % 2 === 0 ? 28.0 : -28.0), false, false, 10);
+      placeAlong(propPools.hwyRail,   14, s => (s % 2 === 0 ? -5.18 : 5.18), false, false, 0);
+      placeAlong(propPools.nightLamp, 22, s => (s % 2 === 0 ? 5.65 : -5.65), false, false, 4);
+      placeAlong(propPools.nightCar,  sub === 2 ? 32 : 42, s => (s % 2 === 0 ? 8.8 : -10.5), false, false, 16);
+      if (sub === 0){
+        placeAlong(propPools.hwyGantry,      145, 0, false, false, 48);
+        placeAlong(propPools.nightCityBlock,  28, s => (s % 2 === 0 ? 28.0 : -28.0), false, false, 10);
+      } else if (sub === 1){
+        placeAlong(propPools.hwyGantry,       96, 0, false, false, 32);
+        placeAlong(propPools.nightCityBlock,  24, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 8);
+      } else if (sub === 2){
+        placeAlong(propPools.tollGate,       280, 0, false, false, 120);
+        placeAlong(propPools.hwyGantry,      140, 0, false, false, 50);
+        placeAlong(propPools.nightCityBlock,  32, s => (s % 2 === 0 ? 30.0 : -30.0), false, false, 12);
+      } else {
+        placeAlong(propPools.cyberOverpass,  150, 0, false, false, 65);
+        placeAlong(propPools.nightCityBlock,  22, s => (s % 2 === 0 ? 20.0 : -20.0), false, false, 6);
+        placeAlong(propPools.hwyGantry,      135, 0, false, false, 30);
+      }
     } else if (env === 'giant_room'){
-      // Giant's Room Miniature World: 24m Crossed Pencil Arches + Overhead Giant Wooden Desks + Towering Book Stacks + Stacked LEGO Bricks + 15m Coffee Mugs + Rubik's Cubes + Soda Cans + Giant Dice!
-      placeAlong(propPools.giantPencilArch, 105, 0, false, false, 35);
-      placeAlong(propPools.giantDeskArch,   175, 0, false, false, 110);
-      placeAlong(propPools.giantBooks,       44, s => (s % 2 === 0 ? 17.5 : -17.5), false, false, 6);
-      placeAlong(propPools.giantLego,        44, s => (s % 2 === 0 ? -13.5 : 13.5), false, false, 24);
-      placeAlong(propPools.giantMug,         68, s => (s % 2 === 0 ? 15.0 : -15.0), false, false, 40);
-      placeAlong(propPools.giantCube,        82, s => (s % 2 === 0 ? -15.5 : 15.5), false, false, 56);
-      placeAlong(propPools.giantSoda,        76, s => (s % 2 === 0 ? 13.2 : -13.2), false, false, 18);
-      placeAlong(propPools.giantDice,        36, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
+      if (sub === 0){
+        placeAlong(propPools.giantPencilArch, 88, 0, false, false, 30);
+        placeAlong(propPools.giantDeskArch,  175, 0, false, false, 110);
+        placeAlong(propPools.giantBooks,      46, s => (s % 2 === 0 ? 17.5 : -17.5), false, false, 6);
+        placeAlong(propPools.giantDice,       34, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
+      } else if (sub === 1){
+        // Book Tower & LEGO Canyon
+        placeAlong(propPools.giantBooks,      34, s => (s % 2 === 0 ? 15.5 : -15.5), false, false, 6);
+        placeAlong(propPools.giantLego,       32, s => (s % 2 === 0 ? -12.5 : 12.5), false, false, 18);
+        placeAlong(propPools.giantDeskArch,  140, 0, false, false, 70);
+      } else if (sub === 2){
+        // Giant Cafe Mug & Soda Can Plaza
+        placeAlong(propPools.giantMug,        48, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 14);
+        placeAlong(propPools.giantSoda,       48, s => (s % 2 === 0 ? -13.0 : 13.0), false, false, 34);
+        placeAlong(propPools.giantPencilArch, 110, 0, false, false, 52);
+      } else {
+        // Rubik's Cube & Toy Block Finale
+        placeAlong(propPools.giantCube,       54, s => (s % 2 === 0 ? -14.5 : 14.5), false, false, 16);
+        placeAlong(propPools.giantDice,       28, s => (s % 2 === 0 ? 8.6 : -8.6), false, false, 8);
+        placeAlong(propPools.giantLego,       44, s => (s % 2 === 0 ? 13.8 : -13.8), false, false, 24);
+        placeAlong(propPools.giantPencilArch, 96, 0, false, false, 44);
+      }
     } else if (env === 'secret_garden'){
-      // Secret Garden Under Wooden Floorboards: Giant Overhead Wooden Floorboard Beams + Clear-Span Flower Vine Arches + Storybook Mushrooms + Giant Clovers/Daisies + Miniature Cottages/Spools/Teacups + Warm Fairy Lanterns!
-      placeAlong(propPools.sgPorchBeam, 46, 0, false, false, 16);
-      placeAlong(propPools.sgVineArch,  92, 0, false, false, 62);
-      placeAlong(propPools.sgMushroom,  24, s => (s % 2 === 0 ? -9.2 : 9.4), false, true, 0);
-      placeAlong(propPools.sgFlower,    22, s => (s % 2 === 0 ? 11.6 : -11.8), false, true, 10);
-      placeAlong(propPools.sgHouse,     54, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 22);
-      placeAlong(propPools.sgLantern,   32, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
+      placeAlong(propPools.sgLantern, sub === 3 ? 22 : 32, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
+      if (sub === 0){
+        placeAlong(propPools.sgPorchBeam, 38, 0, false, false, 14);
+        placeAlong(propPools.sgMushroom,  28, s => (s % 2 === 0 ? -9.4 : 9.4), false, true, 0);
+        placeAlong(propPools.sgFlower,    26, s => (s % 2 === 0 ? 11.6 : -11.8), false, true, 10);
+      } else if (sub === 1){
+        // Fairy Mushroom Village: dense giant spotted mushrooms + tiny storybook cottages!
+        placeAlong(propPools.sgMushroom,  18, s => (s % 2 === 0 ? -8.8 : 9.0), false, true, 0);
+        placeAlong(propPools.sgHouse,     36, s => (s % 2 === 0 ? -13.2 : 13.6), false, true, 16);
+        placeAlong(propPools.sgVineArch,  86, 0, false, false, 42);
+      } else if (sub === 2){
+        // Floral Vine Arches & Teacup Terrace
+        placeAlong(propPools.sgVineArch,  62, 0, false, false, 24);
+        placeAlong(propPools.sgFlower,    18, s => (s % 2 === 0 ? 10.6 : -10.8), false, true, 6);
+        placeAlong(propPools.sgHouse,     48, s => (s % 2 === 0 ? 14.0 : -14.0), false, true, 22);
+      } else {
+        // Dusk Lantern Secret Blossom Garden
+        placeAlong(propPools.sgPorchBeam, 54, 0, false, false, 20);
+        placeAlong(propPools.sgVineArch,  78, 0, false, false, 52);
+        placeAlong(propPools.sgHouse,     42, s => (s % 2 === 0 ? -13.6 : 13.8), false, true, 18);
+        placeAlong(propPools.sgMushroom,  24, s => (s % 2 === 0 ? 9.2 : -9.4), false, true, 8);
+      }
     } else if (env === 'calm_trail'){
-      // Calm Waterside Healing Trail: Minimalist Low Timber Fence + Quiet Spaced Birch/Olive Trees + Occasional Wooden Benches!
       placeAlong(propPools.calmFence, 14, -5.15, false, false, 0);
-      placeAlong(propPools.calmTree,  30, s => (s % 2 === 0 ? 8.8 : 13.5), false, false, 8);
-      placeAlong(propPools.calmBench, 120, 6.2, false, false, 40);
+      if (sub === 1){
+        placeAlong(propPools.calmTree,  20, s => (s % 2 === 0 ? 8.2 : 12.8), false, false, 6);
+        placeAlong(propPools.pine,      36, 17.5, false, false, 16);
+      } else if (sub === 2){
+        placeAlong(propPools.calmTree,  28, 9.6, false, false, 8);
+        placeAlong(propPools.calmBench, 68, 6.2, false, false, 24);
+        placeAlong(propPools.canola,    28, 12.2, false, false, 12);
+      } else if (sub === 3){
+        placeAlong(propPools.calmTree,  30, s => (s % 2 === 0 ? 8.8 : 13.5), false, false, 8);
+        placeAlong(propPools.vintageLamp, 38, 6.0, false, false, 10);
+      } else {
+        placeAlong(propPools.calmTree,  30, s => (s % 2 === 0 ? 8.8 : 13.5), false, false, 8);
+        placeAlong(propPools.calmBench, 120, 6.2, false, false, 40);
+      }
     } else if (env === 'space_station'){
-      // Space Station Milky Way Skyway: Translucent Orbital Rails + Rotating Habitat Ring Gates + Solar Array Towers + Floating Ringed Planets & Crystal Asteroids!
-      placeAlong(propPools.spRail,       14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
-      placeAlong(propPools.spRingGate,   72, 0, false, false, 28);
-      placeAlong(propPools.spSolarPylon, 40, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 12);
-      placeAlong(propPools.spPlanet,     92, s => (s % 2 === 0 ? 25.5 : -25.5), false, false, 40);
-      const spT = performance.now() * 0.001;
-      for (const rg of propPools.spRingGate){
-        if (rg.visible && rg.userData.rotRing) rg.userData.rotRing.rotation.z = spT * 0.45;
+      placeAlong(propPools.spRail, 14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
+      if (sub === 0){
+        placeAlong(propPools.spRingGate,   62, 0, false, false, 24);
+        placeAlong(propPools.spSolarPylon, 44, s => (s % 2 === 0 ? -10.8 : 10.8), false, false, 12);
+        placeAlong(propPools.spPlanet,     96, s => (s % 2 === 0 ? 25.5 : -25.5), false, false, 40);
+      } else if (sub === 1){
+        placeAlong(propPools.spSolarPylon, 28, s => (s % 2 === 0 ? -10.4 : 10.4), false, false, 8);
+        placeAlong(propPools.spRingGate,   84, 0, false, false, 36);
+        placeAlong(propPools.cyberBeacon,  44, s => (s % 2 === 0 ? 12.5 : -12.5), true, false, 20);
+      } else if (sub === 2){
+        placeAlong(propPools.spPlanet,     68, s => (s % 2 === 0 ? 22.5 : -22.5), false, false, 18);
+        placeAlong(propPools.spRingGate,   72, 0, false, false, 30);
+      } else {
+        placeAlong(propPools.spRingGate,   56, 0, false, false, 16);
+        placeAlong(propPools.cyberGate,    88, 0, false, false, 44);
+        placeAlong(propPools.spSolarPylon, 38, s => (s % 2 === 0 ? -11.0 : 11.0), false, false, 12);
+        placeAlong(propPools.spPlanet,     88, s => (s % 2 === 0 ? 26.0 : -26.0), false, false, 42);
       }
-      for (const pl of propPools.spPlanet){
-        if (pl.visible && pl.userData.floater){
-          pl.userData.floater.rotation.y = spT * 0.28 + pl.userData.phase;
-          pl.userData.floater.position.y = pl.userData.baseY + Math.sin(spT * 0.8 + pl.userData.phase) * 1.1;
+      const spNow = performance.now() * 0.001;
+      propPools.spRingGate.forEach((m, i) => {
+        if (m.visible && m.userData.ringMesh){
+          m.userData.ringMesh.rotation.z = spNow * 0.48 + i * 0.7;
         }
-      }
+      });
+      propPools.spPlanet.forEach((m, i) => {
+        if (!m.visible) return;
+        m.rotation.y = spNow * 0.22 + i * 1.1;
+        m.position.y += Math.sin(spNow * 0.9 + i) * 0.35;
+      });
     } else if (env === 'desert_oasis'){
-      // Ancient Desert Pyramid Oasis: Monumental Sandstone Temple Pylon Gates + Giant Pyramids + Swaying Oasis Palms + Flaming Braziers + Obelisks!
-      placeAlong(propPools.desTempleGate, 96, 0, false, false, 36);
-      placeAlong(propPools.desPyramid,   112, s => (s % 2 === 0 ? -34.0 : 34.0), false, false, 24);
-      placeAlong(propPools.desPalm,       26, s => (s % 2 === 0 ? 8.8 : -8.8), false, true, 6);
-      placeAlong(propPools.desBrazier,    32, s => (s % 2 === 0 ? -6.1 : 6.1), false, false, 16);
-      placeAlong(propPools.desObelisk,    76, s => (s % 2 === 0 ? 15.2 : -15.2), false, false, 44);
-      const dT = performance.now() * 0.006;
-      for (let i = 0; i < propPools.desBrazier.length; i++){
-        const br = propPools.desBrazier[i];
-        if (br.visible && br.userData.flame){
-          const fl = 0.88 + Math.sin(dT * 2.4 + i * 1.7) * 0.18;
-          br.userData.flame.scale.set(1.0, fl, 1.0);
-        }
+      placeAlong(propPools.desBrazier, sub === 3 ? 22 : 32, s => (s % 2 === 0 ? -6.1 : 6.1), false, false, 16);
+      if (sub === 0){
+        placeAlong(propPools.desTempleGate, 74, 0, false, false, 28);
+        placeAlong(propPools.desObelisk,    58, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 20);
+        placeAlong(propPools.desPyramid,   120, s => (s % 2 === 0 ? -36.0 : 36.0), false, false, 40);
+      } else if (sub === 1){
+        // Great Pyramid & Obelisk Dunes
+        placeAlong(propPools.desPyramid,    84, s => (s % 2 === 0 ? -30.0 : 30.0), false, false, 16);
+        placeAlong(propPools.desObelisk,    52, s => (s % 2 === 0 ? 14.2 : -14.2), false, false, 26);
+        placeAlong(propPools.desTempleGate, 112, 0, false, false, 52);
+      } else if (sub === 2){
+        // Lush Palm Oasis Village
+        placeAlong(propPools.desPalm,       16, s => (s % 2 === 0 ? 8.4 : -8.4), false, true, 4);
+        placeAlong(propPools.desTempleGate, 96, 0, false, false, 36);
+        placeAlong(propPools.desPyramid,   130, -36.0, false, false, 48);
+      } else {
+        // Torchlit Sunset Temple Finale
+        placeAlong(propPools.desTempleGate, 82, 0, false, false, 32);
+        placeAlong(propPools.desObelisk,    62, s => (s % 2 === 0 ? 14.8 : -14.8), false, false, 22);
+        placeAlong(propPools.desPalm,       24, s => (s % 2 === 0 ? -9.0 : 9.0), false, true, 8);
+        placeAlong(propPools.desPyramid,   104, s => (s % 2 === 0 ? -33.0 : 33.0), false, false, 24);
       }
+      const desNow = performance.now() * 0.001;
+      propPools.desBrazier.forEach((m, i) => {
+        if (m.visible && m.userData.flame){
+          const fl = 1.0 + Math.sin(desNow * 8.5 + i * 2.1) * 0.16;
+          m.userData.flame.scale.set(1, fl, 1);
+        }
+      });
     } else if (env === 'sky_island'){
-      // Sky Island & Hot-Air Balloon Festival: Floating Ivory Sky-Bridge Rails + Festive Ribbon Arches + Bobbing Hot-Air Balloons + Spinning Windmill Sky-Islands!
-      placeAlong(propPools.skyRail,       14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
-      placeAlong(propPools.skyArch,       96, 0, false, false, 34);
-      placeAlong(propPools.skyBalloon,    34, s => (s % 2 === 0 ? -15.5 : 15.5) + ((s % 3) - 1) * 4.5, false, false, 8);
-      placeAlong(propPools.skyIslandProp, 64, s => (s % 2 === 0 ? 25.0 : -25.0), false, false, 22);
-      const skT = performance.now() * 0.001;
-      for (const bl of propPools.skyBalloon){
-        if (bl.visible && bl.userData.balloon){
-          bl.userData.balloon.position.y = bl.userData.baseY + Math.sin(skT * 0.95 + bl.userData.phase) * 1.65;
-          bl.userData.balloon.rotation.y = Math.sin(skT * 0.4 + bl.userData.phase) * 0.25;
-        }
+      placeAlong(propPools.skyRail, 14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
+      if (sub === 1){
+        // Hot-Air Balloon Festival Peak: dense colorful balloons filling both sides!
+        placeAlong(propPools.skyBalloon,    24, s => (s % 2 === 0 ? -14.5 : 14.5) + ((s % 3) - 1) * 4.2, false, false, 6);
+        placeAlong(propPools.skyArch,       84, 0, false, false, 30);
+        placeAlong(propPools.skyIslandProp, 78, s => (s % 2 === 0 ? 26.0 : -26.0), false, false, 24);
+      } else if (sub === 2){
+        // Floating Windmill Island Archipelago!
+        placeAlong(propPools.skyIslandProp, 46, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 14);
+        placeAlong(propPools.skyBalloon,    42, s => (s % 2 === 0 ? -17.5 : 17.5), false, false, 12);
+        placeAlong(propPools.skyArch,      112, 0, false, false, 44);
+      } else {
+        placeAlong(propPools.skyArch,       sub === 3 ? 76 : 96, 0, false, false, 34);
+        placeAlong(propPools.skyBalloon,    34, s => (s % 2 === 0 ? -15.5 : 15.5) + ((s % 3) - 1) * 4.5, false, false, 8);
+        placeAlong(propPools.skyIslandProp, 64, s => (s % 2 === 0 ? 25.0 : -25.0), false, false, 22);
       }
-      for (const isl of propPools.skyIslandProp){
-        if (isl.visible && isl.userData.rotor){
-          isl.userData.rotor.rotation.z = -skT * 1.15;
-        }
-      }
+      const skyNow = performance.now() * 0.001;
+      propPools.skyBalloon.forEach((m, i) => {
+        if (!m.visible) return;
+        m.position.y += Math.sin(skyNow * 1.15 + (m.userData.bobPhase || 0) + i) * 0.95;
+      });
+      propPools.skyIslandProp.forEach((m, i) => {
+        if (!m.visible) return;
+        m.position.y += Math.sin(skyNow * 0.75 + i * 1.3) * 0.45;
+        if (m.userData.bladeGroup) m.userData.bladeGroup.rotation.z = skyNow * 1.6 + i;
+      });
     } else if (env === 'venice_canal'){
-      // Italian Venice Grand Canal: Arched White Stone Footbridges + Colorful Waterfront Palazzos + Gliding Gondolas + Striped Mooring Poles + Vintage Canal Streetlamps!
-      placeAlong(propPools.venArchBridge, 96, 0, false, false, 36);
-      placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
-      placeAlong(propPools.venGondola,    42, s => -12.5 - (s % 3) * 4.2, false, false, 12);
-      placeAlong(propPools.venMooring,    18, -6.9, false, false, 6);
-      placeAlong(propPools.venLamp,       26, s => (s % 2 === 0 ? -5.35 : 5.65), false, false, 10);
-      const vT = performance.now() * 0.001;
-      for (const gn of propPools.venGondola){
-        if (gn.visible && gn.userData.boat){
-          gn.userData.boat.position.y = Math.sin(vT * 1.8 + gn.userData.phase) * 0.14;
-          gn.userData.boat.rotation.z = Math.sin(vT * 1.3 + gn.userData.phase) * 0.04;
-        }
+      placeAlong(propPools.venMooring, 18, -6.9, false, false, 6);
+      placeAlong(propPools.venLamp,    sub === 3 ? 20 : 26, s => (s % 2 === 0 ? -5.35 : 5.65), false, false, 10);
+      if (sub === 0){
+        // Grand Canal Dense Palazzo Quarter
+        placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
+        placeAlong(propPools.venArchBridge, 96, 0, false, false, 36);
+        placeAlong(propPools.venGondola,    42, s => -12.5 - (s % 3) * 4.2, false, false, 12);
+      } else if (sub === 1){
+        // San Marco Marble Arch Corridor: frequent grand stone bridges + open lagoon view!
+        placeAlong(propPools.venArchBridge, 64, 0, false, false, 24);
+        placeAlong(propPools.venPalazzo,    26, 11.4, false, false, 8);
+        placeAlong(propPools.venGondola,    32, s => -11.8 - (s % 3) * 4.0, false, false, 10);
+      } else if (sub === 2){
+        // Burano Canal Garden Promenade: palazzos mixed with blooming trees & park benches!
+        placeAlong(propPools.venPalazzo,    28, 11.8, false, false, 6);
+        placeAlong(propPools.cherry,        24,  8.4, false, false, 14);
+        placeAlong(propPools.parkBench,     36,  6.2, false, false, 18);
+        placeAlong(propPools.venGondola,    34, s => -12.2 - (s % 3) * 4.4, false, false, 8);
+        placeAlong(propPools.venArchBridge, 108, 0, false, false, 42);
+      } else {
+        // Rialto Golden Sunset Grand Canal: glowing lamps + grand arches + palazzos!
+        placeAlong(propPools.venArchBridge, 78, 0, false, false, 28);
+        placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
+        placeAlong(propPools.venGondola,    36, s => -12.0 - (s % 3) * 4.2, false, false, 12);
       }
+      const venNow = performance.now() * 0.001;
+      propPools.venGondola.forEach((m, i) => {
+        if (!m.visible) return;
+        const bob = Math.sin(venNow * 1.8 + (m.userData.bobPhase || 0) + i);
+        m.position.y += bob * 0.08;
+        m.rotation.z = bob * 0.045;
+      });
     } else if (env === 'swiss_alps'){
-      // Swiss Alps Glacier Express Road: Overhead Stone Railway Viaducts + Continuous Articulated 6-Car Glacier Express + Wooden Chalets + Alpine Spruce Pines + Snow Peaks!
-      placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
-      placeAlong(propPools.swChalet,   42, 19.2, false, false, 14);
-      placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.3 : 24.8), false, false, 4);
-      placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
+      if (sub === 0){
+        // Brienz Lakeside Chalet Village
+        placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
+        placeAlong(propPools.swChalet,   32, 18.8, false, false, 12);
+        placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.3 : 24.8), false, false, 4);
+        placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
+      } else if (sub === 1){
+        // Glacier Stone Viaduct Gorge: frequent towering railway viaducts + dramatic snow peaks!
+        placeAlong(propPools.swViaduct,  86, 0, false, false, 32);
+        placeAlong(propPools.swPine,     20, s => (s % 2 === 0 ? 7.4 : 23.5), false, false, 4);
+        placeAlong(propPools.swPeak,     64, 42.0, false, false, 20);
+        placeAlong(propPools.swChalet,   58, 19.6, false, false, 26);
+      } else if (sub === 2){
+        // Jungfrau High Snow Plateau: snow-covered alpine pines + close jagged snow peaks + snowfall!
+        placeAlong(propPools.snowPine,   16, s => (s % 2 === 0 ? 7.6 : 22.8), false, false, 4);
+        placeAlong(propPools.alpinePeak, 46, 32.0, false, false, 14);
+        placeAlong(propPools.swPeak,     72, 46.0, false, false, 32);
+        placeAlong(propPools.swViaduct, 120, 0, false, false, 52);
+      } else {
+        // Grindelwald Sunset Meadow Descent: cozy chalets + golden autumn & spruce trees + lamps!
+        placeAlong(propPools.swChalet,   34, 18.8, false, false, 10);
+        placeAlong(propPools.swPine,     22, 24.2, false, false, 6);
+        placeAlong(propPools.ginkgo,     28,  7.6, false, false, 12);
+        placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
+        placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
+      }
 
-      // Advance ONE continuous articulated 6-car Glacier Express smoothly along the unbroken hillside railway (zero snapping/teleporting!)
+      // Advance ONE continuous articulated 6-car Glacier Express smoothly along the unbroken hillside railway
       const trainCars = propPools.swTrain;
       const carSpacing = 9.5;
       const trainTotalLen = trainCars.length * carSpacing;
       if (S.swissTrainD === undefined || !isFinite(S.swissTrainD)) S.swissTrainD = me.d + 26;
       if (!S.paused){
-        S.swissTrainD += 13.6 * dt; // Steady ~49 km/h scenic alpine Glacier Express glide
+        S.swissTrainD += 13.6 * dt;
       }
-      // Wrap ONLY when the ENTIRE 6-car train is completely off-screen (far past horizon or well behind camera)
       if (S.swissTrainD - trainTotalLen > me.d + 440){
         S.swissTrainD = me.d - 36;
       } else if (S.swissTrainD < me.d - 105){
@@ -16133,22 +16092,89 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         car.rotation.set(carPitch, -sp.yaw, 0);
       }
     } else if (env === 'dessert_bakery'){
-      // Dessert Bakery Town Circuit: Glazed Donut Arches + Golden Financier & Cream-Bun Cottages + Macaron Streetlamps + Cupcakes + Candy Lollipops!
-      placeAlong(propPools.desDonutArch,   92, 0, false, false, 32);
-      placeAlong(propPools.desBakeryHouse, 38, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
       placeAlong(propPools.desMacaronLamp, 26, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
-      placeAlong(propPools.desCake,        34, s => (s % 2 === 0 ? 11.4 : -11.4), false, true, 20);
-      placeAlong(propPools.desLollipop,    24, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
+      if (sub === 0){
+        placeAlong(propPools.desDonutArch,   72, 0, false, false, 28);
+        placeAlong(propPools.desBakeryHouse, 42, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
+        placeAlong(propPools.desLollipop,    26, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
+      } else if (sub === 1){
+        // Financier & Cream-Bun Cottage Village
+        placeAlong(propPools.desBakeryHouse, 28, s => (s % 2 === 0 ? -13.2 : 13.6), false, true, 8);
+        placeAlong(propPools.desCake,        36, s => (s % 2 === 0 ? 10.6 : -10.6), false, true, 18);
+        placeAlong(propPools.desDonutArch,  104, 0, false, false, 44);
+      } else if (sub === 2){
+        // Macaron & Lollipop Candy Plaza
+        placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.0 : 8.0), false, false, 6);
+        placeAlong(propPools.desCake,        26, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 14);
+        placeAlong(propPools.desDonutArch,   86, 0, false, false, 32);
+      } else {
+        // Sunset Strawberry Cake Finale
+        placeAlong(propPools.desDonutArch,   82, 0, false, false, 30);
+        placeAlong(propPools.desBakeryHouse, 34, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
+        placeAlong(propPools.desCake,        28, s => (s % 2 === 0 ? 10.8 : -10.8), false, true, 18);
+        placeAlong(propPools.desLollipop,    24, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
+      }
     } else if (env === 'japan_sakura'){
-      // Ref Image 1: Sunlit Pale Stone Sakura Promenade + Overhead Arching Sakura Canopy Tunnel + Yellow Park Benches on Left + Classic Dark Iron Riverside Railing & Vintage Cast-Iron Streetlamps on Right!
       placeAlong(propPools.ironRail,    14,  5.10);
       placeAlong(propPools.vintageLamp, 28,  5.25, false, false, 6);
-      placeAlong(propPools.sakuraArch,  13, s => (s % 3 === 0 ? -6.3 : (s % 3 === 1 ? 5.65 : -10.8)), false, true, 0);
-      placeAlong(propPools.parkBench,   34, -5.85, false, false, 12);
-      placeAlong(propPools.cherry,      24, -14.8, false, true, 8);
+      if (sub === 0){
+        // Osaka Castle Sakura Tunnel
+        placeAlong(propPools.sakuraArch,   13, s => (s % 3 === 0 ? -6.3 : (s % 3 === 1 ? 5.65 : -10.8)), false, true, 0);
+        placeAlong(propPools.parkBench,    34, -5.85, false, false, 12);
+        placeAlong(propPools.osakaCastle, 220, -24.0, false, true, 85);
+      } else if (sub === 1){
+        // Torii Shrine & Kyoto Machiya Sakura Street!
+        placeAlong(propPools.torii,        92, 0, false, false, 36);
+        placeAlong(propPools.kyotoHouse,   34, -12.6, false, true, 10);
+        placeAlong(propPools.stoneLantern, 26, -6.2, false, false, 6);
+        placeAlong(propPools.cherryDeep,   20, -9.2, false, true, 14);
+      } else if (sub === 2){
+        // Kema Sakuranomiya Deep-Pink Riverside
+        placeAlong(propPools.sakuraArch,   14, s => (s % 2 === 0 ? -6.3 : 5.65), false, true, 0);
+        placeAlong(propPools.cherryDeep,   18, -11.5, false, true, 6);
+        placeAlong(propPools.parkBench,    30, -5.85, false, false, 12);
+      } else {
+        // Okawa Evening Sakura Lantern Walk + Five-Story Pagoda!
+        placeAlong(propPools.sakuraLantern, 22, s => (s % 2 === 0 ? -6.0 : 5.8), false, false, 6);
+        placeAlong(propPools.sakuraArch,    16, s => (s % 2 === 0 ? -6.4 : 5.7), false, true, 0);
+        placeAlong(propPools.pagoda,       210, -21.0, false, true, 75);
+        placeAlong(propPools.kyotoHouse,    44, -13.4, false, true, 20);
+      }
+    } else if (env === 'japan_autumn'){
+      // Radiant Kyoto Autumn Maple Valley: glowing red/orange maples + stone valley bridges + torii + traditional kyoto houses!
+      placeAlong(propPools.autumnFence,       14,  5.05, false, false, 0);
+      placeAlong(propPools.autumnRock,        22,  6.8,  false, true,  6);
+      placeAlong(propPools.autumnStoneBridge, 140, 0,    false, false, 58);
+      if (sub === 0){
+        placeAlong(propPools.autumnGlow, 14, s => (s % 2 === 0 ? -7.2 : -13.0), false, true, 0);
+        placeAlong(propPools.mapleRed,   20, -10.4, false, true, 8);
+      } else if (sub === 1){
+        placeAlong(propPools.torii,        96, 0, false, false, 36);
+        placeAlong(propPools.ginkgo,       18, -8.4, false, true, 4);
+        placeAlong(propPools.kyotoHouse,   38, -13.6, false, true, 14);
+        placeAlong(propPools.stoneLantern, 26, -6.1, false, false, 8);
+      } else {
+        placeAlong(propPools.autumnGlow,   15, -7.8, false, true, 0);
+        placeAlong(propPools.ginkgo,       24, -12.6, false, true, 10);
+        placeAlong(propPools.pagoda,      210, -22.0, false, true, 78);
+        placeAlong(propPools.stoneLantern, 28, -6.1, false, false, 6);
+      }
     }
 
-
+    // Place Illuminated 56m Transition Tunnels right at Multi-Theme Zone Boundaries!
+    if (Array.isArray(course.zones) && course.zones.length > 1 && propPools.tunnel){
+      let tunUsed = 0;
+      for (let zi = 1; zi < course.zones.length; zi++){
+        const zd = course.zones[zi].start;
+        if (zd + 36 >= spineBaseD && zd - 36 <= maxVisibleD && propPools.tunnel[tunUsed]){
+          const tm = propPools.tunnel[tunUsed++];
+          const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, zd)));
+          tm.visible = true;
+          tm.position.set(sp.x, sp.y, sp.z);
+          tm.rotation.set(0, -sp.yaw, 0);
+        }
+      }
+    }
 
     // Place Fun-Ride Neon Energy Rings (every 250m in Fun-Ride Arcade Mode)
     if (propPools.funraRing){
@@ -16483,8 +16509,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fxCtx.clearRect(0, 0, W, H);
 
-    // Gentle speed-reactive winter snowfall when riding the Snow theme!
-    if (S && S.course && S.course.env === 'snow'){
+    const _fxZ = (S && S.course && S.riders && S.riders[0]) ? activeZoneAt(S.course, S.riders[0].d) : null;
+    const _fxEnv = _fxZ ? _fxZ.env : (S?.course?.env || '');
+    const _fxW = _fxZ ? _fxZ.weather : null;
+
+    // Gentle speed-reactive winter snowfall when riding Snow theme or high-altitude snow zone!
+    if (_fxEnv === 'snow' || _fxW === 'snow'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16502,7 +16532,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Starlight warp motes & occasional shooting stars in Space Station Milky Way Skyway!
-    if (S && S.course && S.course.env === 'space_station'){
+    if (_fxEnv === 'space_station'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16518,7 +16548,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Subtle sunlit golden desert sand shimmer motes in Ancient Desert Pyramid Oasis!
-    if (S && S.course && S.course.env === 'desert_oasis'){
+    if (_fxEnv === 'desert_oasis'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16533,7 +16563,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Airy sunlit cloud-wisp sparkles drifting in Sky Island & Balloon Festival!
-    if (S && S.course && S.course.env === 'sky_island'){
+    if (_fxEnv === 'sky_island'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16548,7 +16578,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Sweet pastel powdered-sugar & rainbow sprinkle sparkles in Dessert Bakery Town!
-    if (S && S.course && S.course.env === 'dessert_bakery'){
+    if (_fxEnv === 'dessert_bakery'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16564,7 +16594,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Crisp sunlit alpine breeze specks in Swiss Alps!
-    if (S && S.course && S.course.env === 'swiss_alps'){
+    if (_fxEnv === 'swiss_alps' && _fxW !== 'snow'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16579,7 +16609,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Gentle warm golden pollen & sun-mote specks drifting softly in the Secret Garden
-    if (S && S.course && S.course.env === 'secret_garden'){
+    if (_fxEnv === 'secret_garden'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16594,7 +16624,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Cozy golden sunlit indoor dust motes floating lazily in the Giant's Room!
-    if (S && S.course && S.course.env === 'giant_room'){
+    if (_fxEnv === 'giant_room'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16610,7 +16640,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Gentle speed-reactive drifting pink & white cherry blossom petals when riding the Osaka Sakura theme!
-    if (S && S.course && (S.course.env === 'japan_sakura' || S.course.env === 'city')){
+    if (_fxEnv === 'japan_sakura' || _fxW === 'sakura' || (_fxEnv === 'city' && _fxZ && _fxZ.sub <= 1)){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -16634,7 +16664,30 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Gentle rising neon cyan & magenta digital micro-sparks when riding the Cyber theme!
-    if (S && S.course && S.course.env === 'cyber'){
+    // Floating golden-crimson autumn maple leaves in Autumn Valley or Autumn Ridge sub-districts!
+    if (_fxEnv === 'japan_autumn' || _fxW === 'autumn'){
+      const nowMs = performance.now();
+      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
+      lastSnowMs = nowMs;
+      const spdBoost = 1 + Math.min(1.8, (speedKmh || 0) / 28);
+      const count = highQuality ? 42 : 20;
+      const leafPal = ['#f97316', '#ef4444', '#f59e0b', '#fbbf24', '#ea580c'];
+      for (let i = 0; i < count; i++){
+        const f = SNOW_FLAKES[i];
+        f.y = (f.y + f.spd * 0.65 * spdBoost * sDt) % 1;
+        f.x = (f.x + (f.drift * 1.4 + Math.sin(nowMs * 0.0022 + i * 1.3) * 0.06) * sDt + 1) % 1;
+        fxCtx.save();
+        fxCtx.translate(f.x * W, f.y * H);
+        fxCtx.rotate(nowMs * 0.0025 + i);
+        fxCtx.fillStyle = leafPal[i % leafPal.length];
+        fxCtx.beginPath();
+        fxCtx.ellipse(0, 0, f.r * 2.1, f.r * 1.05, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+    }
+
+    if (_fxEnv === 'cyber'){
       const nowMs = performance.now();
       const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
       lastSnowMs = nowMs;
@@ -17090,10 +17143,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   const COURSE_GROUPS = [
-    { key:'special',   label:'🌌 NEW 우주 · 사막 · 하늘섬 · 비밀정원 · 수변 · 거인 · 해저 (42~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'multitour', label:'🌍 NEW 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
+    { key:'special',   label:'🌌 우주 · 사막 · 하늘섬 · 비밀정원 · 수변 · 거인 · 해저 (42~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)',        test:c => !c.custom && c.group === 'granfondo' },
     { key:'track',     label:'🏟️ 경륜 · 실내 벨로드롬 (20km)',              test:c => !c.custom && (c.env === 'keirin' || c.env === 'velodrome') },
-    { key:'korea',     label:'🌏 NEW 테마 · 서킷 코스 (베네치아 · 알프스 · 베이커리 · 오사카)', test:c => !c.custom && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
+    { key:'korea',     label:'🌏 세계 테마 · 서킷 코스 (베네치아 · 알프스 · 베이커리 · 오사카)', test:c => !c.custom && c.group !== 'multitour' && c.group !== 'special' && c.group !== 'granfondo' && c.env !== 'keirin' && c.env !== 'velodrome' },
     { key:'custom',    label:'📍 내 동네 GPX 코스',                         test:c => !!c.custom }
   ];
 
@@ -17178,6 +17232,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       `⛰️ 누적 상승 ${c.ascent.toLocaleString()} m`,
       `📐 최대 경사 ${c.maxGrade}%`
     ];
+    if (c.zones && c.zones.length > 1) pills.push(`🌍 ${c.zones.length}개 테마 변화 · 전환 터널`);
+    else if (c.env !== 'velodrome' && c.env !== 'keirin') pills.push('🏞️ 4구간 풍경·건물 변화');
     if (c.totalLaps) pills.push(`🔄 ${c.totalLaps}랩 서킷`);
     if (segCount > 0) pills.push(`⚡ KOM/스프린트 ${segCount}구간`);
     if (boothCount > 0) pills.push(`🍌 보급·인증 ${boothCount}곳`);
@@ -17395,8 +17451,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       weight: Math.min(150, Math.max(35, Math.round(+$('fWeight').value || 72))),
       ftp: Math.min(450, Math.max(80, Math.round(+$('fFtp').value || 180))),
       autoRes: $('fAutoRes') ? !!$('fAutoRes').checked : true,
-      rpmLock: $('fRpmLock') ? !!$('fRpmLock').checked : true,
-      realistic: $('fRealistic') ? !!$('fRealistic').checked : true
+      rpmLock: $('fRpmLock') ? !!$('fRpmLock').checked : true
     };
   }
 
@@ -17429,15 +17484,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (saved.ftp) $('fFtp').value = saved.ftp;
       if ($('fAutoRes') && saved.autoRes !== undefined) $('fAutoRes').checked = !!saved.autoRes;
       if ($('fRpmLock') && saved.rpmLock !== undefined) $('fRpmLock').checked = !!saved.rpmLock;
-      if ($('fRealistic') && saved.realistic !== undefined) $('fRealistic').checked = !!saved.realistic;
       for (const [n, v] of [['diff', saved.diff], ['mode', saved.mode]]){
         const el = document.querySelector(`input[name=${n}][value=${v}]`);
         if (el) el.checked = true;
       }
     }
     cfg = readCfg();
-    realisticMode = cfg.realistic !== false;
-    updateStyleUI();
     showPB();
     updateBleUI();
     updateHistoryBadges();
@@ -17467,13 +17519,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const wantReal = c.realistic !== false;
-    if (wantReal !== realisticMode){
-      realisticMode = wantReal;
-      applyRenderStyle(true);
-    } else {
-      updateStyleUI();
-    }
     const course = COURSES[c.course] || COURSES.venice_canal70 || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 195;
     const kit = KITS[c.kit] || KITS.sunburst;
@@ -17752,10 +17797,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     cEl.textContent = `${pad(hh)}:${pad(mm)}`;
     const hDec = hh + mm / 60;
+    const activeZ = (S && S.course && S.riders && S.riders[0]) ? activeZoneAt(S.course, S.riders[0].d) : null;
     const phase = (mode === 'day') ? 'day'
       : (mode === 'sunset') ? 'sunset'
       : (mode === 'night') ? 'night'
-      : ((hDec >= 17.2 && hDec < 19.3) ? 'sunset' : ((hDec >= 19.3 || hDec < 5.8) ? 'night' : 'day'));
+      : (activeZ && activeZ.phase ? activeZ.phase : ((hDec >= 17.2 && hDec < 19.3) ? 'sunset' : ((hDec >= 19.3 || hDec < 5.8) ? 'night' : 'day')));
 
     if (isIndoor){
       if (mode === 'night'){
@@ -17985,33 +18031,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('camBtn').onclick = () => cycleCamera();
   $('timeBadge').onclick = () => cycleTimeMode();
   $('rideOnBtn').onclick = () => popRideOn('👍 펀라 화이팅! 힘내서 달려요!');
-  function toggleRenderStyle(){
-    realisticMode = !realisticMode;
-    if (cfg){
-      cfg.realistic = realisticMode;
-      store.set('pr3d-setup', cfg);
-    }
-    applyRenderStyle(false);
-    $('utilMenu').hidden = true;
-  }
-  if ($('styleBtn')) $('styleBtn').onclick = () => toggleRenderStyle();
-  if ($('fRealistic')) $('fRealistic').addEventListener('change', () => {
-    realisticMode = !!$('fRealistic').checked;
-    if (cfg){
-      cfg.realistic = realisticMode;
-      store.set('pr3d-setup', cfg);
-    }
-    applyRenderStyle(true);
-  });
   $('gfxBtn').onclick = () => {
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
     $('gfxBtn').classList.toggle('on', highQuality);
     if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
     if (sunLight) sunLight.castShadow = highQuality;
-    toast(highQuality
-      ? (realisticMode ? '✨ 고화질 실사 PBR 적용 (2048px 그림자·구름 ON)' : '✨ 고화질 카툰 스포츠 적용 (그림자·구름 ON)')
-      : '⚡ 저사양 경량 모드 적용 (그림자 OFF·프레임 우선)', 2.0);
+    toast(highQuality ? '✨ 고화질 카툰 스포츠 모드 적용 (그림자·구름 ON)' : '⚡ 저사양 경량 모드 적용 (그림자 OFF·프레임 우선)', 2.0);
   };
   $('bleBadge').onclick = () => handleBleButtonClick();
   $('bleSetupConnectBtn').onclick = () => connectBleSensor();
@@ -18051,7 +18077,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 펀라 화이팅! 힘내서 달려요!'); return; }
     if (e.key === 'd' || e.key === 'D'){ startRivalDuel(true); return; }
     if (e.key === 'm' || e.key === 'M'){ toggleCourseMapExpand(); return; }
-    if (e.key === 'g' || e.key === 'G'){ toggleRenderStyle(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep(), true); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep(), true); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
@@ -18873,6 +18898,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       });
     }
 
+    // Dynamic Zone / Sub-District Transition Announcement!
+    {
+      const zi = activeZoneAt(S.course, me.d);
+      if (zi.total > 1 && zi.idx > 0){
+        const zKey = 'zone_' + zi.idx;
+        if (!S.msgs.has(zKey)){
+          S.msgs.add(zKey);
+          if (zi.isMulti){
+            toast(`🚇 ZONE ${zi.idx + 1}/${zi.total} 진입 · ${zi.name}!`, 3.8);
+            SoundFX.stampChime();
+            Coach.say(`전환 터널 통과! 지금부터 ${zi.name} 구간입니다! 새로운 풍경을 즐기며 달려볼까요?`, true);
+          } else {
+            toast(`🏞️ 구역 ${zi.idx + 1}/${zi.total} · ${zi.name}`, 3.0);
+            SoundFX.splitChime();
+          }
+        }
+      }
+    }
+
     // 5km Split Checkpoint Notification for Long Courses (>= 10km)
     if (S.len >= 10000){
       const splitKm = Math.floor(me.d / 5000) * 5;
@@ -19595,6 +19639,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('rProgFill').style.width = `${pct.toFixed(1)}%`;
     $('rProgDist').textContent = `${(Math.min(S.len, me.d) / 1000).toFixed(2)} / ${S.course.km} km`;
     $('rProgPct').textContent = `${Math.round(pct)}%`;
+    const zEl = $('rZoneName');
+    if (zEl){
+      const zi = activeZoneAt(S.course, me.d);
+      if (zi.name && zi.total > 1){
+        zEl.hidden = false;
+        zEl.textContent = `📍 ${zi.idx + 1}/${zi.total} ${zi.name}`;
+      } else {
+        zEl.hidden = true;
+      }
+    }
     if (S.course.lapLen && S.course.totalLaps){
       const curLap = Math.min(S.course.totalLaps, Math.floor(me.d / S.course.lapLen) + 1);
       const lb = $('rLapBadge');
@@ -19826,7 +19880,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))))))))));
+          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.env === 'cyber' ? `네온 사이버 고가 하이웨이 ${S.course.km}킬로 출발! 15미터 상공 네온 트랙을 시원하게 뚫고 달려볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);
