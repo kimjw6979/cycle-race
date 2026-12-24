@@ -19639,14 +19639,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('rProgFill').style.width = `${pct.toFixed(1)}%`;
     $('rProgDist').textContent = `${(Math.min(S.len, me.d) / 1000).toFixed(2)} / ${S.course.km} km`;
     $('rProgPct').textContent = `${Math.round(pct)}%`;
-    const zEl = $('rZoneName');
-    if (zEl){
+    const zoneNameEl = $('rZoneName');
+    if (zoneNameEl){
       const zi = activeZoneAt(S.course, me.d);
       if (zi.name && zi.total > 1){
-        zEl.hidden = false;
-        zEl.textContent = `📍 ${zi.idx + 1}/${zi.total} ${zi.name}`;
+        zoneNameEl.hidden = false;
+        zoneNameEl.textContent = `📍 ${zi.idx + 1}/${zi.total} ${zi.name}`;
       } else {
-        zEl.hidden = true;
+        zoneNameEl.hidden = true;
       }
     }
     if (S.course.lapLen && S.course.totalLaps){
