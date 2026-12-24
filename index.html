@@ -2644,7 +2644,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         </div>
         <div class="target-guide" id="hTargetGuide">
           <div class="tg-top">
-            <span class="tg-vals" id="hTargetText">🎯 75~102rpm · 165W</span>
+            <span class="tg-vals" id="hTargetText">🎯 72~122rpm · 165W</span>
             <span class="tg-state" id="hTargetState">대기</span>
           </div>
           <div class="rpm-meter" aria-label="적정 RPM 다이얼 존 게이지">
@@ -18068,14 +18068,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
   function recRpmZone(g){
     const env = S?.course?.env || '';
-    if (env === 'velodrome' || env === 'keirin') return { target:92, min:80, max:112 };
-    if (g >= 8.0)  return { target:68, min:60, max:76 };
-    if (g >= 5.5)  return { target:74, min:66, max:82 };
-    if (g >= 3.0)  return { target:78, min:70, max:86 };
-    if (g >= 1.5)  return { target:82, min:74, max:90 };
-    if (g <= -4.0) return { target:92, min:78, max:112 };
-    if (g <= -1.5) return { target:88, min:76, max:108 };
-    return { target:85, min:75, max:102 };
+    const duelBonus = (S && S.arcade && S.arcade.duel) ? 10 : 0;
+    let z;
+    if (env === 'velodrome' || env === 'keirin') z = { target:94, min:78, max:130 };
+    else if (g >= 8.0)  z = { target:74, min:58, max:96 };
+    else if (g >= 5.5)  z = { target:78, min:64, max:102 };
+    else if (g >= 3.0)  z = { target:82, min:68, max:108 };
+    else if (g >= 1.5)  z = { target:85, min:70, max:114 };
+    else if (g <= -4.0) z = { target:94, min:76, max:132 };
+    else if (g <= -1.5) z = { target:90, min:74, max:126 };
+    else                z = { target:88, min:72, max:122 };
+    return { target:z.target, min:z.min, max:Math.min(140, z.max + duelBonus) };
   }
   function recRpm(g){
     return recRpmZone(g).target;
@@ -18259,16 +18262,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return { rpm, P:rawP, eff:1.0, zoneState:'ok', z };
     }
     if (rpm > z.max){
-      // Over-RPM Slip: bike dial is too light and spinning freely without load!
+      // Gentle Over-RPM Ceiling: smooth buffer (+6 RPM) and soft efficiency taper so pushing harder NEVER drops you backward!
       const over = rpm - z.max;
-      const eff = Math.max(0.40, 1.0 - over * 0.032);
       const capP = 165 * (z.max / 85) * f;
-      return { rpm, P:capP * eff, eff, zoneState:'slip', z };
+      if (over <= 6){
+        const softP = capP + (rawP - capP) * 0.55;
+        return { rpm, P:softP, eff:1.0, zoneState:'ok', z };
+      }
+      const excess = over - 6;
+      const eff = Math.max(0.88, 1.0 - excess * 0.010);
+      const taperedP = Math.max(capP * 0.92, capP * eff);
+      return { rpm, P:taperedP, eff, zoneState:'slip', z };
     }
     if (rpm < z.min && S.t > 4){
       // Under-RPM Lug: bike dial is too tight or cadence dropped below target climb zone
       const under = z.min - rpm;
-      const eff = Math.max(0.58, 1.0 - under * 0.018);
+      const eff = Math.max(0.68, 1.0 - under * 0.014);
       return { rpm, P:rawP * eff, eff, zoneState:'lug', z };
     }
     return { rpm, P:rawP, eff:1.0, zoneState:'ok', z };
@@ -19525,8 +19534,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const freeKind = freeSprintKind();
     if (bandEl && needleEl){
-      // Map 40..120 RPM onto 0..100% meter width
-      const toPct = v => Math.max(0, Math.min(100, ((v - 40) / 80) * 100));
+      // Map 40..135 RPM onto 0..100% meter width so expanded high-cadence green zones display accurately
+      const toPct = v => Math.max(0, Math.min(100, ((v - 40) / 95) * 100));
       if (freeKind){
         bandEl.style.left = '0%';
         bandEl.style.width = '100%';
