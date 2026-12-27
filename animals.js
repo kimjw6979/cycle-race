@@ -227,28 +227,61 @@
           g.closePath(); g.fill();
         }
       } else if (kind === 'giraffe'){
-        // Authentic reticulated giraffe coat: creamy network separating warm chestnut polygons!
-        g.fillStyle = '#f8dfa0'; g.fillRect(0, 0, w, h);
-        const cols = 7, rows = 8;
-        const cw = w / cols, rh = h / rows;
-        for (let r = 0; r < rows; r++){
-          for (let c = 0; c < cols; c++){
-            const cx = (c + 0.5 + (r % 2) * 0.25) * cw % w;
-            const cy = (r + 0.5) * rh;
-            const rx = cw * (0.34 + hash2(c, r, 31) * 0.10);
-            const ry = rh * (0.34 + hash2(c, r, 37) * 0.10);
-            g.fillStyle = (c + r) % 3 === 0 ? '#7c3f14' : '#9c521c';
-            g.beginPath();
-            for (let k = 0; k < 6; k++){
-              const ang = (k / 6) * Math.PI * 2 + hash2(c + k, r, 41) * 0.25;
-              const rr = 0.85 + hash2(c, r + k, 43) * 0.25;
-              const px = cx + Math.cos(ang) * rx * rr;
-              const py = cy + Math.sin(ang) * ry * rr;
-              k === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
-            }
-            g.closePath(); g.fill();
+        // High-res cellular Voronoi reticulated giraffe coat (seamless periodic tiling!)
+        const gxN = 7, gyN = 8;
+        const seeds = [];
+        for (let gy = 0; gy < gyN; gy++){
+          for (let gx = 0; gx < gxN; gx++){
+            seeds.push({
+              x: (gx + 0.16 + hash2(gx, gy, 31) * 0.68) / gxN,
+              y: (gy + 0.16 + hash2(gx, gy, 37) * 0.68) / gyN,
+              tone: hash2(gx, gy, 43)
+            });
           }
         }
+        const img = g.createImageData(w, h);
+        const d = img.data;
+        const borderThresh = 0.0155;
+        for (let py = 0; py < h; py++){
+          const v = py / h;
+          const cy = Math.floor(v * gyN);
+          for (let px = 0; px < w; px++){
+            const u = px / w;
+            const cx = Math.floor(u * gxN);
+            let d1 = 9, d2 = 9, bestTone = 0.5;
+            for (let oy = -1; oy <= 1; oy++){
+              const ny = (cy + oy + gyN) % gyN;
+              for (let ox = -1; ox <= 1; ox++){
+                const nx = (cx + ox + gxN) % gxN;
+                const s = seeds[ny * gxN + nx];
+                let dx = u - s.x;
+                if (dx > 0.5) dx -= 1; else if (dx < -0.5) dx += 1;
+                let dy = v - s.y;
+                if (dy > 0.5) dy -= 1; else if (dy < -0.5) dy += 1;
+                const dist = Math.hypot(dx, dy);
+                if (dist < d1){ d2 = d1; d1 = dist; bestTone = s.tone; }
+                else if (dist < d2){ d2 = dist; }
+              }
+            }
+            const edge = d2 - d1;
+            const idx = (py * w + px) * 4;
+            if (edge < borderThresh){
+              // Crisp warm creamy-ivory reticulation network between polygonal patches
+              d[idx] = 250; d[idx + 1] = 228; d[idx + 2] = 172; d[idx + 3] = 255;
+            } else {
+              // Rich mahogany-chestnut giraffe patch with warm golden-amber inner rim
+              const rim = Math.min(1, (edge - borderThresh) / 0.013);
+              const richR = 132 + bestTone * 38;
+              const richG = 64  + bestTone * 24;
+              const richB = 22  + bestTone * 10;
+              d[idx]     = Math.round(196 * (1 - rim) + richR * rim);
+              d[idx + 1] = Math.round(126 * (1 - rim) + richG * rim);
+              d[idx + 2] = Math.round(54  * (1 - rim) + richB * rim);
+              d[idx + 3] = 255;
+            }
+          }
+        }
+        g.putImageData(img, 0, 0);
       } else if (kind === 'falcon_body'){
         // Peregrine Falcon: Slate-blue dorsal feathers + barred creamy white breast!
         const gr = g.createLinearGradient(0, 0, w, 0);
@@ -391,6 +424,60 @@
     const m = new THREE.Mesh(geo, mat);
     m.scale.set(scaleX || 1, scaleY || 1, 1);
     if (outline) addOutline(THREE, m, 1.05, 1.05, 1.03);
+    return m;
+  }
+
+  // Smoothly tapering curved organic loft along a 3D spline with uniform radial cartoon ink outline!
+  function makeTaperedLoftTube(THREE, ptsArr, radStart, radEnd, segs, radSegs, mat, outline=true){
+    const pts = ptsArr.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const frames = curve.computeFrenetFrames(segs, false);
+    const buildGeo = (pad) => {
+      const verts = [], uvs = [], idx = [];
+      const ringStride = radSegs + 1;
+      for (let i = 0; i <= segs; i++){
+        const t = i / segs;
+        const center = curve.getPointAt(t);
+        const N = frames.normals[i];
+        const B = frames.binormals[i];
+        const rad = radStart + (radEnd - radStart) * Math.pow(t, 0.85) + pad;
+        for (let j = 0; j <= radSegs; j++){
+          const u = j / radSegs;
+          const ang = u * Math.PI * 2;
+          const cs = Math.cos(ang), sn = Math.sin(ang);
+          verts.push(
+            center.x + rad * (cs * N.x + sn * B.x),
+            center.y + rad * (cs * N.y + sn * B.y),
+            center.z + rad * (cs * N.z + sn * B.z)
+          );
+          uvs.push(u, t);
+        }
+        if (i < segs){
+          for (let j = 0; j < radSegs; j++){
+            const a = i * ringStride + j;
+            const b = a + 1;
+            const c = (i + 1) * ringStride + j;
+            const d = c + 1;
+            idx.push(a, b, c, b, d, c);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const m = new THREE.Mesh(buildGeo(0), mat);
+    if (outline){
+      if (!_outlineMat){
+        _outlineMat = new THREE.MeshBasicMaterial({ color:'#141926', side:THREE.BackSide });
+      }
+      const shell = new THREE.Mesh(buildGeo(Math.max(0.012, radEnd * 0.085)), _outlineMat);
+      shell.userData.noShadow = true;
+      m.add(shell);
+    }
     return m;
   }
 
@@ -1228,69 +1315,220 @@
 
   function createGiraffeSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const texG  = getCoatTexture(THREE, 'giraffe');
-    const mCoat = mkToon(THREE, '#ffffff', texToonGrad, { map:texG });
-    const mGold = mkToon(THREE, '#f5c766', texToonGrad);
-    const mMane = mkToon(THREE, '#6b3812', texToonGrad);
-    const mHoof = mkToon(THREE, '#241e1a', texToonGrad);
+    const texG    = getCoatTexture(THREE, 'giraffe');
+    const mCoat   = mkToon(THREE, '#ffffff', texToonGrad, { map:texG });
+    const mGold   = mkToon(THREE, '#f2c66d', texToonGrad);
+    const mCream  = mkToon(THREE, '#fbf0cf', texToonGrad);
+    const mBelly  = mkToon(THREE, '#f6e2b2', texToonGrad);
+    const mMane   = mkToon(THREE, '#5c2d10', texToonGrad);
+    const mDark   = mkToon(THREE, '#1e1916', texToonGrad);
+    const mEarIn  = mkToon(THREE, '#e8a898', texToonGrad);
+    const mChest  = mkToon(THREE, '#8e4a18', texToonGrad);
 
-    // Sculpted sloping giraffe torso (higher at shoulders than rump!)
-    const gProf = [[0.02,-0.92], [0.42,-0.74], [0.58,-0.32], [0.54,0.18], [0.46,0.68], [0.28,0.88], [0.02,0.96]];
-    const body = makeSculptedBody(THREE, gProf, 14, 0.92, 1.05, mCoat, true);
-    body.position.set(0, 2.38, 0);
-    body.rotation.x = 0.16;
+    // 1. Grounded Contact Shadow
+    const sh = makeShadowMesh(THREE, 1.38, null);
+    sh.scale.set(0.86, 1.18, 1);
+    g.add(sh);
+
+    // 2. Anatomically Sloping Giraffe Torso (Tall Muscular Withers at -Z -> Sloped Lower Croup at +Z!)
+    // makeSculptedBody (rotateX(-PI/2)): +y_lathe -> -Z (front chest), -y_lathe -> +Z (rump)
+    // Positive X rotation (+0.24) lifts -Z (front shoulders) UP and slopes +Z (rump) DOWN!
+    const gProf = [
+      [0.02, -1.02], [0.32, -0.90], [0.49, -0.62], [0.54, -0.22],
+      [0.62,  0.22], [0.64,  0.56], [0.40,  0.88], [0.02,  1.02]
+    ];
+    const body = makeSculptedBody(THREE, gProf, 16, 0.86, 1.06, mCoat, true);
+    body.position.set(0, 2.46, 0.04);
+    body.rotation.x = 0.24;
     g.add(body);
 
-    // Slim sculpted legs with knee joints & hooves
-    for (const sx of [-0.36, 0.36]){
-      for (const sz of [-0.60, 0.64]){
-        const lH = sz < 0 ? 2.32 : 2.10;
-        const leg = makeTaperedCyl(THREE, 0.12, 0.075, lH, 8, mCoat, true);
-        leg.position.set(sx, lH * 0.5, sz);
-        const hf = makeTaperedCyl(THREE, 0.085, 0.105, 0.14, 8, mHoof, true);
-        hf.position.set(sx, 0.07, sz);
-        g.add(leg, hf);
-      }
-    }
+    // Prominent muscular giraffe shoulder withers hump + deep brisket chest + rounded croup
+    const withers = makeSphere(THREE, 0.55, 12, mCoat, true);
+    withers.scale.set(0.86, 1.12, 1.06);
+    withers.position.set(0, 2.74, -0.54);
+    const brisket = makeSphere(THREE, 0.43, 10, mBelly, false);
+    brisket.scale.set(0.84, 0.96, 1.10);
+    brisket.position.set(0, 2.28, -0.64);
+    const rump = makeSphere(THREE, 0.48, 12, mCoat, true);
+    rump.scale.set(0.88, 0.94, 1.02);
+    rump.position.set(0, 2.22, 0.68);
+    g.add(withers, brisket, rump);
 
-    // Swaying tufted giraffe tail
-    const tail = makeCurvedTube(THREE, [[0,2.22,0.92], [0,1.65,1.08], [0,1.18,1.04]], 0.042, 7, 6, mGold, false);
-    const tuft = makeSphere(THREE, 0.10, 7, mMane, false);
-    tuft.position.set(0, 1.16, 1.04);
-    g.add(tail, tuft);
+    // 3. Sculpted 3-Segment Giraffe Legs (Spotted Upper -> Rounded Knee/Hock -> Pale Cream Lower Leg -> Angled Fetlock -> Cloven Hoof!)
+    const buildFrontLeg = (side, zShift) => {
+      const lg = new THREE.Group();
+      const x = side * 0.35;
+      const z0 = -0.54 + zShift;
+      const shCap = makeSphere(THREE, 0.21, 10, mCoat, true);
+      shCap.scale.set(0.82, 1.25, 1.15);
+      shCap.position.set(x, 2.38, z0);
+      const upper = makeTaperedCyl(THREE, 0.165, 0.095, 1.26, 10, mCoat, true);
+      upper.position.set(x, 1.78, z0 - 0.02);
+      upper.rotation.x = -0.04;
+      const knee = makeSphere(THREE, 0.105, 9, mGold, true);
+      knee.scale.set(0.92, 1.15, 1.08);
+      knee.position.set(x, 1.16, z0 - 0.05);
+      // Iconic slender pale-cream unspotted lower shin (cannon bone)
+      const lower = makeTaperedCyl(THREE, 0.078, 0.060, 0.96, 9, mCream, true);
+      lower.position.set(x, 0.68, z0 - 0.04);
+      const fet = makeSphere(THREE, 0.068, 8, mCream, false);
+      fet.position.set(x, 0.22, z0 - 0.03);
+      const pastern = makeTaperedCyl(THREE, 0.055, 0.062, 0.16, 8, mCream, true);
+      pastern.position.set(x, 0.14, z0 - 0.08);
+      pastern.rotation.x = 0.45;
+      const hoof = makeTaperedCyl(THREE, 0.074, 0.098, 0.13, 9, mDark, true);
+      hoof.scale.set(0.95, 1, 1.25);
+      hoof.position.set(x, 0.065, z0 - 0.13);
+      lg.add(shCap, upper, knee, lower, fet, pastern, hoof);
+      return lg;
+    };
 
-    // Graceful tapering Giraffe Neck + Mane + Sculpted Head & Ossicones!
+    const buildHindLeg = (side, zShift) => {
+      const lg = new THREE.Group();
+      const x = side * 0.34;
+      const z0 = 0.60 + zShift;
+      const thigh = makeSphere(THREE, 0.24, 10, mCoat, true);
+      thigh.scale.set(0.78, 1.35, 1.20);
+      thigh.position.set(x, 2.04, z0);
+      const gaskin = makeTaperedCyl(THREE, 0.16, 0.092, 1.06, 10, mCoat, true);
+      gaskin.position.set(x, 1.54, z0 + 0.10);
+      gaskin.rotation.x = -0.18;
+      const hock = makeSphere(THREE, 0.098, 9, mGold, true);
+      hock.scale.set(0.88, 1.20, 1.18);
+      hock.position.set(x, 1.05, z0 + 0.18);
+      const lower = makeTaperedCyl(THREE, 0.075, 0.058, 0.88, 9, mCream, true);
+      lower.position.set(x, 0.62, z0 + 0.11);
+      lower.rotation.x = 0.15;
+      const fet = makeSphere(THREE, 0.065, 8, mCream, false);
+      fet.position.set(x, 0.21, z0 + 0.04);
+      const pastern = makeTaperedCyl(THREE, 0.052, 0.060, 0.15, 8, mCream, true);
+      pastern.position.set(x, 0.14, z0 - 0.01);
+      pastern.rotation.x = 0.42;
+      const hoof = makeTaperedCyl(THREE, 0.072, 0.095, 0.13, 9, mDark, true);
+      hoof.scale.set(0.95, 1, 1.25);
+      hoof.position.set(x, 0.065, z0 - 0.06);
+      lg.add(thigh, gaskin, hock, lower, fet, pastern, hoof);
+      return lg;
+    };
+
+    // Slight natural walking/watching stance asymmetry
+    g.add(buildFrontLeg(-1, -0.09), buildFrontLeg(1, 0.08));
+    g.add(buildHindLeg(-1, 0.07), buildHindLeg(1, -0.07));
+
+    // 4. Dynamic Swishing Giraffe Tail w/ Lush Dark Tuft
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(0, 2.16, 0.98);
+    const tailCord = makeTaperedLoftTube(THREE, [[0,0,0], [0,-0.42,0.16], [0,-0.88,0.12], [0,-1.18,0.06]], 0.052, 0.028, 10, 7, mGold, true);
+    const tailTuft = makeSphere(THREE, 0.115, 9, mMane, true);
+    tailTuft.scale.set(0.78, 1.65, 0.85);
+    tailTuft.position.set(0, -1.26, 0.05);
+    tailPivot.add(tailCord, tailTuft);
+    g.add(tailPivot);
+
+    // 5. Gracefully Curved Tapering Giraffe Neck + Serrated Upright Mane!
     const neckPivot = new THREE.Group();
-    neckPivot.position.set(0, 2.68, -0.74);
-    const neck = makeTaperedCyl(THREE, 0.16, 0.34, 3.10, 10, mCoat, true);
-    neck.position.set(0, 1.48, -0.26);
-    neck.rotation.x = 0.17;
-    const mane = makeTaperedCyl(THREE, 0.05, 0.08, 2.95, 6, mMane, false);
-    mane.scale.set(0.45, 1, 1.45);
-    mane.position.set(0, 1.48, -0.02);
-    mane.rotation.x = 0.17;
+    neckPivot.position.set(0, 2.74, -0.60);
 
-    const head = makeSphere(THREE, 0.24, 11, mGold, true);
-    head.scale.set(0.85, 0.85, 1.55);
-    head.position.set(0, 3.04, -0.62);
-    const muzzle = makeSphere(THREE, 0.16, 9, mkToon(THREE, '#faecc8', texToonGrad), true);
-    muzzle.scale.set(0.90, 0.78, 1.25);
-    muzzle.position.set(0, 2.96, -0.96);
-    for (const s of [-1, 1]){
-      const oss = makeTaperedCyl(THREE, 0.032, 0.042, 0.32, 6, mMane, false);
-      oss.position.set(s * 0.10, 3.34, -0.50);
-      const knob = makeSphere(THREE, 0.048, 6, mMane, false);
-      knob.position.set(s * 0.10, 3.50, -0.50);
-      const ear = makeSphere(THREE, 0.09, 7, mGold, true);
-      ear.scale.set(1.55, 0.55, 0.65);
-      ear.position.set(s * 0.24, 3.16, -0.44);
-      neckPivot.add(oss, knob, ear);
+    const neckPts = [
+      [0,  0.00,  0.04],
+      [0,  1.05, -0.26],
+      [0,  2.18, -0.50],
+      [0,  3.22, -0.70]
+    ];
+    const neckMesh = makeTaperedLoftTube(THREE, neckPts, 0.39, 0.165, 18, 12, mCoat, true);
+    neckPivot.add(neckMesh);
+
+    // Sculpted Serrated Upright Mane Tufts running cleanly along the dorsal (+Z) ridge of the neck!
+    const neckCurve = new THREE.CatmullRomCurve3(neckPts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    for (let i = 0; i < 14; i++){
+      const t = 0.04 + (i / 13) * 0.90;
+      const pt = neckCurve.getPointAt(t);
+      const radAtT = 0.39 + (0.165 - 0.39) * Math.pow(t, 0.85);
+      const tuft = makeSphere(THREE, 0.095 - t * 0.025, 7, i % 2 === 0 ? mMane : mChest, true);
+      tuft.scale.set(0.45, 1.35, 1.25);
+      tuft.position.set(0, pt.y + 0.04, pt.z + radAtT * 0.96);
+      tuft.rotation.x = 0.25;
+      neckPivot.add(tuft);
     }
-    addCuteEyes(THREE, neckPivot, 0.18, 3.08, -0.76, 0.056);
-    neckPivot.add(neck, mane, head, muzzle);
+
+    // 6. Independently Animated High-Detail Sculpted Giraffe Head!
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 3.22, -0.72);
+
+    // Elongated sculpted tapering giraffe head (+y_lathe -> -Z front snout, -y_lathe -> +Z back cranium!)
+    const hProf = [
+      [0.02, -0.24], [0.15, -0.20], [0.23, -0.06], [0.24,  0.10],
+      [0.17,  0.28], [0.13,  0.46], [0.10,  0.60], [0.02,  0.65]
+    ];
+    const skull = makeSculptedBody(THREE, hProf, 14, 0.86, 0.88, mGold, true);
+    skull.position.set(0, 0.04, -0.02);
+    skull.rotation.x = -0.16; // Gentle natural downward gaze toward the road!
+    headPivot.add(skull);
+
+    // Warm chestnut forehead spot & classic giraffe median forehead bump
+    const foreBump = makeSphere(THREE, 0.092, 9, mChest, false);
+    foreBump.scale.set(0.85, 0.72, 1.25);
+    foreBump.position.set(0, 0.17, -0.20);
+    headPivot.add(foreBump);
+
+    // Velvety pale-cream sculpted muzzle, chin & dark nostrils!
+    const muzzle = makeSphere(THREE, 0.135, 11, mCream, true);
+    muzzle.scale.set(0.88, 0.80, 1.24);
+    muzzle.position.set(0, -0.06, -0.60);
+    const lowerJaw = makeSphere(THREE, 0.100, 9, mCream, true);
+    lowerJaw.scale.set(0.76, 0.54, 1.32);
+    lowerJaw.position.set(0, -0.14, -0.50);
+    for (const s of [-1, 1]){
+      const nostril = makeSphere(THREE, 0.026, 6, mDark, false);
+      nostril.scale.set(0.75, 0.55, 1.35);
+      nostril.position.set(s * 0.064, -0.02, -0.73);
+      headPivot.add(nostril);
+    }
+    headPivot.add(muzzle, lowerJaw);
+
+    // Iconic Twin Skin-Covered Ossicones (Horns) with Fluffy Dark Hair Tufts!
+    for (const s of [-1, 1]){
+      const oss = makeTaperedLoftTube(THREE, [[s*0.095, 0.18, -0.02], [s*0.115, 0.34, 0.01], [s*0.125, 0.48, 0.03]], 0.044, 0.032, 6, 7, mGold, true);
+      const tuftMain = makeSphere(THREE, 0.064, 8, mMane, true);
+      tuftMain.scale.set(1.0, 1.18, 1.0);
+      tuftMain.position.set(s * 0.128, 0.51, 0.035);
+      headPivot.add(oss, tuftMain);
+    }
+
+    // Sculpted Leaf-Shaped Cupped Ears (with independent ear-twitch pivots!)
+    const mkGiraffeEar = (side) => {
+      const ep = new THREE.Group();
+      ep.position.set(side * 0.20, 0.15, 0.06);
+      const outer = makeSphere(THREE, 0.10, 9, mGold, true);
+      outer.scale.set(2.15, 0.62, 0.48);
+      outer.position.set(side * 0.16, 0.04, 0.02);
+      const inner = makeSphere(THREE, 0.068, 7, mEarIn, false);
+      inner.scale.set(1.75, 0.42, 0.28);
+      inner.position.set(side * 0.16, 0.04, -0.015);
+      ep.add(outer, inner);
+      ep.rotation.z = side * 0.22;
+      ep.rotation.y = -side * 0.18;
+      return ep;
+    };
+    const earL = mkGiraffeEar(-1);
+    const earR = mkGiraffeEar(1);
+    headPivot.add(earL, earR);
+
+    // Expressive Large Warm Giraffe Eyes + Dark Eyelash Arch!
+    addCuteEyes(THREE, headPivot, 0.175, 0.09, -0.25, 0.062, '#3b1d0a');
+    for (const s of [-1, 1]){
+      const lash = makeCurvedTube(THREE, [[s*0.16, 0.145, -0.22], [s*0.185, 0.15, -0.26], [s*0.17, 0.135, -0.30]], 0.014, 5, 5, mDark, false);
+      headPivot.add(lash);
+    }
+
+    neckPivot.add(headPivot);
     g.add(neckPivot);
 
     g.userData.neckPivot = neckPivot;
+    g.userData.headPivot = headPivot;
+    g.userData.earL = earL;
+    g.userData.earR = earR;
+    g.userData.tailPivot = tailPivot;
     g.userData.phase = Math.random() * Math.PI * 2;
     g.userData.faceRoad = true;
     return g;
@@ -1609,8 +1847,24 @@
       for (const m of propPools.savGiraffe){
         if (!m.visible || !m.userData.neckPivot) continue;
         const ph = m.userData.phase || 0;
-        m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.11;
-        m.userData.neckPivot.rotation.y = Math.sin(nowS * 1.1 + ph) * 0.24;
+        const neckPitch = Math.sin(nowS * 1.25 + ph) * 0.09;
+        const neckYaw   = Math.sin(nowS * 0.85 + ph) * 0.18;
+        m.userData.neckPivot.rotation.x = neckPitch;
+        m.userData.neckPivot.rotation.y = neckYaw;
+        if (m.userData.headPivot){
+          // Counter-stabilized curious head gaze looking down at passing animals!
+          m.userData.headPivot.rotation.x = -neckPitch * 0.55 + Math.sin(nowS * 2.1 + ph) * 0.08;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.4 + ph * 1.3) * 0.22;
+          m.userData.headPivot.rotation.z = Math.sin(nowS * 1.1 + ph) * 0.06;
+        }
+        if (m.userData.earL && m.userData.earR){
+          const flick = Math.pow(Math.max(0, Math.sin(nowS * 2.4 + ph * 2.0)), 6) * 0.35;
+          m.userData.earL.rotation.z = -0.22 - flick;
+          m.userData.earR.rotation.z =  0.22 + flick * 0.7;
+        }
+        if (m.userData.tailPivot){
+          m.userData.tailPivot.rotation.z = Math.sin(nowS * 2.6 + ph) * 0.24;
+        }
       }
     }
     if (propPools.savElephant){
