@@ -133,42 +133,42 @@
   // 1-Lap geometry for each F1 circuit (bicycle-scaled 1.35 ~ 1.45 km per lap)
   const F1_SPAIN_LAP = [
     [160,  0.0,  0.00], // Start/Finish Straight (Straight Mode)
-    [110,  0.5,  0.26], // T1-T3 Sweeping Right
-    [175,  0.8,  0.03], // Sector 1 Straight Mode Zone
-    [115,  0.4,  0.22], // T4-T6 Speed Trap Chicane
-    [125, -0.5, -0.18], // T7-T9 Technical S-Bends
-    [130,  1.2,  0.28], // T10-T12 Monumental Banked Hairpin Loop
-    [120, -1.0, -0.20], // T13-T15 Fast Exit
+    [110,  0.4,  0.26], // T1-T3 Sweeping Right
+    [175,  0.5,  0.03], // Sector 1 Straight Mode Zone
+    [115,  0.3,  0.22], // T4-T6 Speed Trap Chicane
+    [125, -0.4, -0.18], // T7-T9 Technical S-Bends
+    [130,  0.8,  0.28], // T10-T12 Banked Hairpin Loop
+    [120, -0.8, -0.20], // T13-T15 Fast Exit
     [135, -0.6,  0.18], // T16-T18 Stadium Section
-    [140,  0.2, -0.16], // T19-T20B Sector 3 Chicane
+    [140, -0.2, -0.16], // T19-T20B Sector 3 Chicane
     [140,  0.0,  0.24]  // T21-T22 Overtake Activation -> Home Straight
-  ]; // Sum = 1350m (30 Laps = 40.5 km)
+  ]; // Sum = 1350m (30 Laps = 40.5 km, smooth ±1~2 dial swing)
 
   const F1_UK_LAP = [
     [165,  0.0,  0.00], // Hamilton Straight (Start/Finish)
-    [115,  0.4,  0.22], // Abbey & Farm (T1-T2)
-    [120,  0.6, -0.26], // Village & The Loop (T3-T4)
+    [115,  0.3,  0.22], // Abbey & Farm (T1-T2)
+    [120,  0.4, -0.26], // Village & The Loop (T3-T4)
     [185,  0.2,  0.02], // Wellington Straight (Straight Mode Zone)
-    [130,  0.8,  0.28], // Brooklands & Luffield (T6-T7)
-    [135, -0.6,  0.18], // Woodcote & Copse (T8-T9)
+    [130,  0.6,  0.28], // Brooklands & Luffield (T6-T7)
+    [135, -0.5,  0.18], // Woodcote & Copse (T8-T9)
     [145, -0.4, -0.24], // Maggotts & Becketts High-Speed S-Curves (T10-T13)
-    [195, -0.4,  0.01], // Hangar Straight (Speed Trap & Straight Mode)
-    [110,  0.2,  0.26], // Stowe & Vale (T15-T16)
+    [195, -0.3,  0.01], // Hangar Straight (Speed Trap & Straight Mode)
+    [110,  0.1,  0.26], // Stowe & Vale (T15-T16)
     [100, -0.2, -0.18]  // Club Corner (T17-T18 Overtake Zone)
-  ]; // Sum = 1400m (40 Laps = 56.0 km)
+  ]; // Sum = 1400m (40 Laps = 56.0 km, smooth ±1 dial swing)
 
   const F1_BELGIUM_LAP = [
-    [140, -1.5,  0.02], // Start Straight -> La Source Hairpin
-    [100, -2.8,  0.30], // La Source Descent toward Eau Rouge
-    [165,  5.6, -0.22], // Eau Rouge & Raidillon Famous Uphill! (T2-T4)
-    [215,  1.2,  0.02], // Kemmel Straight (Speed Trap & Straight Mode Zone)
-    [120, -0.8,  0.24], // Les Combes & Malmedy (T5-T7)
-    [125, -2.6,  0.28], // Bruxelles Hairpin (T8-T9)
-    [155, -3.2, -0.24], // Pouhon Double-Left Downhill (T10-T11)
-    [135, -1.4,  0.20], // Campus & Stavelot (T12-T14)
-    [185,  1.8, -0.06], // Blanchimont High-Speed Sweeper (T15-T17)
-    [110,  0.5,  0.26]  // Bus Stop Chicane (T18-T19 Overtake Zone)
-  ]; // Sum = 1450m (50 Laps = 72.5 km)
+    [140, -0.5,  0.02], // Start Straight -> La Source Hairpin
+    [100, -0.8,  0.30], // La Source Descent toward Eau Rouge
+    [165,  1.8, -0.22], // Eau Rouge & Raidillon Uphill (Balanced for 50-lap rhythm!)
+    [215,  0.4,  0.02], // Kemmel Straight (Speed Trap & Straight Mode Zone)
+    [120, -0.4,  0.24], // Les Combes & Malmedy (T5-T7)
+    [125, -0.9,  0.28], // Bruxelles Hairpin (T8-T9)
+    [155, -1.0, -0.24], // Pouhon Double-Left Downhill (T10-T11)
+    [135, -0.4,  0.20], // Campus & Stavelot (T12-T14)
+    [185,  0.8, -0.06], // Blanchimont High-Speed Sweeper (T15-T17)
+    [110,  0.0,  0.26]  // Bus Stop Chicane (T18-T19 Overtake Zone)
+  ]; // Sum = 1450m (50 Laps = 72.5 km, smooth ±2~3 dial swing)
 
   const SUB_DISTRICTS = {
     savanna: [
@@ -337,7 +337,7 @@
 
     /* ===== TRACK & F1 GRAND PRIX CIRCUITS (KEIRIN + VELODROME + 3 F1 CIRCUITS) ===== */
     f1_spain30: {
-      name:'🏎️ F1 스페인 그랑프리 · 마드링 (30랩)', env:'f1_circuit', group:'track',
+      name:'2027 F1 스페인 그랑프리 (30랩)', env:'f1_circuit', group:'track',
       isF1:true, f1Key:'spain',
       longBadge:'🏁 F1 스페인 30랩', badgeClass:'f1',
       desc:'마드리드 마드링 신설 서킷(22코너 · 2026 데뷔) · 자전거 스케일 1.35km × 30랩(40.5km) · STRAIGHT MODE & SPEED TRAP 반영!',
@@ -355,7 +355,7 @@
       segs:repeatLapSegs(F1_SPAIN_LAP, 30)
     },
     f1_uk40: {
-      name:'🏎️ F1 영국 그랑프리 · 실버스톤 (40랩)', env:'f1_circuit', group:'track',
+      name:'2027 F1 영국 그랑프리 (40랩)', env:'f1_circuit', group:'track',
       isF1:true, f1Key:'uk',
       longBadge:'🏁 F1 영국 40랩', badgeClass:'f1',
       desc:'1950년 F1 초대 개최지 실버스톤(18코너) · 자전거 스케일 1.40km × 40랩(56.0km) · 마곳-베켓 고속 S자 & 행거 스트레이트!',
@@ -374,7 +374,7 @@
       segs:repeatLapSegs(F1_UK_LAP, 40)
     },
     f1_belgium50: {
-      name:'🏎️ F1 벨기에 그랑프리 · 스파-프랑코르샹 (50랩)', env:'f1_circuit', group:'track',
+      name:'2027 F1 벨기에 그랑프리 (50랩)', env:'f1_circuit', group:'track',
       isF1:true, f1Key:'belgium',
       longBadge:'🏁 F1 벨기에 50랩', badgeClass:'f1',
       desc:'F1 최장 명문 서킷 스파-프랑코르샹(19코너) · 자전거 스케일 1.45km × 50랩(72.5km) · 오 루즈~라디용 업힐 & 케멜 스트레이트!',
