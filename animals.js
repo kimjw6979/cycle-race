@@ -1,72 +1,71 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Animal Run 10-Species 3D Models, Animations & Savanna Wildlife (animals.js)
-   - 10 Playable / AI Rival Animals with Terrain Specialties (±4~6% balanced bonus)
-   - Falcon: Aerial Flight + RPM-Linked Wing Flapping + Downhill Stoop Glide
-   - Quadrupeds (Cheetah, Lion, Tiger, Greyhound, Elk, Blackbuck): 4-Leg Gallop
-   - Biped (Ostrich): 2-Leg High-Speed Stride + S-Neck Bob + Wing Plumes
-   - Hoppers (Rabbit, Kangaroo): Parabolic Hopping + Ears/Tail Balance
-   - Savanna Spectators: Baobab/Acacia w/ Swinging Monkeys, Upright Meerkats,
-     Giraffes, Elephants, Rhinos, Zebras & Red Kopje Rocks
+   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v2)
+   - LatheGeometry anatomical torsos & heads (zero blocky boxes!)
+   - True 2-joint articulated legs (hip + knee/hock bend + paw/hoof)
+   - CatmullRomCurve3 TubeGeometry tails, curved antlers, spiral horns, trunks & tusks
+   - ExtrudeGeometry swept scythe Peregrine Falcon wings + layered feather textures
+   - Procedural 512x512 CanvasTextures for cheetah spots, tiger/zebra stripes,
+     giraffe reticulated patches, falcon plumage, elephant wrinkles & meerkat bands
    ========================================================================= */
 (function(){
   const ANIMAL_ROSTER = [
     {
       id:'cheetah', name:'치타', icon:'🐆', locomotion:'quad',
-      color:'#f5b942', accent:'#1f1610', belly:'#fff4d4',
-      trait:'평지 스퍼트 +6%', sub:'최고속 평지 가속 · 4족 갤럽',
+      color:'#f3b544', accent:'#1c140e', belly:'#fff3cf',
+      trait:'평지 스퍼트 +6%', sub:'최고속 평지 가속 · 4족 탄성 갤럽',
       style:'sprinter'
     },
     {
       id:'falcon', name:'송골매', icon:'🦅', locomotion:'fly',
-      color:'#475569', accent:'#fef3c7', belly:'#f8fafc',
+      color:'#46566e', accent:'#fde68a', belly:'#f8fafc',
       trait:'내리막 활공 +6%', sub:'공중 비행 · 날개 파닥파닥 & 급강하',
       style:'attacker'
     },
     {
       id:'ostrich', name:'타조', icon:'🦤', locomotion:'biped',
-      color:'#1e293b', accent:'#f8fafc', belly:'#fca5a5',
+      color:'#1c2331', accent:'#f8fafc', belly:'#e8a89a',
       trait:'평지 지구력 +5%', sub:'장거리 적정 RPM 유지 · 2족 쾌속 질주',
       style:'steady'
     },
     {
       id:'rabbit', name:'토끼', icon:'🐇', locomotion:'hop',
-      color:'#f8fafc', accent:'#f9a8d4', belly:'#ffffff',
+      color:'#f7f4ee', accent:'#f9a8d4', belly:'#ffffff',
       trait:'민첩 · 피버 +25%', sub:'빠른 가속 & 피버 충전 · 깡충 도약',
       style:'sprinter'
     },
     {
       id:'elk', name:'엘크', icon:'🦌', locomotion:'quad',
-      color:'#9a5b32', accent:'#e7d3b0', belly:'#d6b48a',
+      color:'#9b6038', accent:'#4a2a18', belly:'#e4cca8',
       trait:'업힐 클라이밍 +6%', sub:'오르막 저항 감소 최강 · 대형 가지뿔',
       style:'climber'
     },
     {
       id:'blackbuck', name:'블랙벅', icon:'🐐', locomotion:'quad',
-      color:'#2b1e16', accent:'#ffffff', belly:'#f8fafc',
+      color:'#231a14', accent:'#ffffff', belly:'#f8fafc',
       trait:'업힐 탄력 +5%', sub:'완만 오르막 가속 · 나선형 뿔',
       style:'climber'
     },
     {
       id:'lion', name:'사자', icon:'🦁', locomotion:'quad',
-      color:'#e2a43b', accent:'#854d0e', belly:'#fde68a',
-      trait:'추월·피니시 +6%', sub:'후반 승부 & 1:1 추월 파워 · 갈기',
+      color:'#e0a13e', accent:'#7a4212', belly:'#fae2a8',
+      trait:'추월·피니시 +6%', sub:'후반 승부 & 1:1 추월 파워 · 풍성한 갈기',
       style:'attacker'
     },
     {
       id:'tiger', name:'호랑이', icon:'🐯', locomotion:'quad',
-      color:'#f97316', accent:'#111827', belly:'#fff7ed',
+      color:'#f2741c', accent:'#141210', belly:'#fff4e6',
       trait:'올라운더 +4.5%', sub:'업힐·평지 균형 파워 · 호피 줄무늬',
       style:'attacker'
     },
     {
       id:'kangaroo', name:'캥거루', icon:'🦘', locomotion:'hop',
-      color:'#c97a40', accent:'#7c3f1d', belly:'#fde8c8',
-      trait:'다운힐 탄력 +5.5%', sub:'구릉·내리막 도약 가속 · 긴 꼬리',
+      color:'#c7763c', accent:'#6e3618', belly:'#fbe5c4',
+      trait:'다운힐 탄력 +5.5%', sub:'구릉·내리막 도약 가속 · 강한 뒷다리',
       style:'steady'
     },
     {
       id:'greyhound', name:'그레이하운드', icon:'🐕', locomotion:'quad',
-      color:'#94a3b8', accent:'#334155', belly:'#f1f5f9',
+      color:'#96a3b3', accent:'#334155', belly:'#e8eef5',
       trait:'드래프팅·고속 +6%', sub:'슬림 고속 유지 & 슬립스트림 강화',
       style:'steady'
     }
@@ -79,7 +78,6 @@
     return ANIMAL_MAP[id] || ANIMAL_ROSTER[0];
   }
 
-  // Balanced terrain specialty speed multiplier (±4~6% so every animal is fun & competitive!)
   function getTerrainBonus(animalId, ctx){
     const grade = ctx.grade || 0;
     const draft = !!ctx.draft;
@@ -133,43 +131,296 @@
     return { spdMult, feverMult };
   }
 
+  /* =========================================================================
+     SHARED PROCEDURAL COAT / FEATHER TEXTURE CACHE & SCULPTING HELPERS
+     ========================================================================= */
+  const _texCache = {};
+  let _outlineMat = null;
+
+  function hash2(a, b, seed){
+    let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function makeTex(THREE, key, w, h, drawFn){
+    if (_texCache[key]) return _texCache[key];
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    drawFn(g, w, h);
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    _texCache[key] = t;
+    return t;
+  }
+
+  function getCoatTexture(THREE, kind){
+    return makeTex(THREE, 'coat_' + kind, 512, 512, (g, w, h) => {
+      // Note for LatheGeometry rotated -PI/2 around X:
+      // u (0..1) wraps circumferentially around torso (0.25 & 0.75 = sides, 0.0/1.0 = top/bottom depending on phase)
+      // v (0..1) runs along body length from rear (bottom) to chest (top)
+      if (kind === 'cheetah'){
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#e39d2f');
+        gr.addColorStop(0.22, '#f5c056');
+        gr.addColorStop(0.50, '#fff2c8');
+        gr.addColorStop(0.78, '#f5c056');
+        gr.addColorStop(1.00, '#e39d2f');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        // Subtle fur stroke sheen
+        for (let i = 0; i < 160; i++){
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,246,204,.16)' : 'rgba(130,72,14,.10)';
+          g.fillRect(hash2(i,1,11)*w, hash2(i,2,11)*h, 3, 22);
+        }
+        // Organic dense black cheetah spots (denser on back/flanks, sparse on cream belly)
+        for (let i = 0; i < 165; i++){
+          const ux = hash2(i, 3, 17);
+          const uy = hash2(i, 4, 17);
+          const distBelly = Math.abs(ux - 0.5);
+          if (distBelly < 0.14 && hash2(i, 5, 17) > 0.25) continue;
+          const r = 5.5 + hash2(i, 6, 17) * 7.5;
+          g.fillStyle = '#1b130d';
+          g.beginPath();
+          g.ellipse(ux * w, uy * h, r * 0.9, r * 1.15, hash2(i, 7, 17) * Math.PI, 0, Math.PI * 2);
+          g.fill();
+        }
+      } else if (kind === 'tiger'){
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#dc580e');
+        gr.addColorStop(0.24, '#f88626');
+        gr.addColorStop(0.50, '#fff4e0');
+        gr.addColorStop(0.76, '#f88626');
+        gr.addColorStop(1.00, '#dc580e');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        // Tapered organic black Bengal tiger stripes wrapping around the spine & flanks
+        g.fillStyle = '#16110e';
+        for (let s = 0; s < 14; s++){
+          const y0 = 24 + s * (h / 14);
+          const sw = 12 + (s % 3) * 5;
+          // Left flank stripe
+          g.beginPath();
+          g.moveTo(0, y0 - sw * 0.5);
+          g.quadraticCurveTo(w * 0.16, y0 + ((s % 2) ? 14 : -12), w * 0.36, y0 + 2);
+          g.quadraticCurveTo(w * 0.18, y0 + sw * 0.6, 0, y0 + sw * 0.5);
+          g.closePath(); g.fill();
+          // Right flank stripe
+          g.beginPath();
+          g.moveTo(w, y0 - sw * 0.5);
+          g.quadraticCurveTo(w * 0.84, y0 + ((s % 2) ? -12 : 14), w * 0.64, y0 + 2);
+          g.quadraticCurveTo(w * 0.82, y0 + sw * 0.6, w, y0 + sw * 0.5);
+          g.closePath(); g.fill();
+        }
+      } else if (kind === 'zebra'){
+        g.fillStyle = '#fafaf9'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#18181b';
+        for (let s = 0; s < 16; s++){
+          const y0 = 14 + s * (h / 16);
+          const sw = 10 + (s % 3) * 4;
+          g.beginPath();
+          g.moveTo(0, y0 - sw * 0.55);
+          g.bezierCurveTo(w * 0.25, y0 + 18, w * 0.75, y0 - 18, w, y0 - sw * 0.45);
+          g.lineTo(w, y0 + sw * 0.55);
+          g.bezierCurveTo(w * 0.75, y0 - 6, w * 0.25, y0 + 28, 0, y0 + sw * 0.45);
+          g.closePath(); g.fill();
+        }
+      } else if (kind === 'giraffe'){
+        // Authentic reticulated giraffe coat: creamy network separating warm chestnut polygons!
+        g.fillStyle = '#f8dfa0'; g.fillRect(0, 0, w, h);
+        const cols = 7, rows = 8;
+        const cw = w / cols, rh = h / rows;
+        for (let r = 0; r < rows; r++){
+          for (let c = 0; c < cols; c++){
+            const cx = (c + 0.5 + (r % 2) * 0.25) * cw % w;
+            const cy = (r + 0.5) * rh;
+            const rx = cw * (0.34 + hash2(c, r, 31) * 0.10);
+            const ry = rh * (0.34 + hash2(c, r, 37) * 0.10);
+            g.fillStyle = (c + r) % 3 === 0 ? '#7c3f14' : '#9c521c';
+            g.beginPath();
+            for (let k = 0; k < 6; k++){
+              const ang = (k / 6) * Math.PI * 2 + hash2(c + k, r, 41) * 0.25;
+              const rr = 0.85 + hash2(c, r + k, 43) * 0.25;
+              const px = cx + Math.cos(ang) * rx * rr;
+              const py = cy + Math.sin(ang) * ry * rr;
+              k === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+            }
+            g.closePath(); g.fill();
+          }
+        }
+      } else if (kind === 'falcon_body'){
+        // Peregrine Falcon: Slate-blue dorsal feathers + barred creamy white breast!
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#334155');
+        gr.addColorStop(0.24, '#475569');
+        gr.addColorStop(0.36, '#f8fafc');
+        gr.addColorStop(0.64, '#f8fafc');
+        gr.addColorStop(0.76, '#475569');
+        gr.addColorStop(1.00, '#334155');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        // Classic Peregrine dark horizontal barring on cream chest
+        g.fillStyle = 'rgba(30,41,59,.72)';
+        for (let y = 40; y < h - 40; y += 22){
+          for (let x = w * 0.36; x < w * 0.64; x += 26){
+            g.beginPath(); g.ellipse(x + (y % 44 ? 8 : 0), y, 9, 3.2, 0, 0, Math.PI * 2); g.fill();
+          }
+        }
+        // Scalloped dorsal slate feathers
+        g.strokeStyle = 'rgba(15,23,42,.38)'; g.lineWidth = 2;
+        for (let y = 20; y < h; y += 26){
+          for (let x = 0; x < w * 0.28; x += 26){
+            g.beginPath(); g.arc(x, y, 12, 0, Math.PI); g.stroke();
+            g.beginPath(); g.arc(w - x, y, 12, 0, Math.PI); g.stroke();
+          }
+        }
+      } else if (kind === 'falcon_wing'){
+        const gr = g.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0.0, '#334155');
+        gr.addColorStop(0.5, '#475569');
+        gr.addColorStop(1.0, '#1e293b');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        // Layered covert & primary flight feathers
+        for (let row = 0; row < 6; row++){
+          const y = row * (h / 6);
+          g.fillStyle = row % 2 === 0 ? 'rgba(203,213,225,.22)' : 'rgba(15,23,42,.26)';
+          g.fillRect(0, y, w, h / 12);
+          g.strokeStyle = 'rgba(15,23,42,.55)'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+        }
+        g.strokeStyle = 'rgba(241,245,249,.28)'; g.lineWidth = 2.5;
+        for (let x = 24; x < w; x += 32){
+          g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 28, h); g.stroke();
+        }
+      } else if (kind === 'blackbuck'){
+        // Sleek glossy jet-black back & flanks with sharp snow-white underbelly
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#181310');
+        gr.addColorStop(0.32, '#2d211a');
+        gr.addColorStop(0.38, '#f8fafc');
+        gr.addColorStop(0.62, '#f8fafc');
+        gr.addColorStop(0.68, '#2d211a');
+        gr.addColorStop(1.00, '#181310');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      } else if (kind === 'elk'){
+        const gr = g.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0.00, '#e9d3ad'); // Cream rump patch
+        gr.addColorStop(0.22, '#9c623a'); // Warm chestnut body
+        gr.addColorStop(0.70, '#854e2c');
+        gr.addColorStop(1.00, '#442616'); // Dark chocolate shaggy neck/chest
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 140; i++){
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,235,200,.12)' : 'rgba(42,20,10,.14)';
+          g.fillRect(hash2(i,1,51)*w, hash2(i,2,51)*h, 3, 24);
+        }
+      } else if (kind === 'lion'){
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#cf8b2c');
+        gr.addColorStop(0.24, '#e6ab46');
+        gr.addColorStop(0.50, '#fce6b0');
+        gr.addColorStop(0.76, '#e6ab46');
+        gr.addColorStop(1.00, '#cf8b2c');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 120; i++){
+          g.fillStyle = 'rgba(255,244,204,.16)';
+          g.fillRect(hash2(i,1,61)*w, hash2(i,2,61)*h, 3, 20);
+        }
+      } else if (kind === 'greyhound'){
+        // Sleek silver-fawn brindle racing hound coat
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#6c7c8e');
+        gr.addColorStop(0.24, '#94a3b8');
+        gr.addColorStop(0.50, '#eef2f7');
+        gr.addColorStop(0.76, '#94a3b8');
+        gr.addColorStop(1.00, '#6c7c8e');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 65; i++){
+          g.fillStyle = 'rgba(51,65,85,.14)';
+          g.fillRect(hash2(i,1,71)*w, hash2(i,2,71)*h, 16, 5);
+        }
+      } else if (kind === 'elephant'){
+        g.fillStyle = '#7b8492'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(42,48,58,.24)'; g.lineWidth = 3;
+        for (let y = 12; y < h; y += 24){
+          g.beginPath(); g.moveTo(0, y);
+          for (let x = 0; x <= w; x += 48) g.lineTo(x, y + Math.sin(x * 0.04 + y) * 5);
+          g.stroke();
+        }
+      } else if (kind === 'meerkat'){
+        const gr = g.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0.00, '#c6925c');
+        gr.addColorStop(0.32, '#ddb07a');
+        gr.addColorStop(0.50, '#fdf0d5');
+        gr.addColorStop(0.68, '#ddb07a');
+        gr.addColorStop(1.00, '#c6925c');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        // Classic horizontal dark-brown back bands
+        g.fillStyle = 'rgba(92,54,26,.48)';
+        for (let y = 80; y < h - 80; y += 44){
+          g.fillRect(0, y, w * 0.28, 14);
+          g.fillRect(w * 0.72, y, w * 0.28, 14);
+        }
+      } else {
+        g.fillStyle = '#e5b278'; g.fillRect(0, 0, w, h);
+      }
+    });
+  }
+
   function mkToon(THREE, color, texToonGrad, extra){
     const opts = Object.assign({ color, gradientMap:texToonGrad || null }, extra || {});
     return new THREE.MeshToonMaterial(opts);
   }
 
   function addOutline(THREE, mesh, sx, sy, sz){
-    const mat = new THREE.MeshBasicMaterial({ color:'#121826', side:THREE.BackSide });
-    const sh = new THREE.Mesh(mesh.geometry, mat);
-    sh.scale.set(sx || 1.07, sy || 1.05, sz || 1.07);
+    if (!_outlineMat){
+      _outlineMat = new THREE.MeshBasicMaterial({ color:'#141926', side:THREE.BackSide });
+    }
+    const sh = new THREE.Mesh(mesh.geometry, _outlineMat);
+    sh.scale.set(sx || 1.055, sy || 1.04, sz || 1.055);
     sh.userData.noShadow = true;
     mesh.add(sh);
     return sh;
   }
 
-  function makeBox(THREE, w, h, d, mat, outline=true){
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    if (outline) addOutline(THREE, m, 1.07, 1.06, 1.07);
+  // Smooth sculpted Lathe body oriented along Z-axis (from tail +Z to chest -Z!)
+  function makeSculptedBody(THREE, profilePts, segs, scaleX, scaleY, mat, outline=true){
+    const vecs = profilePts.map(p => new THREE.Vector2(Math.max(0.001, p[0]), p[1]));
+    const geo = new THREE.LatheGeometry(vecs, segs || 14);
+    // Rotate so Lathe Y-axis maps to -Z (tail at +Z, chest at -Z)
+    geo.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, mat);
+    m.scale.set(scaleX || 1, scaleY || 1, 1);
+    if (outline) addOutline(THREE, m, 1.05, 1.05, 1.03);
     return m;
   }
 
-  function makeCyl(THREE, rt, rb, h, seg, mat, outline=true){
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-    if (outline) addOutline(THREE, m, 1.08, 1.03, 1.08);
+  // Smooth curved TubeGeometry along 3D Catmull-Rom spline points
+  function makeCurvedTube(THREE, ptsArr, rad, segs, radSegs, mat, outline=true){
+    const pts = ptsArr.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const geo = new THREE.TubeGeometry(curve, segs || 12, rad, radSegs || 7, false);
+    const m = new THREE.Mesh(geo, mat);
+    if (outline) addOutline(THREE, m, 1.12, 1.04, 1.12);
     return m;
   }
 
   function makeSphere(THREE, r, seg, mat, outline=true){
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(6, seg - 2)), mat);
-    if (outline) addOutline(THREE, m, 1.07, 1.07, 1.07);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg || 12, Math.max(8, (seg || 12) - 2)), mat);
+    if (outline) addOutline(THREE, m, 1.06, 1.06, 1.06);
+    return m;
+  }
+
+  function makeTaperedCyl(THREE, rt, rb, h, seg, mat, outline=true){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 10), mat);
+    if (outline) addOutline(THREE, m, 1.07, 1.02, 1.07);
     return m;
   }
 
   function makeShadowMesh(THREE, rad, texShadow){
     const mat = texShadow
-      ? new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, opacity:0.62, depthWrite:false })
+      ? new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, opacity:0.65, depthWrite:false })
       : new THREE.MeshBasicMaterial({ color:'#0f172a', transparent:true, opacity:0.38, depthWrite:false });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2.4), mat);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2.1, rad * 2.7), mat);
     m.rotation.x = -Math.PI / 2;
     m.position.y = 0.03;
     m.userData.noShadow = true;
@@ -178,7 +429,7 @@
 
   function makeAuraRing(THREE){
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.65, 0.88, 28),
+      new THREE.RingGeometry(0.66, 0.90, 28),
       new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false })
     );
     ring.rotation.x = -Math.PI / 2;
@@ -188,38 +439,75 @@
     return ring;
   }
 
-  function addEyes(THREE, parent, xOff, yOff, zOff, r){
+  // Expressive anime/cartoon eyes with glossy white highlight catchlights!
+  function addCuteEyes(THREE, parent, xOff, yOff, zOff, r, irisHex='#1e1b18'){
     const matW = new THREE.MeshBasicMaterial({ color:'#ffffff' });
-    const matB = new THREE.MeshBasicMaterial({ color:'#0f172a' });
+    const matI = new THREE.MeshBasicMaterial({ color:irisHex });
     for (const s of [-1, 1]){
-      const ew = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), matW);
+      const ew = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), matW);
       ew.position.set(s * xOff, yOff, zOff);
-      const eb = new THREE.Mesh(new THREE.SphereGeometry(r * 0.56, 6, 6), matB);
-      eb.position.set(s * xOff * 1.04, yOff, zOff - r * 0.65);
-      parent.add(ew, eb);
+      const ei = new THREE.Mesh(new THREE.SphereGeometry(r * 0.68, 8, 6), matI);
+      ei.position.set(s * xOff * 1.03, yOff, zOff - r * 0.55);
+      const gl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.26, 6, 6), matW);
+      gl.position.set(s * (xOff + r * 0.25), yOff + r * 0.28, zOff - r * 0.96);
+      parent.add(ew, ei, gl);
     }
   }
 
-  // Helper: Articulated leg pivot (rotates around hip/shoulder at local y=0, extends downward)
-  function makeLimbPivot(THREE, x, y, z, w, len, mat, hoofMat){
-    const pv = new THREE.Group();
-    pv.position.set(x, y, z);
-    const upper = makeCyl(THREE, w * 0.9, w * 0.65, len * 0.56, 8, mat, true);
-    upper.position.y = -len * 0.28;
-    const lower = makeCyl(THREE, w * 0.62, w * 0.48, len * 0.48, 8, mat, true);
-    lower.position.y = -len * 0.76;
-    pv.add(upper, lower);
-    if (hoofMat){
-      const paw = makeBox(THREE, w * 1.4, w * 0.85, w * 1.8, hoofMat, true);
-      paw.position.set(0, -len * 0.96, -w * 0.2);
-      pv.add(paw);
+  // Sculpted 2-Joint Articulated Anatomical Leg (Hip Pivot -> Muscular Thigh -> Knee Pivot -> Tapered Shin -> Paw/Hoof!)
+  function makeJointedLeg(THREE, opts){
+    const { x, y, z, upperLen, lowerLen, topR, midR, botR, matUpper, matLower, pawMat, isHoof, isBird } = opts;
+    const hip = new THREE.Group();
+    hip.position.set(x, y, z);
+
+    // Muscular rounded shoulder/hip cap
+    const cap = makeSphere(THREE, topR * 1.08, 10, matUpper, true);
+    cap.scale.set(0.85, 1.15, 1.15);
+    hip.add(cap);
+
+    // Sculpted upper limb (tapered muscular thigh/upper arm)
+    const upper = makeTaperedCyl(THREE, topR, midR, upperLen, 10, matUpper, true);
+    upper.position.y = -upperLen * 0.5;
+    hip.add(upper);
+
+    // Articulated Knee / Hock Pivot!
+    const knee = new THREE.Group();
+    knee.position.set(0, -upperLen, 0);
+    const kneeJoint = makeSphere(THREE, midR * 1.02, 8, matLower || matUpper, false);
+    knee.add(kneeJoint);
+
+    const lower = makeTaperedCyl(THREE, midR * 0.94, botR, lowerLen, 9, matLower || matUpper, true);
+    lower.position.y = -lowerLen * 0.5;
+    knee.add(lower);
+
+    // Sculpted Paw, Hoof, or Bird Foot at ankle
+    const footGroup = new THREE.Group();
+    footGroup.position.set(0, -lowerLen, 0);
+    if (isBird){
+      for (const ang of [-0.26, 0.22]){
+        const toe = makeTaperedCyl(THREE, botR * 0.55, botR * 0.30, 0.22, 6, pawMat, true);
+        toe.rotation.x = Math.PI * 0.5;
+        toe.rotation.z = ang;
+        toe.position.set(Math.sin(ang) * 0.05, -0.02, -0.10);
+        footGroup.add(toe);
+      }
+    } else if (isHoof){
+      const hoof = makeTaperedCyl(THREE, botR * 1.10, botR * 1.32, 0.11, 8, pawMat, true);
+      hoof.position.set(0, -0.04, -0.02);
+      footGroup.add(hoof);
+    } else {
+      const paw = makeSphere(THREE, botR * 1.48, 8, pawMat, true);
+      paw.scale.set(1.0, 0.55, 1.45);
+      paw.position.set(0, -0.02, -botR * 0.65);
+      footGroup.add(paw);
     }
-    return pv;
+    knee.add(footGroup);
+    hip.add(knee);
+    return { hip, knee, foot:footGroup };
   }
 
   /* =========================================================================
-     BUILD PLAYABLE / RIVAL 3D ANIMAL (10 SPECIES)
-     Faces -Z (forward down the road), same coordinate system as cyclists!
+     BUILD PLAYABLE / RIVAL 3D ANIMAL (10 HIGH-QUALITY SCULPTED SPECIES)
      ========================================================================= */
   function createAnimalMesh3D(animalId, THREE, texToonGrad, texShadow){
     const spec = getAnimalById(animalId);
@@ -227,15 +515,14 @@
     const bodyGroup = new THREE.Group();
     root.add(bodyGroup);
 
-    const shadow = makeShadowMesh(THREE, spec.locomotion === 'fly' ? 0.72 : 0.86, texShadow);
+    const shadow = makeShadowMesh(THREE, spec.locomotion === 'fly' ? 0.78 : 0.92, texShadow);
     const auraRing = makeAuraRing(THREE);
     root.add(shadow, auraRing);
 
-    const mMain   = mkToon(THREE, spec.color, texToonGrad);
-    const mAccent = mkToon(THREE, spec.accent, texToonGrad);
-    const mBelly  = mkToon(THREE, spec.belly, texToonGrad);
-    const mDark   = mkToon(THREE, '#18181b', texToonGrad);
-    const mGold   = mkToon(THREE, '#facc15', texToonGrad);
+    const mDark = mkToon(THREE, '#1a1a1f', texToonGrad);
+    const mGold = mkToon(THREE, '#facc15', texToonGrad);
+    const mWhite = mkToon(THREE, '#f8fafc', texToonGrad);
+    const mPink = mkToon(THREE, '#f9a8d4', texToonGrad);
 
     const parts = {
       root, bodyGroup, shadow, auraRing,
@@ -243,421 +530,576 @@
       pitchSmooth:0, baseY:0
     };
 
+    /* =======================================================================
+       1. PEREGRINE FALCON — Sculpted Aerodynamic Raptor + Swept Scythe Wings
+       ======================================================================= */
     if (spec.id === 'falcon'){
-      /* ---------- PEREGRINE FALCON (AERIAL + ARTICULATED FLAPPING WINGS) ---------- */
-      parts.baseY = 2.05;
+      parts.baseY = 2.08;
       bodyGroup.position.y = parts.baseY;
 
-      const torso = makeSphere(THREE, 0.28, 12, mMain, true);
-      torso.scale.set(0.85, 0.78, 1.95);
+      const texBody = getCoatTexture(THREE, 'falcon_body');
+      const texWing = getCoatTexture(THREE, 'falcon_wing');
+      const mBody   = mkToon(THREE, '#ffffff', texToonGrad, { map:texBody });
+      const mSlate  = mkToon(THREE, '#3d4c63', texToonGrad);
+      const mDarkW  = mkToon(THREE, '#1e293b', texToonGrad);
+      const mWing   = mkToon(THREE, '#ffffff', texToonGrad, { map:texWing });
+      const mChest  = mkToon(THREE, '#f8fafc', texToonGrad);
+
+      // Teardrop aerodynamic raptor body (LatheGeometry along Z)
+      const bodyProf = [
+        [0.01, -0.58], [0.11, -0.46], [0.21, -0.26], [0.27, -0.04],
+        [0.26,  0.18], [0.20,  0.38], [0.11,  0.54], [0.02,  0.62]
+      ];
+      const torso = makeSculptedBody(THREE, bodyProf, 14, 0.96, 0.88, mBody, true);
       bodyGroup.add(torso);
 
-      const chest = makeSphere(THREE, 0.22, 10, mBelly, false);
-      chest.scale.set(0.84, 0.66, 1.45);
-      chest.position.set(0, -0.07, -0.10);
-      bodyGroup.add(chest);
+      // Sculpted Peregrine Head (rounded crown, dark malar mustache mask, yellow cere, curved hooked beak!)
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.14, -0.52);
+      const head = makeSphere(THREE, 0.165, 12, mSlate, true);
+      head.scale.set(0.95, 0.92, 1.18);
+      const cheek = makeSphere(THREE, 0.135, 10, mChest, false);
+      cheek.scale.set(1.04, 0.70, 0.86);
+      cheek.position.set(0, -0.055, -0.03);
+      // Iconic Peregrine black helmet cap & cheek stripes
+      const cap = makeSphere(THREE, 0.168, 10, mDarkW, false);
+      cap.scale.set(0.98, 0.65, 1.12);
+      cap.position.set(0, 0.055, -0.02);
+      // Yellow cere + sharply hooked raptor beak
+      const cere = makeSphere(THREE, 0.058, 8, mGold, false);
+      cere.position.set(0, -0.01, -0.17);
+      const beak = makeCurvedTube(THREE, [[0, 0.0, -0.17], [0, -0.01, -0.27], [0, -0.09, -0.32]], 0.038, 8, 7, mDarkW, true);
+      addCuteEyes(THREE, headPivot, 0.115, 0.025, -0.10, 0.040, '#f59e0b');
+      headPivot.add(head, cheek, cap, cere, beak);
+      bodyGroup.add(headPivot);
+      parts.headPivot = headPivot;
 
-      // Head + sharp golden hooked beak + dark falcon facial mask
-      const head = makeSphere(THREE, 0.17, 10, mMain, true);
-      head.position.set(0, 0.12, -0.52);
-      const mask = makeBox(THREE, 0.26, 0.09, 0.16, mDark, false);
-      mask.position.set(0, 0.11, -0.58);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.20, 6), mGold);
-      beak.rotation.x = -Math.PI * 0.56;
-      beak.position.set(0, 0.08, -0.73);
-      addOutline(THREE, beak, 1.12, 1.06, 1.12);
-      addEyes(THREE, head, 0.11, 0.02, -0.09, 0.036);
-      bodyGroup.add(head, mask, beak);
-
-      // Tail fan feathers
+      // Fanned Extruded Raptor Tail with Barred Tail Feather Band
       const tailPivot = new THREE.Group();
-      tailPivot.position.set(0, 0.02, 0.50);
-      const tailFan = makeBox(THREE, 0.44, 0.04, 0.52, mMain, true);
-      tailFan.position.set(0, 0, 0.24);
-      const tailBar = makeBox(THREE, 0.45, 0.045, 0.10, mDark, false);
-      tailBar.position.set(0, 0.005, 0.42);
-      tailPivot.add(tailFan, tailBar);
+      tailPivot.position.set(0, 0.01, 0.50);
+      const tShape = new THREE.Shape();
+      tShape.moveTo(-0.08, 0);
+      tShape.lineTo( 0.08, 0);
+      tShape.quadraticCurveTo( 0.28, 0.30,  0.30, 0.56);
+      tShape.quadraticCurveTo( 0.00, 0.64, -0.30, 0.56);
+      tShape.quadraticCurveTo(-0.28, 0.30, -0.08, 0);
+      const tGeo = new THREE.ExtrudeGeometry(tShape, { depth:0.028, bevelEnabled:true, bevelThickness:0.008, bevelSize:0.008, bevelSegments:2 });
+      tGeo.rotateX(Math.PI / 2);
+      const tailMesh = new THREE.Mesh(tGeo, mWing);
+      addOutline(THREE, tailMesh, 1.04, 1.15, 1.04);
+      tailPivot.add(tailMesh);
       bodyGroup.add(tailPivot);
       parts.tailPivot = tailPivot;
 
-      // Tucked talons underneath
+      // Tucked Golden Talons
       for (const s of [-1, 1]){
-        const tal = makeCyl(THREE, 0.03, 0.02, 0.16, 6, mGold, false);
-        tal.position.set(s * 0.10, -0.22, 0.12);
-        tal.rotation.x = 0.7;
+        const tal = makeCurvedTube(THREE, [[s*0.09, -0.16, 0.12], [s*0.10, -0.24, 0.24], [s*0.08, -0.22, 0.32]], 0.024, 6, 6, mGold, false);
         bodyGroup.add(tal);
       }
 
-      // Articulated 2-Stage Wings (Inner Arm + Outer Primary Feathers) for expressive flapping!
-      const makeWing = (side) => {
+      // Swept Scythe-Shaped Articulated 2-Stage Raptor Wings (Inner Cambered Wing + Outer Swept Primaries!)
+      const makeFalconWing = (side) => {
         const wRoot = new THREE.Group();
-        wRoot.position.set(side * 0.22, 0.06, -0.08);
-        const inner = makeBox(THREE, 0.72, 0.055, 0.42, mMain, true);
-        inner.position.set(side * 0.36, 0, 0.02);
-        const innerUnder = makeBox(THREE, 0.68, 0.03, 0.34, mBelly, false);
-        innerUnder.position.set(side * 0.35, -0.025, 0.03);
-        wRoot.add(inner, innerUnder);
+        wRoot.position.set(side * 0.20, 0.08, -0.14);
 
+        const inShape = new THREE.Shape();
+        inShape.moveTo(0, 0.16);
+        inShape.quadraticCurveTo(side * 0.38, 0.22, side * 0.78, 0.10);
+        inShape.lineTo(side * 0.78, -0.26);
+        inShape.quadraticCurveTo(side * 0.42, -0.34, 0, -0.32);
+        inShape.closePath();
+        const inGeo = new THREE.ExtrudeGeometry(inShape, { depth:0.042, bevelEnabled:true, bevelThickness:0.012, bevelSize:0.012, bevelSegments:2 });
+        inGeo.rotateX(-Math.PI / 2);
+        const inMesh = new THREE.Mesh(inGeo, mWing);
+        addOutline(THREE, inMesh, 1.03, 1.12, 1.04);
+        wRoot.add(inMesh);
+
+        // Outer swept scythe wingtip + 4 slotted primary flight feathers!
         const tipPivot = new THREE.Group();
-        tipPivot.position.set(side * 0.70, 0, 0.02);
-        const outer = makeBox(THREE, 0.76, 0.042, 0.32, mDark, true);
-        outer.position.set(side * 0.36, 0, 0.06);
-        outer.rotation.y = -side * 0.18;
-        // Wingtip primary feathers
-        for (let f = 0; f < 3; f++){
-          const ft = makeBox(THREE, 0.24, 0.03, 0.075, mDark, false);
-          ft.position.set(side * (0.72 + f * 0.05), 0, -0.02 + f * 0.09);
-          ft.rotation.y = -side * (0.12 + f * 0.14);
+        tipPivot.position.set(side * 0.76, 0, -0.02);
+        const outShape = new THREE.Shape();
+        outShape.moveTo(0, 0.12);
+        outShape.quadraticCurveTo(side * 0.42, 0.08, side * 0.92, -0.24);
+        outShape.quadraticCurveTo(side * 0.55, -0.34, 0, -0.24);
+        outShape.closePath();
+        const outGeo = new THREE.ExtrudeGeometry(outShape, { depth:0.028, bevelEnabled:true, bevelThickness:0.008, bevelSize:0.008, bevelSegments:2 });
+        outGeo.rotateX(-Math.PI / 2);
+        const outMesh = new THREE.Mesh(outGeo, mDarkW);
+        addOutline(THREE, outMesh, 1.03, 1.14, 1.04);
+        tipPivot.add(outMesh);
+
+        // Splayed aerodynamic primary feather tips
+        for (let f = 0; f < 4; f++){
+          const fLen = 0.28 - f * 0.03;
+          const ft = makeTaperedCyl(THREE, 0.012, 0.032, fLen, 6, mDarkW, false);
+          ft.scale.set(1, 1, 0.35);
+          ft.rotation.z = -side * (Math.PI * 0.5 + 0.14 + f * 0.12);
+          ft.rotation.y = -side * (0.18 + f * 0.10);
+          ft.position.set(side * (0.76 - f * 0.08), 0, 0.12 + f * 0.09);
           tipPivot.add(ft);
         }
-        tipPivot.add(outer);
         wRoot.add(tipPivot);
         return { root:wRoot, tip:tipPivot };
       };
-      const wL = makeWing(-1);
-      const wR = makeWing(1);
+      const wL = makeFalconWing(-1);
+      const wR = makeFalconWing(1);
       bodyGroup.add(wL.root, wR.root);
       parts.wingL = wL.root; parts.wingTipL = wL.tip;
       parts.wingR = wR.root; parts.wingTipR = wR.tip;
-      parts.headPivot = head;
       return parts;
     }
 
+    /* =======================================================================
+       2. OSTRICH — Sculpted Plumed Runner + S-Curved Neck + 2-Joint Bird Legs
+       ======================================================================= */
     if (spec.id === 'ostrich'){
-      /* ---------- OSTRICH (2-LEG HIGH-SPEED BIPED + LONG S-NECK + FLUFFY PLUMES) ---------- */
-      const torso = makeSphere(THREE, 0.44, 12, mMain, true);
-      torso.scale.set(0.88, 0.86, 1.28);
-      torso.position.set(0, 1.18, 0.05);
+      const mPlume = mkToon(THREE, '#1a202c', texToonGrad);
+      const mSkin  = mkToon(THREE, '#e7a99a', texToonGrad);
+      const mBeak  = mkToon(THREE, '#f59e0b', texToonGrad);
+
+      // Plump sculpted ovoid ostrich body
+      const bProf = [
+        [0.02, -0.56], [0.22, -0.44], [0.38, -0.20], [0.43, 0.06],
+        [0.39,  0.30], [0.26,  0.50], [0.08,  0.60], [0.01, 0.64]
+      ];
+      const torso = makeSculptedBody(THREE, bProf, 14, 0.92, 0.92, mPlume, true);
+      torso.position.set(0, 1.24, 0.04);
       bodyGroup.add(torso);
 
-      // Fluffy white tail feathers
-      const tailPlume = makeSphere(THREE, 0.26, 10, mAccent, true);
-      tailPlume.scale.set(1.0, 0.85, 1.25);
-      tailPlume.position.set(0, 1.24, 0.58);
-      bodyGroup.add(tailPlume);
+      // Multi-puff white ruffled ostrich tail feathers
+      for (let i = 0; i < 4; i++){
+        const tp = makeSphere(THREE, 0.17 - i * 0.015, 9, mWhite, true);
+        tp.scale.set(0.95, 0.85, 1.35);
+        tp.position.set((i - 1.5) * 0.08, 1.26 + (i % 2) * 0.06, 0.58 + (i % 2) * 0.07);
+        bodyGroup.add(tp);
+      }
 
-      // Fluttering side wing plumes
-      const makePlume = (side) => {
+      // Layered curved fluttering wing plumes with white feather tips!
+      const mkOstrichWing = (side) => {
         const pv = new THREE.Group();
-        pv.position.set(side * 0.36, 1.20, 0.04);
-        const w = makeBox(THREE, 0.12, 0.30, 0.62, mMain, true);
-        const trim = makeBox(THREE, 0.13, 0.10, 0.54, mAccent, false);
-        trim.position.set(side * 0.02, -0.10, 0.05);
-        pv.add(w, trim);
+        pv.position.set(side * 0.35, 1.28, 0.04);
+        const w1 = makeSphere(THREE, 0.24, 10, mPlume, true);
+        w1.scale.set(0.45, 0.95, 1.85);
+        w1.position.set(side * 0.04, -0.04, 0.06);
+        const wTrim = makeSphere(THREE, 0.18, 9, mWhite, true);
+        wTrim.scale.set(0.42, 0.65, 1.55);
+        wTrim.position.set(side * 0.07, -0.14, 0.18);
+        pv.add(w1, wTrim);
         return pv;
       };
-      parts.wingL = makePlume(-1);
-      parts.wingR = makePlume(1);
+      parts.wingL = mkOstrichWing(-1);
+      parts.wingR = mkOstrichWing(1);
       bodyGroup.add(parts.wingL, parts.wingR);
 
-      // Tall pink-tan neck & head pivot
+      // Graceful S-Curved Ostrich Neck + Expressive Big-Eyed Head!
       const neckPivot = new THREE.Group();
-      neckPivot.position.set(0, 1.38, -0.34);
-      const neck = makeCyl(THREE, 0.075, 0.095, 0.88, 8, mBelly, true);
-      neck.position.set(0, 0.42, -0.06);
-      neck.rotation.x = 0.16;
-      const head = makeSphere(THREE, 0.13, 10, mBelly, true);
-      head.scale.set(0.95, 0.88, 1.25);
-      head.position.set(0, 0.86, -0.16);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 6), mGold);
+      neckPivot.position.set(0, 1.38, -0.36);
+      const collarRing = makeSphere(THREE, 0.14, 10, mWhite, false);
+      collarRing.scale.set(1.0, 0.55, 1.0);
+      neckPivot.add(collarRing);
+      const neckTube = makeCurvedTube(THREE, [[0, 0, 0], [0, 0.28, -0.14], [0, 0.62, -0.06], [0, 0.90, -0.14]], 0.068, 12, 8, mSkin, true);
+      const head = makeSphere(THREE, 0.125, 11, mSkin, true);
+      head.scale.set(0.92, 0.86, 1.24);
+      head.position.set(0, 0.94, -0.20);
+      const beak = makeTaperedCyl(THREE, 0.014, 0.055, 0.22, 7, mBeak, true);
       beak.rotation.x = -Math.PI * 0.5;
-      beak.position.set(0, 0.84, -0.36);
-      addEyes(THREE, head, 0.09, 0.03, -0.06, 0.035);
-      neckPivot.add(neck, head, beak);
+      beak.scale.set(1.25, 1, 0.55);
+      beak.position.set(0, 0.91, -0.38);
+      addCuteEyes(THREE, neckPivot, 0.095, 0.97, -0.26, 0.044);
+      neckPivot.add(neckTube, head, beak);
       bodyGroup.add(neckPivot);
       parts.neckPivot = neckPivot;
 
-      // Two long powerful running legs
-      parts.legL = makeLimbPivot(THREE, -0.18, 0.96, 0.04, 0.075, 0.94, mBelly, mDark);
-      parts.legR = makeLimbPivot(THREE,  0.18, 0.96, 0.04, 0.075, 0.94, mBelly, mDark);
-      bodyGroup.add(parts.legL, parts.legR);
+      // Muscular drumsticks + true 2-joint avian legs!
+      parts.legL = makeJointedLeg(THREE, { x:-0.19, y:1.05, z:0.04, upperLen:0.46, lowerLen:0.56, topR:0.125, midR:0.055, botR:0.042, matUpper:mSkin, matLower:mSkin, pawMat:mDark, isBird:true });
+      parts.legR = makeJointedLeg(THREE, { x: 0.19, y:1.05, z:0.04, upperLen:0.46, lowerLen:0.56, topR:0.125, midR:0.055, botR:0.042, matUpper:mSkin, matLower:mSkin, pawMat:mDark, isBird:true });
+      bodyGroup.add(parts.legL.hip, parts.legR.hip);
       return parts;
     }
 
+    /* =======================================================================
+       3. HOPPERS: KANGAROO & RABBIT — Sculpted Pear Body + Articulated Z-Legs
+       ======================================================================= */
     if (spec.id === 'rabbit' || spec.id === 'kangaroo'){
-      /* ---------- HOPPERS: RABBIT & KANGAROO ---------- */
       const isKanga = (spec.id === 'kangaroo');
-      const sc = isKanga ? 1.0 : 0.72;
+      const sc = isKanga ? 1.0 : 0.76;
+      const mMain  = mkToon(THREE, spec.color, texToonGrad);
+      const mBelly = mkToon(THREE, spec.belly, texToonGrad);
+      const mAcc   = mkToon(THREE, spec.accent, texToonGrad);
 
-      const torso = makeSphere(THREE, 0.36 * sc, 12, mMain, true);
-      torso.scale.set(0.86, isKanga ? 1.26 : 0.92, isKanga ? 1.05 : 1.38);
-      torso.position.set(0, (isKanga ? 0.92 : 0.52), 0.06);
-      torso.rotation.x = isKanga ? -0.34 : -0.10;
+      // Sculpted organic teardrop/pear body
+      const bProf = isKanga
+        ? [[0.02,-0.52], [0.16,-0.40], [0.24,-0.16], [0.32,0.12], [0.35,0.34], [0.24,0.52], [0.04,0.60]]
+        : [[0.02,-0.46], [0.20,-0.34], [0.29,-0.10], [0.33,0.16], [0.31,0.38], [0.18,0.52], [0.02,0.56]];
+      const torso = makeSculptedBody(THREE, bProf, 14, 0.90 * sc, (isKanga ? 1.08 : 0.94) * sc, mMain, true);
+      torso.position.set(0, isKanga ? 0.96 : 0.56, 0.04);
+      torso.rotation.x = isKanga ? 0.55 : 0.16;
       bodyGroup.add(torso);
 
-      const belly = makeSphere(THREE, 0.27 * sc, 10, mBelly, false);
-      belly.scale.set(0.85, 1.0, 0.95);
-      belly.position.set(0, isKanga ? 0.88 : 0.48, -0.08 * sc);
-      bodyGroup.add(belly);
+      const chestBelly = makeSphere(THREE, 0.25 * sc, 10, mBelly, false);
+      chestBelly.scale.set(0.82, 1.25, 0.85);
+      chestBelly.position.set(0, isKanga ? 0.94 : 0.50, -0.10 * sc);
+      bodyGroup.add(chestBelly);
 
-      // Head + Long Expressive Ears
+      // Sculpted Head + Rounded Cheeks + Tapered Expressive Ears!
       const headPivot = new THREE.Group();
-      headPivot.position.set(0, isKanga ? 1.44 : 0.74, isKanga ? -0.26 : -0.32);
-      const head = makeSphere(THREE, 0.22 * sc, 10, mMain, true);
-      head.scale.set(0.92, 0.88, isKanga ? 1.35 : 1.10);
-      addEyes(THREE, head, 0.13 * sc, 0.04 * sc, -0.11 * sc, 0.04 * sc);
-      const nose = makeSphere(THREE, 0.045 * sc, 6, isKanga ? mDark : mAccent, false);
-      nose.position.set(0, -0.02 * sc, -0.26 * sc);
-      headPivot.add(head, nose);
+      headPivot.position.set(0, isKanga ? 1.50 : 0.78, isKanga ? -0.34 : -0.36);
+      const head = makeSphere(THREE, 0.19 * sc, 12, mMain, true);
+      head.scale.set(0.92, 0.90, isKanga ? 1.32 : 1.08);
+      const muzzle = makeSphere(THREE, 0.12 * sc, 10, mBelly, true);
+      muzzle.scale.set(0.88, 0.72, 1.15);
+      muzzle.position.set(0, -0.05 * sc, -0.19 * sc);
+      const nose = makeSphere(THREE, 0.044 * sc, 8, isKanga ? mDark : mPink, false);
+      nose.position.set(0, -0.01 * sc, -0.31 * sc);
+      addCuteEyes(THREE, headPivot, 0.125 * sc, 0.045 * sc, -0.12 * sc, 0.044 * sc);
+      headPivot.add(head, muzzle, nose);
 
-      const earLen = isKanga ? 0.34 : 0.42;
-      const mkEar = (side) => {
+      const earLen = isKanga ? 0.36 : 0.46;
+      const mkSculptEar = (side) => {
         const ep = new THREE.Group();
-        ep.position.set(side * 0.10 * sc, 0.16 * sc, 0.02);
-        const ear = makeCyl(THREE, 0.045 * sc, 0.06 * sc, earLen, 8, mMain, true);
+        ep.position.set(side * 0.095 * sc, 0.14 * sc, 0.02);
+        const ear = makeSphere(THREE, 0.068 * sc, 10, mMain, true);
+        ear.scale.set(0.85, earLen / (0.13 * sc), 0.42);
         ear.position.y = earLen * 0.48;
-        const inner = makeBox(THREE, 0.04 * sc, earLen * 0.72, 0.02, mAccent, false);
-        inner.position.set(0, earLen * 0.48, -0.04 * sc);
+        const inner = makeSphere(THREE, 0.045 * sc, 8, isKanga ? mBelly : mPink, false);
+        inner.scale.set(0.75, (earLen * 0.78) / (0.09 * sc), 0.30);
+        inner.position.set(0, earLen * 0.46, -0.024 * sc);
         ep.add(ear, inner);
-        ep.rotation.z = -side * 0.20;
-        ep.rotation.x = -0.22;
+        ep.rotation.z = -side * 0.22;
+        ep.rotation.x = -0.24;
         return ep;
       };
-      parts.earL = mkEar(-1);
-      parts.earR = mkEar(1);
+      parts.earL = mkSculptEar(-1);
+      parts.earR = mkSculptEar(1);
       headPivot.add(parts.earL, parts.earR);
       bodyGroup.add(headPivot);
       parts.headPivot = headPivot;
 
-      // Tail (giant balancing tail for Kangaroo, fluffy puff for Rabbit)
+      // Curved Thick Balancing Tail (Kangaroo) or Fluffy Cotton-Puff Tail (Rabbit)
       const tailPivot = new THREE.Group();
-      tailPivot.position.set(0, isKanga ? 0.62 : 0.48, isKanga ? 0.34 : 0.38);
+      tailPivot.position.set(0, isKanga ? 0.64 : 0.48, isKanga ? 0.36 : 0.38);
       if (isKanga){
-        const tail = makeCyl(THREE, 0.055, 0.13, 1.15, 8, mMain, true);
-        tail.rotation.x = Math.PI * 0.38;
-        tail.position.set(0, -0.16, 0.48);
-        tailPivot.add(tail);
+        const kTail = makeCurvedTube(THREE, [[0,0,0], [0,-0.16,0.42], [0,-0.22,0.88], [0,-0.08,1.25]], 0.095, 12, 8, mMain, true);
+        tailPivot.add(kTail);
       } else {
-        const puff = makeSphere(THREE, 0.13, 8, mBelly, true);
+        const puff = makeSphere(THREE, 0.145, 10, mWhite, true);
         puff.position.set(0, 0.04, 0.08);
         tailPivot.add(puff);
       }
       bodyGroup.add(tailPivot);
       parts.tailPivot = tailPivot;
 
-      // Forepaws tucked + Strong Hind Jumping Legs
-      const fpY = isKanga ? 1.08 : 0.44;
-      const fpZ = isKanga ? -0.24 : -0.24;
-      parts.legFL = makeLimbPivot(THREE, -0.15 * sc, fpY, fpZ, 0.05 * sc, 0.28 * sc, mMain, mAccent);
-      parts.legFR = makeLimbPivot(THREE,  0.15 * sc, fpY, fpZ, 0.05 * sc, 0.28 * sc, mMain, mAccent);
-      parts.legRL = makeLimbPivot(THREE, -0.22 * sc, isKanga ? 0.68 : 0.44, 0.12, 0.095 * sc, isKanga ? 0.66 : 0.42, mMain, mAccent);
-      parts.legRR = makeLimbPivot(THREE,  0.22 * sc, isKanga ? 0.68 : 0.44, 0.12, 0.095 * sc, isKanga ? 0.66 : 0.42, mMain, mAccent);
-      bodyGroup.add(parts.legFL, parts.legFR, parts.legRL, parts.legRR);
+      // Forepaws + Articulated 2-Joint Springy Hind Jumping Legs!
+      const fpY = isKanga ? 1.12 : 0.48;
+      const fpZ = isKanga ? -0.26 : -0.26;
+      parts.legFL = makeJointedLeg(THREE, { x:-0.15*sc, y:fpY, z:fpZ, upperLen:0.16*sc, lowerLen:0.16*sc, topR:0.055*sc, midR:0.042*sc, botR:0.036*sc, matUpper:mMain, matLower:mMain, pawMat:mAcc });
+      parts.legFR = makeJointedLeg(THREE, { x: 0.15*sc, y:fpY, z:fpZ, upperLen:0.16*sc, lowerLen:0.16*sc, topR:0.055*sc, midR:0.042*sc, botR:0.036*sc, matUpper:mMain, matLower:mMain, pawMat:mAcc });
+      parts.legRL = makeJointedLeg(THREE, { x:-0.23*sc, y:isKanga ? 0.72 : 0.46, z:0.14, upperLen:(isKanga ? 0.36 : 0.24), lowerLen:(isKanga ? 0.38 : 0.24), topR:0.14*sc, midR:0.075*sc, botR:0.058*sc, matUpper:mMain, matLower:mMain, pawMat:mAcc });
+      parts.legRR = makeJointedLeg(THREE, { x: 0.23*sc, y:isKanga ? 0.72 : 0.46, z:0.14, upperLen:(isKanga ? 0.36 : 0.24), lowerLen:(isKanga ? 0.38 : 0.24), topR:0.14*sc, midR:0.075*sc, botR:0.058*sc, matUpper:mMain, matLower:mMain, pawMat:mAcc });
+      bodyGroup.add(parts.legFL.hip, parts.legFR.hip, parts.legRL.hip, parts.legRR.hip);
       return parts;
     }
 
-    /* ---------- QUADRUPEDS: CHEETAH, LION, TIGER, GREYHOUND, ELK, BLACKBUCK ---------- */
+    /* =======================================================================
+       4. QUADRUPEDS: CHEETAH, LION, TIGER, GREYHOUND, ELK, BLACKBUCK
+       Sculpted Lathe Torso + Painted Coat Texture + 2-Joint Articulated Legs!
+       ======================================================================= */
     const isSlim = (spec.id === 'greyhound' || spec.id === 'cheetah' || spec.id === 'blackbuck');
-    const isTall = (spec.id === 'elk' || spec.id === 'blackbuck');
-    const bodyW = isSlim ? 0.30 : 0.38;
-    const bodyH = isSlim ? 0.30 : 0.38;
-    const bodyL = isTall ? 1.22 : (spec.id === 'greyhound' ? 1.18 : 1.28);
-    const bodyY = isTall ? 1.10 : (spec.id === 'greyhound' ? 0.88 : 0.84);
-    const legLen = bodyY - 0.08;
+    const isHoofed = (spec.id === 'elk' || spec.id === 'blackbuck');
+    const texCoat = getCoatTexture(THREE, spec.id);
+    const mCoat   = mkToon(THREE, '#ffffff', texToonGrad, { map:texCoat });
+    const mMain   = mkToon(THREE, spec.color, texToonGrad);
+    const mBelly  = mkToon(THREE, spec.belly, texToonGrad);
+    const mAccent = mkToon(THREE, spec.accent, texToonGrad);
 
-    // Main torso
-    const torso = makeBox(THREE, bodyW * 1.45, bodyH * 1.35, bodyL, mMain, true);
+    const bodyY   = spec.id === 'elk' ? 1.18 : (spec.id === 'blackbuck' ? 1.04 : (spec.id === 'greyhound' ? 0.92 : 0.88));
+    const bodySX  = isSlim ? 0.82 : 1.02;
+    const bodySY  = isSlim ? 0.88 : 1.02;
+    const torsoL  = isHoofed ? 1.06 : 1.04;
+
+    // Anatomical Lathe Torso Profile: deep athletic chest (-Z), tucked waist (mid), rounded powerful haunches (+Z)!
+    const torsoProf = isSlim
+      ? [[0.02,-0.68], [0.22,-0.54], [0.30,-0.32], [0.27,-0.04], [0.20,0.22], [0.26,0.46], [0.20,0.62], [0.02,0.70]]
+      : [[0.02,-0.70], [0.26,-0.56], [0.35,-0.28], [0.31, 0.00], [0.27,0.26], [0.32,0.50], [0.23,0.64], [0.02,0.72]];
+
+    const torso = makeSculptedBody(THREE, torsoProf, 16, bodySX, bodySY, mCoat, true);
+    torso.scale.z = torsoL;
     torso.position.set(0, bodyY, 0);
     bodyGroup.add(torso);
 
-    const under = makeBox(THREE, bodyW * 1.18, bodyH * 0.42, bodyL * 0.82, mBelly, false);
-    under.position.set(0, bodyY - bodyH * 0.52, 0);
-    bodyGroup.add(under);
-
-    // Coat Pattern Markings (Cheetah Spots / Tiger Stripes / Blackbuck Two-Tone)
-    if (spec.id === 'cheetah'){
-      for (let i = 0; i < 10; i++){
-        const side = i % 2 === 0 ? -1 : 1;
-        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.08), mAccent);
-        sp.position.set(side * (bodyW * 0.74), bodyY + ((i % 3) - 1) * 0.09, -0.42 + Math.floor(i / 2) * 0.21);
-        bodyGroup.add(sp);
-      }
-    } else if (spec.id === 'tiger'){
-      for (let i = 0; i < 6; i++){
-        const st = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 1.50, bodyH * 1.18, 0.075), mAccent);
-        st.position.set(0, bodyY + 0.03, -0.45 + i * 0.18);
-        bodyGroup.add(st);
-      }
-    } else if (spec.id === 'blackbuck'){
-      // High-contrast bright white lower flanks
-      const flank = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 1.49, bodyH * 0.56, bodyL * 0.88), mBelly);
-      flank.position.set(0, bodyY - bodyH * 0.36, 0);
-      bodyGroup.add(flank);
+    // Racing Collar for Greyhound
+    if (spec.id === 'greyhound'){
+      const col = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 8, 16), mkToon(THREE, '#ef4444', texToonGrad));
+      col.position.set(0, bodyY + 0.16, -0.58);
+      col.rotation.x = 0.65;
+      bodyGroup.add(col);
     }
 
-    // Neck + Head Pivot
+    // Articulated Neck + Sculpted Head Pivot
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, bodyY + (isTall ? 0.28 : 0.14), -bodyL * 0.52);
-    const neckLen = isTall ? 0.48 : 0.28;
-    const neck = makeCyl(THREE, bodyW * 0.36, bodyW * 0.48, neckLen, 8, mMain, true);
-    neck.position.set(0, neckLen * 0.32, -0.06);
-    neck.rotation.x = isTall ? 0.28 : 0.55;
+    headPivot.position.set(0, bodyY + (isHoofed ? 0.22 : 0.14), -0.56 * torsoL);
+
+    const neckLen = isHoofed ? 0.56 : (spec.id === 'greyhound' ? 0.40 : 0.30);
+    const neckMat = (spec.id === 'elk') ? mAccent : mMain;
+    const neck = makeCurvedTube(
+      THREE,
+      [[0, -0.02, 0.06], [0, neckLen * 0.45, -0.08], [0, neckLen * 0.90, -0.18]],
+      isSlim ? 0.125 : 0.165, 8, 10, neckMat, true
+    );
     headPivot.add(neck);
 
-    const hY = isTall ? 0.54 : 0.24;
-    const hZ = isTall ? -0.18 : -0.22;
-    const head = makeBox(THREE, bodyW * 0.96, bodyH * 0.86, isSlim ? 0.42 : 0.36, mMain, true);
-    head.position.set(0, hY, hZ);
-    const snout = makeBox(THREE, bodyW * 0.58, bodyH * 0.46, 0.20, mBelly, true);
-    snout.position.set(0, hY - 0.06, hZ - 0.22);
-    const nose = makeBox(THREE, 0.08, 0.06, 0.05, mDark, false);
-    nose.position.set(0, hY - 0.01, hZ - 0.32);
-    addEyes(THREE, headPivot, bodyW * 0.48, hY + 0.06, hZ - 0.14, 0.042);
-    headPivot.add(head, snout, nose);
+    const hY = neckLen * 0.92;
+    const hZ = -0.22;
+    const hR = isSlim ? 0.165 : 0.215;
 
-    // Ears
+    // Rounded Cranium + Sculpted Tapered Snout (ZERO Box Heads!)
+    const cranium = makeSphere(THREE, hR, 12, mMain, true);
+    cranium.scale.set(0.96, 0.90, 1.15);
+    cranium.position.set(0, hY, hZ);
+    const snoutLen = (spec.id === 'greyhound' || isHoofed) ? 0.28 : 0.18;
+    const snout = makeSphere(THREE, hR * 0.68, 10, (spec.id === 'blackbuck') ? mMain : mBelly, true);
+    snout.scale.set(0.82, 0.68, 1.0 + snoutLen * 2.2);
+    snout.position.set(0, hY - hR * 0.24, hZ - hR * 0.92);
+    const nose = makeSphere(THREE, hR * 0.24, 8, mDark, false);
+    nose.scale.set(1.15, 0.78, 0.85);
+    nose.position.set(0, hY - hR * 0.14, hZ - hR * 0.92 - hR * 0.68 * (1.0 + snoutLen * 2.2) * 0.85);
+    headPivot.add(cranium, snout, nose);
+
+    // Glossy Cute Eyes + Cheetah Malar Tear Stripes!
+    addCuteEyes(THREE, headPivot, hR * 0.74, hY + hR * 0.20, hZ - hR * 0.66, hR * 0.22, spec.id === 'tiger' || spec.id === 'lion' ? '#f59e0b' : '#18181b');
+    if (spec.id === 'cheetah'){
+      for (const s of [-1, 1]){
+        const tear = makeCurvedTube(THREE, [[s*0.09, hY+0.02, hZ-0.14], [s*0.075, hY-0.06, hZ-0.22]], 0.014, 5, 5, mDark, false);
+        headPivot.add(tear);
+      }
+    }
+
+    // Sculpted Curved Ears
     for (const s of [-1, 1]){
-      const ear = makeBox(THREE, 0.08, 0.13, 0.05, spec.id === 'tiger' ? mAccent : mMain, true);
-      ear.position.set(s * bodyW * 0.44, hY + 0.18, hZ + 0.04);
-      ear.rotation.z = -s * 0.25;
+      const ear = makeSphere(THREE, isHoofed ? 0.085 : 0.068, 8, (spec.id === 'tiger' || spec.id === 'blackbuck') ? mAccent : mMain, true);
+      ear.scale.set(0.52, isHoofed ? 1.55 : 1.15, 0.75);
+      ear.position.set(s * hR * 0.76, hY + hR * 0.82, hZ + 0.02);
+      ear.rotation.z = -s * (isHoofed ? 0.58 : 0.25);
       headPivot.add(ear);
     }
 
-    // Species Signature Crowns: Lion Mane / Elk Antlers / Blackbuck Spiral Horns!
+    // Species Crown Masterpieces: Lush Lion Mane / Sweeping Elk Antlers / Helical Blackbuck Horns!
     if (spec.id === 'lion'){
-      const mane = makeSphere(THREE, 0.34, 10, mAccent, true);
-      mane.scale.set(1.06, 1.08, 0.78);
-      mane.position.set(0, hY + 0.02, hZ + 0.12);
-      headPivot.add(mane);
+      const mMane1 = mkToon(THREE, '#854614', texToonGrad);
+      const mMane2 = mkToon(THREE, '#a85a1c', texToonGrad);
+      for (let k = 0; k < 14; k++){
+        const ang = (k / 14) * Math.PI * 2;
+        const tuft = makeSphere(THREE, 0.135, 8, k % 2 === 0 ? mMane1 : mMane2, true);
+        tuft.scale.set(0.85, 1.25, 1.10);
+        tuft.position.set(Math.cos(ang) * 0.25, hY + Math.sin(ang) * 0.25 - 0.02, hZ + 0.10 + (k % 2) * 0.05);
+        tuft.rotation.z = ang - Math.PI * 0.5;
+        headPivot.add(tuft);
+      }
+      // Lush chest mane collar
+      const ruff = makeSphere(THREE, 0.28, 10, mMane1, true);
+      ruff.scale.set(1.05, 1.15, 0.92);
+      ruff.position.set(0, hY - 0.24, hZ + 0.16);
+      headPivot.add(ruff);
     } else if (spec.id === 'elk'){
-      const mHorn = mkToon(THREE, '#efe3c8', texToonGrad);
+      const mAntler = mkToon(THREE, '#efe4cc', texToonGrad);
       for (const s of [-1, 1]){
-        const mainAnt = makeCyl(THREE, 0.028, 0.04, 0.72, 6, mHorn, true);
-        mainAnt.position.set(s * 0.24, hY + 0.42, hZ + 0.06);
-        mainAnt.rotation.set(-0.35, 0, -s * 0.48);
-        const tine1 = makeCyl(THREE, 0.018, 0.026, 0.34, 6, mHorn, false);
-        tine1.position.set(s * 0.32, hY + 0.56, hZ - 0.04);
-        tine1.rotation.set(0.35, 0, -s * 0.22);
-        const tine2 = makeCyl(THREE, 0.016, 0.024, 0.30, 6, mHorn, false);
-        tine2.position.set(s * 0.46, hY + 0.64, hZ + 0.12);
-        tine2.rotation.set(-0.20, 0, -s * 0.75);
-        headPivot.add(mainAnt, tine1, tine2);
+        // Grand sweeping curved main beam + 3 curved royal tines!
+        headPivot.add(makeCurvedTube(THREE, [
+          [s*0.09, hY+0.14, hZ+0.02],
+          [s*0.26, hY+0.42, hZ+0.14],
+          [s*0.48, hY+0.70, hZ+0.34],
+          [s*0.56, hY+0.96, hZ+0.46]
+        ], 0.026, 12, 6, mAntler, true));
+        headPivot.add(makeCurvedTube(THREE, [[s*0.20, hY+0.34, hZ+0.10], [s*0.24, hY+0.54, hZ-0.12]], 0.018, 6, 5, mAntler, false));
+        headPivot.add(makeCurvedTube(THREE, [[s*0.36, hY+0.55, hZ+0.24], [s*0.46, hY+0.82, hZ+0.06]], 0.017, 6, 5, mAntler, false));
+        headPivot.add(makeCurvedTube(THREE, [[s*0.50, hY+0.76, hZ+0.38], [s*0.66, hY+0.92, hZ+0.24]], 0.015, 6, 5, mAntler, false));
       }
     } else if (spec.id === 'blackbuck'){
-      const mHorn = mkToon(THREE, '#3f3026', texToonGrad);
+      // Iconic helical corkscrew spiral V-horns!
+      const mHorn = mkToon(THREE, '#3d2e24', texToonGrad);
       for (const s of [-1, 1]){
-        const horn = makeCyl(THREE, 0.015, 0.036, 0.76, 8, mHorn, true);
-        horn.position.set(s * 0.14, hY + 0.42, hZ + 0.18);
-        horn.rotation.set(-0.62, 0, -s * 0.24);
-        headPivot.add(horn);
+        const hPts = [];
+        for (let t = 0; t <= 12; t++){
+          const f = t / 12;
+          const spAng = f * Math.PI * 5.0;
+          const spR = 0.032 * (1 - f * 0.45);
+          hPts.push([
+            s * (0.06 + f * 0.24) + Math.cos(spAng) * spR,
+            hY + 0.14 + f * 0.72,
+            hZ + 0.04 + f * 0.36 + Math.sin(spAng) * spR
+          ]);
+        }
+        headPivot.add(makeCurvedTube(THREE, hPts, 0.022, 18, 6, mHorn, true));
       }
     }
     bodyGroup.add(headPivot);
     parts.headPivot = headPivot;
 
-    // Tail Pivot
+    // Smooth Curved Tube Tail!
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(0, bodyY + 0.08, bodyL * 0.50);
-    const tailLen = isTall ? 0.24 : 0.68;
-    const tail = makeCyl(THREE, 0.028, 0.048, tailLen, 6, mMain, true);
-    tail.rotation.x = Math.PI * 0.42;
-    tail.position.set(0, -0.06, tailLen * 0.45);
-    tailPivot.add(tail);
-    if (spec.id === 'lion'){
-      const tuft = makeSphere(THREE, 0.09, 8, mAccent, true);
-      tuft.position.set(0, -0.14, tailLen * 0.90);
-      tailPivot.add(tuft);
+    tailPivot.position.set(0, bodyY + 0.08, 0.62 * torsoL);
+    if (isHoofed){
+      const sTail = makeSphere(THREE, 0.09, 8, mBelly, true);
+      sTail.scale.set(0.8, 1.3, 1.1);
+      sTail.position.set(0, -0.04, 0.08);
+      tailPivot.add(sTail);
+    } else {
+      const tPts = [[0, 0, 0], [0, -0.14, 0.28], [0, -0.22, 0.58], [0, -0.06, 0.84]];
+      const tTube = makeCurvedTube(THREE, tPts, 0.038, 10, 7, mMain, true);
+      tailPivot.add(tTube);
+      if (spec.id === 'lion'){
+        const tuft = makeSphere(THREE, 0.095, 8, mAccent, true);
+        tuft.scale.set(0.85, 0.85, 1.35);
+        tuft.position.set(0, -0.05, 0.86);
+        tailPivot.add(tuft);
+      } else if (spec.id === 'cheetah'){
+        const tip = makeSphere(THREE, 0.046, 7, mWhite, false);
+        tip.position.set(0, -0.06, 0.84);
+        tailPivot.add(tip);
+      }
     }
     bodyGroup.add(tailPivot);
     parts.tailPivot = tailPivot;
 
-    // 4 Articulated Legs
-    const legX = bodyW * 0.56;
-    const legW = isSlim ? 0.062 : 0.082;
-    const fZ = -bodyL * 0.36, rZ = bodyL * 0.36;
-    parts.legFL = makeLimbPivot(THREE, -legX, bodyY - 0.12, fZ, legW, legLen, mMain, mDark);
-    parts.legFR = makeLimbPivot(THREE,  legX, bodyY - 0.12, fZ, legW, legLen, mMain, mDark);
-    parts.legRL = makeLimbPivot(THREE, -legX, bodyY - 0.12, rZ, legW, legLen, mMain, mDark);
-    parts.legRR = makeLimbPivot(THREE,  legX, bodyY - 0.12, rZ, legW, legLen, mMain, mDark);
-    bodyGroup.add(parts.legFL, parts.legFR, parts.legRL, parts.legRR);
+    // 4 True 2-Joint Articulated Legs!
+    const legX = isSlim ? 0.175 : 0.225;
+    const upL  = (bodyY - 0.10) * 0.50;
+    const loL  = (bodyY - 0.10) * 0.52;
+    const topR = isSlim ? 0.082 : 0.105;
+    const midR = isSlim ? 0.048 : 0.064;
+    const botR = isSlim ? 0.036 : 0.048;
+    const legMat = (spec.id === 'blackbuck') ? mMain : mMain;
+    const pawMat = isHoofed ? mDark : (spec.id === 'tiger' || spec.id === 'cheetah' ? mBelly : mMain);
+
+    parts.legFL = makeJointedLeg(THREE, { x:-legX, y:bodyY-0.10, z:-0.42*torsoL, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legFR = makeJointedLeg(THREE, { x: legX, y:bodyY-0.10, z:-0.42*torsoL, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legRL = makeJointedLeg(THREE, { x:-legX, y:bodyY-0.10, z: 0.42*torsoL, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legRR = makeJointedLeg(THREE, { x: legX, y:bodyY-0.10, z: 0.42*torsoL, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    bodyGroup.add(parts.legFL.hip, parts.legFR.hip, parts.legRL.hip, parts.legRR.hip);
 
     return parts;
   }
 
   /* =========================================================================
-     ANIMATE PLAYABLE / RIVAL 3D ANIMAL (SYNCED TO RPM & SPEED!)
+     ANIMATE PLAYABLE / RIVAL 3D ANIMAL (TRUE 2-JOINT ARTICULATION & WING FLEX!)
      ========================================================================= */
   function animateAnimal3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive){
     const rpm = r.rpm || 0;
     const spd = r.v || 0;
-    const moving = Math.min(1, spd / 4.5);
+    const moving = Math.min(1, spd / 4.2);
     const ph = r.phase || 0;
     const loco = mObj.locomotion;
 
-    // Subtle banking into turns
-    const leanT = Math.max(-0.28, Math.min(0.28, -curveVal * 0.55));
+    // Dynamic leaning into corners
+    const leanT = Math.max(-0.32, Math.min(0.32, -curveVal * 0.62));
     mObj.bodyGroup.rotation.z += (leanT - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 8);
 
     if (loco === 'fly'){
-      /* ---------- PEREGRINE FALCON: RPM-LINKED WING FLAPPING + DOWNHILL STOOP GLIDE! ---------- */
+      /* ---------- PEREGRINE FALCON: FIGURE-8 WINGBEAT + AERO TIP FLEX + STOOP GLIDE ---------- */
       const isStoop = (grade <= -2.0 && spd > 9.0) || (spd > 13.5 && rpm < 60);
-      // Flap cadence scales smoothly with pedal phase & RPM
-      const flapWave = Math.sin(ph * 1.15);
-      const flapAmp = isStoop ? 0.10 : (0.58 + Math.min(0.32, rpm / 260));
-      const flapAngle = isStoop ? (-0.28 + flapWave * 0.08) : (0.14 + flapWave * flapAmp);
-      const tipLag = isStoop ? -0.35 : (Math.sin(ph * 1.15 - 0.75) * 0.48);
+      const wPh = ph * 1.18;
+      const flapWave = Math.sin(wPh);
+      const flapAmp = isStoop ? 0.08 : (0.62 + Math.min(0.34, rpm / 240));
+      const flapAngle = isStoop ? (-0.24 + flapWave * 0.06) : (0.12 + flapWave * flapAmp);
+      const tipLag = isStoop ? -0.32 : (Math.sin(wPh - 0.85) * 0.56);
 
       mObj.wingL.rotation.z = -flapAngle;
       mObj.wingR.rotation.z =  flapAngle;
-      // Sweep wings back aerodynamically on descents!
-      const sweepY = isStoop ? 0.42 : 0.06;
-      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 6);
-      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 6);
+      const sweepY = isStoop ? 0.52 : (0.06 + Math.cos(wPh) * 0.12 * moving);
+      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 7);
+      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 7);
       if (mObj.wingTipL && mObj.wingTipR){
         mObj.wingTipL.rotation.z = -tipLag;
         mObj.wingTipR.rotation.z =  tipLag;
       }
-      // Gentle aerodynamic lift & dive bobbing while shadow stays locked on the ground!
-      const bobY = isStoop ? (-0.18 + Math.sin(nowS * 4) * 0.05) : (-flapWave * 0.14 * moving + Math.sin(nowS * 2.8) * 0.06);
-      mObj.bodyGroup.position.y = (mObj.baseY || 2.05) + bobY;
-      mObj.bodyGroup.rotation.x = isStoop ? -0.22 : (flapWave * 0.06 * moving);
-      if (mObj.tailPivot) mObj.tailPivot.rotation.x = isStoop ? 0.12 : (-flapWave * 0.12 * moving);
+      const bobY = isStoop ? (-0.22 + Math.sin(nowS * 4) * 0.04) : (-flapWave * 0.16 * moving + Math.sin(nowS * 2.6) * 0.06);
+      mObj.bodyGroup.position.y = (mObj.baseY || 2.08) + bobY;
+      mObj.bodyGroup.rotation.x = isStoop ? -0.24 : (flapWave * 0.07 * moving);
+      if (mObj.tailPivot){
+        mObj.tailPivot.rotation.x = isStoop ? 0.14 : (-flapWave * 0.14 * moving);
+        mObj.tailPivot.scale.x = isStoop ? 0.72 : 1.05;
+      }
+      if (mObj.shadow){
+        const altScale = Math.max(0.65, 1.0 - bobY * 0.25);
+        mObj.shadow.scale.set(altScale, altScale, 1);
+      }
     } else if (loco === 'biped'){
-      /* ---------- OSTRICH: HIGH-CADENCE 2-LEG STRIDE + NECK BOB + WING PLUMES ---------- */
-      const stride = Math.sin(ph * 1.25) * 0.82 * moving;
-      mObj.legL.rotation.x =  stride;
-      mObj.legR.rotation.x = -stride;
-      mObj.bodyGroup.position.y = Math.abs(Math.sin(ph * 1.25)) * 0.16 * moving;
-      mObj.bodyGroup.rotation.x = -0.06 * moving + Math.cos(ph * 2.5) * 0.05 * moving;
-      if (mObj.neckPivot) mObj.neckPivot.rotation.x = Math.sin(ph * 2.5) * 0.14 * moving;
+      /* ---------- OSTRICH: 2-JOINT AVIAN STRIDE + NECK COUNTER-BOB ---------- */
+      const pL = ph * 1.25;
+      const pR = pL + Math.PI;
+      const driveLeg = (leg, p) => {
+        const s = Math.sin(p);
+        const c = Math.cos(p);
+        leg.hip.rotation.x  = (0.18 + s * 0.78) * moving;
+        leg.knee.rotation.x = (-0.25 - Math.max(0, c) * 0.95) * moving;
+      };
+      driveLeg(mObj.legL, pL);
+      driveLeg(mObj.legR, pR);
+      mObj.bodyGroup.position.y = Math.abs(Math.sin(pL)) * 0.18 * moving;
+      mObj.bodyGroup.rotation.x = (-0.08 + Math.cos(pL * 2) * 0.05) * moving;
+      if (mObj.neckPivot) mObj.neckPivot.rotation.x = Math.sin(pL * 2) * 0.16 * moving;
       if (mObj.wingL && mObj.wingR){
-        const fl = 0.25 + Math.abs(Math.sin(ph * 1.25)) * 0.45 * moving;
+        const fl = 0.24 + Math.abs(Math.sin(pL)) * 0.42 * moving;
         mObj.wingL.rotation.z = -fl;
         mObj.wingR.rotation.z =  fl;
       }
     } else if (loco === 'hop'){
-      /* ---------- RABBIT & KANGAROO: PARABOLIC HOPPING + EAR/TAIL BALANCE ---------- */
-      const hopSin = Math.sin(ph * 0.95);
+      /* ---------- KANGAROO & RABBIT: UNCOILING Z-LEGS + PARABOLIC ARC ---------- */
+      const hPh = ph * 0.96;
+      const hopSin = Math.sin(hPh);
       const lift = Math.max(0, hopSin);
-      const hopHeight = (mObj.animalId === 'kangaroo' ? 0.62 : 0.42) * moving;
+      const hopHeight = (mObj.animalId === 'kangaroo' ? 0.68 : 0.44) * moving;
       mObj.bodyGroup.position.y = lift * hopHeight;
-      mObj.bodyGroup.rotation.x = Math.cos(ph * 0.95) * 0.22 * moving;
-      const kick = Math.sin(ph * 0.95 - 0.5) * 0.85 * moving;
-      mObj.legRL.rotation.x = kick;
-      mObj.legRR.rotation.x = kick;
-      mObj.legFL.rotation.x = -0.35 - lift * 0.45 * moving;
-      mObj.legFR.rotation.x = -0.35 - lift * 0.45 * moving;
+      mObj.bodyGroup.rotation.x = Math.cos(hPh) * 0.24 * moving;
+
+      // Hind legs fold tightly in mid-air and extend strongly on push-off!
+      const hipExt = (0.35 - lift * 0.85 + Math.cos(hPh) * 0.45) * moving;
+      const kneeFold = (-0.75 + (1 - lift) * 0.55) * moving;
+      mObj.legRL.hip.rotation.x = hipExt;
+      mObj.legRR.hip.rotation.x = hipExt;
+      mObj.legRL.knee.rotation.x = kneeFold;
+      mObj.legRR.knee.rotation.x = kneeFold;
+      mObj.legFL.hip.rotation.x = -0.45 - lift * 0.35 * moving;
+      mObj.legFR.hip.rotation.x = -0.45 - lift * 0.35 * moving;
+      mObj.legFL.knee.rotation.x = 0.55;
+      mObj.legFR.knee.rotation.x = 0.55;
       if (mObj.earL && mObj.earR){
-        const earFlop = -0.22 - lift * 0.45 * moving;
+        const earFlop = -0.22 - lift * 0.42 * moving;
         mObj.earL.rotation.x = earFlop;
         mObj.earR.rotation.x = earFlop;
       }
-      if (mObj.tailPivot) mObj.tailPivot.rotation.x = -lift * 0.35 * moving;
+      if (mObj.tailPivot) mObj.tailPivot.rotation.x = -lift * 0.36 * moving;
     } else {
-      /* ---------- QUADRUPEDS: 4-LEG GALLOP + SPINE UNDULATION ---------- */
-      const gWaveF = Math.sin(ph * 1.15) * 0.78 * moving;
-      const gWaveR = Math.sin(ph * 1.15 + Math.PI * 0.85) * 0.78 * moving;
-      mObj.legFL.rotation.x = gWaveF;
-      mObj.legFR.rotation.x = Math.sin(ph * 1.15 + 0.55) * 0.78 * moving;
-      mObj.legRL.rotation.x = gWaveR;
-      mObj.legRR.rotation.x = Math.sin(ph * 1.15 + Math.PI * 0.85 + 0.55) * 0.78 * moving;
-      mObj.bodyGroup.position.y = Math.abs(Math.sin(ph * 1.15)) * 0.16 * moving;
-      mObj.bodyGroup.rotation.x = Math.cos(ph * 1.15) * 0.10 * moving;
-      if (mObj.headPivot) mObj.headPivot.rotation.x = -Math.cos(ph * 1.15) * 0.08 * moving;
-      if (mObj.tailPivot) mObj.tailPivot.rotation.y = Math.sin(ph * 1.15) * 0.35 * moving;
+      /* ---------- QUADRUPEDS: AUTHENTIC 2-JOINT ROTARY GALLOP ---------- */
+      const gPh = ph * 1.16;
+      // Rotary gallop phase offsets: FL -> FR -> RR -> RL
+      const driveFront = (leg, p) => {
+        const s = Math.sin(p), c = Math.cos(p);
+        leg.hip.rotation.x  = (s * 0.76) * moving;
+        // Foreleg knee folds backward (+X) during forward reach/recovery!
+        leg.knee.rotation.x = (0.12 + Math.max(0, c) * 0.92) * moving;
+      };
+      const driveRear = (leg, p) => {
+        const s = Math.sin(p), c = Math.cos(p);
+        leg.hip.rotation.x  = (s * 0.82) * moving;
+        // Hind hock flexes forward (-X) during gather and snaps straight on push!
+        leg.knee.rotation.x = (-0.18 - Math.max(0, -c) * 0.78) * moving;
+      };
+      driveFront(mObj.legFL, gPh);
+      driveFront(mObj.legFR, gPh + 0.52);
+      driveRear(mObj.legRL, gPh + Math.PI * 0.92);
+      driveRear(mObj.legRR, gPh + Math.PI * 0.92 + 0.52);
+
+      // Rhythmic gallop bounce + spine pitch undulation
+      mObj.bodyGroup.position.y = Math.abs(Math.sin(gPh)) * 0.17 * moving;
+      mObj.bodyGroup.rotation.x = Math.cos(gPh) * 0.11 * moving;
+      if (mObj.headPivot) mObj.headPivot.rotation.x = -Math.cos(gPh) * 0.09 * moving;
+      if (mObj.tailPivot){
+        mObj.tailPivot.rotation.x = Math.sin(gPh) * 0.22 * moving;
+        mObj.tailPivot.rotation.y = Math.cos(gPh * 0.5) * 0.28 * moving;
+      }
     }
 
-    // Aura ring (Overdrive / Fever / Duel target)
     if (mObj.auraRing){
       const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
       mObj.auraRing.visible = showAura;
@@ -670,95 +1112,81 @@
   }
 
   /* =========================================================================
-     AFRICAN SAVANNA SCENERY & SPECTATOR WILDLIFE BUILDERS
-     (Baobab + Monkey, Acacia + Monkey, Giraffe, Meerkat Mound, Elephant, Rhino, Zebra, Rocks)
+     SCULPTED SAVANNA TREES & SPECTATOR WILDLIFE
+     (Baobab+Monkey, Acacia+Monkey, Giraffe, Meerkat, Elephant, Rhino, Zebra, Rocks)
      ========================================================================= */
   function createMonkey3D(THREE, texToonGrad){
     const piv = new THREE.Group();
-    const mFur  = mkToon(THREE, '#7c4a26', texToonGrad);
-    const mFace = mkToon(THREE, '#f2c79d', texToonGrad);
-    const mDark = mkToon(THREE, '#1e1b18', texToonGrad);
+    const mFur  = mkToon(THREE, '#7c4824', texToonGrad);
+    const mFace = mkToon(THREE, '#f4caa0', texToonGrad);
 
-    // Raised hanging arm attached at pivot (0,0,0)
-    const armUp = makeCyl(THREE, 0.07, 0.06, 0.65, 6, mFur, true);
-    armUp.position.set(0, -0.32, 0);
-    const body = makeSphere(THREE, 0.24, 8, mFur, true);
-    body.scale.set(0.85, 1.15, 0.85);
-    body.position.set(0, -0.82, 0);
-    const head = makeSphere(THREE, 0.20, 8, mFur, true);
-    head.position.set(0, -0.56, 0.12);
-    const muzzle = makeSphere(THREE, 0.12, 8, mFace, false);
-    muzzle.position.set(0, -0.59, 0.26);
+    const armUp = makeCurvedTube(THREE, [[0,0,0], [-0.04,-0.32,0.02], [0,-0.62,0]], 0.055, 6, 6, mFur, true);
+    const body = makeSphere(THREE, 0.22, 10, mFur, true);
+    body.scale.set(0.86, 1.22, 0.86);
+    body.position.set(0, -0.84, 0);
+    const head = makeSphere(THREE, 0.19, 10, mFur, true);
+    head.position.set(0, -0.56, 0.10);
+    const face = makeSphere(THREE, 0.13, 9, mFace, false);
+    face.scale.set(1.05, 0.88, 0.82);
+    face.position.set(0, -0.59, 0.22);
     for (const s of [-1, 1]){
-      const ear = makeSphere(THREE, 0.075, 6, mFace, true);
-      ear.position.set(s * 0.21, -0.54, 0.10);
+      const ear = makeSphere(THREE, 0.072, 7, mFace, true);
+      ear.scale.set(0.75, 0.95, 0.45);
+      ear.position.set(s * 0.20, -0.54, 0.09);
       piv.add(ear);
     }
-    const waveArm = makeCyl(THREE, 0.06, 0.05, 0.50, 6, mFur, true);
-    waveArm.position.set(0.28, -0.78, 0.06);
-    waveArm.rotation.z = 0.85;
-    const tail = makeCyl(THREE, 0.04, 0.04, 0.85, 6, mFur, true);
-    tail.position.set(-0.22, -0.68, -0.14);
-    tail.rotation.z = -0.65;
+    const waveArm = makeCurvedTube(THREE, [[0.14,-0.74,0.04], [0.34,-0.68,0.12], [0.46,-0.52,0.16]], 0.048, 6, 6, mFur, true);
+    const tail = makeCurvedTube(THREE, [[-0.08,-0.98,-0.12], [-0.30,-0.82,-0.22], [-0.26,-0.35,-0.12], [-0.10,-0.02,-0.04]], 0.038, 10, 6, mFur, true);
     for (const s of [-1, 1]){
-      const leg = makeCyl(THREE, 0.06, 0.05, 0.42, 6, mFur, true);
-      leg.position.set(s * 0.11, -1.18, 0.02);
+      const leg = makeCurvedTube(THREE, [[s*0.10,-1.02,0], [s*0.12,-1.24,0.08], [s*0.09,-1.38,0.02]], 0.050, 6, 6, mFur, true);
       piv.add(leg);
     }
-    // Cute eyes
-    for (const s of [-1, 1]){
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), mDark);
-      eye.position.set(s * 0.07, -0.53, 0.29);
-      piv.add(eye);
-    }
-    piv.add(armUp, body, head, muzzle, waveArm, tail);
+    addCuteEyes(THREE, piv, 0.068, -0.53, 0.27, 0.032);
+    piv.add(armUp, body, head, face, waveArm, tail);
     return piv;
   }
 
   function createBaobabTree3D(THREE, texToonGrad, withMonkey){
     const g = new THREE.Group();
-    const mBark = mkToon(THREE, '#8c6244', texToonGrad);
-    const mLeaf = mkToon(THREE, '#4e9436', texToonGrad);
-    const mLeaf2 = mkToon(THREE, '#72b43e', texToonGrad);
+    const mBark  = mkToon(THREE, '#8b6246', texToonGrad);
+    const mLeaf1 = mkToon(THREE, '#4a9034', texToonGrad);
+    const mLeaf2 = mkToon(THREE, '#72b63e', texToonGrad);
 
-    // Iconic massive thick bottle-shaped Baobab trunk!
-    const base = makeCyl(THREE, 1.35, 1.85, 2.4, 10, mBark, true);
-    base.position.y = 1.2;
-    const mid = makeCyl(THREE, 1.25, 1.40, 4.4, 10, mBark, true);
-    mid.position.y = 4.4;
-    g.add(base, mid);
-
-    // Thick spreading root-like upper branches + crown puffs
-    const branches = [
-      [-1.5, 7.6,  0.4,  0.55, 0.0,  0.52],
-      [ 1.7, 7.5, -0.3, -0.52, 0.0, -0.55],
-      [ 0.2, 8.0, -1.5, -0.45, 0.0,  0.10],
-      [-0.4, 7.8,  1.5,  0.48, 0.0, -0.12]
+    // Gnarled sculpted bottle-shaped Baobab trunk (LatheGeometry!)
+    const tProf = [
+      [2.10, 0.0], [1.75, 0.9], [1.52, 2.4], [1.46, 4.4], [1.32, 6.2], [0.92, 7.0], [0.10, 7.2]
     ];
-    branches.forEach((b, i) => {
-      const br = makeCyl(THREE, 0.24, 0.48, 3.0, 7, mBark, true);
-      br.position.set(b[0] * 0.65, 6.8, b[2] * 0.65);
-      br.rotation.set(b[3], b[4], b[5]);
-      const puff = makeSphere(THREE, 1.65 + (i % 2) * 0.35, 9, i % 2 === 0 ? mLeaf : mLeaf2, true);
-      puff.scale.set(1.25, 0.56, 1.15);
-      puff.position.set(b[0] * 1.45, b[1] + 0.4, b[2] * 1.45);
-      g.add(br, puff);
+    const trunkVecs = tProf.map(p => new THREE.Vector2(p[0], p[1]));
+    const trunk = new THREE.Mesh(new THREE.LatheGeometry(trunkVecs, 12), mBark);
+    addOutline(THREE, trunk, 1.03, 1.01, 1.03);
+    g.add(trunk);
+
+    // Gnarled curved Baobab crown branches + organic foliage clouds
+    const brSpecs = [
+      [[0.4,6.4,0], [1.8,7.6,0.3], [3.2,8.4,0.5]],
+      [[-0.4,6.4,0], [-1.7,7.5,-0.4], [-3.0,8.2,-0.6]],
+      [[0,6.5,0.4], [0.2,7.8,1.7], [0.5,8.6,2.8]],
+      [[0,6.5,-0.4], [-0.3,7.7,-1.6], [-0.5,8.5,-2.6]]
+    ];
+    brSpecs.forEach((pts, i) => {
+      g.add(makeCurvedTube(THREE, pts, 0.34, 8, 7, mBark, true));
+      const tip = pts[pts.length - 1];
+      const puff = makeSphere(THREE, 1.75 + (i % 2) * 0.35, 10, i % 2 === 0 ? mLeaf1 : mLeaf2, true);
+      puff.scale.set(1.30, 0.56, 1.25);
+      puff.position.set(tip[0], tip[1] + 0.55, tip[2]);
+      g.add(puff);
     });
-    const topPuff = makeSphere(THREE, 2.15, 10, mLeaf2, true);
-    topPuff.scale.set(1.35, 0.52, 1.30);
-    topPuff.position.set(0, 8.6, 0);
-    g.add(topPuff);
+    const crown = makeSphere(THREE, 2.25, 11, mLeaf2, true);
+    crown.scale.set(1.38, 0.54, 1.32);
+    crown.position.set(0, 9.2, 0);
+    g.add(crown);
 
     if (withMonkey){
-      // Horizontal lower branch reaching toward the road with a playful swinging monkey!
-      const lowBr = makeCyl(THREE, 0.16, 0.26, 3.2, 6, mBark, true);
-      lowBr.rotation.z = Math.PI * 0.46;
-      lowBr.position.set(2.2, 5.2, 0.2);
+      const lowBr = makeCurvedTube(THREE, [[1.0,5.3,0], [2.4,5.5,0.1], [3.6,5.2,0.2]], 0.18, 7, 6, mBark, true);
       g.add(lowBr);
-
       const monkey = createMonkey3D(THREE, texToonGrad);
-      monkey.position.set(3.2, 5.05, 0.2);
-      monkey.scale.setScalar(1.18);
+      monkey.position.set(3.2, 5.2, 0.2);
+      monkey.scale.setScalar(1.22);
       g.add(monkey);
       g.userData.monkeyPivot = monkey;
       g.userData.phase = Math.random() * Math.PI * 2;
@@ -769,33 +1197,27 @@
 
   function createAcaciaTree3D(THREE, texToonGrad, withMonkey){
     const g = new THREE.Group();
-    const mBark = mkToon(THREE, '#6b472e', texToonGrad);
-    const mLeaf = mkToon(THREE, '#5da234', texToonGrad);
-    const mLeafTop = mkToon(THREE, '#8ec644', texToonGrad);
+    const mBark  = mkToon(THREE, '#6b472e', texToonGrad);
+    const mLeaf1 = mkToon(THREE, '#569c34', texToonGrad);
+    const mLeaf2 = mkToon(THREE, '#8bc442', texToonGrad);
 
-    const trunk = makeCyl(THREE, 0.28, 0.44, 5.0, 8, mBark, true);
-    trunk.position.y = 2.5;
-    trunk.rotation.z = 0.06;
-    g.add(trunk);
-
+    g.add(makeCurvedTube(THREE, [[0,0,0], [0.18,2.2,0.05], [-0.10,4.6,-0.05]], 0.34, 8, 8, mBark, true));
     for (const s of [-1, 1]){
-      const fork = makeCyl(THREE, 0.14, 0.22, 2.8, 6, mBark, true);
-      fork.position.set(s * 1.05, 5.2, 0);
-      fork.rotation.z = -s * 0.65;
-      g.add(fork);
+      g.add(makeCurvedTube(THREE, [[-0.08,4.2,0], [s*1.2,5.3,s*0.3], [s*2.4,6.1,s*0.4]], 0.16, 7, 6, mBark, true));
     }
-
-    // Iconic wide flat-topped African umbrella canopy
-    const disc1 = makeCyl(THREE, 3.8, 2.8, 0.72, 12, mLeaf, true);
-    disc1.position.set(0, 6.2, 0);
-    const disc2 = makeCyl(THREE, 2.9, 3.4, 0.55, 12, mLeafTop, true);
-    disc2.position.set(0.5, 6.72, -0.3);
-    g.add(disc1, disc2);
+    // Iconic multi-tier flat-topped African Acacia umbrella canopy
+    const c1 = makeSphere(THREE, 3.6, 12, mLeaf1, true);
+    c1.scale.set(1.18, 0.22, 1.08);
+    c1.position.set(0, 6.3, 0);
+    const c2 = makeSphere(THREE, 2.8, 11, mLeaf2, true);
+    c2.scale.set(1.15, 0.20, 1.05);
+    c2.position.set(0.7, 6.85, -0.35);
+    g.add(c1, c2);
 
     if (withMonkey){
       const monkey = createMonkey3D(THREE, texToonGrad);
-      monkey.position.set(2.2, 5.75, 0.4);
-      monkey.scale.setScalar(1.10);
+      monkey.position.set(2.3, 5.85, 0.4);
+      monkey.scale.setScalar(1.12);
       g.add(monkey);
       g.userData.monkeyPivot = monkey;
       g.userData.phase = Math.random() * Math.PI * 2;
@@ -806,43 +1228,68 @@
 
   function createGiraffeSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#f6c358', texToonGrad);
-    const mSpot = mkToon(THREE, '#854d1e', texToonGrad);
-    const mHoof = mkToon(THREE, '#292524', texToonGrad);
+    const texG  = getCoatTexture(THREE, 'giraffe');
+    const mCoat = mkToon(THREE, '#ffffff', texToonGrad, { map:texG });
+    const mGold = mkToon(THREE, '#f5c766', texToonGrad);
+    const mMane = mkToon(THREE, '#6b3812', texToonGrad);
+    const mHoof = mkToon(THREE, '#241e1a', texToonGrad);
 
-    const body = makeBox(THREE, 1.05, 0.95, 1.75, mBody, true);
-    body.position.set(0, 2.25, 0);
+    // Sculpted sloping giraffe torso (higher at shoulders than rump!)
+    const gProf = [[0.02,-0.92], [0.42,-0.74], [0.58,-0.32], [0.54,0.18], [0.46,0.68], [0.28,0.88], [0.02,0.96]];
+    const body = makeSculptedBody(THREE, gProf, 14, 0.92, 1.05, mCoat, true);
+    body.position.set(0, 2.38, 0);
+    body.rotation.x = 0.16;
     g.add(body);
-    for (let i = 0; i < 8; i++){
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.24), mSpot);
-      sp.position.set((i % 2 === 0 ? -0.52 : 0.52), 2.15 + ((i % 3) - 1) * 0.22, -0.55 + Math.floor(i / 2) * 0.36);
-      g.add(sp);
-    }
+
+    // Slim sculpted legs with knee joints & hooves
     for (const sx of [-0.36, 0.36]){
-      for (const sz of [-0.62, 0.62]){
-        const leg = makeCyl(THREE, 0.11, 0.09, 2.15, 7, mBody, true);
-        leg.position.set(sx, 1.08, sz);
-        const hf = makeBox(THREE, 0.18, 0.14, 0.22, mHoof, false);
+      for (const sz of [-0.60, 0.64]){
+        const lH = sz < 0 ? 2.32 : 2.10;
+        const leg = makeTaperedCyl(THREE, 0.12, 0.075, lH, 8, mCoat, true);
+        leg.position.set(sx, lH * 0.5, sz);
+        const hf = makeTaperedCyl(THREE, 0.085, 0.105, 0.14, 8, mHoof, true);
         hf.position.set(sx, 0.07, sz);
         g.add(leg, hf);
       }
     }
-    // Tall animated neck watching passing runners!
+
+    // Swaying tufted giraffe tail
+    const tail = makeCurvedTube(THREE, [[0,2.22,0.92], [0,1.65,1.08], [0,1.18,1.04]], 0.042, 7, 6, mGold, false);
+    const tuft = makeSphere(THREE, 0.10, 7, mMane, false);
+    tuft.position.set(0, 1.16, 1.04);
+    g.add(tail, tuft);
+
+    // Graceful tapering Giraffe Neck + Mane + Sculpted Head & Ossicones!
     const neckPivot = new THREE.Group();
-    neckPivot.position.set(0, 2.55, -0.70);
-    const neck = makeCyl(THREE, 0.18, 0.30, 3.0, 8, mBody, true);
-    neck.position.set(0, 1.45, -0.22);
-    neck.rotation.x = 0.18;
-    const head = makeBox(THREE, 0.42, 0.38, 0.72, mBody, true);
-    head.position.set(0, 2.95, -0.55);
+    neckPivot.position.set(0, 2.68, -0.74);
+    const neck = makeTaperedCyl(THREE, 0.16, 0.34, 3.10, 10, mCoat, true);
+    neck.position.set(0, 1.48, -0.26);
+    neck.rotation.x = 0.17;
+    const mane = makeTaperedCyl(THREE, 0.05, 0.08, 2.95, 6, mMane, false);
+    mane.scale.set(0.45, 1, 1.45);
+    mane.position.set(0, 1.48, -0.02);
+    mane.rotation.x = 0.17;
+
+    const head = makeSphere(THREE, 0.24, 11, mGold, true);
+    head.scale.set(0.85, 0.85, 1.55);
+    head.position.set(0, 3.04, -0.62);
+    const muzzle = makeSphere(THREE, 0.16, 9, mkToon(THREE, '#faecc8', texToonGrad), true);
+    muzzle.scale.set(0.90, 0.78, 1.25);
+    muzzle.position.set(0, 2.96, -0.96);
     for (const s of [-1, 1]){
-      const oss = makeCyl(THREE, 0.035, 0.04, 0.28, 6, mSpot, false);
-      oss.position.set(s * 0.11, 3.25, -0.44);
-      neckPivot.add(oss);
+      const oss = makeTaperedCyl(THREE, 0.032, 0.042, 0.32, 6, mMane, false);
+      oss.position.set(s * 0.10, 3.34, -0.50);
+      const knob = makeSphere(THREE, 0.048, 6, mMane, false);
+      knob.position.set(s * 0.10, 3.50, -0.50);
+      const ear = makeSphere(THREE, 0.09, 7, mGold, true);
+      ear.scale.set(1.55, 0.55, 0.65);
+      ear.position.set(s * 0.24, 3.16, -0.44);
+      neckPivot.add(oss, knob, ear);
     }
-    addEyes(THREE, neckPivot, 0.21, 2.98, -0.72, 0.055);
-    neckPivot.add(neck, head);
+    addCuteEyes(THREE, neckPivot, 0.18, 3.08, -0.76, 0.056);
+    neckPivot.add(neck, mane, head, muzzle);
     g.add(neckPivot);
+
     g.userData.neckPivot = neckPivot;
     g.userData.phase = Math.random() * Math.PI * 2;
     g.userData.faceRoad = true;
@@ -851,56 +1298,65 @@
 
   function createMeerkatGroup3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mMound = mkToon(THREE, '#c96d38', texToonGrad);
+    const mMound = mkToon(THREE, '#c86a34', texToonGrad);
+    const mRock2 = mkToon(THREE, '#a85224', texToonGrad);
+    const texM   = getCoatTexture(THREE, 'meerkat');
+    const mBody  = mkToon(THREE, '#ffffff', texToonGrad, { map:texM });
     const mFur   = mkToon(THREE, '#d9a46c', texToonGrad);
     const mBelly = mkToon(THREE, '#fef3c7', texToonGrad);
-    const mMask  = mkToon(THREE, '#292018', texToonGrad);
+    const mMask  = mkToon(THREE, '#261d16', texToonGrad);
 
-    // Terracotta savanna mound / termite hill
-    const mound = makeCyl(THREE, 0.62, 1.25, 0.72, 9, mMound, true);
-    mound.position.y = 0.36;
-    g.add(mound);
+    // Sculpted organic red savanna termite mound!
+    const mProf = [[1.40,0], [1.18,0.36], [0.85,0.68], [0.64,0.82], [0.05,0.88]];
+    const mound = new THREE.Mesh(new THREE.LatheGeometry(mProf.map(p => new THREE.Vector2(p[0], p[1])), 12), mMound);
+    addOutline(THREE, mound, 1.03, 1.02, 1.03);
+    const sideBump = makeSphere(THREE, 0.62, 9, mRock2, true);
+    sideBump.scale.set(1.2, 0.65, 1.0);
+    sideBump.position.set(0.75, 0.25, 0.35);
+    g.add(mound, sideBump);
 
     const heads = [];
     const poses = [
-      { x: 0.0,  y:0.72, z: 0.0,  sc:1.15 },
-      { x:-0.52, y:0.48, z: 0.28, sc:0.95 },
-      { x: 0.54, y:0.46, z:-0.20, sc:0.92 }
+      { x: 0.00, y:0.84, z: 0.00, sc:1.18 },
+      { x:-0.60, y:0.54, z: 0.28, sc:0.96 },
+      { x: 0.62, y:0.50, z:-0.18, sc:0.94 }
     ];
     poses.forEach(p => {
       const mk = new THREE.Group();
       mk.position.set(p.x, p.y, p.z);
       mk.scale.setScalar(p.sc);
-      const body = makeCyl(THREE, 0.14, 0.18, 0.62, 8, mFur, true);
-      body.position.y = 0.31;
-      const bel = makeSphere(THREE, 0.14, 8, mBelly, false);
-      bel.scale.set(0.85, 1.35, 0.65);
-      bel.position.set(0, 0.30, 0.10);
-      const tail = makeCyl(THREE, 0.035, 0.05, 0.42, 6, mFur, false);
-      tail.position.set(0, 0.14, -0.18);
-      tail.rotation.x = -0.75;
-      // Cute tucked paws on belly
+      // Plump upright pear-shaped meerkat body
+      const bProf = [[0.02,0.0], [0.20,0.12], [0.21,0.32], [0.16,0.52], [0.11,0.68], [0.02,0.72]];
+      const body = new THREE.Mesh(new THREE.LatheGeometry(bProf.map(v => new THREE.Vector2(v[0], v[1])), 12), mBody);
+      addOutline(THREE, body, 1.07, 1.03, 1.07);
+      const tail = makeCurvedTube(THREE, [[0,0.12,-0.16], [0,0.04,-0.38], [0,0.02,-0.52]], 0.036, 7, 6, mFur, true);
+      // Cute tucked front paws resting on belly
       for (const s of [-1, 1]){
-        const paw = makeBox(THREE, 0.06, 0.14, 0.07, mMask, false);
-        paw.position.set(s * 0.10, 0.44, 0.14);
-        mk.add(paw);
+        const arm = makeCurvedTube(THREE, [[s*0.14,0.52,0.04], [s*0.13,0.42,0.16], [s*0.07,0.40,0.18]], 0.036, 5, 6, mFur, false);
+        mk.add(arm);
       }
-      // Swiveling lookout head
+      // Expressive swiveling lookout head with dark bandit eye-patches!
       const hPv = new THREE.Group();
-      hPv.position.set(0, 0.68, 0);
-      const head = makeSphere(THREE, 0.16, 8, mFur, true);
-      const snout = makeBox(THREE, 0.10, 0.08, 0.12, mBelly, false);
+      hPv.position.set(0, 0.74, 0.02);
+      const head = makeSphere(THREE, 0.165, 11, mFur, true);
+      head.scale.set(1.06, 0.88, 0.96);
+      const snout = makeSphere(THREE, 0.085, 8, mBelly, false);
+      snout.scale.set(0.85, 0.72, 1.25);
       snout.position.set(0, -0.02, 0.14);
-      // Iconic dark eye patches!
+      const nose = makeSphere(THREE, 0.032, 6, mMask, false);
+      nose.position.set(0, -0.01, 0.23);
       for (const s of [-1, 1]){
-        const patch = makeSphere(THREE, 0.052, 6, mMask, false);
-        patch.position.set(s * 0.075, 0.02, 0.12);
-        const ear = makeSphere(THREE, 0.045, 6, mMask, false);
-        ear.position.set(s * 0.14, 0.06, 0);
-        hPv.add(patch, ear);
+        const patch = makeSphere(THREE, 0.056, 7, mMask, false);
+        patch.scale.set(1.15, 0.90, 0.65);
+        patch.position.set(s * 0.078, 0.02, 0.13);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), new THREE.MeshBasicMaterial({ color:'#ffffff' }));
+        glint.position.set(s * 0.082, 0.035, 0.175);
+        const ear = makeSphere(THREE, 0.048, 6, mMask, false);
+        ear.position.set(s * 0.155, 0.04, -0.01);
+        hPv.add(patch, glint, ear);
       }
-      hPv.add(head, snout);
-      mk.add(body, bel, tail, hPv);
+      hPv.add(head, snout, nose);
+      mk.add(body, tail, hPv);
       g.add(mk);
       heads.push(hPv);
     });
@@ -912,65 +1368,90 @@
 
   function createElephantSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mSkin = mkToon(THREE, '#7c8594', texToonGrad);
-    const mEarIn = mkToon(THREE, '#b09898', texToonGrad);
-    const mIvory = mkToon(THREE, '#fffbeb', texToonGrad);
+    const texE   = getCoatTexture(THREE, 'elephant');
+    const mSkin  = mkToon(THREE, '#ffffff', texToonGrad, { map:texE });
+    const mGray  = mkToon(THREE, '#7b8492', texToonGrad);
+    const mEarIn = mkToon(THREE, '#a89296', texToonGrad);
+    const mIvory = mkToon(THREE, '#fff9e6', texToonGrad);
+    const mNail  = mkToon(THREE, '#d6d3cb', texToonGrad);
 
-    const body = makeSphere(THREE, 1.45, 12, mSkin, true);
-    body.scale.set(0.95, 0.96, 1.30);
-    body.position.set(0, 2.15, 0);
+    // Massive sculpted African elephant torso (LatheGeometry with sloped back!)
+    const eProf = [[0.05,-1.72], [0.95,-1.42], [1.42,-0.75], [1.46,0.10], [1.34,0.92], [0.94,1.52], [0.05,1.76]];
+    const body = makeSculptedBody(THREE, eProf, 14, 0.94, 0.98, mSkin, true);
+    body.position.set(0, 2.24, 0);
     g.add(body);
 
-    // 4 thick pillar legs
+    // 4 thick sturdy pillar legs with subtle toenails
     for (const sx of [-0.68, 0.68]){
-      for (const sz of [-0.88, 0.88]){
-        const leg = makeCyl(THREE, 0.34, 0.38, 1.75, 8, mSkin, true);
-        leg.position.set(sx, 0.88, sz);
-        g.add(leg);
+      for (const sz of [-0.90, 0.90]){
+        const leg = makeTaperedCyl(THREE, 0.38, 0.34, 1.85, 10, mGray, true);
+        leg.position.set(sx, 0.92, sz);
+        const foot = makeTaperedCyl(THREE, 0.34, 0.40, 0.24, 10, mGray, true);
+        foot.position.set(sx, 0.12, sz);
+        for (const nx of [-0.14, 0, 0.14]){
+          const nail = makeSphere(THREE, 0.065, 6, mNail, false);
+          nail.position.set(sx + nx, 0.07, sz - 0.36);
+          g.add(nail);
+        }
+        g.add(leg, foot);
       }
     }
 
-    const head = makeSphere(THREE, 0.92, 10, mSkin, true);
-    head.position.set(0, 2.55, -1.65);
+    // Domed Sculpted African Elephant Head
+    const head = makeSphere(THREE, 0.96, 12, mSkin, true);
+    head.scale.set(0.95, 1.06, 1.05);
+    head.position.set(0, 2.62, -1.72);
     g.add(head);
 
-    // Large flapping African elephant ears!
-    const mkEar = (side) => {
+    // Iconic Fan-Shaped Curved African Elephant Ears (ExtrudeGeometry!)
+    const mkEleEar = (side) => {
       const pv = new THREE.Group();
-      pv.position.set(side * 0.78, 2.65, -1.45);
-      const ear = makeBox(THREE, 0.16, 1.48, 1.15, mSkin, true);
-      ear.position.set(side * 0.45, -0.05, 0.25);
-      ear.rotation.y = side * 0.45;
-      const inner = makeBox(THREE, 0.06, 1.12, 0.82, mEarIn, false);
-      inner.position.set(side * 0.42, -0.05, 0.20);
-      inner.rotation.y = side * 0.45;
+      pv.position.set(side * 0.76, 2.75, -1.52);
+      const s = new THREE.Shape();
+      s.moveTo(0, 0.52);
+      s.quadraticCurveTo(side * 0.85, 0.72, side * 1.15, 0.15);
+      s.quadraticCurveTo(side * 1.05, -0.68, side * 0.32, -0.88);
+      s.quadraticCurveTo(0, -0.65, 0, 0.52);
+      const eGeo = new THREE.ExtrudeGeometry(s, { depth:0.10, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.03, bevelSegments:2 });
+      const ear = new THREE.Mesh(eGeo, mGray);
+      ear.rotation.y = side * 0.35;
+      addOutline(THREE, ear, 1.04, 1.04, 1.12);
+      const inner = new THREE.Mesh(eGeo, mEarIn);
+      inner.scale.set(0.75, 0.75, 0.55);
+      inner.position.set(side * 0.08, -0.04, -0.03);
+      inner.rotation.y = side * 0.35;
       pv.add(ear, inner);
       return pv;
     };
-    const earL = mkEar(-1), earR = mkEar(1);
+    const earL = mkEleEar(-1), earR = mkEleEar(1);
     g.add(earL, earR);
 
-    // Curved ivory tusks
+    // Gracefully Sweeping Curved Ivory Tusks (TubeGeometry!)
     for (const s of [-1, 1]){
-      const tusk = makeCyl(THREE, 0.03, 0.11, 1.15, 7, mIvory, true);
-      tusk.position.set(s * 0.36, 2.02, -2.52);
-      tusk.rotation.set(Math.PI * 0.42, 0, -s * 0.16);
+      const tusk = makeCurvedTube(THREE, [
+        [s*0.36, 2.15, -2.30],
+        [s*0.48, 1.88, -2.85],
+        [s*0.44, 2.02, -3.42]
+      ], 0.095, 10, 7, mIvory, true);
       g.add(tusk);
     }
 
-    // Swaying long elephant trunk
+    // Smooth S-Curved Swaying Elephant Trunk (TubeGeometry!)
     const trunkPivot = new THREE.Group();
-    trunkPivot.position.set(0, 2.25, -2.42);
-    const t1 = makeCyl(THREE, 0.22, 0.15, 1.25, 8, mSkin, true);
-    t1.position.set(0, -0.58, -0.10);
-    t1.rotation.x = 0.18;
-    const t2 = makeCyl(THREE, 0.14, 0.10, 0.85, 8, mSkin, true);
-    t2.position.set(0, -1.42, -0.34);
-    t2.rotation.x = -0.32;
-    trunkPivot.add(t1, t2);
+    trunkPivot.position.set(0, 2.38, -2.46);
+    const trunk = makeCurvedTube(THREE, [
+      [0,  0.00,  0.00],
+      [0, -0.65, -0.22],
+      [0, -1.35, -0.18],
+      [0, -1.68, -0.52]
+    ], 0.18, 14, 9, mSkin, true);
+    trunkPivot.add(trunk);
     g.add(trunkPivot);
 
-    addEyes(THREE, g, 0.62, 2.68, -2.26, 0.08);
+    // Tail
+    g.add(makeCurvedTube(THREE, [[0,2.20,1.65], [0,1.60,1.86], [0,1.15,1.82]], 0.055, 7, 6, mGray, false));
+
+    addCuteEyes(THREE, g, 0.64, 2.74, -2.38, 0.088);
     g.userData.earL = earL;
     g.userData.earR = earR;
     g.userData.trunkPivot = trunkPivot;
@@ -982,46 +1463,51 @@
   function createRhinoSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
     const mArmor = mkToon(THREE, '#6b7280', texToonGrad);
-    const mPlate = mkToon(THREE, '#4b5563', texToonGrad);
-    const mHorn  = mkToon(THREE, '#e7e5e4', texToonGrad);
+    const mPlate = mkToon(THREE, '#525b68', texToonGrad);
+    const mHorn  = mkToon(THREE, '#e7e2d6', texToonGrad);
 
-    const body = makeBox(THREE, 1.32, 1.18, 2.35, mArmor, true);
-    body.position.set(0, 1.35, 0);
-    // Iconic armored shoulder & hip plates
-    const plateF = makeBox(THREE, 1.40, 1.12, 0.64, mPlate, true);
-    plateF.position.set(0, 1.35, -0.62);
-    const plateR = makeBox(THREE, 1.38, 1.08, 0.56, mPlate, true);
-    plateR.position.set(0, 1.35, 0.66);
-    g.add(body, plateF, plateR);
+    // Heavy sculpted armored Rhino barrel torso + shoulder hump
+    const rProf = [[0.04,-1.28], [0.68,-1.04], [0.84,-0.48], [0.76,0.16], [0.78,0.74], [0.56,1.14], [0.04,1.28]];
+    const body = makeSculptedBody(THREE, rProf, 14, 0.88, 0.94, mArmor, true);
+    body.position.set(0, 1.44, 0);
+    // Rounded sculpted armored shoulder & hip plates
+    const hump = makeSphere(THREE, 0.72, 10, mPlate, true);
+    hump.scale.set(1.04, 1.02, 0.72);
+    hump.position.set(0, 1.54, -0.54);
+    const hipArmor = makeSphere(THREE, 0.68, 10, mPlate, true);
+    hipArmor.scale.set(1.04, 0.96, 0.70);
+    hipArmor.position.set(0, 1.44, 0.64);
+    g.add(body, hump, hipArmor);
 
     for (const sx of [-0.46, 0.46]){
-      for (const sz of [-0.78, 0.78]){
-        const leg = makeCyl(THREE, 0.24, 0.26, 0.95, 8, mArmor, true);
-        leg.position.set(sx, 0.48, sz);
+      for (const sz of [-0.76, 0.76]){
+        const leg = makeTaperedCyl(THREE, 0.25, 0.23, 1.02, 9, mArmor, true);
+        leg.position.set(sx, 0.51, sz);
         g.add(leg);
       }
     }
 
+    // Sculpted Heavy Rhino Head + Sweeping Curved Twin Horns (TubeGeometry!)
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, 1.32, -1.25);
-    const head = makeBox(THREE, 0.78, 0.68, 1.08, mArmor, true);
-    head.position.set(0, -0.04, -0.45);
-    // Twin curved horns!
-    const hornBig = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.72, 7), mHorn);
-    hornBig.position.set(0, 0.48, -0.82);
-    hornBig.rotation.x = 0.28;
-    addOutline(THREE, hornBig, 1.10, 1.04, 1.10);
-    const hornSm = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 7), mHorn);
-    hornSm.position.set(0, 0.36, -0.46);
-    hornSm.rotation.x = 0.14;
-    addOutline(THREE, hornSm, 1.10, 1.04, 1.10);
+    headPivot.position.set(0, 1.38, -1.24);
+    const head = makeSphere(THREE, 0.46, 11, mArmor, true);
+    head.scale.set(0.88, 0.86, 1.38);
+    head.position.set(0, -0.05, -0.38);
+    const snout = makeSphere(THREE, 0.34, 10, mPlate, true);
+    snout.scale.set(0.88, 0.78, 1.15);
+    snout.position.set(0, -0.14, -0.82);
+
+    const hornBig = makeCurvedTube(THREE, [[0,0.06,-0.92], [0,0.44,-1.02], [0,0.82,-0.88]], 0.105, 10, 8, mHorn, true);
+    const hornSm  = makeCurvedTube(THREE, [[0,0.14,-0.52], [0,0.40,-0.56], [0,0.56,-0.48]], 0.068, 7, 7, mHorn, true);
     for (const s of [-1, 1]){
-      const ear = makeBox(THREE, 0.10, 0.22, 0.08, mPlate, true);
-      ear.position.set(s * 0.34, 0.36, -0.10);
+      const ear = makeSphere(THREE, 0.11, 8, mPlate, true);
+      ear.scale.set(0.55, 1.45, 0.85);
+      ear.position.set(s * 0.34, 0.32, -0.10);
+      ear.rotation.z = -s * 0.28;
       headPivot.add(ear);
     }
-    addEyes(THREE, headPivot, 0.38, 0.06, -0.45, 0.055);
-    headPivot.add(head, hornBig, hornSm);
+    addCuteEyes(THREE, headPivot, 0.36, 0.04, -0.52, 0.056);
+    headPivot.add(head, snout, hornBig, hornSm);
     g.add(headPivot);
 
     g.userData.headPivot = headPivot;
@@ -1032,42 +1518,49 @@
 
   function createZebraSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mWhite = mkToon(THREE, '#f8fafc', texToonGrad);
+    const texZ   = getCoatTexture(THREE, 'zebra');
+    const mCoat  = mkToon(THREE, '#ffffff', texToonGrad, { map:texZ });
     const mBlack = mkToon(THREE, '#18181b', texToonGrad);
 
-    const body = makeBox(THREE, 0.78, 0.76, 1.68, mWhite, true);
-    body.position.set(0, 1.32, 0);
+    // Athletic sculpted equine body wrapped in wavy zebra stripes!
+    const zProf = [[0.02,-0.88], [0.36,-0.68], [0.44,-0.24], [0.40,0.20], [0.44,0.62], [0.28,0.84], [0.02,0.92]];
+    const body = makeSculptedBody(THREE, zProf, 14, 0.88, 0.96, mCoat, true);
+    body.position.set(0, 1.38, 0);
     g.add(body);
-    // Bold black-and-white zebra stripes!
-    for (let i = 0; i < 6; i++){
-      const st = new THREE.Mesh(new THREE.BoxGeometry(0.81, 0.68, 0.10), mBlack);
-      st.position.set(0, 1.35, -0.58 + i * 0.23);
-      g.add(st);
-    }
+
     for (const sx of [-0.26, 0.26]){
       for (const sz of [-0.56, 0.56]){
-        const leg = makeCyl(THREE, 0.09, 0.075, 1.18, 7, mWhite, true);
-        leg.position.set(sx, 0.59, sz);
-        const hf = makeBox(THREE, 0.14, 0.12, 0.16, mBlack, false);
-        hf.position.set(sx, 0.06, sz);
+        const leg = makeTaperedCyl(THREE, 0.105, 0.068, 1.24, 8, mCoat, true);
+        leg.position.set(sx, 0.62, sz);
+        const hf = makeTaperedCyl(THREE, 0.072, 0.088, 0.13, 8, mBlack, true);
+        hf.position.set(sx, 0.065, sz);
         g.add(leg, hf);
       }
     }
+
+    // Curved arched neck + upright striped mane + sculpted equine head
     const neckPivot = new THREE.Group();
-    neckPivot.position.set(0, 1.56, -0.72);
-    const neck = makeBox(THREE, 0.36, 0.74, 0.42, mWhite, true);
-    neck.position.set(0, 0.30, -0.14);
-    neck.rotation.x = 0.42;
-    const mane = makeBox(THREE, 0.10, 0.76, 0.12, mBlack, false);
-    mane.position.set(0, 0.36, 0.06);
-    mane.rotation.x = 0.42;
-    const head = makeBox(THREE, 0.34, 0.34, 0.68, mWhite, true);
-    head.position.set(0, 0.62, -0.44);
-    const muzzle = makeBox(THREE, 0.30, 0.24, 0.18, mBlack, false);
-    muzzle.position.set(0, 0.56, -0.78);
-    addEyes(THREE, neckPivot, 0.18, 0.68, -0.48, 0.045);
+    neckPivot.position.set(0, 1.54, -0.68);
+    const neck = makeCurvedTube(THREE, [[0,0,0.06], [0,0.34,-0.12], [0,0.66,-0.26]], 0.19, 8, 9, mCoat, true);
+    const mane = makeCurvedTube(THREE, [[0,0.08,0.22], [0,0.42,0.04], [0,0.74,-0.10]], 0.065, 8, 6, mBlack, false);
+    const head = makeSphere(THREE, 0.20, 11, mCoat, true);
+    head.scale.set(0.84, 0.88, 1.48);
+    head.position.set(0, 0.68, -0.44);
+    const muzzle = makeSphere(THREE, 0.13, 9, mBlack, true);
+    muzzle.scale.set(0.88, 0.80, 1.15);
+    muzzle.position.set(0, 0.60, -0.74);
+    for (const s of [-1, 1]){
+      const ear = makeSphere(THREE, 0.075, 7, mCoat, true);
+      ear.scale.set(0.55, 1.55, 0.72);
+      ear.position.set(s * 0.14, 0.88, -0.34);
+      neckPivot.add(ear);
+    }
+    addCuteEyes(THREE, neckPivot, 0.155, 0.72, -0.52, 0.046);
     neckPivot.add(neck, mane, head, muzzle);
     g.add(neckPivot);
+
+    // Tail
+    g.add(makeCurvedTube(THREE, [[0,1.38,0.88], [0,1.02,1.04], [0,0.74,1.00]], 0.042, 7, 6, mBlack, false));
 
     g.userData.neckPivot = neckPivot;
     g.userData.phase = Math.random() * Math.PI * 2;
@@ -1079,13 +1572,13 @@
     const g = new THREE.Group();
     const mRock1 = mkToon(THREE, '#c46a38', texToonGrad);
     const mRock2 = mkToon(THREE, '#a64d26', texToonGrad);
-    const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), mRock1);
-    r1.scale.set(1.3, 0.78, 1.1);
-    r1.position.set(0, 1.1, 0);
-    addOutline(THREE, r1, 1.04, 1.04, 1.04);
-    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 0), mRock2);
-    r2.position.set(1.6, 0.7, 0.8);
-    addOutline(THREE, r2, 1.05, 1.05, 1.05);
+    const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), mRock1);
+    r1.scale.set(1.35, 0.72, 1.15);
+    r1.position.set(0, 1.0, 0);
+    addOutline(THREE, r1, 1.03, 1.03, 1.03);
+    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 1), mRock2);
+    r2.position.set(1.6, 0.65, 0.8);
+    addOutline(THREE, r2, 1.04, 1.04, 1.04);
     g.add(r1, r2);
     return g;
   }
@@ -1108,7 +1601,7 @@
         if (!m.visible || !m.userData.meerkatHeads) continue;
         const ph = m.userData.phase || 0;
         m.userData.meerkatHeads.forEach((h, idx) => {
-          h.rotation.y = Math.sin(nowS * (2.2 + idx * 0.5) + ph + idx * 1.7) * 0.65;
+          h.rotation.y = Math.sin(nowS * (2.2 + idx * 0.5) + ph + idx * 1.7) * 0.68;
         });
       }
     }
@@ -1116,24 +1609,24 @@
       for (const m of propPools.savGiraffe){
         if (!m.visible || !m.userData.neckPivot) continue;
         const ph = m.userData.phase || 0;
-        m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.10;
-        m.userData.neckPivot.rotation.y = Math.sin(nowS * 1.1 + ph) * 0.22;
+        m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.11;
+        m.userData.neckPivot.rotation.y = Math.sin(nowS * 1.1 + ph) * 0.24;
       }
     }
     if (propPools.savElephant){
       for (const m of propPools.savElephant){
         if (!m.visible) continue;
         const ph = m.userData.phase || 0;
-        const flap = Math.sin(nowS * 2.6 + ph) * 0.22;
+        const flap = Math.sin(nowS * 2.6 + ph) * 0.24;
         if (m.userData.earL) m.userData.earL.rotation.y =  flap;
         if (m.userData.earR) m.userData.earR.rotation.y = -flap;
-        if (m.userData.trunkPivot) m.userData.trunkPivot.rotation.x = Math.sin(nowS * 1.8 + ph) * 0.24;
+        if (m.userData.trunkPivot) m.userData.trunkPivot.rotation.x = Math.sin(nowS * 1.8 + ph) * 0.26;
       }
     }
     if (propPools.savRhino){
       for (const m of propPools.savRhino){
         if (!m.visible || !m.userData.headPivot) continue;
-        m.userData.headPivot.rotation.x = Math.sin(nowS * 1.5 + (m.userData.phase || 0)) * 0.08;
+        m.userData.headPivot.rotation.x = Math.sin(nowS * 1.5 + (m.userData.phase || 0)) * 0.09;
       }
     }
     if (propPools.savZebra){
