@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v2)
+   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v5 — High-Detail Giraffe & Sculpted 3D Animals)
    - LatheGeometry anatomical torsos & heads (zero blocky boxes!)
    - True 2-joint articulated legs (hip + knee/hock bend + paw/hoof)
    - CatmullRomCurve3 TubeGeometry tails, curved antlers, spiral horns, trunks & tusks

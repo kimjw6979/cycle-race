@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js"></script>
-<script src="./effects.js"></script>
-<script src="./animals.js"></script>
+<script src="./courses.js?v=5"></script>
+<script src="./effects.js?v=5"></script>
+<script src="./animals.js?v=5"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -14678,27 +14678,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.f1Grandstand, 52, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 18);
       placeAlong(propPools.f1Gantry,    140, 0, false, false, 48);
     } else if (env === 'savanna'){
-      // African Savanna 60km: Baobab & Acacia Trees w/ Swinging Monkeys + Upright Meerkat Mounds + Giraffes, Zebras, Elephants, Rhinos & Kopje Rocks!
-      placeAlong(propPools.savBaobab,  28, s => (s % 2 === 0 ? -10.5 : 10.5), false, true, 0);
-      placeAlong(propPools.savAcacia,  24, s => (s % 2 === 0 ?  12.8 : -12.8), false, true, 12);
-      placeAlong(propPools.savMeerkat, 30, s => (s % 2 === 0 ?  -6.4 :  6.4), false, false, 6);
+      // African Savanna 60km: Clear lateral lanes (Meerkats ±6.2m, Wildlife ±8.4~10.2m, Trees ±13.5~16.0m) -> ZERO tree clipping!
+      placeAlong(propPools.savBaobab,  32, s => (s % 2 === 0 ? -13.8 : 13.8), false, true, 0);
+      placeAlong(propPools.savAcacia,  28, s => (s % 2 === 0 ?  15.5 : -15.5), false, true, 14);
+      placeAlong(propPools.savMeerkat, 32, s => (s % 2 === 0 ?  -6.2 :  6.2), false, false, 6);
       if (sub === 0){
-        placeAlong(propPools.savGiraffe, 36, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 14);
-        placeAlong(propPools.savZebra,   34, s => (s % 2 === 0 ?  7.8 : -7.8), false, false, 22);
-        placeAlong(propPools.savRock,    48, s => (s % 2 === 0 ? -16.0 : 16.0), false, true, 10);
+        placeAlong(propPools.savGiraffe, 38, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 16);
+        placeAlong(propPools.savZebra,   34, s => (s % 2 === 0 ?  8.0 : -8.0), false, false, 24);
+        placeAlong(propPools.savRock,    52, s => (s % 2 === 0 ? -19.5 : 19.5), false, true, 10);
       } else if (sub === 1){
-        placeAlong(propPools.savElephant, 42, s => (s % 2 === 0 ? -10.2 : 10.2), false, false, 10);
-        placeAlong(propPools.savZebra,    32, s => (s % 2 === 0 ?   7.6 :  -7.6), false, false, 18);
-        placeAlong(propPools.savGiraffe,  52, -13.5, false, false, 26);
+        placeAlong(propPools.savElephant, 44, s => (s % 2 === 0 ? -10.0 : 10.0), false, false, 10);
+        placeAlong(propPools.savZebra,    34, s => (s % 2 === 0 ?   7.8 :  -7.8), false, false, 18);
+        placeAlong(propPools.savGiraffe,  48, -9.2, false, false, 28);
       } else if (sub === 2){
-        placeAlong(propPools.savRhino,   40, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 12);
-        placeAlong(propPools.savRock,    30, s => (s % 2 === 0 ? -13.5 : 13.5), false, true, 4);
-        placeAlong(propPools.savGiraffe, 58, 12.2, false, false, 24);
+        placeAlong(propPools.savRhino,   42, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
+        placeAlong(propPools.savRock,    36, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 4);
+        placeAlong(propPools.savGiraffe, 54, 9.2, false, false, 26);
       } else {
-        placeAlong(propPools.savElephant, 46, -10.4, false, false, 8);
-        placeAlong(propPools.savGiraffe,  42,  9.2,  false, false, 16);
-        placeAlong(propPools.savRhino,    52, -8.8,  false, false, 28);
-        placeAlong(propPools.savZebra,    36,  7.8,  false, false, 20);
+        placeAlong(propPools.savElephant, 48, -10.2, false, false, 8);
+        placeAlong(propPools.savGiraffe,  42,  8.8,  false, false, 18);
+        placeAlong(propPools.savRhino,    52, -8.8,  false, false, 30);
+        placeAlong(propPools.savZebra,    36,  7.8,  false, false, 22);
       }
       if (window.FUNRIDE_ANIMALS){
         window.FUNRIDE_ANIMALS.animateSavannaProps(propPools, performance.now() * 0.001);
