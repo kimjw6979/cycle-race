@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=6"></script>
-<script src="./effects.js?v=6"></script>
-<script src="./animals.js?v=6"></script>
+<script src="./courses.js?v=7"></script>
+<script src="./effects.js?v=7"></script>
+<script src="./animals.js?v=7"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -4234,7 +4234,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
   let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadSavanna = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1 = null, matGroundSavanna = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundSavanna = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4256,7 +4256,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null;
-  let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1Grass = null, texSavannaRoad = null, texSavannaGrass = null;
+  let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RunoffL = null, texF1RunoffR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
@@ -6044,48 +6044,234 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    // 39. F1 Grand Prix FIA Racing Circuit Tarmac + Red/White Kerbs + Rubber Racing Line!
+    // 39. FIA Grade-1 F1 Grand Prix Tarmac + Red/White/Green Apex Kerbs + Rubbered Racing Line + Grid Marks!
     texF1Road = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#202630');
-      gr.addColorStop(0.22, '#2d3542');
-      gr.addColorStop(0.50, '#363f4e');
-      gr.addColorStop(0.78, '#2d3542');
-      gr.addColorStop(1.00, '#202630');
+      gr.addColorStop(0.00, '#1c212b');
+      gr.addColorStop(0.18, '#282f3c');
+      gr.addColorStop(0.50, '#323b4a');
+      gr.addColorStop(0.82, '#282f3c');
+      gr.addColorStop(1.00, '#1c212b');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(15,18,24,.28)';
-      g.fillRect(w * 0.28, 0, w * 0.14, h);
-      g.fillRect(w * 0.58, 0, w * 0.14, h);
-      for (let i = 0; i < 36; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.03)' : 'rgba(10,14,20,.05)';
-        g.fillRect(tileHash(i, 1, 5101) * w, tileHash(i, 2, 5101) * h, 14, 72);
+
+      // Authentic dark rubbered-in twin racing tyre grooves + subtle asphalt grain
+      const rL = g.createLinearGradient(w * 0.22, 0, w * 0.42, 0);
+      rL.addColorStop(0, 'rgba(10,12,16,0)'); rL.addColorStop(0.5, 'rgba(10,12,16,.38)'); rL.addColorStop(1, 'rgba(10,12,16,0)');
+      g.fillStyle = rL; g.fillRect(w * 0.22, 0, w * 0.20, h);
+      const rR = g.createLinearGradient(w * 0.58, 0, w * 0.78, 0);
+      rR.addColorStop(0, 'rgba(10,12,16,0)'); rR.addColorStop(0.5, 'rgba(10,12,16,.38)'); rR.addColorStop(1, 'rgba(10,12,16,0)');
+      g.fillStyle = rR; g.fillRect(w * 0.58, 0, w * 0.20, h);
+
+      for (let i = 0; i < 90; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.035)' : 'rgba(8,10,15,.065)';
+        g.fillRect(tileHash(i, 1, 5101) * w, tileHash(i, 2, 5101) * h, 10 + (i % 5) * 3, 42 + (i % 4) * 18);
       }
-      const kerbW = 24, blockH = 64;
+
+      // Outer emerald FIA AstroTurf verge strip (0..12px, w-12..w)
+      g.fillStyle = '#15803d';
+      g.fillRect(0, 0, 12, h);
+      g.fillRect(w - 12, 0, 12, h);
+
+      // Iconic bold Red & White FIA serrated racing kerbs (12..42px)
+      const kOff = 12, kerbW = 30, blockH = 64;
       for (let y = 0; y < h; y += blockH){
         const isRed = ((y / blockH) % 2) === 0;
-        g.fillStyle = isRed ? '#dc2626' : '#f8fafc';
-        g.fillRect(0, y, kerbW, blockH);
-        g.fillRect(w - kerbW, y, kerbW, blockH);
+        g.fillStyle = isRed ? '#e10600' : '#f8fafc';
+        g.fillRect(kOff, y, kerbW, blockH);
+        g.fillRect(w - kOff - kerbW, y, kerbW, blockH);
+        g.fillStyle = 'rgba(15,23,42,.28)';
+        g.fillRect(kOff, y + blockH - 4, kerbW, 4);
+        g.fillRect(w - kOff - kerbW, y + blockH - 4, kerbW, 4);
       }
+
+      // Crisp bright white FIA track-limit lines right inside the kerbs
       g.fillStyle = '#ffffff';
-      g.fillRect(kerbW + 4, 0, 8, h);
-      g.fillRect(w - kerbW - 12, 0, 8, h);
+      g.fillRect(kOff + kerbW + 3, 0, 9, h);
+      g.fillRect(w - kOff - kerbW - 12, 0, 9, h);
+
+      // Staggered white FIA starting grid bracket ticks
       g.fillStyle = 'rgba(248,250,252,.22)';
-      for (let y = 32; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 40);
+      g.fillRect(w * 0.25, 88, 66, 6);
+      g.fillRect(w * 0.25, 88, 6, 36);
+      g.fillRect(w * 0.25 + 60, 88, 6, 36);
+      g.fillRect(w * 0.62, 344, 66, 6);
+      g.fillRect(w * 0.62, 344, 6, 36);
+      g.fillRect(w * 0.62 + 60, 344, 6, 36);
     });
 
-    // 39.5 F1 Circuit Run-Off Apron (Gravel Strip -> Manicured European Circuit Grass)
-    texF1Grass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#3f8a3e';
+    // 39.2 FIA Grade-1 Multi-Band Run-Off Zones (Asphalt Apron + Blue/Red Abrasive Run-Off Stripes + Gravel Trap + Striped Circuit Grass!)
+    const buildF1RunoffTex = (roadOnRight) => makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#3b843a';
       g.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 64){
-        g.fillStyle = (y % 128 === 0) ? 'rgba(134,218,96,.18)' : 'rgba(24,72,34,.16)';
+        g.fillStyle = (y % 128 === 0) ? 'rgba(134,218,96,.18)' : 'rgba(20,66,30,.18)';
         g.fillRect(0, y, w, 64);
       }
-      g.fillStyle = '#c8bca6';
-      g.fillRect(0, 0, 42, h);
-      g.fillRect(w - 42, 0, 42, h);
-    }, 2, 1);
+      const bandX = (d0, d1) => roadOnRight ? [w * (1 - d1), w * (d1 - d0)] : [w * d0, w * (d1 - d0)];
+
+      // 1. Pebble gravel trap strip (0.14 .. 0.24 from track edge)
+      const [gx, gw] = bandX(0.14, 0.24);
+      g.fillStyle = '#c8baa2'; g.fillRect(gx, 0, gw, h);
+      for (let i = 0; i < 160; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(92,82,68,.24)' : 'rgba(248,242,228,.22)';
+        g.fillRect(gx + tileHash(i, 1, 5119) * gw, tileHash(i, 2, 5119) * h, 4, 6);
+      }
+
+      // 2. FIA High-Grip Painted Asphalt Run-Off Apron (0.00 .. 0.14) with Blue & Red abrasive friction stripes!
+      const [ax, aw] = bandX(0.00, 0.14);
+      g.fillStyle = '#2c3442'; g.fillRect(ax, 0, aw, h);
+      const [sx1, sw1] = bandX(0.03, 0.08);
+      const [sx2, sw2] = bandX(0.09, 0.13);
+      for (let y = 0; y < h; y += 64){
+        g.fillStyle = (y % 128 === 0) ? '#1d4ed8' : '#2563eb';
+        g.fillRect(sx1, y, sw1, 64);
+        g.fillStyle = (y % 128 === 0) ? '#dc2626' : '#ef4444';
+        g.fillRect(sx2, y, sw2, 64);
+      }
+      g.fillStyle = 'rgba(248,250,252,.65)';
+      for (let y = 16; y < h; y += 128){
+        g.fillRect(sx1 + sw1 * 0.25, y, sw1 * 0.5, 22);
+      }
+      // Service access lane further out in infield
+      const [rx, rw] = bandX(0.40, 0.47);
+      g.fillStyle = '#334155'; g.fillRect(rx, 0, rw, h);
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(rx + rw * 0.5 - 2, 0, 4, h);
+    }, 1, 1, true);
+    texF1RunoffL = buildF1RunoffTex(true);
+    texF1RunoffR = buildF1RunoffTex(false);
+
+    // 39.3 Authentic F1 Trackside Sponsor Perimeter Advertising Hoardings Texture
+    texF1Sponsor = makeCanvasTex(512, 128, (g, w, h) => {
+      const panels = [
+        { bg:'#e10600', fg:'#ffffff', sub:'#fde047', t:'F1  2027', s:'GRAND PRIX' },
+        { bg:'#0f172a', fg:'#facc15', sub:'#ffffff', t:'P-ZERO',   s:'RACING TYRES' },
+        { bg:'#047857', fg:'#ffffff', sub:'#a7f3d0', t:'FIA GRADE 1', s:'WORLD CIRCUIT' },
+        { bg:'#1e3a8a', fg:'#38bdf8', sub:'#ffffff', t:'SPEED TRAP', s:'STRAIGHT MODE' }
+      ];
+      const pw = w / panels.length;
+      panels.forEach((p, idx) => {
+        const x = idx * pw;
+        g.fillStyle = p.bg; g.fillRect(x, 0, pw, h);
+        g.fillStyle = 'rgba(255,255,255,.16)';
+        g.beginPath(); g.moveTo(x + pw - 22, 0); g.lineTo(x + pw, 0); g.lineTo(x + pw - 16, h); g.lineTo(x + pw - 38, h); g.closePath(); g.fill();
+        g.fillStyle = '#ffffff'; g.fillRect(x, 0, pw, 6); g.fillRect(x, h - 6, pw, 6);
+        g.fillStyle = p.fg; g.font = '900 26px sans-serif'; g.textAlign = 'center';
+        g.fillText(p.t, x + pw * 0.5, 62);
+        g.fillStyle = p.sub; g.font = '700 14px sans-serif';
+        g.fillText(p.s, x + pw * 0.5, 96);
+        g.fillStyle = '#0f172a'; g.fillRect(x, 0, 3, h);
+      });
+    }, 1, 1);
+
+    // 39.4 Monumental Overhead F1 Circuit Footbridge & Sponsor Banner Texture
+    texF1Bridge = makeCanvasTex(1024, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#0b1220');
+      gr.addColorStop(0.22, '#1e293b');
+      gr.addColorStop(0.50, '#0f172a');
+      gr.addColorStop(0.78, '#1e293b');
+      gr.addColorStop(1.00, '#0b1220');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#e10600'; g.fillRect(0, 0, w, 24); g.fillRect(0, h - 18, w, 18);
+      g.fillStyle = '#ffffff'; g.fillRect(0, 24, w, 6);
+      for (const sx of [64, 118, w - 134, w - 80]){
+        g.fillStyle = '#e10600';
+        g.beginPath(); g.moveTo(sx, 38); g.lineTo(sx + 34, 38); g.lineTo(sx + 8, h - 26); g.lineTo(sx - 26, h - 26); g.closePath(); g.fill();
+      }
+      g.textAlign = 'center';
+      g.fillStyle = '#ffffff'; g.font = '900 84px sans-serif';
+      g.fillText('F1  2027 GRAND PRIX', w * 0.5, 142);
+      g.fillStyle = '#fde047'; g.font = '700 32px sans-serif';
+      g.fillText('★  FIA GRADE 1 CHAMPIONSHIP CIRCUIT  ·  SPEED TRAP  ★', w * 0.5, 202);
+    }, 1, 1, true);
+
+    // 39.5 3-Story Modern F1 Pit Building & Team Garages + Paddock Club Facade Texture
+    texF1PitFacade = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#1e293b'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, 28);
+      g.fillStyle = '#e10600'; g.fillRect(0, 28, w, 12);
+      g.fillStyle = '#0f172a'; g.fillRect(0, 40, w, 72);
+      g.fillStyle = '#f8fafc'; g.font = '900 32px sans-serif'; g.textAlign = 'center';
+      g.fillText('F1 PADDOCK CLUB  ·  VIP LOUNGE', w * 0.5, 88);
+      g.fillStyle = '#334155'; g.fillRect(0, 115, w, 180);
+      for (let c = 0; c < 6; c++){
+        const gx = 10 + c * 83;
+        const winG = g.createLinearGradient(gx, 130, gx, 275);
+        winG.addColorStop(0, '#bae6fd'); winG.addColorStop(0.55, '#38bdf8'); winG.addColorStop(1, '#1e3a8a');
+        g.fillStyle = winG; g.fillRect(gx, 132, 72, 144);
+        g.fillStyle = 'rgba(255,244,200,.32)'; g.fillRect(gx + 6, 140, 28, 126);
+        g.strokeStyle = '#0f172a'; g.lineWidth = 4; g.strokeRect(gx, 132, 72, 144);
+      }
+      g.fillStyle = '#cbd5e1'; g.fillRect(0, 295, w, 16);
+      const teams = [
+        { col:'#dc2626', nm:'SCUDERIA' },
+        { col:'#f97316', nm:'PAPAYA GP' },
+        { col:'#0d9488', nm:'SILVER GP' },
+        { col:'#1d4ed8', nm:'BULL RACING' }
+      ];
+      const gw = w / teams.length;
+      teams.forEach((tm, idx) => {
+        const bx = idx * gw;
+        g.fillStyle = tm.col; g.fillRect(bx + 4, 314, gw - 8, 34);
+        g.fillStyle = '#ffffff'; g.font = '900 17px sans-serif'; g.textAlign = 'center';
+        g.fillText(tm.nm, bx + gw * 0.5, 337);
+        g.fillStyle = '#0b1120'; g.fillRect(bx + 8, 352, gw - 16, 156);
+        g.fillStyle = '#e0f2fe'; g.fillRect(bx + 18, 362, gw - 36, 8);
+        g.fillStyle = tm.col; g.fillRect(bx + 12, 468, gw - 24, 16);
+        g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(bx + 22, 384, gw - 44, 70);
+      });
+    }, 1, 1, true);
+
+    // 39.6 Iconic F1 Vertical LED Position / Timing Tower Texture
+    texF1Timing = makeCanvasTex(256, 512, (g, w, h) => {
+      g.fillStyle = '#090d16'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#e10600'; g.fillRect(0, 0, w, 66);
+      g.fillStyle = '#ffffff'; g.font = '900 40px sans-serif'; g.textAlign = 'center';
+      g.fillText('F1 LIVE', w * 0.5, 48);
+      const rows = [
+        ['1', '#1d4ed8', 'VER', 'LEADER'],
+        ['2', '#f97316', 'NOR', '+0.42s'],
+        ['3', '#dc2626', 'LEC', '+1.18s'],
+        ['4', '#dc2626', 'HAM', '+1.95s'],
+        ['5', '#f97316', 'PIA', '+2.60s'],
+        ['6', '#0d9488', 'RUS', '+3.44s'],
+        ['7', '#059669', 'ALO', '+4.12s'],
+        ['8', '#2563eb', 'SAI', '+5.08s']
+      ];
+      rows.forEach((r, i) => {
+        const y = 78 + i * 52;
+        g.fillStyle = i % 2 === 0 ? '#111827' : '#182234';
+        g.fillRect(8, y, w - 16, 44);
+        g.fillStyle = '#f8fafc'; g.font = '900 24px sans-serif'; g.textAlign = 'center';
+        g.fillText(r[0], 28, y + 30);
+        g.fillStyle = r[1]; g.fillRect(50, y + 7, 10, 30);
+        g.fillStyle = '#ffffff'; g.font = '900 24px sans-serif'; g.textAlign = 'left';
+        g.fillText(r[2], 70, y + 30);
+        g.fillStyle = i === 0 ? '#fde047' : '#38bdf8'; g.font = '700 18px sans-serif'; g.textAlign = 'right';
+        g.fillText(r[3], w - 16, y + 29);
+      });
+    }, 1, 1, true);
+
+    // 39.7 Giant Trackside F1 Broadcast Jumbotron LED Screen Texture
+    texF1Screen = makeCanvasTex(512, 256, (g, w, h) => {
+      const bg = g.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#0b1120'); bg.addColorStop(1, '#1e293b');
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#e10600'; g.fillRect(0, 0, w, 40);
+      g.fillStyle = '#ffffff'; g.font = '900 24px sans-serif'; g.textAlign = 'left';
+      g.fillText('F1 2027 GRAND PRIX  ·  LIVE TELEMETRY', 18, 28);
+      const secs = [['SECTOR 1', '#ec4899', '28.412'], ['SECTOR 2', '#facc15', '34.108'], ['SECTOR 3', '#38bdf8', '24.890']];
+      secs.forEach((s, i) => {
+        const sx = 20 + i * 160;
+        g.fillStyle = s[1]; g.fillRect(sx, 62, 146, 12);
+        g.fillStyle = '#cbd5e1'; g.font = '700 15px sans-serif'; g.fillText(s[0], sx, 98);
+        g.fillStyle = '#ffffff'; g.font = '900 32px sans-serif'; g.fillText(s[2], sx, 134);
+      });
+      g.fillStyle = 'rgba(225,6,0,.22)'; g.fillRect(20, 158, w - 40, 76);
+      g.strokeStyle = '#ef4444'; g.lineWidth = 3; g.strokeRect(20, 158, w - 40, 76);
+      g.fillStyle = '#fde047'; g.font = '900 38px sans-serif'; g.textAlign = 'center';
+      g.fillText('SPEED TRAP · STRAIGHT MODE', w * 0.5, 208);
+    }, 1, 1, true);
 
     // 40. African Savanna Sunlit Red-Ochre Dirt Trail Road
     texSavannaRoad = makeCanvasTex(512, 512, (g, w, h) => {
@@ -6250,24 +6436,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // 1.4 F1 Grand Prix European Racing Circuit Horizon (Grandstands, Paddock Towers & Green Hills!)
+    // 1.4 F1 Grade-1 Grand Prix Stadium Horizon (Rolling Green Circuit Hills + Curved Sail-Roof Grandstands + Paddock Glass Wing + Floodlight Towers!)
     if (isF1Stadium){
-      g.fillStyle = '#4e8a48';
+      g.fillStyle = '#6da078';
       g.beginPath(); g.moveTo(0, H);
       for (let i = 0; i <= 160; i++){
         const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.24 + Math.sin(a * 4 + 0.6) * 0.12 + Math.cos(a * 9) * 0.05;
-        g.lineTo(u * W, H * 0.85 - hn * H * 0.34);
+        const hn = 0.30 + Math.sin(a * 3 + 0.5) * 0.14 + Math.cos(a * 8) * 0.06;
+        g.lineTo(u * W, H * 0.84 - hn * H * 0.42);
       }
       g.lineTo(W, H); g.closePath(); g.fill();
-      for (let i = 0; i < 16; i++){
-        const gx = ((i + 0.2) / 16) * W;
-        const gw = 74 + (i % 3) * 26, gh = 34 + (i % 2) * 18;
+      g.fillStyle = '#3f7c42';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 180; i++){
+        const u = i / 180, a = u * Math.PI * 2;
+        const hn = 0.18 + Math.sin(a * 5 + 1.2) * 0.08 + Math.cos(a * 13) * 0.04;
+        g.lineTo(u * W, H * 0.86 - hn * H * 0.30);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+      for (let i = 0; i < 12; i++){
+        const gx = ((i + 0.18) / 12) * W;
+        const gw = 112 + (i % 3) * 38, gh = 40 + (i % 2) * 20;
         const gy = H * 0.84 - gh;
-        g.fillStyle = '#1e293b'; g.fillRect(gx, gy, gw, gh + 30);
-        g.fillStyle = '#f8fafc'; g.fillRect(gx - 6, gy - 8, gw + 12, 9);
-        g.fillStyle = i % 2 === 0 ? '#dc2626' : '#2563eb';
-        g.fillRect(gx, gy + 4, gw, 6);
+        g.fillStyle = '#1e293b'; g.fillRect(gx, gy + 8, gw, gh + 28);
+        g.fillStyle = i % 2 === 0 ? 'rgba(225,6,0,.55)' : 'rgba(56,189,248,.48)';
+        for (let r = 0; r < 4; r++) g.fillRect(gx + 6, gy + 14 + r * 8, gw - 12, 4);
+        g.fillStyle = '#f8fafc';
+        g.beginPath();
+        g.moveTo(gx - 14, gy + 6);
+        g.quadraticCurveTo(gx + gw * 0.5, gy - 16, gx + gw + 14, gy + 6);
+        g.lineTo(gx + gw + 8, gy + 12);
+        g.quadraticCurveTo(gx + gw * 0.5, gy - 6, gx - 8, gy + 12);
+        g.closePath(); g.fill();
+        g.fillStyle = '#e10600'; g.fillRect(gx - 4, gy + 8, gw + 8, 4);
+        g.fillStyle = '#cbd5e1'; g.fillRect(gx + gw * 0.5 - 2, gy - 54, 4, 52);
+        g.fillStyle = '#fffbeb'; g.fillRect(gx + gw * 0.5 - 12, gy - 58, 24, 7);
+      }
+      for (const tx of [W * 0.26, W * 0.76]){
+        g.fillStyle = '#0f172a'; g.fillRect(tx - 10, H * 0.42, 20, H * 0.44);
+        g.fillStyle = '#e10600'; g.fillRect(tx - 10, H * 0.42, 20, 14);
+        g.fillStyle = '#38bdf8'; g.fillRect(tx - 6, H * 0.48, 12, H * 0.30);
       }
       const fade = g.createLinearGradient(0, H * 0.83, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
@@ -7380,7 +7588,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundPopL     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundL, side:THREE.DoubleSide });
       matGroundPopR     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundR, side:THREE.DoubleSide });
       matGroundAutumnRiver = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRiver, side:THREE.DoubleSide });
-      matGroundF1          = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1Grass, side:THREE.DoubleSide });
+      matGroundF1L         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffL, side:THREE.DoubleSide });
+      matGroundF1R         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffR, side:THREE.DoubleSide });
       matGroundSavanna     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaGrass, side:THREE.DoubleSide });
       matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
       matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
@@ -13342,87 +13551,337 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  /* ---------- 3D F1 Grand Prix Circuit Props (Tyre Walls, Pit Walls, Grandstands, FIA Gantry) ---------- */
+  /* ---------- 3D FIA Grade-1 F1 Grand Prix Circuit Architecture ---------- */
+  // 1. FIA TecPro Safety Barrier + Illuminated Sponsor Advertising Hoardings + Tall Angled Steel Catch Fence!
   function createF1TyreWall3D(){
     const g = new THREE.Group();
-    const mRed   = makeToonMat('#dc2626');
+    const mRed   = makeToonMat('#e10600');
     const mWhite = makeToonMat('#f8fafc');
-    const mTyre  = makeToonMat('#18181b');
+    const mSteel = makeToonMat('#64748b');
+    const mDark  = makeToonMat('#1e293b');
+    const mBoard = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Sponsor });
+    const mMesh  = new THREE.MeshBasicMaterial({ color:'#cbd5e1', transparent:true, opacity:0.20, side:THREE.DoubleSide, depthWrite:false });
+
     for (let i = 0; i < 4; i++){
       const z = -6 + i * 4;
-      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 3.85), i % 2 === 0 ? mRed : mWhite);
-      blk.position.set(0, 0.52, z);
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.92, 3.88), i % 2 === 0 ? mRed : mWhite);
+      blk.position.set(0, 0.46, z);
       addInkOutline(blk, '#0f172a', 0.45);
-      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.42, 10), mTyre);
-      tTop.position.set(0, 1.24, z);
-      g.add(blk, tTop);
+      g.add(blk);
     }
-    return g;
-  }
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 1.02, 15.8),
+      [mDark, mBoard, mDark, mDark, mDark, mDark]
+    );
+    board.position.set(-0.36, 1.38, 0);
+    g.add(board);
 
-  function createF1PitWall3D(){
-    const g = new THREE.Group();
-    const mWall = makeToonMat('#1e293b');
-    const mRed  = makeToonMat('#ef4444');
-    const mWht  = makeToonMat('#f8fafc');
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.15, 14.0), mWall);
-    wall.position.y = 0.58;
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 14.0), mRed);
-    stripe.position.y = 0.96;
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 14.0), mWht);
-    cap.position.y = 1.18;
-    g.add(wall, stripe, cap);
-    return g;
-  }
-
-  function createF1Grandstand3D(){
-    const g = new THREE.Group();
-    const mFrame = makeToonMat('#334155');
-    const mRoof  = makeToonMat('#f1f5f9');
-    const mRed   = makeToonMat('#dc2626');
-    const mStand = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCrowd });
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.2, 22.0), mStand);
-    deck.position.set(0, 2.6, 0);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.45, 23.0), mRoof);
-    roof.position.set(-0.6, 7.6, 0);
-    roof.rotation.z = -0.10;
-    const fascia = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.85, 23.0), mRed);
-    fascia.position.set(-5.6, 7.2, 0);
-    for (const pz of [-9.5, 0, 9.5]){
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.4, 8), mFrame);
-      post.position.set(3.8, 3.7, pz);
-      g.add(post);
+    for (const pz of [-7.2, -2.4, 2.4, 7.2]){
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 3.8, 6), mSteel);
+      post.position.set(0.32, 1.9, pz);
+      const topArm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.95, 6), mSteel);
+      topArm.position.set(0.05, 3.95, pz);
+      topArm.rotation.z = 0.62;
+      g.add(post, topArm);
     }
-    g.add(deck, roof, fascia);
+    const fence = new THREE.Mesh(new THREE.PlaneGeometry(15.8, 2.6), mMesh);
+    fence.rotation.y = Math.PI / 2;
+    fence.position.set(0.28, 2.55, 0);
+    fence.userData.noShadow = true;
+    g.add(fence);
+    for (const cy of [2.1, 2.9, 3.6]){
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 15.8), mSteel);
+      cab.position.set(0.26, cy, 0);
+      g.add(cab);
+    }
     g.userData.mirrorOnLeft = true;
     return g;
   }
 
+  // 2. Authentic F1 Pit Wall + Team Strategy Command Stands (Covered Multi-Monitor Pit Wall Gantries!)
+  function createF1PitWall3D(){
+    const g = new THREE.Group();
+    const mConc  = makeToonMat('#334155');
+    const mDark  = makeToonMat('#0f172a');
+    const mWht   = makeToonMat('#f8fafc');
+    const mGlass = new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.32, side:THREE.DoubleSide, depthWrite:false });
+    const mBoard = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Sponsor });
+
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 1.25, 19.6),
+      [mBoard, mConc, mWht, mConc, mConc, mConc]
+    );
+    wall.position.set(0, 0.625, 0);
+    addInkOutline(wall, '#0f172a', 0.45);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 19.4), mGlass);
+    guard.position.set(0.18, 1.60, 0);
+    g.add(wall, guard);
+
+    const teamCols = ['#e10600', '#f97316'];
+    [-5.0, 5.0].forEach((cz, idx) => {
+      const mTeam = makeToonMat(teamCols[idx]);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 5.2), mDark);
+      base.position.set(-1.1, 0.6, cz);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 5.6), mTeam);
+      canopy.position.set(-1.0, 3.05, cz);
+      canopy.rotation.z = -0.10;
+      addInkOutline(canopy, '#0f172a', 0.55);
+      for (const pz of [-2.2, 2.2]){
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.9, 6), mWht);
+        st.position.set(-1.65, 2.05, cz + pz);
+        g.add(st);
+      }
+      const mon = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 3.8), new THREE.MeshBasicMaterial({ color:'#38bdf8' }));
+      mon.position.set(-0.65, 1.48, cz);
+      g.add(base, canopy, mon);
+    });
+    return g;
+  }
+
+  // 3. Monumental Tiered F1 Main Stadium Grandstand w/ Sweeping Curved Cantilever Sail Roof & Flags! (34m long)
+  function createF1Grandstand3D(){
+    const g = new THREE.Group();
+    const mConc  = makeToonMat('#475569');
+    const mSteel = makeToonMat('#1e293b');
+    const mRoof  = makeToonMat('#f8fafc');
+    const mRed   = makeToonMat('#e10600');
+    const mGlass = new THREE.MeshBasicMaterial({ color:'#38bdf8', transparent:true, opacity:0.65 });
+    const mStand = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCrowd });
+    const mBoard = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Sponsor });
+
+    const lowerWall = new THREE.Mesh(
+      new THREE.BoxGeometry(1.8, 2.4, 32.0),
+      [mConc, mBoard, mConc, mConc, mConc, mConc]
+    );
+    lowerWall.position.set(-5.0, 1.2, 0);
+    g.add(lowerWall);
+
+    for (let t = 0; t < 5; t++){
+      const tier = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.65, 32.0), mStand);
+      tier.position.set(-3.4 + t * 2.15, 1.8 + t * 1.45, 0);
+      addInkOutline(tier, '#0f172a', 0.35);
+      g.add(tier);
+    }
+
+    const rearWall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 10.6, 32.2), mConc);
+    rearWall.position.set(6.8, 5.3, 0);
+    addInkOutline(rearWall, '#0f172a', 0.50);
+    const vipGlass = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.2, 30.8), mGlass);
+    vipGlass.position.set(5.35, 9.2, 0);
+    g.add(rearWall, vipGlass);
+
+    const roofSegs = [
+      { x: 4.0, y: 12.6, w: 6.2, rotZ:  0.10 },
+      { x:-1.6, y: 11.9, w: 6.4, rotZ:  0.14 },
+      { x:-6.6, y: 11.0, w: 4.4, rotZ:  0.22 }
+    ];
+    for (const rs of roofSegs){
+      const rf = new THREE.Mesh(new THREE.BoxGeometry(rs.w, 0.42, 33.4), mRoof);
+      rf.position.set(rs.x, rs.y, 0);
+      rf.rotation.z = rs.rotZ;
+      addInkOutline(rf, '#334155', 0.40);
+      g.add(rf);
+    }
+    const fascia = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.88, 33.4), mRed);
+    fascia.position.set(-8.65, 10.45, 0);
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 32.6), new THREE.MeshBasicMaterial({ color:'#fffbeb' }));
+    ledStrip.position.set(-8.35, 10.12, 0);
+    g.add(fascia, ledStrip);
+
+    const flagCols = ['#e10600', '#f8fafc', '#facc15', '#38bdf8'];
+    for (let k = 0; k < 5; k++){
+      const pz = -13.6 + k * 6.8;
+      const rearCol = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 13.0, 8), mSteel);
+      rearCol.position.set(6.6, 6.5, pz);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.46, 0.30), mRed);
+      rib.position.set(-0.6, 11.9, pz);
+      rib.rotation.z = 0.12;
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.8, 6), mRoof);
+      mast.position.set(5.4, 14.5, pz);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05), new THREE.MeshBasicMaterial({ color:flagCols[k % flagCols.length], side:THREE.DoubleSide }));
+      flag.position.set(4.5, 15.7, pz);
+      g.add(rearCol, rib, mast, flag);
+    }
+    g.userData.mirrorOnLeft = true;
+    return g;
+  }
+
+  // 4. 3-Story Modern F1 Pit Building & Team Garages + Paddock Club Wing (38m long!)
+  function createF1PitComplex3D(){
+    const g = new THREE.Group();
+    const mBody   = makeToonMat('#1e293b');
+    const mSilver = makeToonMat('#e2e8f0');
+    const mRed    = makeToonMat('#e10600');
+    const mFacade = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1PitFacade });
+
+    const main = new THREE.Mesh(
+      new THREE.BoxGeometry(10.5, 12.2, 36.0),
+      [mFacade, mBody, mSilver, mBody, mBody, mBody]
+    );
+    main.position.set(0, 6.1, 0);
+    addInkOutline(main, '#0f172a', 0.55);
+    g.add(main);
+
+    const roofWing = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.65, 38.4), mSilver);
+    roofWing.position.set(1.6, 12.55, 0);
+    roofWing.rotation.z = -0.06;
+    addInkOutline(roofWing, '#334155', 0.50);
+    const redEdge = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.82, 38.4), mRed);
+    redEdge.position.set(8.8, 12.15, 0);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.30, 35.6), mRed);
+    awning.position.set(6.9, 4.9, 0);
+    const pitLights = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 34.4), new THREE.MeshBasicMaterial({ color:'#fffbeb' }));
+    pitLights.position.set(8.2, 4.7, 0);
+    g.add(roofWing, redEdge, awning, pitLights);
+    return g;
+  }
+
+  // 5. Monumental F1 Overhead Sponsor Bridge + FIA 5-Pod Red Start Lights Gantry!
   function createF1Gantry3D(){
     const g = new THREE.Group();
     const mTruss = makeToonMat('#1e293b');
-    const mRed   = makeToonMat('#dc2626');
-    const mWht   = makeToonMat('#f8fafc');
+    const mSilv  = makeToonMat('#cbd5e1');
+    const mRed   = makeToonMat('#e10600');
+    const mBan   = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Bridge });
+    const mGlass = new THREE.MeshBasicMaterial({ color:'#7dd3fc', transparent:true, opacity:0.55 });
+
     for (const s of [-1, 1]){
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.65, 7.4, 0.65), mTruss);
-      leg.position.set(s * 6.0, 3.7, 0);
-      g.add(leg);
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 2.6), mTruss);
+      ped.position.set(s * 7.2, 1.1, 0);
+      addInkOutline(ped, '#0f172a', 0.55);
+      const col = new THREE.Mesh(new THREE.BoxGeometry(1.25, 8.6, 2.1), mSilv);
+      col.position.set(s * 7.2, 6.2, 0);
+      addInkOutline(col, '#0f172a', 0.50);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 8.4, 2.18), mRed);
+      stripe.position.set(s * 6.62, 6.2, 0);
+      g.add(ped, col, stripe);
     }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(13.2, 1.35, 0.75), mTruss);
-    beam.position.set(0, 6.9, 0);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.34, 0.82), mRed);
-    strip.position.set(0, 7.32, 0);
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.18, 0.82), mWht);
-    trim.position.set(0, 6.42, 0);
-    const podMat = new THREE.MeshBasicMaterial({ color:'#ef4444' });
+
+    const bridgeBox = new THREE.Mesh(
+      new THREE.BoxGeometry(16.2, 2.85, 2.2),
+      [mTruss, mTruss, mSilv, mTruss, mBan, mBan]
+    );
+    bridgeBox.position.set(0, 8.2, 0);
+    addInkOutline(bridgeBox, '#0f172a', 0.60);
+    const roofCap = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.36, 2.6), mRed);
+    roofCap.position.set(0, 9.75, 0);
+    const skyGlass = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.65, 2.26), mGlass);
+    skyGlass.position.set(0, 9.20, 0);
+    g.add(bridgeBox, roofCap, skyGlass);
+
+    const rackBar = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.24, 0.30), mTruss);
+    rackBar.position.set(0, 6.45, 0.6);
+    g.add(rackBar);
+    const redGlow = new THREE.MeshBasicMaterial({ color:'#ff1e1e' });
+    const grnGlow = new THREE.MeshBasicMaterial({ color:'#22c55e' });
     for (let i = -2; i <= 2; i++){
-      const pod = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.72, 0.38), mTruss);
-      pod.position.set(i * 1.15, 5.95, 0);
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), podMat);
-      lamp.position.set(i * 1.15, 5.95, 0.22);
-      g.add(pod, lamp);
+      const px = i * 1.38;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65, 6), mSilv);
+      stem.position.set(px, 6.72, 0.6);
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.18, 0.36), mTruss);
+      pod.position.set(px, 5.82, 0.6);
+      addInkOutline(pod, '#e10600', 0.45);
+      const l1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), redGlow);
+      l1.position.set(px, 5.52, 0.80);
+      const l2 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), redGlow);
+      l2.position.set(px, 5.84, 0.80);
+      const lTop = new THREE.Mesh(new THREE.SphereGeometry(0.10, 8, 6), grnGlow);
+      lTop.position.set(px, 6.18, 0.80);
+      g.add(stem, pod, l1, l2, lTop);
     }
-    g.add(beam, strip, trim);
+    return g;
+  }
+
+  // 6. Iconic 18m F1 Vertical Illuminated Position / Timing Spire Tower!
+  function createF1TimingTower3D(){
+    const g = new THREE.Group();
+    const mDark = makeToonMat('#0f172a');
+    const mRed  = makeToonMat('#e10600');
+    const mSilv = makeToonMat('#cbd5e1');
+    const mLed  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Timing });
+
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 3.0, 10), mDark);
+    ped.position.y = 1.5;
+    const shaft = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 12.6, 2.3),
+      [mLed, mLed, mDark, mDark, mLed, mLed]
+    );
+    shaft.position.y = 9.3;
+    addInkOutline(shaft, '#e10600', 0.65);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 1.6, 8), mRed);
+    crown.position.y = 16.4;
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 3.2, 6), mSilv);
+    ant.position.y = 18.8;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), new THREE.MeshBasicMaterial({ color:'#ff1e1e' }));
+    beacon.position.y = 20.5;
+    g.add(ped, shaft, crown, ant, beacon);
+    return g;
+  }
+
+  // 7. Sculpted 22m Curved F1 Stadium Floodlight Mast!
+  function createF1FloodlightTower3D(){
+    const g = new THREE.Group();
+    const mSilv = makeToonMat('#cbd5e1');
+    const mDark = makeToonMat('#1e293b');
+    const mRed  = makeToonMat('#e10600');
+    const mGlow = new THREE.MeshBasicMaterial({ color:'#fffbeb' });
+
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 2.4, 8), mDark);
+    base.position.y = 1.2;
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.50, 12.0, 8), mSilv);
+    lower.position.set(0, 8.0, 0);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.32, 7.6, 8), mSilv);
+    upper.position.set(-1.35, 16.8, 0);
+    upper.rotation.z = 0.36;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.9, 8), mRed);
+    collar.position.set(0, 13.6, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.4, 5.4), mDark);
+    head.position.set(-2.9, 20.0, 0);
+    head.rotation.z = 0.45;
+    addInkOutline(head, '#0f172a', 0.55);
+    const lampFace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.9, 4.9), mGlow);
+    lampFace.position.set(-3.55, 19.7, 0);
+    lampFace.rotation.z = 0.45;
+    g.add(base, lower, upper, collar, head, lampFace);
+    g.userData.mirrorOnLeft = true;
+    return g;
+  }
+
+  // 8. Giant Trackside F1 Broadcast Jumbotron LED Screen!
+  function createF1Jumbotron3D(){
+    const g = new THREE.Group();
+    const mDark = makeToonMat('#0f172a');
+    const mRed  = makeToonMat('#e10600');
+    const mScr  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texF1Screen });
+
+    const pylon = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 7.2, 8), mDark);
+    pylon.position.y = 3.6;
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(9.6, 5.2, 0.65),
+      [mDark, mDark, mRed, mDark, mScr, mScr]
+    );
+    frame.position.set(0, 9.2, 0);
+    addInkOutline(frame, '#e10600', 0.60);
+    g.add(pylon, frame);
+    return g;
+  }
+
+  // 9. Classic FIA Corner Braking Distance Boards (100m)!
+  function createF1BrakeBoard3D(distText){
+    const g = new THREE.Group();
+    const texB = makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, w - 10, h - 10);
+      ctx.fillStyle = '#0f172a'; ctx.font = '900 58px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(distText, w * 0.5, 84);
+    }, 1, 1, true);
+    const mDark = makeToonMat('#0f172a');
+    const mFace = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texB });
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.4, 0.10), mDark);
+    post.position.y = 0.7;
+    const brd = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 0.10), [mDark, mDark, mDark, mDark, mFace, mFace]);
+    brd.position.y = 1.55;
+    g.add(post, brd);
     return g;
   }
 
@@ -13503,10 +13962,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       autumnStoneBridge: makePool(() => createAutumnStoneBridge3D(), 4),
       autumnFence:     makePool(() => createAutumnFence3D(), 36),
       autumnRock:      makePool(() => createAutumnRock3D(), 26),
-      f1TyreWall:      makePool(() => createF1TyreWall3D(), 32, false),
-      f1PitWall:       makePool(() => createF1PitWall3D(), 28, false),
+      f1FenceR:        makePool(() => createF1TyreWall3D(), 30, false),
+      f1FenceL:        makePool(() => createF1TyreWall3D(), 30, false),
+      f1PitWall:       makePool(() => createF1PitWall3D(), 16, false),
       f1Grandstand:    makePool(() => createF1Grandstand3D(), 10, false),
+      f1PitComplex:    makePool(() => createF1PitComplex3D(), 6, false),
       f1Gantry:        makePool(() => createF1Gantry3D(), 5, false),
+      f1TimingTower:   makePool(() => createF1TimingTower3D(), 4, false),
+      f1Floodlight:    makePool(() => createF1FloodlightTower3D(), 16, false),
+      f1Jumbotron:     makePool(() => createF1Jumbotron3D(), 6, false),
+      f1Brake100:      makePool(() => createF1BrakeBoard3D('100'), 10, false),
       savBaobab:       Array.from({ length: 18 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createBaobabTree3D(THREE, texToonGrad, idx % 2 === 0); m.visible = false; scene.add(m); return m; }),
       savAcacia:       Array.from({ length: 22 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createAcaciaTree3D(THREE, texToonGrad, idx % 3 === 0); m.visible = false; scene.add(m); return m; }),
       savGiraffe:      makePool(() => window.FUNRIDE_ANIMALS.createGiraffeSpectator3D(THREE, texToonGrad), 10, false),
@@ -13638,7 +14103,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         taebaek: matRoadCanyon, coast: matRoadCoast
       };
       const GROUND_L_MAP = {
-        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: matGroundF1, savanna: matGroundSavanna,
+        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: matGroundF1L, savanna: matGroundSavanna,
         snow: matGroundSnow, japan_autumn: matGroundAutumn, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
         undersea: matGroundSeabed, night_highway: matGroundNightHwy,
         giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
@@ -13647,7 +14112,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
       };
       const GROUND_R_MAP = {
-        f1_circuit: matGroundF1, savanna: matGroundSavanna,
+        f1_circuit: matGroundF1R, savanna: matGroundSavanna,
         snow: matGroundSnow, japan_autumn: matGroundAutumnRiver, countryside: matGroundCountry,
         rainbow_pop: matGroundPopR, undersea: matGroundSeabed,
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
@@ -13838,8 +14303,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#dc2626');
-      curbRMesh.material.color.set('#dc2626');
+      curbLMesh.material.color.set('#15803d');
+      curbRMesh.material.color.set('#15803d');
       gLInY = -0.06; gLOutY = 0.4;
       gRInY = -0.06; gROutY = 0.4;
     } else if (env === 'undersea'){
@@ -14678,11 +15143,34 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (sub === 3) placeAlong(propPools.desLollipop, 28, s => (s % 2 === 0 ? -7.2 : 7.2), false, false, 12);
       }
     } else if (env === 'f1_circuit'){
-      // F1 Grand Prix Circuit: FIA Red-White Tyre Walls, Pit Wall, Spectator Grandstands & Overhead 5-Light Start/Sector Gantries!
-      placeAlong(propPools.f1TyreWall,   16, s => (s % 2 === 0 ? -6.1 : 6.1), false, false, 0);
-      placeAlong(propPools.f1PitWall,    22, -5.5, false, false, 8);
-      placeAlong(propPools.f1Grandstand, 52, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 18);
-      placeAlong(propPools.f1Gantry,    140, 0, false, false, 48);
+      // FIA Grade-1 F1 Grand Prix Stadium: Continuous Catch-Fence + Sponsor Boards, Pit Building & Pit Wall Canopies, Sweeping Sail-Roof Grandstands, 5-Light Sponsor Bridges, Timing Spire & Curved Floodlights!
+      const f1Key = (S && S.course && S.course.f1Key) || 'spain';
+      placeAlong(propPools.f1FenceR,     16,  6.5, false, false, 0);
+      if (sub === 0 || sub === 3){
+        // Main Straight & Paddock Stint: FIA Pit Wall + Team Command Stands & 3-Story Pit Building on Left, Monumental Sail-Roof Grandstands on Right!
+        placeAlong(propPools.f1PitWall,     20, -6.2, false, false, 0);
+        placeAlong(propPools.f1PitComplex,  52, -16.8, false, false, 10);
+        placeAlong(propPools.f1Grandstand,  48,  17.5, false, false, 14);
+        placeAlong(propPools.f1TimingTower, 160, -10.8, false, false, 36);
+        placeAlong(propPools.f1Jumbotron,   130,  12.4, false, false, 68);
+      } else {
+        // High-Speed Circuit & Stadium Sectors: Continuous Catch Fence on BOTH sides, Twin Curved Grandstands, Giant Jumbotrons & Brake Boards!
+        placeAlong(propPools.f1FenceL,     16, -6.5, false, false, 0);
+        placeAlong(propPools.f1Grandstand, 56, s => (s % 2 === 0 ? 17.8 : -17.8), false, false, 20);
+        placeAlong(propPools.f1Jumbotron,  110, s => (s % 2 === 0 ? -12.8 : 12.8), false, false, 44);
+        placeAlong(propPools.f1TimingTower, 180, 12.2, false, false, 88);
+        placeAlong(propPools.f1Brake100,    68, s => (s % 2 === 0 ? -5.8 : 5.8), false, false, 16);
+      }
+      placeAlong(propPools.f1Floodlight, 44, s => (s % 2 === 0 ? 13.8 : -13.8), false, false, 8);
+      placeAlong(propPools.f1Gantry,    128, 0, false, false, 42);
+      if (f1Key === 'belgium'){
+        placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? -25.5 : 26.5), false, true, 6);
+      } else if (f1Key === 'uk'){
+        placeAlong(propPools.cityTree, 32, s => (s % 2 === 0 ? -26.0 : 27.0), false, true, 12);
+      } else {
+        placeAlong(propPools.citySkyA, 92,  34.0, false, false, 24);
+        placeAlong(propPools.citySkyB, 92, -35.0, false, false, 62);
+      }
     } else if (env === 'savanna'){
       // African Savanna 60km: Clear lateral lanes (Meerkats ±6.2m, Wildlife ±8.4~10.2m, Trees ±13.5~16.0m) -> ZERO tree clipping!
       placeAlong(propPools.savBaobab,  32, s => (s % 2 === 0 ? -13.8 : 13.8), false, true, 0);
