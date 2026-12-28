@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=9"></script>
-<script src="./effects.js?v=9"></script>
-<script src="./animals.js?v=9"></script>
-<script src="./swim.js?v=9"></script>
+<script src="./courses.js?v=10"></script>
+<script src="./effects.js?v=10"></script>
+<script src="./animals.js?v=10"></script>
+<script src="./swim.js?v=10"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -7305,6 +7305,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.ellipse(tileHash(s, 1, 653) * w, h * (0.26 + tileHash(s, 2, 653) * 0.22), 2.5, 1.2, tileHash(s, 3, 653) * 3, 0, Math.PI * 2);
         g.fill();
       }
+    } else if (skyStyle === 'ocean_open'){
+      // Clean Open-Ocean Marine Sky: Scattered soft high clouds (zero horizon glare!) + gentle sun halo
+      for (let i = 0; i < 8; i++){
+        const cx = ((i + 0.35) / 8) * w + (tileHash(i, 1, 619) - 0.5) * 44;
+        const baseY = h * (0.375 + (i % 3) * 0.016);
+        drawCloudBank(cx, baseY, 0.44 + (i % 3) * 0.14, 'rgba(92,148,196,.48)', 'rgba(205,232,248,.78)', 'rgba(244,250,255,.90)');
+      }
+      const sx = w * 0.56, sy = h * 0.35;
+      const bloom = g.createRadialGradient(sx, sy, 4, sx, sy, 75);
+      bloom.addColorStop(0, 'rgba(255,250,224,.68)'); bloom.addColorStop(1, 'rgba(255,250,224,0)');
+      g.fillStyle = bloom; g.fillRect(sx - 80, sy - 80, 160, 160);
     } else if (skyStyle === 'clear_valley'){
       // Ref 2: Pure azure mountain sky with towering bright white summer cumulus thunderheads!
       for (let i = 0; i < 10; i++){
@@ -15172,6 +15183,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
     if (course.isOceanSwim && window.FUNRIDE_SWIM){
+      if (sunLight) sunLight.castShadow = false;
       roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
       seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
       groundLMesh.visible = false; groundRMesh.visible = false; dashMesh.visible = false;
@@ -15241,6 +15253,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
     if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
+    if (sunLight) sunLight.castShadow = highQuality;
     if (landmarkGroup) landmarkGroup.visible = true;
     if (cloudGroup) cloudGroup.visible = true;
     roadMesh.visible = true; curbLMesh.visible = true; curbRMesh.visible = true; groundLMesh.visible = true;
@@ -19725,7 +19738,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isSwimHud = !!(S.course && S.course.isOceanSwim);
     const ge = $('hGrade');
     if (isSwimHud){
-      ge.textContent = g > 0.3 ? `▲맞파도` : (g < -0.3 ? `▼순조류` : '잔잔함');
+      ge.textContent = g > 0.3 ? `▲역류` : (g < -0.3 ? `▼순류` : '잔잔');
       if ($('hGradeLbl')) $('hGradeLbl').textContent = `해류 ${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
     } else {
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
