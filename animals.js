@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v5 — High-Detail Giraffe & Sculpted 3D Animals)
+   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v8 — Dynamic 2-Segment Spine Animals + Dust & Wind Trails + High-Detail Giraffe)
    - LatheGeometry anatomical torsos & heads (zero blocky boxes!)
    - True 2-joint articulated legs (hip + knee/hock bend + paw/hoof)
    - CatmullRomCurve3 TubeGeometry tails, curved antlers, spiral horns, trunks & tusks
@@ -526,6 +526,41 @@
     return ring;
   }
 
+  function attachDustPuffs(THREE, root, count=6){
+    const puffs = [];
+    const geo = new THREE.IcosahedronGeometry(0.16, 1);
+    for (let i = 0; i < count; i++){
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? '#f0cf92' : '#d69c56',
+        transparent:true, opacity:0.0, depthWrite:false
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.visible = false;
+      m.userData = { noShadow:true, phaseOff: i / count, side: (i % 2 === 0 ? -1 : 1) };
+      root.add(m);
+      puffs.push(m);
+    }
+    return puffs;
+  }
+
+  function attachAirTrails(THREE, parent, xOff, yOff, zStart, len=1.65, col='#f8fafc'){
+    const trails = [];
+    const geo = new THREE.PlaneGeometry(0.085, len);
+    geo.rotateX(-Math.PI / 2);
+    for (const s of [-1, 1]){
+      const mat = new THREE.MeshBasicMaterial({
+        color:col, transparent:true, opacity:0.0, side:THREE.DoubleSide, depthWrite:false
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(s * xOff, yOff, zStart + len * 0.5);
+      m.visible = false;
+      m.userData.noShadow = true;
+      parent.add(m);
+      trails.push(m);
+    }
+    return trails;
+  }
+
   // Expressive anime/cartoon eyes with glossy white highlight catchlights!
   function addCuteEyes(THREE, parent, xOff, yOff, zOff, r, irisHex='#1e1b18'){
     const matW = new THREE.MeshBasicMaterial({ color:'#ffffff' });
@@ -611,10 +646,11 @@
     const mWhite = mkToon(THREE, '#f8fafc', texToonGrad);
     const mPink = mkToon(THREE, '#f9a8d4', texToonGrad);
 
+    const dustPuffs = spec.locomotion === 'fly' ? null : attachDustPuffs(THREE, root, 6);
     const parts = {
-      root, bodyGroup, shadow, auraRing,
+      root, bodyGroup, shadow, auraRing, dustPuffs, airTrails:null,
       isAnimal:true, animalId:spec.id, locomotion:spec.locomotion,
-      pitchSmooth:0, baseY:0
+      pitchSmooth:0, baseY:0, sprintSmooth:0
     };
 
     /* =======================================================================
@@ -733,6 +769,7 @@
       bodyGroup.add(wL.root, wR.root);
       parts.wingL = wL.root; parts.wingTipL = wL.tip;
       parts.wingR = wR.root; parts.wingTipR = wR.tip;
+      parts.airTrails = attachAirTrails(THREE, bodyGroup, 1.38, 0.04, 0.08, 2.25, '#e0f2fe');
       return parts;
     }
 
@@ -904,27 +941,39 @@
     const bodySY  = isSlim ? 0.88 : 1.02;
     const torsoL  = isHoofed ? 1.06 : 1.04;
 
-    // Anatomical Lathe Torso Profile: deep athletic chest (-Z), tucked waist (mid), rounded powerful haunches (+Z)!
-    const torsoProf = isSlim
-      ? [[0.02,-0.68], [0.22,-0.54], [0.30,-0.32], [0.27,-0.04], [0.20,0.22], [0.26,0.46], [0.20,0.62], [0.02,0.70]]
-      : [[0.02,-0.70], [0.26,-0.56], [0.35,-0.28], [0.31, 0.00], [0.27,0.26], [0.32,0.50], [0.23,0.64], [0.02,0.72]];
+    const spinePivotZ = 0.04;
+    const frontSpine = new THREE.Group();
+    frontSpine.position.set(0, bodyY, spinePivotZ);
+    const rearSpine = new THREE.Group();
+    rearSpine.position.set(0, bodyY, spinePivotZ);
+    bodyGroup.add(frontSpine, rearSpine);
+    parts.frontSpine = frontSpine;
+    parts.rearSpine  = rearSpine;
+    parts.spineBaseZ = spinePivotZ;
 
-    const torso = makeSculptedBody(THREE, torsoProf, 16, bodySX, bodySY, mCoat, true);
-    torso.scale.z = torsoL;
-    torso.position.set(0, bodyY, 0);
-    bodyGroup.add(torso);
+    const frontProf = isSlim
+      ? [[0.02,-0.16], [0.19,-0.10], [0.22,0.04], [0.27,0.22], [0.31,0.44], [0.23,0.62], [0.02,0.74]]
+      : [[0.02,-0.18], [0.25,-0.10], [0.28,0.06], [0.32,0.24], [0.36,0.46], [0.27,0.64], [0.02,0.76]];
+    const frontTorso = makeSculptedBody(THREE, frontProf, 16, bodySX, bodySY, mCoat, true);
+    frontTorso.scale.z = torsoL;
+    frontSpine.add(frontTorso);
 
-    // Racing Collar for Greyhound
+    const rearProf = isSlim
+      ? [[0.02,-0.68], [0.21,-0.58], [0.27,-0.38], [0.22,-0.14], [0.19,0.06], [0.02,0.16]]
+      : [[0.02,-0.70], [0.24,-0.60], [0.33,-0.40], [0.28,-0.14], [0.24,0.06], [0.02,0.18]];
+    const rearTorso = makeSculptedBody(THREE, rearProf, 16, bodySX, bodySY, mCoat, true);
+    rearTorso.scale.z = torsoL;
+    rearSpine.add(rearTorso);
+
     if (spec.id === 'greyhound'){
       const col = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 8, 16), mkToon(THREE, '#ef4444', texToonGrad));
-      col.position.set(0, bodyY + 0.16, -0.58);
+      col.position.set(0, 0.16, -0.58 - spinePivotZ);
       col.rotation.x = 0.65;
-      bodyGroup.add(col);
+      frontSpine.add(col);
     }
 
-    // Articulated Neck + Sculpted Head Pivot
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, bodyY + (isHoofed ? 0.22 : 0.14), -0.56 * torsoL);
+    headPivot.position.set(0, (isHoofed ? 0.22 : 0.14), -0.56 * torsoL - spinePivotZ);
 
     const neckLen = isHoofed ? 0.56 : (spec.id === 'greyhound' ? 0.40 : 0.30);
     const neckMat = (spec.id === 'elk') ? mAccent : mMain;
@@ -1019,12 +1068,11 @@
         headPivot.add(makeCurvedTube(THREE, hPts, 0.022, 18, 6, mHorn, true));
       }
     }
-    bodyGroup.add(headPivot);
+    frontSpine.add(headPivot);
     parts.headPivot = headPivot;
 
-    // Smooth Curved Tube Tail!
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(0, bodyY + 0.08, 0.62 * torsoL);
+    tailPivot.position.set(0, 0.08, 0.62 * torsoL - spinePivotZ);
     if (isHoofed){
       const sTail = makeSphere(THREE, 0.09, 8, mBelly, true);
       sTail.scale.set(0.8, 1.3, 1.1);
@@ -1045,145 +1093,216 @@
         tailPivot.add(tip);
       }
     }
-    bodyGroup.add(tailPivot);
+    rearSpine.add(tailPivot);
     parts.tailPivot = tailPivot;
 
-    // 4 True 2-Joint Articulated Legs!
     const legX = isSlim ? 0.175 : 0.225;
     const upL  = (bodyY - 0.10) * 0.50;
     const loL  = (bodyY - 0.10) * 0.52;
     const topR = isSlim ? 0.082 : 0.105;
     const midR = isSlim ? 0.048 : 0.064;
     const botR = isSlim ? 0.036 : 0.048;
-    const legMat = (spec.id === 'blackbuck') ? mMain : mMain;
+    const legMat = mMain;
     const pawMat = isHoofed ? mDark : (spec.id === 'tiger' || spec.id === 'cheetah' ? mBelly : mMain);
 
-    parts.legFL = makeJointedLeg(THREE, { x:-legX, y:bodyY-0.10, z:-0.42*torsoL, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
-    parts.legFR = makeJointedLeg(THREE, { x: legX, y:bodyY-0.10, z:-0.42*torsoL, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
-    parts.legRL = makeJointedLeg(THREE, { x:-legX, y:bodyY-0.10, z: 0.42*torsoL, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
-    parts.legRR = makeJointedLeg(THREE, { x: legX, y:bodyY-0.10, z: 0.42*torsoL, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
-    bodyGroup.add(parts.legFL.hip, parts.legFR.hip, parts.legRL.hip, parts.legRR.hip);
+    parts.legFL = makeJointedLeg(THREE, { x:-legX, y:-0.10, z:-0.42*torsoL - spinePivotZ, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legFR = makeJointedLeg(THREE, { x: legX, y:-0.10, z:-0.42*torsoL - spinePivotZ, upperLen:upL, lowerLen:loL, topR, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legRL = makeJointedLeg(THREE, { x:-legX, y:-0.10, z: 0.42*torsoL - spinePivotZ, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    parts.legRR = makeJointedLeg(THREE, { x: legX, y:-0.10, z: 0.42*torsoL - spinePivotZ, upperLen:upL*1.04, lowerLen:loL*0.98, topR:topR*1.12, midR, botR, matUpper:legMat, matLower:legMat, pawMat, isHoof:isHoofed });
+    frontSpine.add(parts.legFL.hip, parts.legFR.hip);
+    rearSpine.add(parts.legRL.hip, parts.legRR.hip);
 
+    parts.airTrails = attachAirTrails(THREE, bodyGroup, isSlim ? 0.34 : 0.42, bodyY + 0.08, 0.25, 1.55, '#fef3c7');
     return parts;
   }
 
   /* =========================================================================
-     ANIMATE PLAYABLE / RIVAL 3D ANIMAL (TRUE 2-JOINT ARTICULATION & WING FLEX!)
+     ANIMATE PLAYABLE / RIVAL 3D ANIMAL (2-SEGMENT SPINE FLEX + DUST + WIND TRAILS!)
      ========================================================================= */
   function animateAnimal3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive){
     const rpm = r.rpm || 0;
     const spd = r.v || 0;
-    const moving = Math.min(1, spd / 4.2);
+    const moving = Math.min(1, spd / 3.8);
+    const rawSprint = Math.min(1, Math.max(0, (rpm - 55) / 48) + (feverActive ? 0.35 : 0));
+    mObj.sprintSmooth = (mObj.sprintSmooth || 0) + (rawSprint - (mObj.sprintSmooth || 0)) * Math.min(1, dt * 6);
+    const sp = mObj.sprintSmooth * moving;
     const ph = r.phase || 0;
     const loco = mObj.locomotion;
 
-    // Dynamic leaning into corners
-    const leanT = Math.max(-0.32, Math.min(0.32, -curveVal * 0.62));
-    mObj.bodyGroup.rotation.z += (leanT - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 8);
+    const leanT = Math.max(-0.42, Math.min(0.42, -curveVal * (0.68 + sp * 0.38)));
+    mObj.bodyGroup.rotation.z += (leanT - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 8.5);
+    mObj.bodyGroup.scale.set(1, 1, 1);
 
     if (loco === 'fly'){
-      /* ---------- PEREGRINE FALCON: FIGURE-8 WINGBEAT + AERO TIP FLEX + STOOP GLIDE ---------- */
-      const isStoop = (grade <= -2.0 && spd > 9.0) || (spd > 13.5 && rpm < 60);
-      const wPh = ph * 1.18;
+      const isStoop = (grade <= -1.6 && spd > 8.5) || (spd > 13.5 && rpm < 60);
+      const wPh = ph * (1.22 + sp * 0.22);
       const flapWave = Math.sin(wPh);
-      const flapAmp = isStoop ? 0.08 : (0.62 + Math.min(0.34, rpm / 240));
-      const flapAngle = isStoop ? (-0.24 + flapWave * 0.06) : (0.12 + flapWave * flapAmp);
-      const tipLag = isStoop ? -0.32 : (Math.sin(wPh - 0.85) * 0.56);
+      const flapAmp = isStoop ? 0.07 : (0.66 + sp * 0.38);
+      const flapAngle = isStoop ? (-0.28 + flapWave * 0.05) : (0.10 + flapWave * flapAmp);
+      const tipLag = isStoop ? -0.38 : (Math.sin(wPh - 0.88) * (0.58 + sp * 0.24));
 
       mObj.wingL.rotation.z = -flapAngle;
       mObj.wingR.rotation.z =  flapAngle;
-      const sweepY = isStoop ? 0.52 : (0.06 + Math.cos(wPh) * 0.12 * moving);
-      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 7);
-      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 7);
+      const sweepY = isStoop ? 0.58 : (0.08 + sp * 0.22 + Math.cos(wPh) * 0.18 * moving);
+      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 8);
+      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 8);
       if (mObj.wingTipL && mObj.wingTipR){
         mObj.wingTipL.rotation.z = -tipLag;
         mObj.wingTipR.rotation.z =  tipLag;
       }
-      const bobY = isStoop ? (-0.22 + Math.sin(nowS * 4) * 0.04) : (-flapWave * 0.16 * moving + Math.sin(nowS * 2.6) * 0.06);
+      const bobY = isStoop
+        ? (-0.30 + Math.sin(nowS * 5) * 0.04)
+        : (-flapWave * (0.20 + sp * 0.12) * moving + Math.sin(nowS * 2.8) * 0.07);
       mObj.bodyGroup.position.y = (mObj.baseY || 2.08) + bobY;
-      mObj.bodyGroup.rotation.x = isStoop ? -0.24 : (flapWave * 0.07 * moving);
+      mObj.bodyGroup.rotation.x = isStoop ? -0.30 : (flapWave * (0.09 + sp * 0.05) * moving - sp * 0.08);
+      if (mObj.headPivot) mObj.headPivot.rotation.x = isStoop ? 0.24 : (-mObj.bodyGroup.rotation.x * 0.6);
       if (mObj.tailPivot){
-        mObj.tailPivot.rotation.x = isStoop ? 0.14 : (-flapWave * 0.14 * moving);
-        mObj.tailPivot.scale.x = isStoop ? 0.72 : 1.05;
+        mObj.tailPivot.rotation.x = isStoop ? 0.18 : (-flapWave * 0.18 * moving);
+        mObj.tailPivot.scale.x = isStoop ? 0.66 : (1.05 + sp * 0.14);
       }
       if (mObj.shadow){
-        const altScale = Math.max(0.65, 1.0 - bobY * 0.25);
+        const altScale = Math.max(0.58, 1.0 - bobY * 0.28);
         mObj.shadow.scale.set(altScale, altScale, 1);
       }
+      if (mObj.airTrails){
+        const trAlpha = Math.min(0.62, Math.max(0, (spd - 5.0) / 14) * (isStoop ? 1.25 : 0.85));
+        mObj.airTrails.forEach((tr, ti) => {
+          tr.visible = trAlpha > 0.05;
+          if (tr.visible){
+            tr.material.opacity = trAlpha;
+            const sgn = ti === 0 ? -1 : 1;
+            tr.position.x = sgn * (isStoop ? 0.96 : 1.38 - Math.abs(flapAngle) * 0.25);
+            tr.position.y = 0.04 + Math.sin(flapAngle) * 0.68;
+            tr.scale.z = 0.85 + sp * 0.75;
+          }
+        });
+      }
     } else if (loco === 'biped'){
-      /* ---------- OSTRICH: 2-JOINT AVIAN STRIDE + NECK COUNTER-BOB ---------- */
-      const pL = ph * 1.25;
+      const pL = ph * 1.28;
       const pR = pL + Math.PI;
+      const strideMult = 1.0 + sp * 0.34;
       const driveLeg = (leg, p) => {
-        const s = Math.sin(p);
-        const c = Math.cos(p);
-        leg.hip.rotation.x  = (0.18 + s * 0.78) * moving;
-        leg.knee.rotation.x = (-0.25 - Math.max(0, c) * 0.95) * moving;
+        const s = Math.sin(p), c = Math.cos(p);
+        leg.hip.rotation.x  = (0.20 + s * 0.86 * strideMult) * moving;
+        leg.knee.rotation.x = (-0.24 - Math.max(0, c) * (0.98 + sp * 0.30)) * moving;
       };
       driveLeg(mObj.legL, pL);
       driveLeg(mObj.legR, pR);
-      mObj.bodyGroup.position.y = Math.abs(Math.sin(pL)) * 0.18 * moving;
-      mObj.bodyGroup.rotation.x = (-0.08 + Math.cos(pL * 2) * 0.05) * moving;
-      if (mObj.neckPivot) mObj.neckPivot.rotation.x = Math.sin(pL * 2) * 0.16 * moving;
+      const lift = Math.abs(Math.sin(pL));
+      mObj.bodyGroup.position.y = lift * (0.22 + sp * 0.14) * moving;
+      mObj.bodyGroup.rotation.x = (-0.12 - sp * 0.14 + Math.cos(pL * 2) * 0.07) * moving;
+      mObj.bodyGroup.rotation.y = Math.sin(pL) * 0.08 * moving;
+      if (mObj.neckPivot) mObj.neckPivot.rotation.x = (0.14 * sp + Math.sin(pL * 2) * (0.18 + sp * 0.10)) * moving;
       if (mObj.wingL && mObj.wingR){
-        const fl = 0.24 + Math.abs(Math.sin(pL)) * 0.42 * moving;
+        const fl = 0.28 + (lift * (0.45 + sp * 0.32)) * moving;
         mObj.wingL.rotation.z = -fl;
         mObj.wingR.rotation.z =  fl;
+        mObj.wingL.rotation.y =  0.22 * sp;
+        mObj.wingR.rotation.y = -0.22 * sp;
       }
     } else if (loco === 'hop'){
-      /* ---------- KANGAROO & RABBIT: UNCOILING Z-LEGS + PARABOLIC ARC ---------- */
-      const hPh = ph * 0.96;
+      const hPh = ph * 0.98;
       const hopSin = Math.sin(hPh);
       const lift = Math.max(0, hopSin);
-      const hopHeight = (mObj.animalId === 'kangaroo' ? 0.68 : 0.44) * moving;
+      const crouch = Math.max(0, -hopSin);
+      const hopHeight = (mObj.animalId === 'kangaroo' ? (0.76 + sp * 0.34) : (0.50 + sp * 0.24)) * moving;
       mObj.bodyGroup.position.y = lift * hopHeight;
-      mObj.bodyGroup.rotation.x = Math.cos(hPh) * 0.24 * moving;
+      mObj.bodyGroup.rotation.x = (Math.cos(hPh) * (0.30 + sp * 0.14)) * moving;
+      const sy = 1 + (lift * 0.11 - crouch * 0.11) * moving;
+      const sz = 1 + (lift * 0.08 - crouch * 0.06) * moving;
+      mObj.bodyGroup.scale.set(1 / Math.sqrt(sy), sy, sz);
 
-      // Hind legs fold tightly in mid-air and extend strongly on push-off!
-      const hipExt = (0.35 - lift * 0.85 + Math.cos(hPh) * 0.45) * moving;
-      const kneeFold = (-0.75 + (1 - lift) * 0.55) * moving;
+      const hipExt = (0.38 - lift * (0.95 + sp * 0.22) + Math.cos(hPh) * 0.52) * moving;
+      const kneeFold = (-0.78 + (1 - lift) * 0.62) * moving;
       mObj.legRL.hip.rotation.x = hipExt;
       mObj.legRR.hip.rotation.x = hipExt;
       mObj.legRL.knee.rotation.x = kneeFold;
       mObj.legRR.knee.rotation.x = kneeFold;
-      mObj.legFL.hip.rotation.x = -0.45 - lift * 0.35 * moving;
-      mObj.legFR.hip.rotation.x = -0.45 - lift * 0.35 * moving;
-      mObj.legFL.knee.rotation.x = 0.55;
-      mObj.legFR.knee.rotation.x = 0.55;
+      mObj.legFL.hip.rotation.x = -0.50 - lift * 0.44 * moving;
+      mObj.legFR.hip.rotation.x = -0.50 - lift * 0.44 * moving;
+      mObj.legFL.knee.rotation.x = 0.62;
+      mObj.legFR.knee.rotation.x = 0.62;
       if (mObj.earL && mObj.earR){
-        const earFlop = -0.22 - lift * 0.42 * moving;
+        const earFlop = -0.24 - (lift * 0.48 + sp * 0.24) * moving;
         mObj.earL.rotation.x = earFlop;
         mObj.earR.rotation.x = earFlop;
       }
-      if (mObj.tailPivot) mObj.tailPivot.rotation.x = -lift * 0.36 * moving;
+      if (mObj.tailPivot) mObj.tailPivot.rotation.x = (-lift * 0.42 + crouch * 0.18) * moving;
+      if (mObj.shadow){
+        const shS = Math.max(0.55, 1.0 - lift * 0.38);
+        mObj.shadow.scale.set(shS, shS, 1);
+      }
     } else {
-      /* ---------- QUADRUPEDS: AUTHENTIC 2-JOINT ROTARY GALLOP ---------- */
-      const gPh = ph * 1.16;
-      // Rotary gallop phase offsets: FL -> FR -> RR -> RL
+      const gPh = ph * (1.18 + sp * 0.14);
+      const strideMult = 1.0 + sp * 0.34;
+      const isCatHound = (mObj.animalId === 'cheetah' || mObj.animalId === 'greyhound' || mObj.animalId === 'lion' || mObj.animalId === 'tiger');
+      const flexAmp = (isCatHound ? 0.22 : 0.13) + sp * (isCatHound ? 0.18 : 0.10);
+
+      const spineWave = Math.sin(gPh);
+      const spineFlex = spineWave * flexAmp * moving;
+      if (mObj.frontSpine && mObj.rearSpine){
+        mObj.frontSpine.rotation.x =  spineFlex * 0.95 - sp * 0.06;
+        mObj.rearSpine.rotation.x  = -spineFlex * 1.15;
+        const stretch = spineWave * (0.045 + sp * 0.035) * moving;
+        const baseZ = mObj.spineBaseZ || 0.04;
+        mObj.frontSpine.position.z = baseZ - stretch;
+        mObj.rearSpine.position.z  = baseZ + stretch;
+      }
+
       const driveFront = (leg, p) => {
         const s = Math.sin(p), c = Math.cos(p);
-        leg.hip.rotation.x  = (s * 0.76) * moving;
-        // Foreleg knee folds backward (+X) during forward reach/recovery!
-        leg.knee.rotation.x = (0.12 + Math.max(0, c) * 0.92) * moving;
+        leg.hip.rotation.x  = (s * 0.84 * strideMult) * moving;
+        leg.knee.rotation.x = (0.14 + Math.max(0, c) * (0.98 + sp * 0.28)) * moving;
       };
       const driveRear = (leg, p) => {
         const s = Math.sin(p), c = Math.cos(p);
-        leg.hip.rotation.x  = (s * 0.82) * moving;
-        // Hind hock flexes forward (-X) during gather and snaps straight on push!
-        leg.knee.rotation.x = (-0.18 - Math.max(0, -c) * 0.78) * moving;
+        leg.hip.rotation.x  = (s * 0.88 * strideMult) * moving;
+        leg.knee.rotation.x = (-0.20 - Math.max(0, -c) * (0.86 + sp * 0.26)) * moving;
       };
       driveFront(mObj.legFL, gPh);
-      driveFront(mObj.legFR, gPh + 0.52);
-      driveRear(mObj.legRL, gPh + Math.PI * 0.92);
-      driveRear(mObj.legRR, gPh + Math.PI * 0.92 + 0.52);
+      driveFront(mObj.legFR, gPh + 0.46);
+      driveRear(mObj.legRL, gPh + Math.PI * 0.94);
+      driveRear(mObj.legRR, gPh + Math.PI * 0.94 + 0.46);
 
-      // Rhythmic gallop bounce + spine pitch undulation
-      mObj.bodyGroup.position.y = Math.abs(Math.sin(gPh)) * 0.17 * moving;
-      mObj.bodyGroup.rotation.x = Math.cos(gPh) * 0.11 * moving;
-      if (mObj.headPivot) mObj.headPivot.rotation.x = -Math.cos(gPh) * 0.09 * moving;
+      const airLift = Math.pow(Math.max(0, Math.abs(Math.sin(gPh))), 1.3) * (0.20 + sp * 0.18) * moving;
+      mObj.bodyGroup.position.y = airLift;
+      mObj.bodyGroup.rotation.x = Math.cos(gPh) * (0.12 + sp * 0.06) * moving;
+      if (mObj.headPivot){
+        mObj.headPivot.rotation.x = (-spineFlex * 0.85 - Math.cos(gPh) * 0.10 - sp * 0.18) * moving;
+      }
       if (mObj.tailPivot){
-        mObj.tailPivot.rotation.x = Math.sin(gPh) * 0.22 * moving;
-        mObj.tailPivot.rotation.y = Math.cos(gPh * 0.5) * 0.28 * moving;
+        mObj.tailPivot.rotation.x = (0.10 + Math.sin(gPh) * (0.28 + sp * 0.14)) * moving;
+        mObj.tailPivot.rotation.y = (Math.cos(gPh * 0.5) * 0.34 - curveVal * 0.9) * moving;
+      }
+      if (mObj.shadow){
+        const shS = Math.max(0.68, 1.0 - airLift * 0.55);
+        mObj.shadow.scale.set(shS, shS, 1);
+      }
+      if (mObj.airTrails){
+        const trAlpha = Math.min(0.46, Math.max(0, (rpm - 82) / 36) + (feverActive ? 0.32 : 0));
+        mObj.airTrails.forEach(tr => {
+          tr.visible = trAlpha > 0.05;
+          if (tr.visible){
+            tr.material.opacity = trAlpha * (0.75 + Math.sin(nowS * 24) * 0.25);
+            tr.scale.z = 0.7 + sp * 0.9;
+          }
+        });
+      }
+    }
+
+    if (mObj.dustPuffs){
+      const dustIntensity = Math.min(1, Math.max(0, (spd - 2.5) / 10.5));
+      const cycleRate = 1.6 + sp * 2.2;
+      for (let i = 0; i < mObj.dustPuffs.length; i++){
+        const p = mObj.dustPuffs[i];
+        if (dustIntensity < 0.06){ p.visible = false; continue; }
+        const life = ((nowS * cycleRate) + p.userData.phaseOff) % 1;
+        p.visible = true;
+        const spread = p.userData.side * (0.22 + life * 0.42);
+        p.position.set(spread, 0.08 + life * (0.48 + sp * 0.30), 0.38 + life * (1.65 + sp * 1.15));
+        const sc = (0.45 + life * (1.25 + sp * 0.75)) * (0.65 + dustIntensity * 0.55);
+        p.scale.set(sc, sc * 0.78, sc * 1.15);
+        p.material.opacity = Math.sin(life * Math.PI) * 0.52 * dustIntensity;
       }
     }
 

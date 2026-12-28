@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=7"></script>
-<script src="./effects.js?v=7"></script>
-<script src="./animals.js?v=7"></script>
+<script src="./courses.js?v=8"></script>
+<script src="./effects.js?v=8"></script>
+<script src="./animals.js?v=8"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2889,7 +2889,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 22종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 19종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="venice_canal70">
@@ -4232,9 +4232,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadSavanna = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadF1Spain = null, matRoadF1UK = null, matRoadF1Belgium = null, matRoadSavanna = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundSavanna = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundF1SpainL = null, matGroundF1SpainR = null, matGroundF1UKL = null, matGroundF1UKR = null, matGroundF1BelgiumL = null, matGroundF1BelgiumR = null, matGroundSavanna = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4256,7 +4256,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null;
-  let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RunoffL = null, texF1RunoffR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
+  let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
@@ -6044,17 +6044,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    // 39. FIA Grade-1 F1 Grand Prix Tarmac + Red/White/Green Apex Kerbs + Rubbered Racing Line + Grid Marks!
-    texF1Road = makeCanvasTex(512, 512, (g, w, h) => {
+    // 39. Country-Specific FIA Grade-1 F1 Tarmac & Kerb Generator (Spain Red/Yellow, UK Black/White, Belgium Spa Red/Yellow!)
+    const buildF1RoadTex = (tarmacEdge, tarmacMid, vergeCol, kerbA, kerbB) => makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#1c212b');
-      gr.addColorStop(0.18, '#282f3c');
-      gr.addColorStop(0.50, '#323b4a');
-      gr.addColorStop(0.82, '#282f3c');
-      gr.addColorStop(1.00, '#1c212b');
+      gr.addColorStop(0.00, tarmacEdge);
+      gr.addColorStop(0.18, tarmacMid);
+      gr.addColorStop(0.50, tarmacMid);
+      gr.addColorStop(0.82, tarmacMid);
+      gr.addColorStop(1.00, tarmacEdge);
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
 
-      // Authentic dark rubbered-in twin racing tyre grooves + subtle asphalt grain
       const rL = g.createLinearGradient(w * 0.22, 0, w * 0.42, 0);
       rL.addColorStop(0, 'rgba(10,12,16,0)'); rL.addColorStop(0.5, 'rgba(10,12,16,.38)'); rL.addColorStop(1, 'rgba(10,12,16,0)');
       g.fillStyle = rL; g.fillRect(w * 0.22, 0, w * 0.20, h);
@@ -6067,16 +6066,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillRect(tileHash(i, 1, 5101) * w, tileHash(i, 2, 5101) * h, 10 + (i % 5) * 3, 42 + (i % 4) * 18);
       }
 
-      // Outer emerald FIA AstroTurf verge strip (0..12px, w-12..w)
-      g.fillStyle = '#15803d';
+      g.fillStyle = vergeCol;
       g.fillRect(0, 0, 12, h);
       g.fillRect(w - 12, 0, 12, h);
 
-      // Iconic bold Red & White FIA serrated racing kerbs (12..42px)
       const kOff = 12, kerbW = 30, blockH = 64;
       for (let y = 0; y < h; y += blockH){
-        const isRed = ((y / blockH) % 2) === 0;
-        g.fillStyle = isRed ? '#e10600' : '#f8fafc';
+        const even = ((y / blockH) % 2) === 0;
+        g.fillStyle = even ? kerbA : kerbB;
         g.fillRect(kOff, y, kerbW, blockH);
         g.fillRect(w - kOff - kerbW, y, kerbW, blockH);
         g.fillStyle = 'rgba(15,23,42,.28)';
@@ -6084,12 +6081,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillRect(w - kOff - kerbW, y + blockH - 4, kerbW, 4);
       }
 
-      // Crisp bright white FIA track-limit lines right inside the kerbs
       g.fillStyle = '#ffffff';
       g.fillRect(kOff + kerbW + 3, 0, 9, h);
       g.fillRect(w - kOff - kerbW - 12, 0, 9, h);
 
-      // Staggered white FIA starting grid bracket ticks
       g.fillStyle = 'rgba(248,250,252,.22)';
       g.fillRect(w * 0.25, 88, 66, 6);
       g.fillRect(w * 0.25, 88, 6, 36);
@@ -6098,47 +6093,58 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillRect(w * 0.62, 344, 6, 36);
       g.fillRect(w * 0.62 + 60, 344, 6, 36);
     });
+    texF1Road        = buildF1RoadTex('#1c212b', '#2e3746', '#15803d', '#e10600', '#f8fafc');
+    texF1RoadSpain   = buildF1RoadTex('#27242c', '#3c3944', '#b45309', '#e10600', '#facc15');
+    texF1RoadUK      = buildF1RoadTex('#1b222c', '#2b3442', '#15803d', '#111827', '#f8fafc');
+    texF1RoadBelgium = buildF1RoadTex('#171c22', '#262d36', '#14532d', '#dc2626', '#eab308');
 
-    // 39.2 FIA Grade-1 Multi-Band Run-Off Zones (Asphalt Apron + Blue/Red Abrasive Run-Off Stripes + Gravel Trap + Striped Circuit Grass!)
-    const buildF1RunoffTex = (roadOnRight) => makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#3b843a';
+    // 39.2 Country-Specific FIA Grade-1 Multi-Band Run-Off Zones!
+    const buildF1RunoffTex = (roadOnRight, pal) => makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = pal.grass;
       g.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 64){
-        g.fillStyle = (y % 128 === 0) ? 'rgba(134,218,96,.18)' : 'rgba(20,66,30,.18)';
+        g.fillStyle = (y % 128 === 0) ? pal.mowA : pal.mowB;
         g.fillRect(0, y, w, 64);
       }
       const bandX = (d0, d1) => roadOnRight ? [w * (1 - d1), w * (d1 - d0)] : [w * d0, w * (d1 - d0)];
 
-      // 1. Pebble gravel trap strip (0.14 .. 0.24 from track edge)
       const [gx, gw] = bandX(0.14, 0.24);
-      g.fillStyle = '#c8baa2'; g.fillRect(gx, 0, gw, h);
+      g.fillStyle = pal.gravel; g.fillRect(gx, 0, gw, h);
       for (let i = 0; i < 160; i++){
         g.fillStyle = i % 2 === 0 ? 'rgba(92,82,68,.24)' : 'rgba(248,242,228,.22)';
         g.fillRect(gx + tileHash(i, 1, 5119) * gw, tileHash(i, 2, 5119) * h, 4, 6);
       }
 
-      // 2. FIA High-Grip Painted Asphalt Run-Off Apron (0.00 .. 0.14) with Blue & Red abrasive friction stripes!
       const [ax, aw] = bandX(0.00, 0.14);
-      g.fillStyle = '#2c3442'; g.fillRect(ax, 0, aw, h);
+      g.fillStyle = pal.apron; g.fillRect(ax, 0, aw, h);
       const [sx1, sw1] = bandX(0.03, 0.08);
       const [sx2, sw2] = bandX(0.09, 0.13);
       for (let y = 0; y < h; y += 64){
-        g.fillStyle = (y % 128 === 0) ? '#1d4ed8' : '#2563eb';
+        g.fillStyle = (y % 128 === 0) ? pal.s1a : pal.s1b;
         g.fillRect(sx1, y, sw1, 64);
-        g.fillStyle = (y % 128 === 0) ? '#dc2626' : '#ef4444';
+        g.fillStyle = (y % 128 === 0) ? pal.s2a : pal.s2b;
         g.fillRect(sx2, y, sw2, 64);
       }
       g.fillStyle = 'rgba(248,250,252,.65)';
       for (let y = 16; y < h; y += 128){
         g.fillRect(sx1 + sw1 * 0.25, y, sw1 * 0.5, 22);
       }
-      // Service access lane further out in infield
       const [rx, rw] = bandX(0.40, 0.47);
       g.fillStyle = '#334155'; g.fillRect(rx, 0, rw, h);
       g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(rx + rw * 0.5 - 2, 0, 4, h);
     }, 1, 1, true);
-    texF1RunoffL = buildF1RunoffTex(true);
-    texF1RunoffR = buildF1RunoffTex(false);
+    const F1_PAL_DEF = { grass:'#3b843a', mowA:'rgba(134,218,96,.18)', mowB:'rgba(20,66,30,.18)', gravel:'#c8baa2', apron:'#2c3442', s1a:'#1d4ed8', s1b:'#2563eb', s2a:'#dc2626', s2b:'#ef4444' };
+    const F1_PAL_ESP = { grass:'#b89d58', mowA:'rgba(240,210,130,.22)', mowB:'rgba(138,100,42,.18)', gravel:'#e0c496', apron:'#35323b', s1a:'#ea580c', s1b:'#f97316', s2a:'#eab308', s2b:'#facc15' };
+    const F1_PAL_UK  = { grass:'#2e7d3a', mowA:'rgba(116,220,104,.22)', mowB:'rgba(14,72,28,.20)', gravel:'#c8c4b8', apron:'#273140', s1a:'#1d4ed8', s1b:'#2563eb', s2a:'#e2e8f0', s2b:'#f8fafc' };
+    const F1_PAL_BEL = { grass:'#255a2c', mowA:'rgba(76,144,68,.20)', mowB:'rgba(12,42,18,.24)', gravel:'#9c9488', apron:'#232930', s1a:'#dc2626', s1b:'#ef4444', s2a:'#ca8a04', s2b:'#facc15' };
+    texF1RunoffL        = buildF1RunoffTex(true,  F1_PAL_DEF);
+    texF1RunoffR        = buildF1RunoffTex(false, F1_PAL_DEF);
+    texF1RunoffSpainL   = buildF1RunoffTex(true,  F1_PAL_ESP);
+    texF1RunoffSpainR   = buildF1RunoffTex(false, F1_PAL_ESP);
+    texF1RunoffUKL      = buildF1RunoffTex(true,  F1_PAL_UK);
+    texF1RunoffUKR      = buildF1RunoffTex(false, F1_PAL_UK);
+    texF1RunoffBelgiumL = buildF1RunoffTex(true,  F1_PAL_BEL);
+    texF1RunoffBelgiumR = buildF1RunoffTex(false, F1_PAL_BEL);
 
     // 39.3 Authentic F1 Trackside Sponsor Perimeter Advertising Hoardings Texture
     texF1Sponsor = makeCanvasTex(512, 128, (g, w, h) => {
@@ -6396,7 +6402,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isSwissAlps = style === 'swiss_alps';
     const isDessertBakery = style === 'dessert_bakery';
     const isKyotoAutumn = style === 'kyoto_autumn';
-    const isF1Stadium = style === 'f1_stadium';
+    const isF1Stadium = (style === 'f1_stadium' || style === 'f1_spain' || style === 'f1_uk' || style === 'f1_belgium');
     const isSavannaHor = style === 'savanna_horizon';
 
     // 1. Ref 1: Anime Neon City Skyline (Deep blue silhouettes + glowing cyan/amber windows & neon billboards!)
@@ -6436,46 +6442,105 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // 1.4 F1 Grade-1 Grand Prix Stadium Horizon (Rolling Green Circuit Hills + Curved Sail-Roof Grandstands + Paddock Glass Wing + Floodlight Towers!)
+    // 1.4 Country-Specific FIA Grade-1 F1 Grand Prix Horizons (Spain Madrid / UK Silverstone / Belgium Spa Ardennes!)
     if (isF1Stadium){
-      g.fillStyle = '#6da078';
-      g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 160; i++){
-        const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.30 + Math.sin(a * 3 + 0.5) * 0.14 + Math.cos(a * 8) * 0.06;
-        g.lineTo(u * W, H * 0.84 - hn * H * 0.42);
-      }
-      g.lineTo(W, H); g.closePath(); g.fill();
-      g.fillStyle = '#3f7c42';
-      g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 180; i++){
-        const u = i / 180, a = u * Math.PI * 2;
-        const hn = 0.18 + Math.sin(a * 5 + 1.2) * 0.08 + Math.cos(a * 13) * 0.04;
-        g.lineTo(u * W, H * 0.86 - hn * H * 0.30);
-      }
-      g.lineTo(W, H); g.closePath(); g.fill();
-      for (let i = 0; i < 12; i++){
-        const gx = ((i + 0.18) / 12) * W;
-        const gw = 112 + (i % 3) * 38, gh = 40 + (i % 2) * 20;
-        const gy = H * 0.84 - gh;
-        g.fillStyle = '#1e293b'; g.fillRect(gx, gy + 8, gw, gh + 28);
-        g.fillStyle = i % 2 === 0 ? 'rgba(225,6,0,.55)' : 'rgba(56,189,248,.48)';
-        for (let r = 0; r < 4; r++) g.fillRect(gx + 6, gy + 14 + r * 8, gw - 12, 4);
-        g.fillStyle = '#f8fafc';
-        g.beginPath();
-        g.moveTo(gx - 14, gy + 6);
-        g.quadraticCurveTo(gx + gw * 0.5, gy - 16, gx + gw + 14, gy + 6);
-        g.lineTo(gx + gw + 8, gy + 12);
-        g.quadraticCurveTo(gx + gw * 0.5, gy - 6, gx - 8, gy + 12);
-        g.closePath(); g.fill();
-        g.fillStyle = '#e10600'; g.fillRect(gx - 4, gy + 8, gw + 8, 4);
-        g.fillStyle = '#cbd5e1'; g.fillRect(gx + gw * 0.5 - 2, gy - 54, 4, 52);
-        g.fillStyle = '#fffbeb'; g.fillRect(gx + gw * 0.5 - 12, gy - 58, 24, 7);
-      }
-      for (const tx of [W * 0.26, W * 0.76]){
-        g.fillStyle = '#0f172a'; g.fillRect(tx - 10, H * 0.42, 20, H * 0.44);
-        g.fillStyle = '#e10600'; g.fillRect(tx - 10, H * 0.42, 20, 14);
-        g.fillStyle = '#38bdf8'; g.fillRect(tx - 6, H * 0.48, 12, H * 0.30);
+      if (style === 'f1_spain'){
+        g.fillStyle = '#d8a876';
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 160; i++){
+          const u = i / 160, a = u * Math.PI * 2;
+          const hn = 0.22 + Math.sin(a * 4 + 0.3) * 0.10 + Math.cos(a * 9) * 0.04;
+          g.lineTo(u * W, H * 0.84 - hn * H * 0.34);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+        for (const cx of [W * 0.24, W * 0.74]){
+          const towers = [[-72, 138, 22, '#64748b'], [-38, 168, 24, '#475569'], [0, 152, 22, '#334155'], [36, 128, 24, '#64748b']];
+          for (const [dx, bh, bw, col] of towers){
+            g.fillStyle = col; g.fillRect(cx + dx, H * 0.84 - bh, bw, bh + 20);
+            g.fillStyle = 'rgba(254,240,138,.55)';
+            for (let wy = H * 0.84 - bh + 10; wy < H * 0.82; wy += 12) g.fillRect(cx + dx + 3, wy, bw - 6, 4);
+          }
+        }
+        for (let i = 0; i < 10; i++){
+          const gx = ((i + 0.12) / 10) * W;
+          const gw = 108 + (i % 2) * 32, gh = 34 + (i % 2) * 14, gy = H * 0.84 - gh;
+          g.fillStyle = '#b4532a'; g.fillRect(gx, gy + 6, gw, gh + 24);
+          g.fillStyle = '#fffbeb'; g.fillRect(gx - 8, gy, gw + 16, 10);
+          g.fillStyle = '#facc15'; g.fillRect(gx - 4, gy + 10, gw + 8, 5);
+          g.fillStyle = '#e10600'; g.fillRect(gx - 4, gy + 15, gw + 8, 5);
+        }
+        g.fillStyle = '#2d6a34';
+        for (let i = 0; i < 28; i++){
+          const px = (i / 28) * W + 18;
+          g.fillRect(px - 2, H * 0.76, 4, 24);
+          g.beginPath(); g.arc(px, H * 0.75, 11, Math.PI, Math.PI * 2); g.fill();
+        }
+      } else if (style === 'f1_belgium'){
+        g.fillStyle = '#3b6a64';
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 180; i++){
+          const u = i / 180, a = u * Math.PI * 2;
+          const hn = 0.52 + Math.sin(a * 4 + 0.4) * 0.22 + Math.cos(a * 9 - 0.6) * 0.12;
+          g.lineTo(u * W, H * 0.84 - hn * H * 0.56);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+        g.fillStyle = '#1e4d32';
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 220; i++){
+          const u = i / 220, a = u * Math.PI * 2;
+          const treeJag = (i % 2 === 0 ? 0.035 : 0);
+          const hn = 0.34 + Math.sin(a * 6 + 1.1) * 0.14 + Math.cos(a * 14) * 0.06 + treeJag;
+          g.lineTo(u * W, H * 0.86 - hn * H * 0.46);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+        for (let i = 0; i < 8; i++){
+          const gx = ((i + 0.3) / 8) * W;
+          const gw = 98, gh = 34, gy = H * 0.76 - (i % 2) * 18;
+          g.fillStyle = '#18181b'; g.fillRect(gx, gy + 8, gw, gh + 36);
+          g.fillStyle = '#f8fafc'; g.fillRect(gx - 8, gy, gw + 16, 9);
+          g.fillStyle = '#dc2626'; g.fillRect(gx, gy + 9, gw, 5);
+          g.fillStyle = '#facc15'; g.fillRect(gx, gy + 14, gw, 5);
+        }
+      } else {
+        g.fillStyle = '#5c9468';
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 160; i++){
+          const u = i / 160, a = u * Math.PI * 2;
+          const hn = 0.24 + Math.sin(a * 3 + 0.5) * 0.11 + Math.cos(a * 8) * 0.05;
+          g.lineTo(u * W, H * 0.84 - hn * H * 0.36);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+        g.fillStyle = '#2d703b';
+        g.beginPath(); g.moveTo(0, H);
+        for (let i = 0; i <= 180; i++){
+          const u = i / 180, a = u * Math.PI * 2;
+          const hn = 0.14 + Math.sin(a * 5 + 1.2) * 0.06 + Math.cos(a * 13) * 0.03;
+          g.lineTo(u * W, H * 0.86 - hn * H * 0.24);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+        for (let i = 0; i < 12; i++){
+          const gx = ((i + 0.18) / 12) * W;
+          const gw = 116 + (i % 3) * 38, gh = 42 + (i % 2) * 20;
+          const gy = H * 0.84 - gh;
+          g.fillStyle = '#1e293b'; g.fillRect(gx, gy + 8, gw, gh + 28);
+          g.fillStyle = i % 2 === 0 ? 'rgba(225,6,0,.55)' : 'rgba(37,99,235,.55)';
+          for (let r = 0; r < 4; r++) g.fillRect(gx + 6, gy + 14 + r * 8, gw - 12, 4);
+          g.fillStyle = '#f8fafc';
+          g.beginPath();
+          g.moveTo(gx - 16, gy + 6);
+          g.quadraticCurveTo(gx + gw * 0.5, gy - 18, gx + gw + 16, gy + 6);
+          g.lineTo(gx + gw + 8, gy + 12);
+          g.quadraticCurveTo(gx + gw * 0.5, gy - 6, gx - 8, gy + 12);
+          g.closePath(); g.fill();
+          g.fillStyle = i % 2 === 0 ? '#1d4ed8' : '#dc2626'; g.fillRect(gx - 4, gy + 8, gw + 8, 4);
+          g.fillStyle = '#cbd5e1'; g.fillRect(gx + gw * 0.5 - 2, gy - 54, 4, 52);
+          g.fillStyle = '#fffbeb'; g.fillRect(gx + gw * 0.5 - 12, gy - 58, 24, 7);
+        }
+        for (const tx of [W * 0.26, W * 0.76]){
+          g.fillStyle = '#0f172a'; g.fillRect(tx - 10, H * 0.42, 20, H * 0.44);
+          g.fillStyle = '#e10600'; g.fillRect(tx - 10, H * 0.42, 20, 14);
+          g.fillStyle = '#38bdf8'; g.fillRect(tx - 6, H * 0.48, 12, H * 0.30);
+        }
       }
       const fade = g.createLinearGradient(0, H * 0.83, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
@@ -7562,7 +7627,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadCanyon    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCanyonRoad,side:THREE.DoubleSide });
       matRoadCountry   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCountryRoad,side:THREE.DoubleSide });
       matRoadRainbow   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texRainbowRoad,side:THREE.DoubleSide });
-      matRoadF1        = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1Road,    side:THREE.DoubleSide });
+      matRoadF1        = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1Road,        side:THREE.DoubleSide });
+      matRoadF1Spain   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadSpain,   side:THREE.DoubleSide });
+      matRoadF1UK      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadUK,      side:THREE.DoubleSide });
+      matRoadF1Belgium = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadBelgium, side:THREE.DoubleSide });
       matRoadSavanna   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaRoad, side:THREE.DoubleSide });
       matRoadUndersea  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texUnderseaRoad, side:THREE.DoubleSide });
       matRoadNightHwy  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightHwyRoad, side:THREE.DoubleSide });
@@ -7588,8 +7656,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundPopL     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundL, side:THREE.DoubleSide });
       matGroundPopR     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundR, side:THREE.DoubleSide });
       matGroundAutumnRiver = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRiver, side:THREE.DoubleSide });
-      matGroundF1L         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffL, side:THREE.DoubleSide });
-      matGroundF1R         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffR, side:THREE.DoubleSide });
+      matGroundF1L         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffL,        side:THREE.DoubleSide });
+      matGroundF1R         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffR,        side:THREE.DoubleSide });
+      matGroundF1SpainL    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffSpainL,   side:THREE.DoubleSide });
+      matGroundF1SpainR    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffSpainR,   side:THREE.DoubleSide });
+      matGroundF1UKL       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffUKL,      side:THREE.DoubleSide });
+      matGroundF1UKR       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffUKR,      side:THREE.DoubleSide });
+      matGroundF1BelgiumL  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffBelgiumL, side:THREE.DoubleSide });
+      matGroundF1BelgiumR  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffBelgiumR, side:THREE.DoubleSide });
       matGroundSavanna     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaGrass, side:THREE.DoubleSide });
       matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
       matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
@@ -12199,6 +12273,297 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // 8. Colossal Giant's Wooden Desk / Table Arch (Ride directly underneath a 22m-high giant wooden tabletop!)
+  // Colossal 21m Sitting Plush Teddy Bear for Giant's Room Miniature World!
+  function createGiantTeddyBear3D(){
+    const g = new THREE.Group();
+    const mFur    = makeToonMat('#b87036');
+    const mFurDk  = makeToonMat('#8c5022');
+    const mCream  = makeToonMat('#f6dab4');
+    const mBow    = makeToonMat('#dc2626');
+    const mDark   = makeToonMat('#18181b');
+    const mWhite  = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(5.2, 16, 14), mFur);
+    torso.scale.set(1.06, 1.18, 0.94);
+    torso.position.set(0, 5.8, 0);
+    addToonOutline(torso, 1.03, 1.03, 1.03);
+    g.add(torso);
+
+    const tummy = new THREE.Mesh(new THREE.SphereGeometry(3.7, 14, 12), mCream);
+    tummy.scale.set(0.96, 1.08, 0.45);
+    tummy.position.set(0, 5.4, 3.65);
+    g.add(tummy);
+
+    for (const s of [-1, 1]){
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 6.8, 12), mFur);
+      leg.rotation.x = Math.PI * 0.5;
+      leg.rotation.z = -s * 0.34;
+      leg.position.set(s * 3.8, 2.1, 4.4);
+      addToonOutline(leg, 1.04, 1.02, 1.04);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(2.35, 12, 10), mFur);
+      foot.scale.set(0.95, 1.24, 0.62);
+      foot.position.set(s * 5.0, 2.45, 7.6);
+      foot.rotation.y = s * 0.25;
+      addToonOutline(foot, 1.04, 1.04, 1.04);
+      const pad = new THREE.Mesh(new THREE.SphereGeometry(1.48, 10, 8), mCream);
+      pad.scale.set(0.90, 1.18, 0.35);
+      pad.position.set(s * 5.3, 2.35, 8.65);
+      pad.rotation.y = s * 0.25;
+      g.add(leg, foot, pad);
+    }
+
+    for (const s of [-1, 1]){
+      const arm = new THREE.Mesh(new THREE.SphereGeometry(2.15, 12, 10), mFur);
+      arm.scale.set(0.86, 1.75, 0.88);
+      arm.position.set(s * 5.3, 7.4, 1.2);
+      arm.rotation.z = s * 0.46;
+      arm.rotation.x = -0.35;
+      addToonOutline(arm, 1.04, 1.03, 1.04);
+      g.add(arm);
+    }
+
+    const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), mBow);
+    bowKnot.position.set(0, 11.2, 3.8);
+    g.add(bowKnot);
+    for (const s of [-1, 1]){
+      const bowWing = new THREE.Mesh(new THREE.ConeGeometry(1.55, 2.8, 8), mBow);
+      bowWing.rotation.z = s * Math.PI * 0.5;
+      bowWing.scale.set(1, 1, 0.48);
+      bowWing.position.set(s * 1.65, 11.2, 3.85);
+      addInkOutline(bowWing, '#450a0a', 0.65);
+      g.add(bowWing);
+    }
+
+    const headPiv = new THREE.Group();
+    headPiv.position.set(0, 12.2, 0.4);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(4.55, 16, 14), mFur);
+    head.scale.set(1.08, 0.98, 1.00);
+    head.position.set(0, 3.4, 0);
+    addToonOutline(head, 1.03, 1.03, 1.03);
+    headPiv.add(head);
+
+    for (const s of [-1, 1]){
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(1.75, 12, 10), mFur);
+      ear.scale.set(1.0, 1.0, 0.56);
+      ear.position.set(s * 3.85, 6.85, -0.2);
+      addToonOutline(ear, 1.05, 1.05, 1.06);
+      const earIn = new THREE.Mesh(new THREE.SphereGeometry(1.08, 10, 8), mCream);
+      earIn.scale.set(1.0, 1.0, 0.42);
+      earIn.position.set(s * 3.85, 6.85, 0.52);
+      headPiv.add(ear, earIn);
+    }
+
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.05, 12, 10), mCream);
+    muzzle.scale.set(1.12, 0.85, 0.78);
+    muzzle.position.set(0, 2.35, 3.85);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.86, 10, 8), mDark);
+    nose.scale.set(1.25, 0.82, 0.75);
+    nose.position.set(0, 2.95, 5.15);
+    const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.85, 0.14), mFurDk);
+    stitch.position.set(0, 2.15, 5.25);
+    headPiv.add(muzzle, nose, stitch);
+
+    for (const s of [-1, 1]){
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.68, 10, 8), mDark);
+      eye.position.set(s * 1.85, 4.15, 3.95);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), mWhite);
+      glint.position.set(s * 1.65, 4.40, 4.48);
+      headPiv.add(eye, glint);
+    }
+    g.add(headPiv);
+    g.userData.bearHeadPivot = headPiv;
+    g.userData.phase = Math.random() * Math.PI * 2;
+    g.userData.faceRoadPosZ = true;
+    return g;
+  }
+
+  // Colossal 26m Retro-Mecha Toy Robot STRADDLING the Giant's Room Ruler Track!
+  function createGiantRobotArch3D(){
+    const g = new THREE.Group();
+    const mBlue   = makeToonMat('#2563eb');
+    const mRed    = makeToonMat('#dc2626');
+    const mGold   = makeToonMat('#facc15');
+    const mSilver = makeToonMat('#cbd5e1');
+    const mDark   = makeToonMat('#1e293b');
+    const mCyan   = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
+    const mVisor  = new THREE.MeshBasicMaterial({ color:'#fde047' });
+
+    for (const s of [-1, 1]){
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 5.2), mRed);
+      boot.position.set(s * 6.4, 1.1, 0.6);
+      addInkOutline(boot, '#0f172a', 0.72);
+      const shin = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.6, 2.8), mSilver);
+      shin.position.set(s * 6.2, 4.9, 0);
+      addInkOutline(shin, '#0f172a', 0.65);
+      const knee = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.6, 3.2), mGold);
+      knee.position.set(s * 6.0, 8.1, 0.3);
+      addInkOutline(knee, '#0f172a', 0.65);
+      const thigh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 4.8, 2.6), mBlue);
+      thigh.position.set(s * 5.2, 10.6, 0);
+      thigh.rotation.z = s * 0.24;
+      addInkOutline(thigh, '#0f172a', 0.65);
+      g.add(boot, shin, knee, thigh);
+    }
+
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(10.6, 2.2, 4.2), mDark);
+    pelvis.position.set(0, 12.8, 0);
+    const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 4.5), mGold);
+    beltBuckle.position.set(0, 12.8, 0);
+    addInkOutline(pelvis, '#0f172a', 0.70);
+    g.add(pelvis, beltBuckle);
+
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(11.4, 6.8, 5.0), mBlue);
+    chest.position.set(0, 17.2, 0);
+    addInkOutline(chest, '#0f172a', 0.72);
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.4, 5.4), mRed);
+    chestPlate.position.set(0, 17.6, 0);
+    addInkOutline(chestPlate, '#0f172a', 0.65);
+    const coreRing = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 5.7, 14), mSilver);
+    coreRing.rotation.x = Math.PI * 0.5;
+    coreRing.position.set(0, 17.6, 0);
+    const coreGlow = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 5.85, 14), mCyan);
+    coreGlow.rotation.x = Math.PI * 0.5;
+    coreGlow.position.set(0, 17.6, 0);
+    g.add(chest, chestPlate, coreRing, coreGlow);
+
+    for (const s of [-1, 1]){
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.2, 3.6), mRed);
+      sh.position.set(s * 7.4, 19.4, 0);
+      addInkOutline(sh, '#0f172a', 0.68);
+      const uArm = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 4.8, 10), mSilver);
+      uArm.position.set(s * 7.9, 15.8, 0);
+      const fArm = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.4, 2.5), mBlue);
+      fArm.position.set(s * 8.1, 12.2, 1.2);
+      fArm.rotation.x = -0.45;
+      addInkOutline(fArm, '#0f172a', 0.65);
+      const fist = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 2.0), mGold);
+      fist.position.set(s * 8.1, 10.1, 2.4);
+      g.add(sh, uArm, fArm, fist);
+    }
+
+    const headPiv = new THREE.Group();
+    headPiv.position.set(0, 21.0, 0);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.2, 10), mDark);
+    neck.position.y = 0.4;
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.8, 4.4), mSilver);
+    headBox.position.y = 2.6;
+    addInkOutline(headBox, '#0f172a', 0.72);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.05, 4.65), mVisor);
+    visor.position.y = 2.9;
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 4.7), mRed);
+    crest.position.y = 4.9;
+    headPiv.add(neck, headBox, visor, crest);
+    for (const s of [-1, 1]){
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 2.4, 6), mGold);
+      ant.position.set(s * 2.55, 4.2, 0);
+      ant.rotation.z = -s * 0.25;
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 6), mRed);
+      tip.position.set(s * 2.85, 5.4, 0);
+      headPiv.add(ant, tip);
+    }
+    g.add(headPiv);
+    g.userData.robotHeadPivot = headPiv;
+    g.userData.coreGlow = coreGlow;
+    g.userData.phase = Math.random() * Math.PI * 2;
+    return g;
+  }
+
+  // Colossal 20m Trackside Retro Toy Robot Waving at Passing Miniature Cyclists!
+  function createGiantRobotSide3D(){
+    const g = new THREE.Group();
+    const mTeal   = makeToonMat('#0284c7');
+    const mRed    = makeToonMat('#ef4444');
+    const mYel    = makeToonMat('#facc15');
+    const mSilv   = makeToonMat('#e2e8f0');
+    const mDark   = makeToonMat('#1e293b');
+    const mGlow   = new THREE.MeshBasicMaterial({ color:'#4ade80' });
+
+    for (const s of [-1, 1]){
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 3.6), mRed);
+      foot.position.set(s * 2.1, 0.7, 0.5);
+      addInkOutline(foot, '#0f172a', 0.68);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(1.9, 6.2, 2.0), mSilv);
+      leg.position.set(s * 2.1, 4.4, 0);
+      addInkOutline(leg, '#0f172a', 0.65);
+      g.add(foot, leg);
+    }
+    const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.4, 4.0), mTeal);
+    body.position.set(0, 10.6, 0);
+    addInkOutline(body, '#0f172a', 0.72);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.25), mDark);
+    panel.position.set(0, 10.8, 0);
+    const btnCols = ['#ef4444', '#facc15', '#22d3ee'];
+    btnCols.forEach((c, i) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshBasicMaterial({ color:c }));
+      b.position.set((i - 1) * 1.4, 10.8, 2.22);
+      g.add(b);
+    });
+    g.add(body, panel);
+
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.2, 1.6), mSilv);
+    armL.position.set(-4.6, 10.6, 0);
+    armL.rotation.z = -0.18;
+    addInkOutline(armL, '#0f172a', 0.65);
+    g.add(armL);
+
+    const wavePiv = new THREE.Group();
+    wavePiv.position.set(4.5, 13.0, 0);
+    const wArm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.4, 1.6), mSilv);
+    wArm.position.set(0.4, 2.2, 0);
+    addInkOutline(wArm, '#0f172a', 0.65);
+    const wClaw = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 1.4), mYel);
+    wClaw.position.set(0.4, 5.3, 0);
+    addInkOutline(wClaw, '#0f172a', 0.65);
+    wavePiv.add(wArm, wClaw);
+    g.add(wavePiv);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.4, 3.6), mRed);
+    head.position.set(0, 15.8, 0);
+    addInkOutline(head, '#0f172a', 0.72);
+    for (const s of [-1, 1]){
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), mGlow);
+      eye.position.set(s * 1.15, 16.0, 1.85);
+      g.add(eye);
+    }
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 3.72), mYel);
+    mouth.position.set(0, 14.8, 0);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 2.2, 6), mSilv);
+    ant.position.set(0, 18.6, 0);
+    const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), mYel);
+    antTip.position.set(0, 19.9, 0);
+    g.add(head, mouth, ant, antTip);
+
+    g.userData.robotWaveArm = wavePiv;
+    g.userData.phase = Math.random() * Math.PI * 2;
+    g.userData.faceRoadPosZ = true;
+    return g;
+  }
+
+  // British Silverstone Aviation Hangar for UK F1 GP!
+  function createF1UkHangar3D(){
+    const g = new THREE.Group();
+    const mSteel = makeToonMat('#475569');
+    const mRoof  = makeToonMat('#cbd5e1');
+    const mBlue  = makeToonMat('#1d4ed8');
+    const mRed   = makeToonMat('#dc2626');
+    const archGeo = new THREE.CylinderGeometry(9.5, 9.5, 24, 16, 1, false, 0, Math.PI);
+    archGeo.rotateZ(Math.PI / 2);
+    archGeo.rotateY(Math.PI / 2);
+    const shell = new THREE.Mesh(archGeo, mRoof);
+    shell.scale.set(1.0, 0.72, 1.0);
+    shell.position.y = 0.2;
+    addInkOutline(shell, '#0f172a', 0.50);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, 18.5), mSteel);
+    door.position.set(-9.3, 3.1, 0);
+    const stripeB = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 20.0), mBlue);
+    stripeB.position.set(-9.35, 5.2, 0);
+    const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 20.0), mRed);
+    stripeR.position.set(-9.35, 6.1, 0);
+    g.add(shell, door, stripeB, stripeR);
+    g.userData.mirrorOnLeft = true;
+    return g;
+  }
+
   function createGiantDeskArch3D(){
     const g = new THREE.Group();
     const woodMat = makeToonMat('#9c6234');
@@ -13972,6 +14337,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       f1Floodlight:    makePool(() => createF1FloodlightTower3D(), 16, false),
       f1Jumbotron:     makePool(() => createF1Jumbotron3D(), 6, false),
       f1Brake100:      makePool(() => createF1BrakeBoard3D('100'), 10, false),
+      f1UkHangar:      makePool(() => createF1UkHangar3D(), 5, false),
       savBaobab:       Array.from({ length: 18 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createBaobabTree3D(THREE, texToonGrad, idx % 2 === 0); m.visible = false; scene.add(m); return m; }),
       savAcacia:       Array.from({ length: 22 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createAcaciaTree3D(THREE, texToonGrad, idx % 3 === 0); m.visible = false; scene.add(m); return m; }),
       savGiraffe:      makePool(() => window.FUNRIDE_ANIMALS.createGiraffeSpectator3D(THREE, texToonGrad), 10, false),
@@ -13996,6 +14362,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       nightCityBlock:  Array.from({ length: 24 }, (_, idx) => { const m = createNightCityBlock3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       giantPencilArch: makePool(() => createGiantPencilArch3D(), 6, false),
       giantDeskArch:   makePool(() => createGiantDeskArch3D(), 4, false),
+      giantTeddy:      makePool(() => createGiantTeddyBear3D(), 6, false),
+      giantRobotArch:  makePool(() => createGiantRobotArch3D(), 4, false),
+      giantRobotSide:  makePool(() => createGiantRobotSide3D(), 5, false),
       giantBooks:      Array.from({ length: 16 }, (_, idx) => { const m = createGiantBookStack3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       giantLego:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantLego3D(idx % 4); m.visible = false; scene.add(m); return m; }),
       giantMug:        Array.from({ length: 10 }, (_, idx) => { const m = createGiantMug3D(idx % 3); m.visible = false; scene.add(m); return m; }),
@@ -14088,12 +14457,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const canyonRoadEnv = (env === 'taebaek');
     const rockRight = false;
 
-    // Swap dedicated immutable materials when env changes (zero mobile WebGL black-shader glitches!)
-    if (lastRoadEnv !== env){
-      lastRoadEnv = env;
+    // Swap dedicated immutable materials when env (or F1 circuit country!) changes
+    const f1KeyNow = (course && course.f1Key) || 'uk';
+    const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : env;
+    if (lastRoadEnv !== roadEnvKey){
+      lastRoadEnv = roadEnvKey;
       const isCoastRoad = (env === 'coast');
+      const f1RoadMat = f1KeyNow === 'spain' ? matRoadF1Spain : (f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1UK);
+      const f1GrLMat  = f1KeyNow === 'spain' ? matGroundF1SpainL : (f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1UKL);
+      const f1GrRMat  = f1KeyNow === 'spain' ? matGroundF1SpainR : (f1KeyNow === 'belgium' ? matGroundF1BelgiumR : matGroundF1UKR);
       const ROAD_MAT_MAP = {
-        keirin: matRoadKeirin, velodrome: matRoadVelodrome, f1_circuit: matRoadF1, savanna: matRoadSavanna,
+        keirin: matRoadKeirin, velodrome: matRoadVelodrome, f1_circuit: f1RoadMat, savanna: matRoadSavanna,
         snow: matRoadSnow, city: matRoadCity,
         japan_autumn: matRoadAutumn, countryside: matRoadCountry, rainbow_pop: matRoadRainbow,
         undersea: matRoadUndersea, night_highway: matRoadNightHwy,
@@ -14103,7 +14477,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         taebaek: matRoadCanyon, coast: matRoadCoast
       };
       const GROUND_L_MAP = {
-        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: matGroundF1L, savanna: matGroundSavanna,
+        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: f1GrLMat, savanna: matGroundSavanna,
         snow: matGroundSnow, japan_autumn: matGroundAutumn, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
         undersea: matGroundSeabed, night_highway: matGroundNightHwy,
         giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
@@ -14112,7 +14486,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
       };
       const GROUND_R_MAP = {
-        f1_circuit: matGroundF1R, savanna: matGroundSavanna,
+        f1_circuit: f1GrRMat, savanna: matGroundSavanna,
         snow: matGroundSnow, japan_autumn: matGroundAutumnRiver, countryside: matGroundCountry,
         rainbow_pop: matGroundPopR, undersea: matGroundSeabed,
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
@@ -14295,18 +14669,41 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.05; gLOutY = 0.15;
       gRInY = 0.05; gROutY = 0.15;
     } else if (env === 'f1_circuit'){
-      skySpec = ['#1b6ec2', '#64b5f6', '#dbeafe', '#4e8a48', true, 'f1_stadium', 'clear_valley'];
-      scene.fog.color.set('#cfe4f6'); scene.fog.density = 0.00068;
-      sunLight.color.set('#fff7e6');
-      sunLight.intensity = 0.98;
-      hemiLight.intensity = 0.72;
+      const fk = (course && course.f1Key) || 'uk';
+      if (fk === 'spain'){
+        skySpec = ['#1476d8', '#64beff', '#ffe6b3', '#d8a876', true, 'f1_spain', 'sunburst'];
+        scene.fog.color.set('#f5e2ba'); scene.fog.density = 0.00062;
+        sunLight.color.set('#ffeab8');
+        sunLight.intensity = 1.06;
+        hemiLight.intensity = 0.74;
+        curbLMesh.material.color.set('#b45309');
+        curbRMesh.material.color.set('#b45309');
+        gLInY = -0.06; gLOutY = 0.35;
+        gRInY = -0.06; gROutY = 0.35;
+      } else if (fk === 'belgium'){
+        skySpec = ['#1b5490', '#5ca2d6', '#cfe6f6', '#1e4d32', true, 'f1_belgium', 'clear_valley'];
+        scene.fog.color.set('#c4ddee'); scene.fog.density = 0.00084;
+        sunLight.color.set('#f6fbff');
+        sunLight.intensity = 0.94;
+        hemiLight.intensity = 0.70;
+        curbLMesh.material.color.set('#14532d');
+        curbRMesh.material.color.set('#14532d');
+        gLInY = -0.06; gLOutY = 10.5;
+        gRInY = -0.06; gROutY = 12.5;
+      } else {
+        skySpec = ['#2c5e96', '#7ba8d6', '#dce9f5', '#2d703b', true, 'f1_uk', 'clear_valley'];
+        scene.fog.color.set('#d2e2f0'); scene.fog.density = 0.00072;
+        sunLight.color.set('#f5f9ff');
+        sunLight.intensity = 0.96;
+        hemiLight.intensity = 0.74;
+        curbLMesh.material.color.set('#15803d');
+        curbRMesh.material.color.set('#15803d');
+        gLInY = -0.06; gLOutY = 0.8;
+        gRInY = -0.06; gROutY = 0.8;
+      }
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#15803d');
-      curbRMesh.material.color.set('#15803d');
-      gLInY = -0.06; gLOutY = 0.4;
-      gRInY = -0.06; gROutY = 0.4;
     } else if (env === 'undersea'){
       // Deep Ocean Undersea Glass Tunnel: Luminous Turquoise-Cobalt Depths + Underwater God-Rays + Coral Seabed!
       skySpec = ['#021b38', '#054c7a', '#0c88aa', '#063352', true, 'undersea_reef', 'undersea'];
@@ -14512,7 +14909,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         venice_canal:'venice_canal', swiss_alps:'swiss_alps', dessert_bakery:'dessert_bakery',
         space_station:'space_orbit', desert_oasis:'desert_pyramids', sky_island:'sky_islands',
         secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
-        undersea:'undersea_reef', night_highway:'night_express', f1_circuit:'f1_stadium', savanna:'savanna_horizon',
+        undersea:'undersea_reef', night_highway:'night_express', f1_circuit:('f1_' + ((course && course.f1Key) || 'uk')), savanna:'savanna_horizon',
         city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
         taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban'
       };
@@ -14792,7 +15189,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    const flatSide = (env === 'city' || env === 'rainbow_pop' || env === 'f1_circuit' || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
+    const flatSide = (env === 'city' || env === 'rainbow_pop' || (env === 'f1_circuit' && (course && course.f1Key) !== 'belgium') || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
     const isAutumnValleyR = (env === 'japan_autumn');
     const gLInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
@@ -15164,12 +15561,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.f1Floodlight, 44, s => (s % 2 === 0 ? 13.8 : -13.8), false, false, 8);
       placeAlong(propPools.f1Gantry,    128, 0, false, false, 42);
       if (f1Key === 'belgium'){
-        placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? -25.5 : 26.5), false, true, 6);
+        placeAlong(propPools.pine, 13, s => (s % 2 === 0 ? -14.8 : 15.2), false, true, 4);
+        placeAlong(propPools.autumn, 26, s => (s % 2 === 0 ? 22.0 : -22.5), false, true, 10);
+        placeAlong(propPools.swissChalet, 78, s => (s % 2 === 0 ? -25.5 : 26.0), false, true, 24);
       } else if (f1Key === 'uk'){
-        placeAlong(propPools.cityTree, 32, s => (s % 2 === 0 ? -26.0 : 27.0), false, true, 12);
+        placeAlong(propPools.f1UkHangar, 94, s => (s % 2 === 0 ? -26.5 : 27.0), false, false, 22);
+        placeAlong(propPools.cityTree, 22, s => (s % 2 === 0 ? 23.5 : -24.0), false, true, 8);
       } else {
-        placeAlong(propPools.citySkyA, 92,  34.0, false, false, 24);
-        placeAlong(propPools.citySkyB, 92, -35.0, false, false, 62);
+        placeAlong(propPools.palm, 18, s => (s % 2 === 0 ? -13.6 : 13.8), false, false, 6);
+        placeAlong(propPools.citySkyA, 74,  30.0, false, false, 18);
+        placeAlong(propPools.citySkyB, 74, -31.0, false, false, 48);
+        placeAlong(propPools.venPalazzo, 68, s => (s % 2 === 0 ? 25.0 : -25.5), false, false, 34);
       }
     } else if (env === 'savanna'){
       // African Savanna 60km: Clear lateral lanes (Meerkats ±6.2m, Wildlife ±8.4~10.2m, Trees ±13.5~16.0m) -> ZERO tree clipping!
@@ -15273,26 +15675,53 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     } else if (env === 'giant_room'){
       if (sub === 0){
-        placeAlong(propPools.giantPencilArch, 88, 0, false, false, 30);
-        placeAlong(propPools.giantDeskArch,  175, 0, false, false, 110);
-        placeAlong(propPools.giantBooks,      46, s => (s % 2 === 0 ? 17.5 : -17.5), false, false, 6);
-        placeAlong(propPools.giantDice,       34, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
+        placeAlong(propPools.giantTeddy,      72, s => (s % 2 === 0 ? -15.8 : 15.8), false, false, 18);
+        placeAlong(propPools.giantRobotArch, 136, 0, false, false, 56);
+        placeAlong(propPools.giantPencilArch, 92, 0, false, false, 102);
+        placeAlong(propPools.giantBooks,      52, s => (s % 2 === 0 ? 18.2 : -18.2), false, false, 6);
+        placeAlong(propPools.giantDice,       38, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 10);
       } else if (sub === 1){
-        // Book Tower & LEGO Canyon
-        placeAlong(propPools.giantBooks,      34, s => (s % 2 === 0 ? 15.5 : -15.5), false, false, 6);
-        placeAlong(propPools.giantLego,       32, s => (s % 2 === 0 ? -12.5 : 12.5), false, false, 18);
-        placeAlong(propPools.giantDeskArch,  140, 0, false, false, 70);
+        placeAlong(propPools.giantRobotArch, 118, 0, false, false, 24);
+        placeAlong(propPools.giantRobotSide,  84, s => (s % 2 === 0 ? -14.2 : 14.2), false, false, 48);
+        placeAlong(propPools.giantTeddy,      96, s => (s % 2 === 0 ? 16.5 : -16.5), false, false, 14);
+        placeAlong(propPools.giantBooks,      42, s => (s % 2 === 0 ? 16.5 : -16.5), false, false, 6);
+        placeAlong(propPools.giantLego,       34, s => (s % 2 === 0 ? -12.5 : 12.5), false, false, 18);
       } else if (sub === 2){
-        // Giant Cafe Mug & Soda Can Plaza
-        placeAlong(propPools.giantMug,        48, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 14);
-        placeAlong(propPools.giantSoda,       48, s => (s % 2 === 0 ? -13.0 : 13.0), false, false, 34);
+        placeAlong(propPools.giantTeddy,      66, s => (s % 2 === 0 ? 15.5 : -15.5), false, false, 12);
+        placeAlong(propPools.giantRobotSide,  88, s => (s % 2 === 0 ? -14.5 : 14.5), false, false, 44);
+        placeAlong(propPools.giantMug,        54, s => (s % 2 === 0 ? 14.8 : -14.8), false, false, 26);
+        placeAlong(propPools.giantSoda,       54, s => (s % 2 === 0 ? -13.2 : 13.2), false, false, 38);
         placeAlong(propPools.giantPencilArch, 110, 0, false, false, 52);
       } else {
-        // Rubik's Cube & Toy Block Finale
-        placeAlong(propPools.giantCube,       54, s => (s % 2 === 0 ? -14.5 : 14.5), false, false, 16);
-        placeAlong(propPools.giantDice,       28, s => (s % 2 === 0 ? 8.6 : -8.6), false, false, 8);
-        placeAlong(propPools.giantLego,       44, s => (s % 2 === 0 ? 13.8 : -13.8), false, false, 24);
-        placeAlong(propPools.giantPencilArch, 96, 0, false, false, 44);
+        placeAlong(propPools.giantRobotArch, 120, 0, false, false, 30);
+        placeAlong(propPools.giantTeddy,      78, s => (s % 2 === 0 ? -15.5 : 15.5), false, false, 14);
+        placeAlong(propPools.giantRobotSide,  86, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 52);
+        placeAlong(propPools.giantCube,       56, s => (s % 2 === 0 ? -14.8 : 14.8), false, false, 20);
+        placeAlong(propPools.giantDice,       32, s => (s % 2 === 0 ? 8.6 : -8.6), false, false, 8);
+      }
+      const gNow = performance.now() * 0.001;
+      for (const m of propPools.giantTeddy){
+        if (m.visible && m.userData.bearHeadPivot){
+          const ph = m.userData.phase || 0;
+          m.userData.bearHeadPivot.rotation.z = Math.sin(gNow * 1.4 + ph) * 0.11;
+          m.userData.bearHeadPivot.rotation.x = Math.sin(gNow * 2.1 + ph) * 0.06;
+        }
+      }
+      for (const m of propPools.giantRobotArch){
+        if (m.visible && m.userData.robotHeadPivot){
+          const ph = m.userData.phase || 0;
+          m.userData.robotHeadPivot.rotation.y = Math.sin(gNow * 1.2 + ph) * 0.36;
+          if (m.userData.coreGlow){
+            const sC = 0.94 + Math.sin(gNow * 5.0 + ph) * 0.08;
+            m.userData.coreGlow.scale.set(sC, 1, sC);
+          }
+        }
+      }
+      for (const m of propPools.giantRobotSide){
+        if (m.visible && m.userData.robotWaveArm){
+          const ph = m.userData.phase || 0;
+          m.userData.robotWaveArm.rotation.z = -0.35 + Math.sin(gNow * 3.4 + ph) * 0.38;
+        }
       }
     } else if (env === 'secret_garden'){
       placeAlong(propPools.sgLantern, sub === 3 ? 22 : 32, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
@@ -15748,10 +16177,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 7. Comfort-Stabilized Camera Positioning (Zero Motion-Sickness FOV + Smoothed Horizon Pitch)
-    const baseFov = camModeIdx === 0 ? 54 : (camModeIdx === 1 ? 56 : 62);
-    const targetFov = baseFov + Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
-    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 2.5);
+    // 7. Comfort-Stabilized Camera Positioning (with Dynamic Low Action FOV Boost in Animal Run!)
+    const isAnimalMode = !!course.isAnimalRun;
+    const baseFov = camModeIdx === 0 ? (isAnimalMode ? 57 : 54) : (camModeIdx === 1 ? (isAnimalMode ? 59 : 56) : 62);
+    const animFovExtra = isAnimalMode ? Math.min(8.0, Math.max(0, ((me.rpm || 0) - 72) * 0.22) + (S.arcade && S.arcade.feverT > 0 ? 3.0 : 0)) : Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
+    const targetFov = baseFov + animFovExtra;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * (isAnimalMode ? 4.2 : 2.5));
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
@@ -15769,14 +16200,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const isFalconPlayer = !!(course.isAnimalRun && me.animalId === 'falcon');
     const camFlyLift = isFalconPlayer ? 1.15 : 0;
+    const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
+    const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift, pSp.z + (isFalconPlayer ? 3.55 : 3.15));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.55 : 2.35), lookRefZ);
+      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35)), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + 0.42, camRefY + 1.28 + camFlyLift, pSp.z + (isFalconPlayer ? 2.65 : 2.35));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.70 : 2.55), lookRefZ);
+      camera.position.set(camRefX + 0.42, camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55)), lookRefZ);
     } else {
-      camera.position.set(camRefX, camRefY + 1.48 + camFlyLift, pSp.z - 0.35);
+      camera.position.set(camRefX, camRefY + 1.48 + camFlyLift + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - 0.35);
       camera.lookAt(lookRefX, camRefY + hillDy + 1.15 + camFlyLift * 0.6, lookRefZ);
     }
 
