@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=8"></script>
-<script src="./effects.js?v=8"></script>
-<script src="./animals.js?v=8"></script>
+<script src="./courses.js?v=9"></script>
+<script src="./effects.js?v=9"></script>
+<script src="./animals.js?v=9"></script>
+<script src="./swim.js?v=9"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -1215,6 +1216,12 @@ body{
   color:#fef3c7;
   border-color:rgba(251,191,36,.92);
   box-shadow:0 0 12px rgba(245,158,11,.36);
+}
+.tag.oceanswim{
+  background:linear-gradient(135deg,rgba(2,132,199,.48),rgba(20,184,166,.40));
+  color:#e0f7ff;
+  border-color:rgba(56,189,248,.95);
+  box-shadow:0 0 14px rgba(14,165,233,.45);
 }
 /* Animal Run 10-Species Selector Grid */
 .animal-grid{
@@ -2722,7 +2729,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="tele-sub">
           <div class="tcell"><div class="tv" id="hSpeed">0.0</div><div class="tu">km/h</div></div>
           <div class="tcell"><div class="tv" id="hRpm">0</div><div class="tu">rpm</div></div>
-          <div class="tcell grade-cell" id="hGradeCell"><div class="tv" id="hGrade">0.0%</div><div class="tu">경사</div></div>
+          <div class="tcell grade-cell" id="hGradeCell"><div class="tv" id="hGrade">0.0%</div><div class="tu" id="hGradeLbl">경사</div></div>
         </div>
         <canvas id="pwrGraph" aria-label="실시간 파워 존 그래프"></canvas>
       </div>
@@ -2868,7 +2875,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏎️ F1 그랑프리 서킷 3종(스페인 30랩·영국 40랩·벨기에 50랩), 🦁 아프리카 초원 60km 이벤트 게임 [애니멀 런], 경륜·벨로드롬과 멀티-테마 투어까지 지루할 틈 없이 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏎️ F1 그랑프리 서킷 3종(스페인 30랩·영국 40랩·벨기에 50랩), 🏊 철인 3종 오픈워터 [바다 수영 20km], 🦁 [애니멀 런 60km], 경륜·벨로드롬과 멀티-테마 투어까지 지루할 틈 없이 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -2881,6 +2888,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="skin-grid" id="skinChoices"></div>
     </fieldset>
 
+    <!-- Event Game: Ironman Ocean Swim Wetsuit & Cap Selector (Auto-shown when Ocean Swim course is selected!) -->
+    <fieldset id="swimFieldset" hidden>
+      <legend>🏊 바다 수영 · 내 웻슈트 &amp; 수모 색상 선택 (철인 3종 오픈워터 20km 반환점 레이스!)</legend>
+      <div class="kit-grid" id="swimChoices"></div>
+    </fieldset>
+
     <!-- Event Game: Animal Run 10-Species Selector (Auto-shown when Animal Run course is selected!) -->
     <fieldset id="animalFieldset" hidden>
       <legend>🐾 애니멀 런 · 내 동물 캐릭터 선택 (나머지 9마리와 아프리카 초원 60km 순위 경쟁!)</legend>
@@ -2889,7 +2902,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 19종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 20종 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="venice_canal70">
@@ -3373,6 +3386,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function buildCourseMapPath(c){
     const raw = [];
     const isOval = (c.env === 'velodrome' || c.env === 'keirin');
+    if (c.isOceanSwim && Array.isArray(c.swimMapRaw) && c.swimMapRaw.length >= 4){
+      const srcPts = c.swimMapRaw;
+      const cumLens = [0];
+      let tot = 0;
+      for (let i = 1; i < srcPts.length; i++){
+        tot += Math.hypot(srcPts[i][0] - srcPts[i - 1][0], srcPts[i][1] - srcPts[i - 1][1]);
+        cumLens.push(tot);
+      }
+      c.mapPts = srcPts.map((p, i) => [
+        (cumLens[i] / Math.max(0.0001, tot)) * c.len,
+        p[0],
+        p[1]
+      ]);
+      c.mapLap = 0;
+      c.mapAspect = 2.35;
+      return;
+    }
     if (c.isF1 && Array.isArray(c.f1MapRaw) && c.f1MapRaw.length >= 4){
       const lap = c.lapLen || 1400;
       const srcPts = c.f1MapRaw;
@@ -8768,7 +8798,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (m && m.root) scene.remove(m.root);
     }
     const isAnimalMode = !!(S && S.course && S.course.isAnimalRun && window.FUNRIDE_ANIMALS);
-    riderMeshes = riders.map(r => {
+    const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
+    riderMeshes = riders.map((r, rIdx) => {
+      if (isSwimMode){
+        const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
+        const sKit = r.me
+          ? window.FUNRIDE_SWIM.getSwimKit(r.swimKit || (cfg && cfg.swimKit))
+          : window.FUNRIDE_SWIM.SWIM_KIT_LIST[(rIdx + 1) % window.FUNRIDE_SWIM.SWIM_KIT_LIST.length];
+        const obj = window.FUNRIDE_SWIM.createSwimmerMesh3D(sKit, skinObj.hex, THREE, texToonGrad);
+        scene.add(obj.root);
+        return obj;
+      }
       if (isAnimalMode && r.animalId){
         const obj = window.FUNRIDE_ANIMALS.createAnimalMesh3D(r.animalId, THREE, texToonGrad, texShadow);
         scene.add(obj.root);
@@ -14993,6 +15033,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Rigid 360° stadium + rock-solid level horizon camera = ZERO bumpiness & ZERO dizziness!
     // =========================================================================
     if (isIndoorTrack){
+      if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
         if (m) m.visible = false;
@@ -15125,9 +15166,83 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // Outdoor courses: hide closed indoor stadium & ensure outdoor road meshes are visible
+    // Outdoor courses: hide closed indoor stadium
     if (indoorStadiumGroup) indoorStadiumGroup.visible = false;
     camSmoothPos = null; camSmoothLook = null;
+
+    // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
+    if (course.isOceanSwim && window.FUNRIDE_SWIM){
+      roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
+      seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
+      groundLMesh.visible = false; groundRMesh.visible = false; dashMesh.visible = false;
+      for (const m of [arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
+        if (m) m.visible = false;
+      }
+      hideAllProps();
+      finishArchMesh.visible = false;
+      for (const fm of finishMarkers) fm.mesh.visible = false;
+      namsanTowerMesh.visible = false; namhanGateMesh.visible = false;
+      arcDeTriompheMesh.visible = false; eiffelTowerMesh.visible = false; flammeRougeMesh.visible = false;
+      if (cityTowerMesh) cityTowerMesh.visible = false;
+      if (pacerMesh) pacerMesh.visible = false;
+      if (landmarkGroup) landmarkGroup.visible = false;
+
+      // Build floating-origin ocean swim spine (flat Y=0, authentic sweeping curve around 10km U-Turn!)
+      spineBaseD = me.d - WIN_BACK;
+      const playerIdx = Math.round(WIN_BACK / WIN_STEP);
+      spineX[playerIdx] = 0; spineY[playerIdx] = 0; spineZ[playerIdx] = 0; spineYaw[playerIdx] = 0; spineBank[playerIdx] = 0;
+      for (let i = playerIdx + 1; i < WIN_SLICES; i++){
+        const dPrev = spineBaseD + (i - 1) * WIN_STEP;
+        const cv = curveAt(course, dPrev + WIN_STEP * 0.5);
+        const yawMid = spineYaw[i - 1] + cv * (WIN_STEP / 100) * 0.5;
+        spineYaw[i] = spineYaw[i - 1] + cv * (WIN_STEP / 100);
+        spineX[i] = spineX[i - 1] + Math.sin(yawMid) * WIN_STEP;
+        spineZ[i] = spineZ[i - 1] - Math.cos(yawMid) * WIN_STEP;
+        spineY[i] = 0; spineBank[i] = 0;
+      }
+      for (let i = playerIdx - 1; i >= 0; i--){
+        const dHere = spineBaseD + i * WIN_STEP;
+        const cv = curveAt(course, dHere + WIN_STEP * 0.5);
+        const yawMid = spineYaw[i + 1] - cv * (WIN_STEP / 100) * 0.5;
+        spineYaw[i] = spineYaw[i + 1] - cv * (WIN_STEP / 100);
+        spineX[i] = spineX[i + 1] - Math.sin(yawMid) * WIN_STEP;
+        spineZ[i] = spineZ[i + 1] + Math.cos(yawMid) * WIN_STEP;
+        spineY[i] = 0; spineBank[i] = 0;
+      }
+
+      // Place next upcoming Fun-Ride Neon Energy Ring floating cleanly over the ocean waves!
+      if (propPools.funraRing && propPools.funraRing[0]){
+        const nextRingD = (Math.floor(me.d / 250) + 1) * 250;
+        if (nextRingD < course.len - 40 && nextRingD - me.d < 180 && Math.abs(nextRingD - 10000) > 25){
+          const rm = propPools.funraRing[0];
+          const rp = sampleSpinePosition(nextRingD);
+          rm.visible = true;
+          rm.position.set(rp.x, 0.35, rp.z);
+          rm.rotation.set(0, -rp.yaw, 0);
+        }
+      }
+
+      const timeMode = TIME_MODES[timeModeIdx] || 'auto';
+      const nowDate = new Date();
+      const realHour = nowDate.getHours() + nowDate.getMinutes() / 60;
+      const swimPhase = timeMode === 'day' ? 'day'
+        : (timeMode === 'sunset' ? 'sunset'
+        : (timeMode === 'night' ? 'night'
+        : (zInfo.phase || (realHour >= 17.5 && realHour < 19.5 ? 'sunset' : (realHour >= 19.5 || realHour < 5.5 ? 'night' : 'day')))));
+      const curSeg = segAt(course, Math.max(0, me.d));
+      window.FUNRIDE_SWIM.updateOceanWorld3D({
+        THREE, scene, camera, hemiLight, sunLight, skyDome, horizonRing, cloudGroup,
+        S, dt, highQuality, camModeIdx, phase: swimPhase, texToonGrad, updateSkyPalette,
+        riderMeshes, sampleSpinePosition, curCurve: curveAt(course, me.d), grade: curSeg.g
+      });
+      renderer.render(scene, camera);
+      updateRivalTags();
+      drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
+      return;
+    }
+    if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
+    if (landmarkGroup) landmarkGroup.visible = true;
+    if (cloudGroup) cloudGroup.visible = true;
     roadMesh.visible = true; curbLMesh.visible = true; curbRMesh.visible = true; groundLMesh.visible = true;
 
     // 2. Compute Floating-Origin Spine around player's d
@@ -16282,7 +16397,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         continue;
       }
       projVec.copy(c.mObj.root.position);
-      projVec.y += (c.mObj.isAnimal ? (c.mObj.locomotion === 'fly' ? 2.85 : 1.75) : 1.95);
+      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isAnimal ? (c.mObj.locomotion === 'fly' ? 2.85 : 1.75) : 1.95));
       projVec.project(camera);
       if (projVec.z > 1){ c.item.el.hidden = true; continue; }
       const sx = (projVec.x * 0.5 + 0.5) * W;
@@ -16501,6 +16616,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         env: _fxEnv,
         speedKmh,
         highQuality,
+        rpm,
+        feverActive: !!(S && S.arcade && S.arcade.feverT > 0),
         isF1: !!(S && S.course && S.course.isF1),
         state: S ? S.state : null,
         countT: S ? S.countT : 0,
@@ -16950,12 +17067,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
+  function renderSwimChoices(selectedSwimKit){
+    const wrap = $('swimChoices');
+    if (!wrap || !window.FUNRIDE_SWIM) return;
+    wrap.textContent = '';
+    const valid = window.FUNRIDE_SWIM.SWIM_KITS[selectedSwimKit] ? selectedSwimKit : 'neon_orange';
+    window.FUNRIDE_SWIM.SWIM_KIT_LIST.forEach(sk => {
+      const lbl = document.createElement('label');
+      lbl.className = 'kit-card';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'swimKit'; inp.value = sk.id;
+      if (sk.id === valid) inp.checked = true;
+      inp.addEventListener('change', () => { cfg = readCfg(); newRace(cfg); });
+      const sw = document.createElement('span');
+      sw.className = 'kit-swatch';
+      sw.style.background = sk.suit;
+      const st1 = document.createElement('span');
+      st1.className = 'kstripe';
+      st1.style.background = sk.cap;
+      const st2 = document.createElement('span');
+      st2.className = 'kstripe2';
+      st2.style.background = sk.stripe;
+      sw.append(st1, st2);
+      const info = document.createElement('span');
+      info.className = 'kit-info';
+      const nm = document.createElement('span'); nm.className = 'kit-name'; nm.textContent = sk.name;
+      const sb = document.createElement('span'); sb.className = 'kit-sub'; sb.textContent = sk.sub;
+      info.append(nm, sb);
+      lbl.append(inp, sw, info);
+      wrap.appendChild(lbl);
+    });
+  }
+
   function syncAnimalModeSetupUI(courseId){
     const c = COURSES[courseId];
     const isAnimal = !!(c && c.isAnimalRun);
-    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal;
+    const isSwim = !!(c && c.isOceanSwim);
+    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim;
     if ($('skinFieldset')) $('skinFieldset').hidden = isAnimal;
     if ($('animalFieldset')) $('animalFieldset').hidden = !isAnimal;
+    if ($('swimFieldset')) $('swimFieldset').hidden = !isSwim;
   }
 
   function renderSkinChoices(selectedSkin){
@@ -17265,11 +17416,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const kEl = document.querySelector('input[name=kit]:checked');
     const sEl = document.querySelector('input[name=skin]:checked');
     const aEl = document.querySelector('input[name=animal]:checked');
+    const swEl = document.querySelector('input[name=swimKit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
       animal: (aEl && window.FUNRIDE_ANIMALS && window.FUNRIDE_ANIMALS.ANIMAL_MAP[aEl.value]) ? aEl.value : 'cheetah',
+      swimKit: (swEl && window.FUNRIDE_SWIM && window.FUNRIDE_SWIM.SWIM_KITS[swEl.value]) ? swEl.value : 'neon_orange',
       course: (cVal && COURSES[cVal]) ? cVal : 'venice_canal70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
@@ -17303,6 +17456,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
     renderAnimalChoices(saved?.animal || 'cheetah');
+    renderSwimChoices(saved?.swimKit || 'neon_orange');
     renderCourseChoices(saved?.course || 'venice_canal70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
@@ -17390,7 +17544,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         name: isAnimalRun ? `${playerAnimal.icon} ${c.name}(${playerAnimal.name})` : c.name,
         animalId: isAnimalRun ? playerAnimal.id : null,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
-        color: isAnimalRun ? playerAnimal.color : kit.jersey,
+        swimKit: c.swimKit || 'neon_orange',
+        color: isAnimalRun ? playerAnimal.color : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey),
         skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
@@ -18410,7 +18565,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumW += P * dt;
     S.sumRpm += rpm * dt;
     S.sumV += me.v * dt;
-    SoundFX.updateWind(me.v * 3.6, true);
+    if (S.course && S.course.isOceanSwim && SoundFX.updateOcean) SoundFX.updateOcean(me.v * 3.6, rpm, true);
+    else SoundFX.updateWind(me.v * 3.6, true);
 
     // --- KEIRIN DERNY PACER & BELL LAP SIMULATION ---
     if (S.pacer){
@@ -18738,6 +18894,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           SoundFX.splitChime();
           if (tm.text.includes('플람 루즈')){
             Coach.say('플람 루즈 통과! 결승선까지 단 1킬로미터, 전력 스퍼트하세요!', true);
+          } else if (S.course && S.course.isOceanSwim && tm.d === 10000){
+            if (SoundFX.turnBuoyChime) SoundFX.turnBuoyChime();
+            if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('10KM TURNAROUND U-TURN!', '반환점 통과 · 해변 피니시로 복귀!', '#22d3ee');
+            Coach.say('10킬로 반환점 유턴 완료! 이제 순조류를 타고 해변 피니시까지 힘차게 돌아가 볼까요?', true);
           }
         }
       });
@@ -19371,6 +19531,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
+    // 4.5 Ironman Ocean Swim 10km Giant Turnaround Buoy Pin!
+    if (c.isOceanSwim && c.turnDist){
+      const tPt = courseMapPointAt(c, c.turnDist);
+      const tx = sx(tPt[0]), ty = sy(tPt[1]);
+      mctx.fillStyle = '#ff5500';
+      mctx.strokeStyle = '#fde047';
+      mctx.lineWidth = mapExpanded ? 2.4 : 1.6;
+      mctx.beginPath(); mctx.arc(tx, ty, mapExpanded ? 6.2 : 4.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+      if (mapExpanded){
+        mctx.font = '800 9.5px "IBM Plex Sans KR", sans-serif';
+        mctx.fillStyle = '#fde047';
+        mctx.textAlign = 'right';
+        mctx.fillText('🔄 10km 반환', tx - 10, ty);
+        mctx.textAlign = 'left';
+      }
+    }
+
     // 5. Start (in expanded point-to-point) & Finish checkered marker dot
     if (mapExpanded && c.mapLap === 0){
       const stPt = pts[0];
@@ -19545,9 +19722,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sb.hidden = true;
     }
 
-    const ge = $('hGrade'); ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
+    const isSwimHud = !!(S.course && S.course.isOceanSwim);
+    const ge = $('hGrade');
+    if (isSwimHud){
+      ge.textContent = g > 0.3 ? `▲맞파도` : (g < -0.3 ? `▼순조류` : '잔잔함');
+      if ($('hGradeLbl')) $('hGradeLbl').textContent = `해류 ${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
+    } else {
+      ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
+      if ($('hGradeLbl')) $('hGradeLbl').textContent = '경사';
+    }
     const gc = $('hGradeCell');
     if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
+    $('draft').textContent = isSwimHud ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
     $('draft').hidden = !S.draft;
     // Keirin Pacer Banner
     const pb = $('pacerBanner');
@@ -19702,9 +19888,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const el = $('count'); el.hidden = false; el.textContent = cur > 0 ? cur : 'GO';
         if (cur !== prev){
           if (S.course && S.course.isF1) SoundFX.f1LightBeep(cur <= 0);
+          else if (S.course && S.course.isOceanSwim && cur <= 0 && SoundFX.swimHorn) SoundFX.swimHorn();
           else SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
           if (cur <= 0 && window.FUNRIDE_FX){
             if (S.course && S.course.isF1) window.FUNRIDE_FX.triggerCutIn('LIGHTS OUT & AWAY WE GO!', S.course.name, '#ef4444');
+            else if (S.course && S.course.isOceanSwim) window.FUNRIDE_FX.triggerCutIn('IRONMAN OCEAN SWIM 20KM!', '10km 외해 반환점 U턴 · 출발!', '#38bdf8');
             else if (S.course && S.course.isAnimalRun){
               SoundFX.animalCall(S.riders[0].animalId);
               window.FUNRIDE_FX.triggerCutIn('WILD SAVANNA RUN!', `${S.riders[0].name} 출발!`, '#facc15');
@@ -19764,7 +19952,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : (S.course.isAnimalRun ? `아프리카 초원 60킬로 애니멀 런 출발! 바오밥나무 원숭이와 기린, 코끼리, 코뿔소, 미어캣들의 응원을 받으며 야생의 질주를 시작해 볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))))))))))));
+          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : (S.course.isOceanSwim ? `철인 바다 수영 20킬로 출발! 10킬로 외해 반환점을 돌아 해변 피니시까지 시원하게 물살을 갈라볼까요?` : (S.course.isAnimalRun ? `아프리카 초원 60킬로 애니멀 런 출발! 바오밥나무 원숭이와 기린, 코끼리, 코뿔소, 미어캣들의 응원을 받으며 야생의 질주를 시작해 볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);

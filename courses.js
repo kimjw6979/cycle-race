@@ -14,6 +14,7 @@
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
     savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
+    ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
     snow:          { label:'겨울 눈길',       tagClass:'snow' },
     city:          { label:'네온 도심',       tagClass:'city' },
@@ -170,7 +171,21 @@
     [110,  0.0,  0.26]  // Bus Stop Chicane (T18-T19 Overtake Zone)
   ]; // Sum = 1450m (50 Laps = 72.5 km, smooth ±2~3 dial swing)
 
+  // Ironman Open-Water Out-and-Back U-Turn 2D Minimap Path (0km Beach -> 10km Buoy U-Turn -> 20km Beach Finish!)
+  const SWIM_UTURN_MAP = [
+    [0.08,0.28], [0.18,0.28], [0.30,0.27], [0.42,0.27], [0.54,0.26],
+    [0.66,0.26], [0.78,0.27], [0.87,0.31], [0.92,0.40], [0.93,0.50],
+    [0.92,0.60], [0.87,0.69], [0.78,0.73], [0.66,0.74], [0.54,0.74],
+    [0.42,0.73], [0.30,0.73], [0.18,0.72], [0.08,0.72]
+  ];
+
   const SUB_DISTRICTS = {
+    ocean_swim: [
+      { name:'에메랄드 해변 출발 · 외해 부표 라인', phase:'day' },
+      { name:'깊은 푸른 외해 · 돌고래 & 반환점 접근', phase:'day' },
+      { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
+      { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
+    ],
     savanna: [
       { name:'아침 황금 사바나 · 바오밥 & 기린', phase:'day' },
       { name:'오아시스 물웅덩이 · 코끼리 & 얼룩말', phase:'day' },
@@ -306,6 +321,46 @@
   };
 
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: IRONMAN OPEN-WATER OCEAN SWIM (20KM OUT-AND-BACK U-TURN) ===== */
+    ocean_swim20: {
+      name:'🏊 이벤트 · 철인 바다 수영 (반환점 20km)', env:'ocean_swim', group:'event',
+      isOceanSwim:true, turnDist:10000,
+      swimMapRaw:SWIM_UTURN_MAP,
+      longBadge:'🌊 바다수영 20km', badgeClass:'oceanswim',
+      desc:'철인 3종 오픈워터 바다 수영! 해변에서 출발해 10km 외해 대형 반환점 부표에서 U턴 후 해변 피니시까지 돌아오는 총 20km 역동적 해상 레이스!',
+      segments:[
+        { name:'외해 부표 1차 SPRINT',    kind:'sprint', start:4000,  end:5000 },
+        { name:'10km 반환점 U턴 어택',    kind:'sprint', start:9500,  end:10500 },
+        { name:'맞파도 역조류 돌파 POWER', kind:'kom',    start:13000, end:15000 },
+        { name:'해변 피니시 SPRINT',      kind:'sprint', start:18500, end:20000 }
+      ],
+      tdfMarks:[
+        { d:5000,  text:'🐬 5km 외해 통과! 돌고래 떼와 안전 카약이 옆에서 함께합니다!' },
+        { d:9700,  text:'🔴 300m 앞 10km 대형 반환점 부표! 크게 U턴 준비하세요!' },
+        { d:10000, text:'🔄 10.0km 반환점 U턴 완료! 이제 순조류를 타고 해변 피니시로 복귀!' },
+        { d:15000, text:'🌅 15km 통과! 붉은 석양 너머로 피니시 해변이 보이기 시작합니다!' },
+        { d:18500, text:'🔥 해변 피니시 마지막 1.5km! 하이 케이던스 킥으로 전력 스퍼트!' }
+      ],
+      // Smooth ocean current & swell resistance (+ = headwind/current swell, - = following surf glide; sweeping U-turn at 9.75~10.25km!)
+      segs:[
+        [1500,  0.4,  0.02], // 0.0~1.5km Beach surf entry
+        [1500,  1.6, -0.04], // 1.5~3.0km Light chop
+        [1000, -0.8,  0.03], // 3.0~4.0km Smooth glide
+        [1000,  0.2,  0.01], // 4.0~5.0km 1st Buoy Sprint
+        [1500,  2.4, -0.05], // 5.0~6.5km Open sea head current
+        [1500, -1.6,  0.04], // 6.5~8.0km Following swell
+        [1750,  1.8, -0.03], // 8.0~9.75km Approach 10km Turnaround Buoy
+        [ 500,  0.6, -0.34], // 9.75~10.25km Dramatic Sweeping 10km U-Turn around Giant Arch Buoy!
+        [1750, -2.2,  0.03], // 10.25~12.0km Post-turn tailwind surf glide!
+        [1000,  1.0, -0.04], // 12.0~13.0km Mid-sea chop
+        [1000,  3.2,  0.05], // 13.0~14.0km Strong Cross-Current Power Zone
+        [1000,  3.8, -0.05], // 14.0~15.0km Peak Head-Current Power Zone
+        [1500, -2.6,  0.04], // 15.0~16.5km Sunset surf glide!
+        [2000,  0.8, -0.03], // 16.5~18.5km Coastal approach
+        [1500, -0.4,  0.01]  // 18.5~20.0km Beach Finish Sprint!
+      ]
+    },
+
     /* ===== EVENT GAME: ANIMAL RUN (AFRICAN SAVANNA 60KM) ===== */
     animal_run60: {
       name:'🦁 이벤트 · 애니멀 런 (아프리카 초원 60km)', env:'savanna', group:'event',
@@ -938,7 +993,7 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🐾 NEW 이벤트 게임 · 애니멀 런 (아프리카 초원 60km)', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 바다 수영 20km · 애니멀 런 60km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 수변 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },

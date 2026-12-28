@@ -50,6 +50,58 @@
       windFilter.frequency.setTargetAtTime(250 + ratio * 1150, AC.currentTime, 0.12);
     }
 
+    let lastSplashMs = 0;
+    function updateOcean(speedKmh, rpm, active){
+      if (!AC || !windGain || !windFilter) return;
+      if (muted || !active){
+        windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16);
+        return;
+      }
+      // Gentle rolling ocean surf noise bed
+      const surf = 0.032 + Math.min(0.055, (speedKmh / 50) * 0.055);
+      const waveMod = 0.78 + Math.sin(performance.now() * 0.0018) * 0.22;
+      windGain.gain.setTargetAtTime(surf * waveMod, AC.currentTime, 0.14);
+      windFilter.frequency.setTargetAtTime(340 + Math.min(480, rpm * 3.8), AC.currentTime, 0.14);
+      // Rhythmic freestyle stroke splash pulse synchronized to RPM
+      if (rpm > 18){
+        const intervalMs = Math.max(240, Math.min(820, 48000 / Math.max(30, rpm)));
+        const nowMs = performance.now();
+        if (nowMs - lastSplashMs >= intervalMs){
+          lastSplashMs = nowMs;
+          const t0 = AC.currentTime;
+          const o = AC.createOscillator(), g = AC.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(210 + Math.random() * 80, t0);
+          o.frequency.exponentialRampToValueAtTime(95, t0 + 0.09);
+          g.gain.setValueAtTime(0.038, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
+          o.connect(g).connect(AC.destination);
+          o.start(t0); o.stop(t0 + 0.11);
+        }
+      }
+    }
+
+    function swimHorn(){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      for (const f of [220, 277.18, 329.63]){
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        o.connect(g).connect(AC.destination);
+        o.start(now); o.stop(now + 0.60);
+      }
+    }
+
+    function turnBuoyChime(){
+      if (muted || !ensure()) return;
+      beep(587.33, 0.14, 0.14, 'triangle');
+      setTimeout(() => beep(880, 0.18, 0.14, 'triangle'), 110);
+      setTimeout(() => beep(1174.66, 0.30, 0.15, 'sine'), 230);
+    }
+
     function beep(freq=660, dur=0.12, vol=0.14, type='square'){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
@@ -183,7 +235,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep, animalCall,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, turnBuoyChime
     };
   })();
 
@@ -258,6 +310,52 @@
         ctx.fill();
       }
       ctx.restore();
+    }
+
+    // 1.5 Ocean Swim Lens Spray Mist + Radial Motion Blur (Speed Vignette on High RPM / Fever!)
+    if (opts.env === 'ocean_swim'){
+      const rpm = opts.rpm || 0;
+      const spdK = opts.speedKmh || 0;
+      const sprayAmt = Math.min(1, Math.max(0, (rpm - 45) / 55));
+      if (sprayAmt > 0.05){
+        const cnt = opts.highQuality ? 28 : 14;
+        ctx.save();
+        for (let i = 0; i < cnt; i++){
+          const m = DUST_MOTES[i];
+          const ang = (i / cnt) * Math.PI * 2;
+          const radFrac = ((now * (0.00055 + sprayAmt * 0.00085) + (i * 0.17)) % 1.0);
+          const px = W * 0.5 + Math.cos(ang) * (W * (0.28 + radFrac * 0.36));
+          const py = H * 0.54 + Math.sin(ang) * (H * (0.24 + radFrac * 0.36));
+          const alpha = Math.sin(radFrac * Math.PI) * 0.42 * sprayAmt;
+          ctx.fillStyle = `rgba(218,248,255,${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, (1.4 + (i % 3) * 1.2) * (0.7 + radFrac * 0.8), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Subtle Radial Motion-Blur Speed Streaks around Outer Screen Edges during Fast Strokes / Fever!
+      const blurAmt = Math.min(1, Math.max(0, (rpm - 82) / 32) + (opts.feverActive ? 0.55 : 0));
+      if (blurAmt > 0.08){
+        ctx.save();
+        const cx = W * 0.5, cy = H * 0.48;
+        const lines = opts.highQuality ? 26 : 14;
+        for (let i = 0; i < lines; i++){
+          const a = (i / lines) * Math.PI * 2 + Math.sin(now * 0.004 + i) * 0.03;
+          const r0 = Math.min(W, H) * (0.38 - blurAmt * 0.06);
+          const r1 = Math.max(W, H) * 0.72;
+          const gr = ctx.createLinearGradient(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          gr.addColorStop(0, 'rgba(186,242,255,0)');
+          gr.addColorStop(1, `rgba(186,242,255,${(0.22 * blurAmt).toFixed(3)})`);
+          ctx.strokeStyle = gr;
+          ctx.lineWidth = 2.0 + (i % 3);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+          ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
 
     // 2. F1 5-Light Start Gantry Overlay during countdown
