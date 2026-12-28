@@ -1,24 +1,24 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Open-Water Ocean Swim 20km Engine (swim.js v10)
-   - Rich Deep Cobalt-to-Emerald Ocean GLSL Shader (60fps Locked, Zero Glare!)
-   - True 3D Analytical 2-Bone IK Olympic Freestyle (Front Crawl) Biomechanics:
-     * Smooth C2 Continuous Hand Trajectory (Reach -> Deep S-Pull -> Hip Exit ->
-       Textbook High-Elbow Over-Water Recovery — Zero Gimbal Flip / Zero Stutter!)
-     * Synchronized 38-deg Body Roll & Rhythmic Side Breathing
-     * Anatomically Accurate Face-Down 6-Beat Flutter Kick (Upward Knee Flex!)
-     * Crisp Hand-Entry Water Spray Bursts & Frothy White V-Wake Trail
-   - Sleek Inflatable Cylindrical Triathlon Race Buoys (InstancedMesh)
-   - 10km Giant Turnaround Arch Buoy + Tropical Beach Start/Finish +
-     Stable Non-Popping Kayaks, Sailboats, Leaping Dolphins & Seagulls
+   FUN-RIDE 3D (펀라) — Open-Water Ocean Swim 20km Engine (swim.js v11)
+   - Full Swimmer Body & Motion Rebuild Matching Cartoon Sports Cyclist Quality:
+     * 2D Canvas Multi-Stripe Cartoon Wetsuit & Racing Swim Cap Textures (Zero Boxy Add-ons!)
+     * Sculpted Athletic Torso + Rounded Pelvis + Muscular LatheGeometry Thighs & Calves
+     * Arms Mounted INSIDE bodyRollGroup (Zero Shoulder Detachment!) with Smooth
+       World-to-Local 2-Bone Analytical IK (Reach -> EVF Deep S-Pull -> Hip Push ->
+       Textbook High-Elbow Over-Water Recovery)
+     * 3-Joint Phase-Delayed Elastic Wave Flutter Kick (Hip -> Knee -> Ankle Whip!)
+     * Soft Radial-Feathered Procedural Foam Wake & Hand-Entry Water Spray
+   - 60fps Deep-Cobalt/Emerald Ocean GLSL Wave Shader + Instanced Race Buoys +
+     10km Giant Turnaround Arch + Tropical Beach + Kayaks + Sailboats + Dolphins
    ========================================================================= */
 (function(){
   const SWIM_KITS = {
-    neon_orange: { id:'neon_orange', name:'아이언 네온 오렌지', sub:'네온 오렌지 수모 · 시안 웻슈트', cap:'#ff5500', suit:'#141c2c', stripe:'#22d3ee', goggle:'#38bdf8' },
-    elec_yellow: { id:'elec_yellow', name:'트라이 옐로 프로',   sub:'형광 옐로 수모 · 네이비 웻슈트', cap:'#facc15', suit:'#0f172a', stripe:'#facc15', goggle:'#fde047' },
-    aqua_cyan:   { id:'aqua_cyan',   name:'오션 아쿠아 시안',   sub:'시안 블루 수모 · 화이트 웻슈트', cap:'#06b6d4', suit:'#172554', stripe:'#f8fafc', goggle:'#67e8f9' },
-    hot_pink:    { id:'hot_pink',    name:'비비드 핑크 레이서', sub:'핫핑크 수모 · 차콜 웻슈트',     cap:'#ec4899', suit:'#18181b', stripe:'#f472b6', goggle:'#f9a8d4' },
-    lime_pro:    { id:'lime_pro',    name:'에메랄드 라임 프로', sub:'형광 라임 수모 · 딥그린 웻슈트', cap:'#84cc16', suit:'#0d2329', stripe:'#4ade80', goggle:'#a3e635' },
-    coral_red:   { id:'coral_red',   name:'코랄 레드 챔피언',   sub:'코랄 레드 수모 · 스텔스 웻슈트', cap:'#ef4444', suit:'#111827', stripe:'#fb7185', goggle:'#fca5a5' }
+    neon_orange: { id:'neon_orange', name:'아이언 네온 오렌지', sub:'네온 오렌지 수모 · 시안 웻슈트', cap:'#ff5500', suit:'#141c2c', stripe:'#22d3ee', stripe2:'#ff5500', goggle:'#38bdf8' },
+    elec_yellow: { id:'elec_yellow', name:'트라이 옐로 프로',   sub:'형광 옐로 수모 · 네이비 웻슈트', cap:'#facc15', suit:'#0f172a', stripe:'#facc15', stripe2:'#38bdf8', goggle:'#fde047' },
+    aqua_cyan:   { id:'aqua_cyan',   name:'오션 아쿠아 시안',   sub:'시안 블루 수모 · 화이트 웻슈트', cap:'#06b6d4', suit:'#172554', stripe:'#f8fafc', stripe2:'#22d3ee', goggle:'#67e8f9' },
+    hot_pink:    { id:'hot_pink',    name:'비비드 핑크 레이서', sub:'핫핑크 수모 · 차콜 웻슈트',     cap:'#ec4899', suit:'#18181b', stripe:'#f472b6', stripe2:'#fde047', goggle:'#f9a8d4' },
+    lime_pro:    { id:'lime_pro',    name:'에메랄드 라임 프로', sub:'형광 라임 수모 · 딥그린 웻슈트', cap:'#84cc16', suit:'#0d2329', stripe:'#4ade80', stripe2:'#facc15', goggle:'#a3e635' },
+    coral_red:   { id:'coral_red',   name:'코랄 레드 챔피언',   sub:'코랄 레드 수모 · 스텔스 웻슈트', cap:'#ef4444', suit:'#111827', stripe:'#fb7185', stripe2:'#38bdf8', goggle:'#fca5a5' }
   };
 
   const SWIM_KIT_LIST = Object.values(SWIM_KITS);
@@ -27,9 +27,6 @@
     return SWIM_KITS[id] || SWIM_KITS.neon_orange;
   }
 
-  /* =========================================================================
-     SHARED ANALYTICAL OCEAN WAVE HEIGHT (MATCHES GLSL VERTEX SHADER EXACTLY!)
-     ========================================================================= */
   function waveHeightAt(wx, wz, t, ampScale=1.0){
     const w1 = Math.sin(wx * 0.085 + wz * 0.135 + t * 1.75) * 0.24;
     const w2 = Math.sin(-wx * 0.125 + wz * 0.095 + t * 2.20) * 0.15;
@@ -42,9 +39,9 @@
   function mkToon(THREE, color, texToonGrad, extra){
     return new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: texToonGrad || null }, extra || {}));
   }
-  function addOutline(THREE, mesh, sx=1.07, sy=1.03, sz=1.07){
+  function addOutline(THREE, mesh, sx=1.07, sy=1.02, sz=1.07){
     if (!_swimOutlineMat){
-      _swimOutlineMat = new THREE.MeshBasicMaterial({ color:'#0c1424', side:THREE.BackSide });
+      _swimOutlineMat = new THREE.MeshBasicMaterial({ color:'#121826', side:THREE.BackSide });
     }
     const sh = new THREE.Mesh(mesh.geometry, _swimOutlineMat);
     sh.scale.set(sx, sy, sz);
@@ -53,7 +50,132 @@
     return sh;
   }
 
-  // Zero-GC reusable scratch vectors for smooth 60fps 2-Bone Analytical Arm IK
+  const _wetsuitTexCache = {};
+  function getCartoonWetsuitTex(THREE, kit){
+    const key = `${kit.suit}|${kit.stripe}|${kit.stripe2 || kit.cap}`;
+    if (_wetsuitTexCache[key]) return _wetsuitTexCache[key];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const ink = '#0c1220';
+    const base = kit.suit || '#141c2c';
+    const b1 = kit.stripe || '#22d3ee';
+    const b2 = kit.stripe2 || kit.cap || '#ff5500';
+    g.fillStyle = base;
+    g.fillRect(0, 0, 256, 256);
+
+    g.fillStyle = 'rgba(255,255,255,.06)';
+    g.fillRect(0, 0, 256, 46);
+    g.fillStyle = 'rgba(8,14,28,.28)';
+    g.fillRect(0, 198, 256, 58);
+
+    const drawBand = (y, bh, col) => {
+      g.fillStyle = col;
+      g.fillRect(0, y, 256, bh);
+      g.fillStyle = ink;
+      g.fillRect(0, y, 256, 3);
+      g.fillRect(0, y + bh - 3, 256, 3);
+    };
+    drawBand(62, 24, b1);
+    drawBand(96, 18, b2);
+    drawBand(124, 14, b1);
+
+    g.fillStyle = ink;
+    g.fillRect(126, 0, 4, 256);
+    g.fillStyle = 'rgba(255,255,255,.32)';
+    g.fillRect(127, 8, 2, 185);
+    g.fillStyle = 'rgba(12,18,32,.55)';
+    g.fillRect(62, 0, 3, 256);
+    g.fillRect(191, 0, 3, 256);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    _wetsuitTexCache[key] = tex;
+    return tex;
+  }
+
+  const _capTexCache = {};
+  function getCartoonCapTex(THREE, kit){
+    const key = `${kit.cap}|${kit.stripe}`;
+    if (_capTexCache[key]) return _capTexCache[key];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = kit.cap || '#ff5500';
+    g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#fffef8';
+    g.fillRect(114, 0, 28, 128);
+    g.fillStyle = kit.stripe || '#22d3ee';
+    g.fillRect(121, 0, 14, 128);
+    g.fillStyle = '#121826';
+    g.fillRect(0, 108, 256, 20);
+    g.fillStyle = 'rgba(255,255,255,.26)';
+    g.fillRect(0, 102, 256, 6);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    _capTexCache[key] = tex;
+    return tex;
+  }
+
+  let _texFoam = null, _texWake = null;
+  function ensureWaterFxTextures(THREE){
+    if (!_texFoam){
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const rg = g.createRadialGradient(64, 64, 6, 64, 64, 60);
+      rg.addColorStop(0.00, 'rgba(255,255,255,0.92)');
+      rg.addColorStop(0.36, 'rgba(224,248,255,0.62)');
+      rg.addColorStop(0.72, 'rgba(165,232,252,0.18)');
+      rg.addColorStop(1.00, 'rgba(165,232,252,0.0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 128, 128);
+      g.fillStyle = 'rgba(255,255,255,0.75)';
+      for (const [bx, by, br] of [[44,50,7],[76,46,6],[60,78,8],[82,70,5],[48,74,5]]){
+        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+      }
+      _texFoam = new THREE.CanvasTexture(c);
+    }
+    if (!_texWake){
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 512;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 256, 512);
+      for (const side of [-1, 1]){
+        const gr = g.createLinearGradient(0, 10, 0, 500);
+        gr.addColorStop(0.00, 'rgba(240,252,255,0.0)');
+        gr.addColorStop(0.10, 'rgba(240,252,255,0.58)');
+        gr.addColorStop(0.45, 'rgba(204,244,255,0.34)');
+        gr.addColorStop(0.82, 'rgba(160,228,250,0.10)');
+        gr.addColorStop(1.00, 'rgba(160,228,250,0.0)');
+        g.strokeStyle = gr;
+        g.lineCap = 'round';
+        g.lineWidth = 22;
+        g.beginPath();
+        g.moveTo(128 + side * 12, 22);
+        g.quadraticCurveTo(128 + side * 56, 210, 128 + side * 102, 492);
+        g.stroke();
+        g.lineWidth = 14;
+        g.beginPath();
+        g.moveTo(128 + side * 6, 16);
+        g.quadraticCurveTo(128 + side * 26, 195, 128 + side * 44, 460);
+        g.stroke();
+      }
+      const cg = g.createLinearGradient(0, 0, 0, 360);
+      cg.addColorStop(0.00, 'rgba(255,255,255,0.0)');
+      cg.addColorStop(0.12, 'rgba(255,255,255,0.52)');
+      cg.addColorStop(0.55, 'rgba(210,245,255,0.22)');
+      cg.addColorStop(1.00, 'rgba(210,245,255,0.0)');
+      g.fillStyle = cg;
+      g.beginPath();
+      g.ellipse(128, 130, 26, 140, 0, 0, Math.PI * 2);
+      g.fill();
+      _texWake = new THREE.CanvasTexture(c);
+    }
+  }
+
   let _vA = null, _vB = null, _vDir = null, _vUp = null;
   function alignLimb(THREE, mesh, x1, y1, z1, x2, y2, z2){
     if (!_vA){
@@ -75,11 +197,10 @@
   function solve2BoneIK(sx, sy, sz, tx, ty, tz, L1, L2, px0, py0, pz0){
     const dx = tx - sx, dy = ty - sy, dz = tz - sz;
     const d = Math.max(1e-5, Math.hypot(dx, dy, dz));
-    const maxD = L1 + L2 - 0.015;
-    const minD = Math.abs(L1 - L2) + 0.08;
+    const maxD = L1 + L2 - 0.012;
+    const minD = Math.abs(L1 - L2) + 0.06;
     const dc = Math.max(minD, Math.min(maxD, d));
     const ux = dx / d, uy = dy / d, uz = dz / d;
-    // Project pole direction perpendicular to Shoulder->Target axis
     const dotp = px0 * ux + py0 * uy + pz0 * uz;
     let px = px0 - dotp * ux, py = py0 - dotp * uy, pz = pz0 - dotp * uz;
     const pl = Math.hypot(px, py, pz);
@@ -97,166 +218,230 @@
     };
   }
 
-  /* =========================================================================
-     1. SCULPTED ATHLETIC 3D OLYMPIC FREESTYLE (FRONT CRAWL) SWIMMER
-     ========================================================================= */
   function createSwimmerMesh3D(kit, skinHex, THREE, texToonGrad){
+    ensureWaterFxTextures(THREE);
     const root = new THREE.Group();
     const swimmerRig = new THREE.Group();
-    swimmerRig.scale.setScalar(1.16);
+    swimmerRig.scale.setScalar(1.18);
     root.add(swimmerRig);
 
     const bodyRollGroup = new THREE.Group();
     swimmerRig.add(bodyRollGroup);
 
+    const suitTex = getCartoonWetsuitTex(THREE, kit);
+    const capTex  = getCartoonCapTex(THREE, kit);
+
+    const mTorso  = mkToon(THREE, '#ffffff', texToonGrad, { map: suitTex });
     const mSuit   = mkToon(THREE, kit.suit   || '#141c2c', texToonGrad);
-    const mStripe = mkToon(THREE, kit.stripe || '#22d3ee', texToonGrad);
-    const mCap    = mkToon(THREE, kit.cap    || '#ff5500', texToonGrad);
+    const mSleeve = mkToon(THREE, kit.stripe || '#22d3ee', texToonGrad);
+    const mGrip   = mkToon(THREE, kit.stripe2 || kit.cap || '#ff5500', texToonGrad);
+    const mCap    = mkToon(THREE, '#ffffff', texToonGrad, { map: capTex });
     const mSkin   = mkToon(THREE, skinHex    || '#f5bc92', texToonGrad);
     const mGoggle = new THREE.MeshPhongMaterial({ color: kit.goggle || '#38bdf8', shininess:180, specular:'#ffffff' });
     const mStrap  = mkToon(THREE, '#0f172a', texToonGrad);
 
-    // --- Streamlined Sculpted Athlete Torso (-Z forward, +Z rear) ---
-    const torsoPts = [
-      [0.02, -0.44], [0.14, -0.36], [0.16, -0.18], [0.17, 0.04],
-      [0.21,  0.24], [0.22,  0.38], [0.15,  0.48], [0.02, 0.52]
-    ].map(p => new THREE.Vector2(p[0], p[1]));
-    const torsoGeo = new THREE.LatheGeometry(torsoPts, 14);
-    torsoGeo.rotateX(-Math.PI / 2);
-    const torso = new THREE.Mesh(torsoGeo, mSuit);
-    torso.scale.set(1.08, 0.68, 1.0);
-    addOutline(THREE, torso, 1.06, 1.08, 1.03);
-    bodyRollGroup.add(torso);
+    // 1A. Sculpted Athletic Torso (Broad Chest + Tapered Waist + Rounded Pelvis!)
+    const chest = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.146, 0.180, 0.34, 14).rotateX(Math.PI / 2),
+      mTorso
+    );
+    chest.scale.set(1.08, 0.72, 1.0);
+    chest.position.set(0, 0.015, -0.22);
+    addOutline(THREE, chest, 1.06, 1.08, 1.02);
+    bodyRollGroup.add(chest);
 
-    // Sleek Triathlon Wetsuit Spine & Flank Accent Stripes
-    const spineStripe = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.028, 0.72), mStripe);
-    spineStripe.position.set(0, 0.136, 0.02);
-    bodyRollGroup.add(spineStripe);
+    const waist = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.142, 0.148, 0.28, 14).rotateX(Math.PI / 2),
+      mTorso
+    );
+    waist.scale.set(1.05, 0.72, 1.0);
+    waist.position.set(0, 0.010, 0.07);
+    addOutline(THREE, waist, 1.06, 1.08, 1.02);
+    bodyRollGroup.add(waist);
+
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.156, 14, 10), mSuit);
+    pelvis.scale.set(1.10, 0.74, 1.18);
+    pelvis.position.set(0, 0.005, 0.27);
+    addOutline(THREE, pelvis, 1.06, 1.08, 1.05);
+    bodyRollGroup.add(pelvis);
+
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.068, 0.088, 0.06, 10).rotateX(Math.PI / 2),
+      mSleeve
+    );
+    collar.position.set(0, 0.025, -0.40);
+    bodyRollGroup.add(collar);
+
     for (const s of [-1, 1]){
-      const flk = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.052, 0.58), mStripe);
-      flk.position.set(s * 0.19, 0.02, 0.02);
-      bodyRollGroup.add(flk);
-      // Rounded wetsuit deltoid shoulder cap on torso
-      const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 10, 8), mStripe);
-      shCap.position.set(s * 0.23, 0.05, -0.34);
-      addOutline(THREE, shCap, 1.08, 1.08, 1.08);
-      bodyRollGroup.add(shCap);
+      const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), mSleeve);
+      deltoid.scale.set(1.02, 0.92, 1.08);
+      deltoid.position.set(s * 0.205, 0.025, -0.33);
+      addOutline(THREE, deltoid, 1.09, 1.09, 1.09);
+      bodyRollGroup.add(deltoid);
     }
 
-    // --- Articulated Breathing Head (Vivid Silicone Swim Cap + Mirror Goggles) ---
+    // 1B. Articulated Breathing Head (Vivid Striped Silicone Cap + Mirror Goggles)
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.05, -0.50);
+    headPivot.position.set(0, 0.035, -0.44);
 
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.066, 0.12, 8), mSkin);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.064, 0.11, 10), mSkin);
     neck.rotation.x = Math.PI * 0.5;
-    neck.position.set(0, 0, 0.05);
+    neck.position.set(0, 0, -0.02);
     headPivot.add(neck);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10), mSkin);
-    head.scale.set(0.92, 0.96, 1.08);
-    head.position.set(0, 0.01, -0.07);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.116, 14, 10), mSkin);
+    head.scale.set(0.92, 0.95, 1.08);
+    head.position.set(0, 0.005, -0.12);
     addOutline(THREE, head, 1.07, 1.07, 1.07);
     headPivot.add(head);
 
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.127, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.68), mCap);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66), mCap);
     cap.scale.set(0.95, 0.96, 1.12);
-    cap.rotation.x = 0.26;
-    cap.position.set(0, 0.022, -0.065);
+    cap.rotation.x = 0.24;
+    cap.position.set(0, 0.018, -0.115);
     addOutline(THREE, cap, 1.06, 1.06, 1.06);
     headPivot.add(cap);
 
-    const gogFrame = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.048, 0.055), mStrap);
-    gogFrame.position.set(0, -0.058, -0.145);
+    const gogFrame = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.044, 0.052), mStrap);
+    gogFrame.position.set(0, -0.056, -0.19);
     for (const s of [-1, 1]){
-      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), mGoggle);
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mGoggle);
       lens.scale.set(1.15, 0.72, 0.55);
-      lens.position.set(s * 0.044, -0.060, -0.172);
+      lens.position.set(s * 0.043, -0.058, -0.215);
       headPivot.add(lens);
     }
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.011, 6, 16), mStrap);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.010, 6, 16), mStrap);
     strap.rotation.x = Math.PI * 0.45;
-    strap.position.set(0, 0.005, -0.065);
+    strap.position.set(0, 0.002, -0.115);
     headPivot.add(gogFrame, strap);
     bodyRollGroup.add(headPivot);
 
-    // --- True 2-Bone Analytical IK Arms (Mounted in swimmerRig space for smooth water-accurate trajectories!) ---
+    // 1C. Integrated Local-Space 2-Bone IK Arms (Children of bodyRollGroup — ZERO Detachment!)
     function makeIKSwimArm(side){
-      // Upper arm (unit height along +Y for alignLimb: wetsuit sleeve upper half + toned bicep skin)
       const upper = new THREE.Group();
-      const uSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.066, 0.52, 10), mSuit);
-      uSleeve.position.y = -0.24;
-      addOutline(THREE, uSleeve, 1.09, 1.01, 1.09);
-      const uTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.08, 10), mStripe);
-      uTrim.position.y = 0.04;
-      const uSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.053, 0.44, 10), mSkin);
+      const uSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.064, 0.50, 10), mSleeve);
+      uSleeve.position.y = -0.25;
+      addOutline(THREE, uSleeve, 1.10, 1.01, 1.10);
+      const uCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.051, 0.052, 0.08, 10), mGrip);
+      uCuff.position.y = 0.03;
+      const uSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.050, 0.44, 10), mSkin);
       uSkin.position.y = 0.28;
-      addOutline(THREE, uSkin, 1.09, 1.01, 1.09);
-      upper.add(uSleeve, uTrim, uSkin);
+      addOutline(THREE, uSkin, 1.10, 1.01, 1.10);
+      upper.add(uSleeve, uCuff, uSkin);
 
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), mSkin);
-      addOutline(THREE, elbow, 1.10, 1.10, 1.10);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), mSkin);
+      addOutline(THREE, elbow, 1.11, 1.11, 1.11);
 
-      // Sculpted tapered forearm (unit height along +Y)
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.046, 1.0, 10), mSkin);
-      addOutline(THREE, forearm, 1.10, 1.01, 1.10);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.044, 1.0, 10), mSkin);
+      addOutline(THREE, forearm, 1.11, 1.01, 1.11);
 
-      // Rounded cupped swimmer hand (aligned smoothly along forearm!)
       const hand = new THREE.Group();
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), mSkin);
-      palm.scale.set(0.85, 1.45, 0.34);
-      palm.position.y = 0.065;
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 8), mSkin);
+      palm.scale.set(0.84, 1.48, 0.34);
+      palm.position.y = 0.062;
       addOutline(THREE, palm, 1.08, 1.06, 1.12);
       hand.add(palm);
 
-      swimmerRig.add(upper, elbow, forearm, hand);
+      bodyRollGroup.add(upper, elbow, forearm, hand);
       return { upper, elbow, forearm, hand, side };
     }
     const armL = makeIKSwimArm(-1);
     const armR = makeIKSwimArm(1);
 
-    // --- Anatomically Correct Face-Down 2-Joint Flutter-Kick Legs ---
-    function makeSwimLeg(side){
-      const hipPiv = new THREE.Group();
-      hipPiv.position.set(side * 0.115, -0.01, 0.42);
+    // 1D. Sculpted Muscular 3-Joint Wave-Kick Legs (LatheGeometry Thigh & Calf matching Cyclist!)
+    const thighProf = [
+      new THREE.Vector2(0.074, 0.00),
+      new THREE.Vector2(0.076, 0.11),
+      new THREE.Vector2(0.068, 0.24),
+      new THREE.Vector2(0.058, 0.35)
+    ];
+    const thighSuitGeo = new THREE.LatheGeometry(thighProf, 12);
+    thighSuitGeo.rotateX(Math.PI / 2);
 
-      const tLen = 0.44;
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, tLen, 10), mSuit);
-      thigh.rotation.x = Math.PI * 0.5;
-      thigh.position.set(0, 0, tLen * 0.5);
-      addOutline(THREE, thigh, 1.08, 1.02, 1.08);
-      hipPiv.add(thigh);
+    const calfProf = [
+      new THREE.Vector2(0.048, 0.00),
+      new THREE.Vector2(0.054, 0.11),
+      new THREE.Vector2(0.050, 0.23),
+      new THREE.Vector2(0.038, 0.34),
+      new THREE.Vector2(0.031, 0.41)
+    ];
+    const calfGeo = new THREE.LatheGeometry(calfProf, 12);
+    calfGeo.rotateX(Math.PI / 2);
+
+    function makeWaveSwimLeg(side){
+      const hipPiv = new THREE.Group();
+      hipPiv.position.set(side * 0.095, 0.00, 0.32);
+
+      const hipCap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), mSuit);
+      addOutline(THREE, hipCap, 1.07, 1.07, 1.07);
+      hipPiv.add(hipCap);
+
+      const thighSuit = new THREE.Mesh(thighSuitGeo, mSuit);
+      addOutline(THREE, thighSuit, 1.08, 1.08, 1.01);
+      hipPiv.add(thighSuit);
+
+      const gripper = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.061, 0.048, 12).rotateX(Math.PI / 2), mGrip);
+      gripper.position.set(0, 0, 0.345);
+      hipPiv.add(gripper);
+
+      const lowerQuad = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.057, 0.095, 12).rotateX(Math.PI / 2), mSkin);
+      lowerQuad.position.set(0, 0, 0.39);
+      addOutline(THREE, lowerQuad, 1.09, 1.09, 1.01);
+      hipPiv.add(lowerQuad);
 
       const kneePiv = new THREE.Group();
-      kneePiv.position.set(0, 0, tLen);
-      const kneeBall = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), mSuit);
+      kneePiv.position.set(0, 0, 0.42);
+      const kneeBall = new THREE.Mesh(new THREE.SphereGeometry(0.047, 10, 8), mSkin);
+      addOutline(THREE, kneeBall, 1.09, 1.09, 1.09);
       kneePiv.add(kneeBall);
 
-      const sLen = 0.43;
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.032, sLen, 10), mSkin);
-      shin.rotation.x = Math.PI * 0.5;
-      shin.position.set(0, 0, sLen * 0.5);
-      addOutline(THREE, shin, 1.09, 1.02, 1.09);
-      kneePiv.add(shin);
+      const calfMesh = new THREE.Mesh(calfGeo, mSkin);
+      addOutline(THREE, calfMesh, 1.09, 1.09, 1.01);
+      kneePiv.add(calfMesh);
 
-      // Pointed Streamlined Swimmer Foot (plantarflexed along +Z!)
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.054, 8, 6), mSkin);
-      foot.scale.set(0.75, 0.36, 1.95);
-      foot.position.set(0, 0.01, sLen + 0.095);
-      foot.rotation.x = 0.22;
-      kneePiv.add(foot);
+      const anklePiv = new THREE.Group();
+      anklePiv.position.set(0, 0, 0.41);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.050, 10, 8), mSkin);
+      foot.scale.set(0.76, 0.34, 1.95);
+      foot.position.set(0, 0.005, 0.088);
+      foot.rotation.x = 0.18;
+      addOutline(THREE, foot, 1.08, 1.12, 1.06);
+      anklePiv.add(foot);
 
+      kneePiv.add(anklePiv);
       hipPiv.add(kneePiv);
       bodyRollGroup.add(hipPiv);
-      return { hip: hipPiv, knee: kneePiv, side };
+      return { hip: hipPiv, knee: kneePiv, ankle: anklePiv, side };
     }
-    const legL = makeSwimLeg(-1);
-    const legR = makeSwimLeg(1);
+    const legL = makeWaveSwimLeg(-1);
+    const legR = makeWaveSwimLeg(1);
 
-    // --- Crisp Water Splash Droplets (Hand Entry) + Frothy Flutter-Kick Foam Wake ---
-    const dropGeo = new THREE.IcosahedronGeometry(0.058, 0);
+    // 1E. Soft Natural Water Foam Wake & Fine Hand-Entry Spray
+    const wakeMat = new THREE.MeshBasicMaterial({
+      map: _texWake, transparent:true, opacity:0.55, side:THREE.DoubleSide, depthWrite:false
+    });
+    const wakePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 4.4), wakeMat);
+    wakePlane.rotation.x = -Math.PI / 2;
+    wakePlane.position.set(0, 0.05, 2.55);
+    wakePlane.userData.noShadow = true;
+    root.add(wakePlane);
+
+    const foamGeo = new THREE.PlaneGeometry(0.52, 0.52);
+    foamGeo.rotateX(-Math.PI / 2);
+    const wakePuffs = [];
+    for (let i = 0; i < 10; i++){
+      const mat = new THREE.MeshBasicMaterial({ map:_texFoam, transparent:true, opacity:0, depthWrite:false });
+      const m = new THREE.Mesh(foamGeo, mat);
+      m.visible = false;
+      m.userData = { noShadow:true, phaseOff: i / 10, side: (i % 2 === 0 ? -1 : 1) };
+      root.add(m);
+      wakePuffs.push(m);
+    }
+
+    const dropGeo = new THREE.SphereGeometry(0.038, 6, 5);
     const handSplashes = [];
     for (let i = 0; i < 12; i++){
-      const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ffffff' : '#dff6ff', transparent:true, opacity:0, depthWrite:false });
+      const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ffffff' : '#d8f6ff', transparent:true, opacity:0, depthWrite:false });
       const m = new THREE.Mesh(dropGeo, mat);
       m.visible = false;
       m.userData = { noShadow:true, side: i < 6 ? -1 : 1, idx: i % 6 };
@@ -264,141 +449,99 @@
       handSplashes.push(m);
     }
 
-    const wakePuffs = [];
-    const wakeGeo = new THREE.IcosahedronGeometry(0.095, 1);
-    for (let i = 0; i < 12; i++){
-      const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ffffff' : '#d6f4ff', transparent:true, opacity:0, depthWrite:false });
-      const m = new THREE.Mesh(wakeGeo, mat);
-      m.visible = false;
-      m.userData = { noShadow:true, phaseOff: i / 12, side: (i % 2 === 0 ? -1 : 1) };
-      root.add(m);
-      wakePuffs.push(m);
-    }
-
-    // Sleek Translucent V-Wake Surface Foam Trails behind the kicking feet!
-    const wakeRibbons = [];
-    const ribGeo = new THREE.PlaneGeometry(0.22, 3.8);
-    ribGeo.rotateX(-Math.PI / 2);
-    for (const s of [-1, 1]){
-      const mat = new THREE.MeshBasicMaterial({ color:'#e8f9ff', transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false });
-      const m = new THREE.Mesh(ribGeo, mat);
-      m.position.set(s * 0.38, 0.05, 2.35);
-      m.rotation.y = -s * 0.13;
-      m.userData.noShadow = true;
-      root.add(m);
-      wakeRibbons.push(m);
-    }
-
-    // Overdrive / Fever / Duel Lock-On Subtle Ring (only visible on Overdrive/Fever/Target!)
     const auraRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.78, 0.98, 28),
-      new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false })
+      new THREE.RingGeometry(0.78, 0.94, 28),
+      new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent:true, opacity:0.68, side:THREE.DoubleSide, depthWrite:false })
     );
     auraRing.rotation.x = -Math.PI / 2;
-    auraRing.position.set(0, 0.07, 0.10);
+    auraRing.position.set(0, 0.06, 0.10);
     auraRing.visible = false;
     auraRing.userData.noShadow = true;
     root.add(auraRing);
 
     return {
       root, swimmerRig, bodyRollGroup, headPivot, armL, armR, legL, legR,
-      handSplashes, wakePuffs, wakeRibbons, auraRing,
+      wakePlane, handSplashes, wakePuffs, auraRing,
       isSwimmer: true, strokePhase: Math.random() * Math.PI * 2,
       sprintSmooth: 0
     };
   }
 
-  /* =========================================================================
-     2. ANIMATE FLUID OLYMPIC FREESTYLE (2-BONE IK ARMS + BODY ROLL + 6-BEAT KICK!)
-     ========================================================================= */
   function animateSwimmer3D(mObj, r, dt, curveVal, nowS, isDuelTarget, feverActive, THREE){
     const rpm = r.rpm || 0;
     const spd = r.v || 0;
-    const moving = Math.min(1, spd / 2.8);
+    const moving = Math.min(1, spd / 2.6);
     const rawSprint = Math.min(1, Math.max(0, (rpm - 60) / 45) + (feverActive ? 0.35 : 0));
     mObj.sprintSmooth = (mObj.sprintSmooth || 0) + (rawSprint - (mObj.sprintSmooth || 0)) * Math.min(1, dt * 6);
     const sp = mObj.sprintSmooth * moving;
 
-    // Fluid, natural Olympic freestyle cadence (0.72 Hz easy cruise -> 1.25 Hz sprint — never frantic or choppy!)
-    const strokeRate = moving > 0.05 ? (3.5 + (rpm / 90) * 3.1 + sp * 1.0) : 0.7;
+    const strokeRate = moving > 0.05 ? (3.3 + (rpm / 90) * 3.0 + sp * 0.95) : 0.65;
     mObj.strokePhase = (mObj.strokePhase || 0) + strokeRate * dt;
     const ph = mObj.strokePhase;
 
-    // 1. Authentic Freestyle Body Roll (±38° shoulder rotation in exact phase with arm recovery!)
-    // When ph = 3*PI/2 (Left arm high-elbow recovery), sin(ph) = -1 -> roll < 0 -> Left shoulder lifts UP out of water!
-    const rollAmp = (0.58 + sp * 0.14) * moving + 0.04;
+    const rollAmp = (0.56 + sp * 0.14) * moving + 0.03;
     const bodyRoll = Math.sin(ph) * rollAmp;
+    const rigY = 0.035 + Math.sin(ph * 2) * 0.022 * moving + sp * 0.025;
     mObj.bodyRollGroup.rotation.z = bodyRoll;
-    mObj.bodyRollGroup.rotation.x = 0.03 + Math.sin(ph * 2) * 0.032 * moving;
-    mObj.bodyRollGroup.position.y = 0.04 + Math.sin(ph * 2) * 0.025 * moving + sp * 0.03;
-    mObj.swimmerRig.rotation.y = Math.max(-0.24, Math.min(0.24, -curveVal * 0.42));
+    mObj.bodyRollGroup.rotation.x = 0.02 + Math.sin(ph * 2) * 0.026 * moving;
+    mObj.bodyRollGroup.position.y = rigY;
+    mObj.swimmerRig.rotation.y = Math.max(-0.22, Math.min(0.22, -curveVal * 0.40));
 
-    // 2. Smooth 3D Analytical 2-Bone IK Freestyle Arms (Zero Euler Flips, Textbook High-Elbow Recovery!)
-    const L1 = 0.36, L2 = 0.36;
-    const cosR = Math.cos(bodyRoll), sinR = Math.sin(bodyRoll);
-    const rigY = mObj.bodyRollGroup.position.y;
+    const L1 = 0.34, L2 = 0.34;
+    const cosInv = Math.cos(-bodyRoll), sinInv = Math.sin(-bodyRoll);
 
-    function driveIKSwimArm(arm, armPh){
+    function driveConnectedSwimArm(arm, armPh){
       const side = arm.side;
-      // Shoulder world position in swimmerRig space after bodyRoll around Z
-      const sx0 = side * 0.23, sy0 = 0.05, sz0 = -0.34;
-      const sx = sx0 * cosR - sy0 * sinR;
-      const sy = sx0 * sinR + sy0 * cosR + rigY;
-      const sz = sz0;
+      const sx = side * 0.205, sy = 0.025, sz = -0.33;
+      const reach = 0.48 + 0.52 * moving;
+      const hx_w = side * (0.27 - 0.13 * Math.sin(armPh) - 0.03 * Math.cos(armPh));
+      const hy_w = (-0.08 - 0.33 * Math.sin(armPh) + 0.06 * Math.cos(2 * armPh)) * reach - (1 - reach) * 0.10;
+      const hz_w = -0.30 - (0.62 * Math.cos(armPh)) * reach;
 
-      // Smooth C2 harmonic hand trajectory:
-      // armPh = 0:      Water Entry & Streamlined Reach ahead (-Z = -0.96, Y = -0.02)
-      // armPh = PI/2:   Deep Underwater S-Pull under chest (-Z = -0.30, Y = -0.52)
-      // armPh = PI:     Power Push & Hip Exit (+Z = +0.35, Y = -0.02)
-      // armPh = 3*PI/2: High-Elbow Over-Water Recovery (Hand glides low at Y = +0.16 while Elbow arches high at Y = +0.52!)
-      const reachScale = 0.45 + 0.55 * moving;
-      const hx = side * (0.28 - 0.14 * Math.sin(armPh) - 0.04 * Math.cos(armPh));
-      const hy = (-0.10 - 0.34 * Math.sin(armPh) + 0.08 * Math.cos(2 * armPh)) * reachScale - (1 - reachScale) * 0.12;
-      const hz = -0.30 - (0.66 * Math.cos(armPh) + 0.05 * Math.sin(2 * armPh)) * reachScale;
+      const hy0 = hy_w - rigY;
+      const tx = hx_w * cosInv - hy0 * sinInv;
+      const ty = hx_w * sinInv + hy0 * cosInv;
+      const tz = hz_w;
 
-      // Smooth pole vector blend: outward during underwater pull -> HIGH & OUTWARD during over-water recovery!
-      const recBlend = 0.5 - 0.5 * Math.sin(armPh); // 0 at mid-pull, 1 at mid-recovery (C-infinity smooth!)
-      const px = side * (0.85 - 0.25 * recBlend);
-      const py = 0.15 + 0.95 * recBlend;
-      const pz = 0.22;
+      const rec = 0.5 - 0.5 * Math.sin(armPh);
+      const px_w = side * (0.94 - 0.20 * rec);
+      const py_w = 0.12 + 0.96 * rec;
+      const pz_w = 0.12;
+      const px = px_w * cosInv - py_w * sinInv;
+      const py = px_w * sinInv + py_w * cosInv;
+      const pz = pz_w;
 
-      const ik = solve2BoneIK(sx, sy, sz, hx, hy, hz, L1, L2, px, py, pz);
+      const ik = solve2BoneIK(sx, sy, sz, tx, ty, tz, L1, L2, px, py, pz);
       alignLimb(THREE, arm.upper, sx, sy, sz, ik.ex, ik.ey, ik.ez);
       arm.elbow.position.set(ik.ex, ik.ey, ik.ez);
       alignLimb(THREE, arm.forearm, ik.ex, ik.ey, ik.ez, ik.hx, ik.hy, ik.hz);
       arm.hand.position.set(ik.hx, ik.hy, ik.hz);
       arm.hand.quaternion.copy(arm.forearm.quaternion);
     }
-    driveIKSwimArm(mObj.armL, ph);
-    driveIKSwimArm(mObj.armR, ph + Math.PI);
+    driveConnectedSwimArm(mObj.armL, ph);
+    driveConnectedSwimArm(mObj.armR, ph + Math.PI);
 
-    // 3. Rhythmic Side-Breathing Head Turn (Breathes smoothly to right every 2 full strokes!)
     const breathCyc = ((ph * 0.5) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-    // Smooth raised-cosine breath pulse when right shoulder is lifted (near ph = PI/2 -> breathCyc ≈ PI/4)
     let breathAmt = 0;
-    if (breathCyc > 0.20 && breathCyc < 1.45){
-      const bt = (breathCyc - 0.20) / 1.25;
+    if (breathCyc > 0.22 && breathCyc < 1.48){
+      const bt = (breathCyc - 0.22) / 1.26;
       breathAmt = Math.sin(bt * Math.PI);
       breathAmt = breathAmt * breathAmt;
     }
-    // Head stays steady facing down between breaths, then rotates cleanly to right side pocket to breathe!
-    mObj.headPivot.rotation.z = -bodyRoll * 0.85 + breathAmt * 0.95 * moving;
-    mObj.headPivot.rotation.x = -0.10 + breathAmt * 0.12 * moving;
+    mObj.headPivot.rotation.z = -bodyRoll * 0.86 + breathAmt * 0.92 * moving;
+    mObj.headPivot.rotation.x = -0.08 + breathAmt * 0.10 * moving;
 
-    // 4. Anatomically Correct Face-Down 6-Beat Flutter Kick (Knees flex UPWARD toward sky on upbeat, NEVER backward!)
     const kickPh = ph * 3.0;
-    const kickAmp = (0.25 + sp * 0.14) * moving + 0.03;
-    const driveLeg = (leg, kp) => {
-      const s = Math.sin(kp);
-      const c = Math.cos(kp);
-      leg.hip.rotation.x = s * kickAmp;
-      // Smooth negative rotation lifts shin/foot UP (+Y) on upbeat, extends cleanly on downbeat whip!
-      leg.knee.rotation.x = -(0.06 + 0.18 * (0.5 - 0.5 * c)) * (0.35 + 0.65 * moving);
+    const kickAmp = (0.21 + sp * 0.13) * moving + 0.025;
+    const driveWaveLeg = (leg, kp) => {
+      leg.hip.rotation.x = Math.sin(kp) * kickAmp;
+      const kneeWave = 0.5 + 0.5 * Math.sin(kp - 0.85);
+      leg.knee.rotation.x = -(0.04 + kneeWave * (0.20 + sp * 0.12)) * (0.30 + 0.70 * moving);
+      leg.ankle.rotation.x = Math.sin(kp - 1.55) * (0.22 + sp * 0.14) * moving;
     };
-    driveLeg(mObj.legL, kickPh);
-    driveLeg(mObj.legR, kickPh + Math.PI);
+    driveWaveLeg(mObj.legL, kickPh);
+    driveWaveLeg(mObj.legR, kickPh + Math.PI);
 
-    // 5. Crisp Hand-Entry Water Splash Droplets (Trigger right when hand spears into water near armPh == 0!)
     const cycL = (((ph) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
     const cycR = (((ph + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
     for (let i = 0; i < mObj.handSplashes.length; i++){
@@ -406,46 +549,43 @@
       const isL = spM.userData.side < 0;
       const cVal = isL ? cycL : cycR;
       const subIdx = spM.userData.idx;
-      if (moving > 0.12 && cVal < 0.28){
-        const u = cVal / 0.28;
+      if (moving > 0.12 && cVal < 0.26){
+        const u = cVal / 0.26;
         spM.visible = true;
-        const spreadX = spM.userData.side * (0.28 + (subIdx % 3) * 0.09 + u * 0.36);
-        const arcY = Math.sin(u * Math.PI) * (0.34 + sp * 0.24 + (subIdx % 3) * 0.10);
-        const zPos = -1.08 + (subIdx % 3) * 0.12 + u * 0.55;
+        const spreadX = spM.userData.side * (0.24 + (subIdx % 3) * 0.08 + u * 0.34);
+        const arcY = Math.sin(u * Math.PI) * (0.30 + sp * 0.22 + (subIdx % 3) * 0.08);
+        const zPos = -1.04 + (subIdx % 3) * 0.11 + u * 0.52;
         spM.position.set(spreadX, 0.04 + arcY, zPos);
-        const sc = (0.60 + u * 0.85) * (0.75 + sp * 0.45);
+        const sc = (0.55 + u * 0.75) * (0.75 + sp * 0.45);
         spM.scale.set(sc, sc * 0.85, sc);
-        spM.material.opacity = (1 - u) * 0.88 * moving;
+        spM.material.opacity = (1 - u) * 0.85 * moving;
       } else {
         spM.visible = false;
       }
     }
 
-    // 6. Churning Flutter-Kick Whitewater Foam Wake behind the feet!
-    const wakeRate = 2.2 + sp * 2.2;
+    if (mObj.wakePlane){
+      mObj.wakePlane.visible = moving > 0.08;
+      if (mObj.wakePlane.visible){
+        const pulseW = 1.0 + Math.sin(nowS * 9.0 + ph) * 0.06;
+        mObj.wakePlane.scale.set((0.88 + sp * 0.32) * pulseW, 1, 0.80 + sp * 0.45);
+        mObj.wakePlane.material.opacity = (0.36 + sp * 0.26) * moving;
+      }
+    }
+
+    const wakeRate = 2.0 + sp * 2.0;
     for (let i = 0; i < mObj.wakePuffs.length; i++){
       const p = mObj.wakePuffs[i];
       if (moving < 0.08){ p.visible = false; continue; }
       const life = ((nowS * wakeRate) + p.userData.phaseOff) % 1;
       p.visible = true;
-      const spread = p.userData.side * (0.14 + life * 0.44);
-      p.position.set(spread, 0.05 + Math.sin(life * Math.PI) * (0.14 + sp * 0.12), 1.32 + life * (2.5 + sp * 1.4));
-      const sc = (0.52 + life * (1.25 + sp * 0.65)) * moving;
-      p.scale.set(sc, sc * 0.36, sc * 1.35);
-      p.material.opacity = Math.sin(life * Math.PI) * 0.68 * moving;
+      const spread = p.userData.side * (0.12 + life * 0.48);
+      p.position.set(spread, 0.055, 1.18 + life * (2.6 + sp * 1.3));
+      const sc = (0.55 + life * (1.35 + sp * 0.55)) * moving;
+      p.scale.set(sc, 1, sc * 1.25);
+      p.material.opacity = Math.sin(life * Math.PI) * 0.62 * moving;
     }
 
-    if (mObj.wakeRibbons){
-      for (const rb of mObj.wakeRibbons){
-        rb.visible = moving > 0.1;
-        if (rb.visible){
-          rb.material.opacity = (0.22 + sp * 0.24) * moving;
-          rb.scale.set(0.8 + sp * 0.45, 1, 0.8 + sp * 0.6);
-        }
-      }
-    }
-
-    // 7. Overdrive / Fever / 1:1 Duel Lock-On Ring
     if (mObj.auraRing){
       const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
       mObj.auraRing.visible = showAura;
@@ -457,9 +597,6 @@
     }
   }
 
-  /* =========================================================================
-     3. 60FPS DEEP-BLUE OCEAN WORLD ENGINE (NO GLARE, ZERO STUTTER!)
-     ========================================================================= */
   let oceanGroup = null;
   let oceanMesh = null, oceanUniforms = null;
   let buoyInst = null, buoyStripeInst = null, buoyTopInst = null;
@@ -700,7 +837,6 @@
     _builtHighQ = highQuality;
     oceanGroup = new THREE.Group();
 
-    // 1. ULTRA-FAST 60FPS RICH DEEP-BLUE OCEAN GLSL SHADER (Zero Glare, Crisp Rolling Waves!)
     const segs = highQuality ? 64 : 42;
     const oGeo = new THREE.PlaneGeometry(460, 460, segs, segs);
     oGeo.rotateX(-Math.PI / 2);
@@ -757,7 +893,6 @@
       }
     `;
 
-    // Pure analytical trig wavelets — ZERO per-pixel loops -> locked 60fps on every GPU & rich deep ocean tones!
     const oceanFrag = `
       uniform float uTime;
       uniform float uOffsetX;
@@ -777,7 +912,6 @@
 
       void main(){
         vec2 wp = vec2(vWorldPos.x + uOffsetX, vWorldPos.z + uOffsetZ);
-        // Ultra-fast 3-band directional capillary ripple perturbation (crisp wave texture, 60fps!)
         float r1 = sin(wp.x * 0.65 + wp.y * 0.92 + uTime * 2.4);
         float r2 = cos(wp.x * 1.15 - wp.y * 0.78 - uTime * 3.1);
         float r3 = sin(wp.x * 1.85 + wp.y * 1.65 + uTime * 3.8);
@@ -786,32 +920,26 @@
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 L = normalize(uSunDir);
 
-        // 1. Directional wave slope shading (makes every ocean swell clearly 3D and sculpted!)
         float diff = 0.55 + 0.45 * clamp(dot(N, L), 0.0, 1.0);
         float crestFactor = smoothstep(-0.22, 0.34, vCrest);
         vec3 waterCol = mix(uDeepCol, uShallowCol, 0.25 + crestFactor * 0.75) * diff;
 
-        // 2. Subtle emerald-turquoise subsurface glow ONLY on sunlit wave crests
         float sss = pow(clamp(dot(V, -L + N * 0.50), 0.0, 1.0), 3.0) * crestFactor;
         waterCol += uSubsurfCol * sss * 0.30;
 
-        // 3. Controlled Fresnel marine sky reflection (capped at 0.38 so water NEVER turns white!)
         float ndv = clamp(dot(N, V), 0.0, 1.0);
         float fresnel = pow(1.0 - ndv, 3.6);
         vec3 col = mix(waterCol, uSkyRefCol, clamp(fresnel * 0.38, 0.0, 0.40));
 
-        // 4. Crisp sparkling sun glitter points (NO blinding white sheet!)
         vec3 H = normalize(L + V);
         float specSharp = pow(max(dot(N, H), 0.0), 180.0);
         float specSoft  = pow(max(dot(N, H), 0.0), 28.0);
         col += uSunCol * (specSharp * 0.85 + specSoft * 0.08);
 
-        // 5. Delicate whitecap sea foam ONLY along the steepest wave peaks
         float foamPat = 0.5 + 0.28 * r1 + 0.22 * r2;
         float whitecap = smoothstep(0.66, 0.90, crestFactor * 0.78 + foamPat * 0.38);
         col = mix(col, vec3(0.86, 0.95, 0.99), whitecap * 0.34);
 
-        // 6. Clean marine horizon atmospheric perspective (zero washed-out glare!)
         float fogF = 1.0 - exp(-pow(vDist * uFogDensity, 1.65));
         col = mix(col, uFogCol, clamp(fogF, 0.0, 0.92));
 
@@ -829,7 +957,6 @@
     oceanMesh.frustumCulled = false;
     oceanGroup.add(oceanMesh);
 
-    // 2. SUBTLE VOLUMETRIC 3D SUN GOD-RAYS (Soft Cinematic Shafts — Never Glaring!)
     godRayGroup = new THREE.Group();
     godRayMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -869,7 +996,6 @@
     }
     oceanGroup.add(godRayGroup);
 
-    // 3. SOFT HIGH-ALTITUDE SCULPTED 3D CLOUDS (Well above horizon — never blocks the blue sky!)
     oceanCloudGroup = new THREE.Group();
     const mCloudTop = new THREE.MeshBasicMaterial({ color:'#eaf4fc', transparent:true, opacity:0.68, depthWrite:false });
     const mCloudBot = new THREE.MeshBasicMaterial({ color:'#9bc0de', transparent:true, opacity:0.54, depthWrite:false });
@@ -891,7 +1017,6 @@
     }
     oceanGroup.add(oceanCloudGroup);
 
-    // 4. SLEEK INFLATABLE CYLINDRICAL TRIATHLON RACE BUOYS (InstancedMesh — clean & proportionate!)
     const BUOY_COUNT = 44;
     const bGeo = new THREE.CylinderGeometry(0.36, 0.44, 1.48, 12);
     bGeo.translate(0, 0.62, 0);
@@ -913,7 +1038,6 @@
 
     oceanGroup.add(buoyInst, buoyStripeInst, buoyTopInst);
 
-    // 5. 10KM GIANT TURNAROUND ARCH BUOY & BEACH START/FINISH SHORELINE
     turnaroundGroup = createTurnaroundArch3D(THREE, texToonGrad);
     turnaroundGroup.visible = false;
     oceanGroup.add(turnaroundGroup);
@@ -922,7 +1046,6 @@
     beachGroup.visible = false;
     oceanGroup.add(beachGroup);
 
-    // 6. LIVING OCEAN PROPS (Deterministic Slot Placement — Zero Popping!)
     kayakPool = Array.from({ length: 4 }, () => { const m = createLifeguardKayak3D(THREE, texToonGrad); m.visible = false; oceanGroup.add(m); return m; });
     const sailCols = ['#f1f5f9', '#fde047', '#38bdf8', '#fb7185'];
     yachtPool = Array.from({ length: 6 }, (_, i) => { const m = createSailboat3D(THREE, texToonGrad, sailCols[i % sailCols.length]); m.visible = false; oceanGroup.add(m); return m; });
@@ -946,7 +1069,6 @@
     const grp = buildOceanWorld(THREE, scene, texToonGrad, highQuality);
     grp.visible = true;
 
-    // 1. Rich, Eye-Comfortable Ocean Palette & Marine Sky (Zero Glare!)
     const isSunset = phase === 'sunset';
     const isNight  = phase === 'night';
     if (isNight){
@@ -997,7 +1119,6 @@
     oceanUniforms.uAmpScale.value = swellAmp;
     godRayMat.uniforms.uTime.value = nowS;
 
-    // 2. Place Sleek Inflatable Triathlon Race Buoys along ±8.4m swim lane corridor!
     if (!_instDummy) _instDummy = new THREE.Object3D();
     const buoySpacing = 30;
     const baseStep = Math.floor((me.d - 22) / buoySpacing);
@@ -1035,7 +1156,6 @@
     buoyStripeInst.instanceMatrix.needsUpdate = true;
     buoyTopInst.instanceMatrix.needsUpdate = true;
 
-    // 3. 10.0km GIANT TURNAROUND U-TURN ARCH BUOY
     const turnD = course.turnDist || 10000;
     if (turnD >= me.d - 30 && turnD <= me.d + 440){
       const sp = sampleSpinePosition(turnD);
@@ -1050,7 +1170,6 @@
       turnaroundGroup.visible = false;
     }
 
-    // 4. GOLDEN TROPICAL BEACH SHORELINE (Start & Finish!)
     const nearFinishBeach = (course.len - me.d) < 430;
     const nearStartBeach  = me.d < 360;
     if (nearFinishBeach){
@@ -1067,7 +1186,6 @@
       beachGroup.visible = false;
     }
 
-    // 5. Deterministic Non-Popping Placement for Kayaks, Sailboats & Leaping Dolphins!
     const placePoolStable = (pool, stepM, latFn, phaseOff, animFn) => {
       for (const m of pool) m.visible = false;
       const first = Math.floor((me.d - 16) / stepM);
@@ -1130,7 +1248,6 @@
       }
     }
 
-    // 6. Position & Animate All 3D Olympic Freestyle Swimmers on Live Waves!
     S.riders.forEach((r, idx) => {
       const mObj = riderMeshes[idx];
       if (!mObj) return;
@@ -1155,26 +1272,22 @@
       }
     });
 
-    // 7. Broadcast Water-Skimming Camera (Clear Freestyle Form + Level Horizon!)
     const sprintBoost = Math.min(7.5, Math.max(0, ((me.rpm || 0) - 74) * 0.20) + (S.arcade && S.arcade.feverT > 0 ? 3.2 : 0));
-    const baseFov = camModeIdx === 0 ? 56 : (camModeIdx === 1 ? 56 : 64);
+    const baseFov = camModeIdx === 0 ? 55 : (camModeIdx === 1 ? 56 : 64);
     camera.fov += (baseFov + sprintBoost - camera.fov) * Math.min(1, dt * 3.8);
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 28);
-    const meWaveY = waveHeightAt(pSp.x, pSp.z - me.d, nowS, swellAmp) * 0.30;
+    const meWaveY = waveHeightAt(pSp.x, pSp.z - me.d, nowS, swellAmp) * 0.28;
 
     if (camModeIdx === 0){
-      // 3인칭: Elevated crisp chase showing full high-elbow freestyle strokes, body roll & churning wake!
-      camera.position.set(pSp.x, 2.02 + meWaveY, pSp.z + 3.95);
-      camera.lookAt(lookSp.x, -0.55, lookSp.z);
+      camera.position.set(pSp.x, 1.85 + meWaveY, pSp.z + 3.65);
+      camera.lookAt(lookSp.x, -0.50, lookSp.z);
     } else if (camModeIdx === 1){
-      // 근접: Cinematic 3/4 side-rear broadcast drone view showcasing the high-elbow crawl & side breathing!
-      camera.position.set(pSp.x + 1.55, 1.28 + meWaveY, pSp.z + 2.35);
-      camera.lookAt(pSp.x - 0.15, 0.08, pSp.z - 2.6);
+      camera.position.set(pSp.x + 1.45, 1.24 + meWaveY, pSp.z + 2.30);
+      camera.lookAt(pSp.x - 0.12, 0.06, pSp.z - 2.4);
     } else {
-      // 1인칭: Swim Goggle POV skimming across the deep cobalt ocean swells!
       camera.position.set(pSp.x, 0.58 + meWaveY * 1.2, pSp.z - 0.65);
       camera.lookAt(lookSp.x, 0.42, lookSp.z);
     }

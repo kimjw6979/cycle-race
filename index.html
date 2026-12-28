@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=10"></script>
-<script src="./effects.js?v=10"></script>
-<script src="./animals.js?v=10"></script>
-<script src="./swim.js?v=10"></script>
+<script src="./courses.js?v=11"></script>
+<script src="./effects.js?v=11"></script>
+<script src="./animals.js?v=11"></script>
+<script src="./swim.js?v=11"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -4295,6 +4295,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let cityTowerMesh = null;
   let pacerMesh = null;
   let lastRoadEnv = '';
+  let lastRenderPhase = 'day';
   let camBankSmooth = 0, camHillSmooth = 0;
   let waterAnimOffset = 0;
 
@@ -7834,7 +7835,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  const TERRAIN_COLS = 5;
+  const TERRAIN_COLS = 8;
 
   function createRibbonMesh(color, mapTex, pbr={}){
     const verts = new Float32Array(WIN_SLICES * 2 * 3);
@@ -7893,35 +7894,40 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return mesh;
   }
 
-  function updateTerrainRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=24, uvScroll=0, undulate=true, isLeftSide=false, valleyFarBank=false){
+  function updateTerrainRibbon(mesh, leftOff, rightOff, yLeft, yRight, texScale=24, uvScroll=0, undulate=true, isLeftSide=false, valleyFarBank=false, envName='mountain'){
     const pos = mesh.geometry.attributes.position.array;
     const uv = mesh.geometry.attributes.uv.array;
+    const hasHeightmap = !!(window.FUNRIDE_WORLD && window.FUNRIDE_WORLD.sampleTerrainHeight);
     for (let i = 0; i < WIN_SLICES; i++){
       const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
       const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
       const dWorld = spineBaseD + i * WIN_STEP;
       const vCoord = dWorld / texScale + uvScroll;
       for (let c = 0; c < TERRAIN_COLS; c++){
-        const t = c / (TERRAIN_COLS - 1); // 0 = leftOff, 1 = rightOff
-        // For left terrain, inner road edge is t=1; for right terrain, inner road edge is t=0
+        const t = c / (TERRAIN_COLS - 1);
         const edgeDist = isLeftSide ? (1 - t) : t;
-        // Nonlinear lateral spacing: finer near roadside embankment, wider toward far hills
         const tCurve = isLeftSide ? (1 - Math.pow(1 - t, 1.45)) : Math.pow(t, 1.45);
         const lat = leftOff + (rightOff - leftOff) * tCurve;
         let yOff;
         if (valleyFarBank){
-          // Columns 0..1 (~5.2m..20m) stay flat at turquoise river water level; columns 2..4 rise smoothly into the far autumn mountain wall!
-          const prof = [yLeft, yLeft, yLeft + 3.2, yRight * 0.56, yRight];
-          yOff = prof[Math.min(prof.length - 1, c)];
+          if (tCurve < 0.36){
+            yOff = yLeft;
+          } else {
+            const fracFar = (tCurve - 0.36) / 0.64;
+            yOff = yLeft + 2.5 + fracFar * (yRight - yLeft - 2.5);
+          }
         } else {
           yOff = yLeft + (yRight - yLeft) * tCurve;
         }
-        if (undulate && edgeDist > 0.02 && (!valleyFarBank || c >= 2)){
-          // Smooth natural rolling hills & embankments along distance
-          const hill = (Math.sin(dWorld * 0.017 + c * 1.15) * 2.1
-                      + Math.sin(dWorld * 0.041 - c * 1.7 + (isLeftSide ? 2.4 : 0)) * 0.85
-                      + Math.cos(dWorld * 0.009 + c * 0.6) * 2.6);
-          yOff += hill * Math.pow(edgeDist, 1.15);
+        if (undulate && edgeDist > 0.02 && (!valleyFarBank || tCurve >= 0.38)){
+          if (hasHeightmap){
+            yOff += window.FUNRIDE_WORLD.sampleTerrainHeight(envName, dWorld, Math.abs(lat), edgeDist, isLeftSide);
+          } else {
+            const hill = (Math.sin(dWorld * 0.017 + c * 1.15) * 2.1
+                        + Math.sin(dWorld * 0.041 - c * 1.7 + (isLeftSide ? 2.4 : 0)) * 0.85
+                        + Math.cos(dWorld * 0.009 + c * 0.6) * 2.6);
+            yOff += hill * Math.pow(edgeDist, 1.15);
+          }
         }
         const pIdx = (i * TERRAIN_COLS + c) * 3;
         pos[pIdx]     = cx + cosY * lat;
@@ -8011,22 +8017,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function updateArenaDomeRoof(mesh){
     const pos = mesh.geometry.attributes.position.array;
     const uv = mesh.geometry.attributes.uv.array;
-    // 5-column smooth arched ceiling cross-section (left infield sky-side -> high vault -> top of right grandstands)
-    const archPts = [
-      [-28.0, 10.5],
-      [-15.0, 19.2],
-      [  0.5, 22.0],
-      [ 11.0, 19.2],
-      [ 18.0, 12.8]
-    ];
+    // Smooth parametric arched ceiling cross-section supporting any TERRAIN_COLS!
     for (let i = 0; i < WIN_SLICES; i++){
       const cx = spineX[i], cy = spineY[i], cz = spineZ[i];
       const cosY = Math.cos(spineYaw[i]), sinY = Math.sin(spineYaw[i]);
       const dWorld = spineBaseD + i * WIN_STEP;
       const vCoord = dWorld / 26;
       for (let c = 0; c < TERRAIN_COLS; c++){
-        const lat = archPts[c][0];
-        const yOff = archPts[c][1];
+        const uArch = c / (TERRAIN_COLS - 1);
+        const lat = -28.0 + uArch * 46.0;
+        const yOff = 11.2 + Math.sin(uArch * Math.PI) * 11.0 + uArch * 1.4;
         const pIdx = (i * TERRAIN_COLS + c) * 3;
         pos[pIdx]     = cx + cosY * lat;
         pos[pIdx + 1] = cy + yOff;
@@ -15000,7 +15000,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         || (!applyTimeOverride && (env === 'undersea' || env === 'night_highway' || env === 'space_station' || (env === 'hanriver' && pStep > 0.65)));
       const isSunsetScene = (applyTimeOverride && phase === 'sunset')
         || (!applyTimeOverride && env === 'hanriver' && pStep >= 0.35 && pStep <= 0.65);
-      if (!isDarkScene && !isSunsetScene){
+      lastRenderPhase = isDarkScene ? 'night' : (isSunsetScene ? 'sunset' : 'day');
+    if (!isDarkScene && !isSunsetScene){
         sunLight.intensity = Math.min(0.66, sunLight.intensity * 0.62);
         hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.64);
         if (rimLight) rimLight.intensity = 0.16;
@@ -15045,6 +15046,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // =========================================================================
     if (isIndoorTrack){
       if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
+      if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
         if (m) m.visible = false;
@@ -15183,6 +15185,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
     if (course.isOceanSwim && window.FUNRIDE_SWIM){
+      if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
       if (sunLight) sunLight.castShadow = false;
       roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
       seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
@@ -15242,6 +15245,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (timeMode === 'night' ? 'night'
         : (zInfo.phase || (realHour >= 17.5 && realHour < 19.5 ? 'sunset' : (realHour >= 19.5 || realHour < 5.5 ? 'night' : 'day')))));
       const curSeg = segAt(course, Math.max(0, me.d));
+      lastRenderPhase = swimPhase;
       window.FUNRIDE_SWIM.updateOceanWorld3D({
         THREE, scene, camera, hemiLight, sunLight, skyDome, horizonRing, cloudGroup,
         S, dt, highQuality, camModeIdx, phase: swimPhase, texToonGrad, updateSkyPalette,
@@ -15321,9 +15325,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isAutumnValleyR = (env === 'japan_autumn');
     const gLInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
-    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false);
+    updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false, env);
     if (groundRMesh.visible){
-      updateTerrainRibbon(groundRMesh, gRInnerX, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, waterRight ? 28 : 26, rUvScroll, !flatSide, false, isAutumnValleyR);
+      updateTerrainRibbon(groundRMesh, gRInnerX, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, waterRight ? 28 : 26, rUvScroll, !flatSide, false, isAutumnValleyR, env);
     }
 
     // Continuous smooth curved indoor dome walls, glass balustrade, LED ribbon, spectator stands & dome roof!
@@ -16350,6 +16354,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       horizonRing.rotation.y += curCurve * (me.v || 0) * dt * 0.0008;
     }
 
+    if (window.FUNRIDE_WORLD){
+      window.FUNRIDE_WORLD.updateAllCourseBackground({
+        THREE, scene, camera, cloudGroup, texToonGrad, highQuality,
+        env, phase: lastRenderPhase, dt, meD: me.d, course,
+        waterLeft, waterRight, flatSide,
+        gLInY, gLOutY, gRInY, gROutY,
+        ROAD_HALF_W, CURB_W, TERRAIN_W,
+        sampleSpinePosition
+      });
+    }
+
     renderer.render(scene, camera);
     updateRivalTags();
     drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
@@ -16630,6 +16645,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         speedKmh,
         highQuality,
         rpm,
+        phase: lastRenderPhase,
+        isIndoor: !!(S && S.course && (S.course.env === 'velodrome' || S.course.env === 'keirin')),
         feverActive: !!(S && S.arcade && S.arcade.feverT > 0),
         isF1: !!(S && S.course && S.course.isF1),
         state: S ? S.state : null,
