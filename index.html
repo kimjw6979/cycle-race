@@ -8,10 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=11"></script>
-<script src="./effects.js?v=11"></script>
-<script src="./animals.js?v=11"></script>
-<script src="./swim.js?v=11"></script>
+<script src="./courses.js?v=12"></script>
+<script src="./effects.js?v=12"></script>
+<script src="./animals.js?v=12"></script>
+<script src="./swim.js?v=12"></script>
+<script src="./studio.js?v=12"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2073,6 +2074,203 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 .gpx-msg.ok{color:var(--good);font-weight:700}
 .gpx-msg.err{color:#fca5a5;font-weight:700}
 
+/* Studio Background & Props PNG/ZIP Loader Panel */
+.studio-toggle-btn{
+  background:linear-gradient(135deg,rgba(124,58,237,.24),rgba(14,165,233,.22));
+  color:#e0f2fe;
+  border:1px dashed rgba(125,211,252,.62);
+  border-radius:10px;
+  padding:8px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+.studio-toggle-btn:hover{background:linear-gradient(135deg,rgba(124,58,237,.36),rgba(14,165,233,.34))}
+.studio-panel{
+  background:linear-gradient(165deg,rgba(18,27,52,.96),rgba(12,18,36,.98));
+  border:1px solid rgba(125,211,252,.42);
+  border-radius:13px;
+  padding:14px;
+  display:grid;
+  gap:12px;
+}
+.studio-head-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.studio-head-row strong{font-size:13.5px;color:#7dd3fc}
+.studio-zip-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:rgba(37,99,235,.14);
+  border:1px dashed rgba(56,189,248,.5);
+  border-radius:10px;
+  padding:10px 12px;
+}
+.studio-zip-bar span{font-size:12px;color:#cbd5e1;line-height:1.45}
+.studio-file-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(135deg,#2563eb,#0284c7);
+  color:#fff;
+  border:1px solid #38bdf8;
+  border-radius:9px;
+  padding:7px 12px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.studio-file-btn:hover{filter:brightness(1.08)}
+.studio-file-btn.sec{
+  background:var(--panel2);
+  border-color:rgba(125,211,252,.45);
+  color:#e0f2fe;
+}
+.studio-slots{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:8px;
+}
+.studio-slot{
+  background:rgba(10,16,32,.78);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px;
+  display:grid;
+  gap:6px;
+}
+.studio-slot.filled{border-color:rgba(74,222,128,.55)}
+.studio-slot-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+.studio-slot-thumb{
+  height:56px;
+  border-radius:7px;
+  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/12px 12px;
+  border:1px solid rgba(148,210,255,.16);
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  font-size:11px;
+  color:#64748b;
+}
+.studio-slot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.studio-slot-actions{display:flex;gap:5px}
+.studio-mini-btn{
+  flex:1;
+  background:var(--panel2);
+  color:#e0f2fe;
+  border:1px solid rgba(125,211,252,.32);
+  border-radius:7px;
+  padding:4px 7px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  text-align:center;
+}
+.studio-mini-btn:hover{border-color:var(--blue-hi);color:#fff}
+.studio-mini-btn.del{
+  flex:0 0 auto;
+  background:rgba(239,68,68,.15);
+  border-color:rgba(248,113,113,.45);
+  color:#fca5a5;
+}
+.studio-props-box{
+  background:rgba(10,16,32,.72);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  display:grid;
+  gap:8px;
+}
+.studio-props-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
+  gap:6px;
+}
+.studio-prop-thumb{
+  position:relative;
+  height:62px;
+  border-radius:8px;
+  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/10px 10px;
+  border:1px solid rgba(125,211,252,.28);
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  padding:4px;
+}
+.studio-prop-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.studio-prop-thumb button{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:0;
+  background:rgba(15,23,42,.86);
+  color:#fca5a5;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.studio-packs-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.studio-pack-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(30,48,78,.68);
+  border:1px solid rgba(125,211,252,.38);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11.5px;
+  color:#e0f2fe;
+}
+.studio-pack-chip button{
+  background:transparent;
+  border:0;
+  color:#fca5a5;
+  font-weight:700;
+  cursor:pointer;
+  padding:0 2px;
+}
+.studio-hint{
+  font-size:11.5px;
+  color:var(--mute);
+  line-height:1.5;
+}
+.studio-hint code{
+  background:rgba(15,23,42,.8);
+  color:#7dd3fc;
+  padding:1px 5px;
+  border-radius:5px;
+  font-size:11px;
+}
+
 .ble-setup-box{
   display:flex;
   align-items:center;
@@ -2795,6 +2993,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <button type="button" class="pill-btn on" id="duelStartBtn">⚔️ 1:1 추월 도전 (D)</button>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
+          <button type="button" class="pill-btn on" id="studioToggleBtn">🎨 스튜디오 에셋 ON</button>
           <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
           <button type="button" class="pill-btn on" id="rpmLockBtn">🔒 다이얼 존 강제 ON</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
@@ -2960,6 +3159,70 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
         </div>
         <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브와 거리(km)별 중간·피니시 SPRINT 및 업힐 KOM 구간을 자동 생성해 저장합니다.</div>
+      </div>
+
+      <div class="gpx-toggle-row">
+        <button type="button" class="studio-toggle-btn" id="toggleStudioBtn">🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)</button>
+        <span class="gpx-count" id="studioCountText">적용된 스튜디오 팩 0개</span>
+      </div>
+
+      <div class="studio-panel" id="studioPanel" hidden>
+        <div class="studio-head-row">
+          <strong>🎨 Image-Extender 스튜디오 배경(Parallax) · 소품(Props) 로더</strong>
+          <label class="field" style="display:flex;align-items:center;gap:6px;flex-direction:row">
+            <span>적용 범위</span>
+            <select id="studioScope" style="width:auto;padding:5px 8px;font-size:12.5px">
+              <option value="course">현재 선택 코스 전용</option>
+              <option value="env">같은 테마 전체</option>
+              <option value="global">전 코스 공통</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="studio-zip-bar">
+          <span><b>원클릭 ZIP 가져오기</b> — Parallax Studio(<code>parallax.json</code> + 레이어 PNG) 또는 Props Studio(<code>manifest.json</code> + 투명 PNG)에서 내보낸 ZIP을 바로 올리세요.</span>
+          <label class="studio-file-btn">📦 스튜디오 ZIP 불러오기
+            <input type="file" id="studioZipFile" accept=".zip,application/zip" hidden>
+          </label>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#bae6fd;margin-bottom:6px">🌄 360° 다층 패럴랙스 배경 PNG (Sky · Far · Mid · Near)</div>
+          <div class="studio-slots" id="studioLayerSlots"></div>
+        </div>
+
+        <div class="studio-props-box">
+          <div class="studio-head-row">
+            <span style="font-size:12px;font-weight:700;color:#bae6fd">🌳 도로변 투명 소품 PNG (<span id="studioPropCnt">0</span>개)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <label class="studio-file-btn sec">+ 소품 PNG 추가 (다중 선택)
+                <input type="file" id="studioPropsFiles" accept="image/png,image/webp" multiple hidden>
+              </label>
+              <button type="button" class="studio-mini-btn del" id="studioClearPropsBtn">소품 비우기</button>
+            </div>
+          </div>
+          <div class="studio-props-grid" id="studioPropsGrid"></div>
+        </div>
+
+        <div class="fields">
+          <label class="field">소품 크기 배율 (<span id="studioScaleVal">1.0</span>x)
+            <input type="range" id="studioPropScale" min="0.5" max="2.4" step="0.1" value="1.0">
+          </label>
+          <label class="field">소품 배치 밀도
+            <select id="studioPropDensity">
+              <option value="sparse">여유롭게 (32m 간격)</option>
+              <option value="normal" selected>보통 (21m 간격)</option>
+              <option value="dense">빽빽하게 (14m 간격)</option>
+            </select>
+          </label>
+          <label class="field">배경 높이 보정 (<span id="studioBgYVal">0</span>m)
+            <input type="range" id="studioBgY" min="-30" max="40" step="2" value="0">
+          </label>
+        </div>
+
+        <div class="gpx-msg" id="studioMsg">브라우저 IndexedDB에 자동 저장되어 새로고침해도 유지됩니다.</div>
+        <div class="studio-packs-list" id="studioPacksList"></div>
+        <div class="studio-hint">💡 GitHub Pages 영구 배포 팁: 스튜디오 ZIP을 풀어 <code>./assets/studio/테마명/parallax.json</code>(배경) 또는 <code>./assets/studio/테마명/props/manifest.json</code>(소품) 경로에 올리면 별도 업로드 없이 자동 로드됩니다.</div>
       </div>
     </fieldset>
 
@@ -15047,6 +15310,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (isIndoorTrack){
       if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
+      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
         if (m) m.visible = false;
@@ -15186,6 +15450,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
     if (course.isOceanSwim && window.FUNRIDE_SWIM){
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
+      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       if (sunLight) sunLight.castShadow = false;
       roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
       seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
@@ -16365,6 +16630,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       });
     }
 
+    if (window.FUNRIDE_STUDIO){
+      window.FUNRIDE_STUDIO.updateStudioWorld3D({
+        THREE, scene, renderer, camera, horizonRing,
+        highQuality, env, phase: lastRenderPhase, dt, meD: me.d, meV: me.v || 0,
+        curCurve, course, waterLeft, waterRight, flatSide,
+        gLInY, gLOutY, gRInY, gROutY, ROAD_HALF_W, CURB_W, TERRAIN_W,
+        sampleSpinePosition
+      });
+    }
+
     renderer.render(scene, camera);
     updateRivalTags();
     drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
@@ -17305,6 +17580,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     showPB();
     newRace(c);
     closeCourseModal();
+    if ($('studioPanel') && !$('studioPanel').hidden) renderStudioLoaderUI();
   }
 
   function renderCourseChoices(selectedId){
@@ -17439,6 +17715,261 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
     reader.readAsText(file);
   });
+
+  /* =========================================================================
+     STUDIO BACKGROUND & PROPS PNG/ZIP LOADER UI CONTROLLER
+     ========================================================================= */
+  const STUDIO_ROLE_LABELS = {
+    sky:  'Sky (하늘)',
+    far:  'Far (원경)',
+    mid:  'Mid (중경)',
+    near: 'Near (근경)'
+  };
+
+  function currentStudioScopeKey(){
+    const mode = $('studioScope')?.value || 'course';
+    const cid = $('fCourse')?.value || 'venice_canal70';
+    const cObj = COURSES[cid];
+    if (mode === 'global') return 'global';
+    if (mode === 'env') return `env:${(cObj && cObj.env) || 'mountain'}`;
+    return `course:${cid}`;
+  }
+
+  function formatStudioScopeLabel(scopeKey){
+    if (scopeKey === 'global') return '🌐 전 코스 공통';
+    if (scopeKey.startsWith('env:')){
+      const ek = scopeKey.slice(4);
+      return `🎨 테마: ${(ENV_META[ek] && ENV_META[ek].label) || ek}`;
+    }
+    if (scopeKey.startsWith('course:')){
+      const ck = scopeKey.slice(7);
+      return `🗺️ 코스: ${(COURSES[ck] && COURSES[ck].name) || ck}`;
+    }
+    return scopeKey;
+  }
+
+  function renderStudioLoaderUI(){
+    if (!window.FUNRIDE_STUDIO) return;
+    const ST = window.FUNRIDE_STUDIO;
+    const allPacks = ST.listPacks();
+    const cntEl = $('studioCountText');
+    if (cntEl){
+      cntEl.textContent = allPacks.length ? `적용된 스튜디오 팩 ${allPacks.length}개` : '적용된 스튜디오 팩 0개';
+    }
+
+    const scopeKey = currentStudioScopeKey();
+    const pack = ST.getPack(scopeKey);
+
+    const slotsEl = $('studioLayerSlots');
+    if (slotsEl){
+      slotsEl.textContent = '';
+      for (const role of ST.LAYER_ROLES){
+        const layer = pack && pack.layers ? pack.layers[role] : null;
+        const card = document.createElement('div');
+        card.className = 'studio-slot' + (layer ? ' filled' : '');
+
+        const top = document.createElement('div');
+        top.className = 'studio-slot-top';
+        const lbl = document.createElement('span');
+        lbl.textContent = STUDIO_ROLE_LABELS[role] || role;
+        const dim = document.createElement('span');
+        dim.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:500';
+        dim.textContent = layer && layer.width ? `${layer.width}×${layer.height}` : '미등록';
+        top.append(lbl, dim);
+
+        const thumb = document.createElement('div');
+        thumb.className = 'studio-slot-thumb';
+        if (layer && layer.dataUrl){
+          const im = document.createElement('img');
+          im.src = layer.dataUrl;
+          im.alt = layer.name || role;
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = 'PNG 없음';
+        }
+
+        const acts = document.createElement('div');
+        acts.className = 'studio-slot-actions';
+        const upLbl = document.createElement('label');
+        upLbl.className = 'studio-mini-btn';
+        upLbl.textContent = layer ? '교체' : '+ PNG';
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/png,image/webp,image/jpeg';
+        inp.hidden = true;
+        inp.onchange = async () => {
+          const f = inp.files?.[0];
+          if (!f) return;
+          const msg = $('studioMsg');
+          try {
+            if (msg){ msg.className = 'gpx-msg'; msg.textContent = `${STUDIO_ROLE_LABELS[role]} 로딩 중...`; }
+            await ST.importLayerPng(currentStudioScopeKey(), role, f);
+            if (msg){ msg.className = 'gpx-msg ok'; msg.textContent = `✅ ${STUDIO_ROLE_LABELS[role]} 배경 PNG 적용 완료!`; }
+            renderStudioLoaderUI();
+          } catch(err){
+            if (msg){ msg.className = 'gpx-msg err'; msg.textContent = `⚠️ ${err.message || '업로드 실패'}`; }
+          }
+          inp.value = '';
+        };
+        upLbl.appendChild(inp);
+        acts.appendChild(upLbl);
+
+        if (layer){
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'studio-mini-btn del';
+          delBtn.textContent = '✕';
+          delBtn.title = '이 레이어 제거';
+          delBtn.onclick = async () => {
+            await ST.removeLayerPng(currentStudioScopeKey(), role);
+            renderStudioLoaderUI();
+          };
+          acts.appendChild(delBtn);
+        }
+
+        card.append(top, thumb, acts);
+        slotsEl.appendChild(card);
+      }
+    }
+
+    const props = (pack && pack.props) || [];
+    if ($('studioPropCnt')) $('studioPropCnt').textContent = String(props.length);
+    const pGrid = $('studioPropsGrid');
+    if (pGrid){
+      pGrid.textContent = '';
+      if (!props.length){
+        const empty = document.createElement('div');
+        empty.style.cssText = 'grid-column:1/-1;font-size:11.5px;color:#64748b;padding:8px 2px';
+        empty.textContent = '등록된 소품 PNG가 없습니다. Props Studio ZIP 또는 투명 배경 PNG 여러 장을 올려보세요.';
+        pGrid.appendChild(empty);
+      } else {
+        for (const p of props){
+          const box = document.createElement('div');
+          box.className = 'studio-prop-thumb';
+          box.title = p.name || 'prop';
+          const im = document.createElement('img');
+          im.src = p.dataUrl;
+          im.alt = p.name || 'prop';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.onclick = async () => {
+            await ST.removePropPng(currentStudioScopeKey(), p.id);
+            renderStudioLoaderUI();
+          };
+          box.append(im, rm);
+          pGrid.appendChild(box);
+        }
+      }
+    }
+
+    const opts = (pack && pack.opts) || { propScale: 1.0, propDensity: 'normal', bgYOffset: 0 };
+    if ($('studioPropScale')) $('studioPropScale').value = String(opts.propScale || 1.0);
+    if ($('studioScaleVal')) $('studioScaleVal').textContent = Number(opts.propScale || 1.0).toFixed(1);
+    if ($('studioPropDensity')) $('studioPropDensity').value = opts.propDensity || 'normal';
+    if ($('studioBgY')) $('studioBgY').value = String(opts.bgYOffset || 0);
+    if ($('studioBgYVal')) $('studioBgYVal').textContent = String(opts.bgYOffset || 0);
+
+    const listEl = $('studioPacksList');
+    if (listEl){
+      listEl.textContent = '';
+      for (const pk of allPacks){
+        const lCnt = ST.LAYER_ROLES.filter(r => !!(pk.layers && pk.layers[r])).length;
+        const pCnt = (pk.props || []).length;
+        const chip = document.createElement('span');
+        chip.className = 'studio-pack-chip';
+        const txt = document.createElement('span');
+        txt.textContent = `${formatStudioScopeLabel(pk.scopeKey)} (배경 ${lCnt} · 소품 ${pCnt})`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '✕';
+        del.title = '이 팩 삭제';
+        del.onclick = async () => {
+          await ST.deletePack(pk.scopeKey);
+          renderStudioLoaderUI();
+        };
+        chip.append(txt, del);
+        listEl.appendChild(chip);
+      }
+    }
+  }
+
+  $('toggleStudioBtn').onclick = () => {
+    const p = $('studioPanel');
+    p.hidden = !p.hidden;
+    $('toggleStudioBtn').textContent = p.hidden
+      ? '🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)'
+      : '− 스튜디오 로더 패널 접기';
+    if (!p.hidden) renderStudioLoaderUI();
+  };
+
+  $('studioScope').addEventListener('change', () => renderStudioLoaderUI());
+
+  $('studioZipFile').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f || !window.FUNRIDE_STUDIO) return;
+    const msg = $('studioMsg');
+    try {
+      msg.className = 'gpx-msg';
+      msg.textContent = '📦 ZIP 압축 해제 및 3D 에셋 변환 중...';
+      const res = await window.FUNRIDE_STUDIO.importZipFile(currentStudioScopeKey(), f);
+      msg.className = 'gpx-msg ok';
+      msg.textContent = `✅ ZIP 불러오기 완료! (배경 레이어 ${res.addedLayers}개 · 소품 PNG ${res.addedProps}개 적용)`;
+      renderStudioLoaderUI();
+    } catch(err){
+      msg.className = 'gpx-msg err';
+      msg.textContent = `⚠️ ${err.message || 'ZIP 불러오기 실패'}`;
+    }
+    e.target.value = '';
+  });
+
+  $('studioPropsFiles').addEventListener('change', async (e) => {
+    const files = e.target.files;
+    if (!files || !files.length || !window.FUNRIDE_STUDIO) return;
+    const msg = $('studioMsg');
+    try {
+      msg.className = 'gpx-msg';
+      msg.textContent = `🌳 소품 PNG ${files.length}개 등록 중...`;
+      const res = await window.FUNRIDE_STUDIO.importPropPngs(currentStudioScopeKey(), files);
+      msg.className = 'gpx-msg ok';
+      msg.textContent = `✅ 소품 PNG ${res.added}개 추가 완료! (총 ${res.pack.props.length}개)`;
+      renderStudioLoaderUI();
+    } catch(err){
+      msg.className = 'gpx-msg err';
+      msg.textContent = `⚠️ ${err.message || '소품 추가 실패'}`;
+    }
+    e.target.value = '';
+  });
+
+  $('studioClearPropsBtn').onclick = async () => {
+    if (!window.FUNRIDE_STUDIO) return;
+    await window.FUNRIDE_STUDIO.clearProps(currentStudioScopeKey());
+    renderStudioLoaderUI();
+  };
+
+  $('studioPropScale').addEventListener('input', async (e) => {
+    const v = Number(e.target.value) || 1.0;
+    $('studioScaleVal').textContent = v.toFixed(1);
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propScale: v });
+  });
+  $('studioPropDensity').addEventListener('change', async (e) => {
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propDensity: e.target.value });
+  });
+  $('studioBgY').addEventListener('input', async (e) => {
+    const v = Number(e.target.value) || 0;
+    $('studioBgYVal').textContent = String(v);
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { bgYOffset: v });
+  });
+
+  $('studioToggleBtn').onclick = () => {
+    if (!window.FUNRIDE_STUDIO) return;
+    const on = window.FUNRIDE_STUDIO.setEnabled(!window.FUNRIDE_STUDIO.isEnabled());
+    $('studioToggleBtn').textContent = on ? '🎨 스튜디오 에셋 ON' : '🎨 스튜디오 에셋 OFF';
+    $('studioToggleBtn').classList.toggle('on', on);
+    $('utilMenu').hidden = true;
+    toast(on ? '🎨 스튜디오 배경·소품 표시 ON' : '🎨 기본 3D 배경으로 전환 (스튜디오 에셋 OFF)', 1.9);
+  };
+
 
   function readCfg(){
     const max = +$('fMax').value;
@@ -20089,6 +20620,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     try { initThree(); } catch(e){ console.error('initThree error:', e); }
     try { resizeAll(); } catch(e){ console.error('resizeAll error:', e); }
     try { initSetup(); } catch(e){ console.error('initSetup error:', e); }
+    if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.initStorage().then(() => { try { renderStudioLoaderUI(); } catch(e){} });
     try { newRace(cfg); } catch(e){ console.error('newRace error:', e); }
     requestAnimationFrame(frame);
   });
