@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=12"></script>
-<script src="./effects.js?v=12"></script>
-<script src="./animals.js?v=12"></script>
-<script src="./swim.js?v=12"></script>
-<script src="./studio.js?v=12"></script>
+<script src="./courses.js?v=13"></script>
+<script src="./effects.js?v=13"></script>
+<script src="./animals.js?v=13"></script>
+<script src="./swim.js?v=13"></script>
+<script src="./studio.js?v=13"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -3222,7 +3222,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
         <div class="gpx-msg" id="studioMsg">브라우저 IndexedDB에 자동 저장되어 새로고침해도 유지됩니다.</div>
         <div class="studio-packs-list" id="studioPacksList"></div>
-        <div class="studio-hint">💡 GitHub Pages 영구 배포 팁: 스튜디오 ZIP을 풀어 <code>./assets/studio/테마명/parallax.json</code>(배경) 또는 <code>./assets/studio/테마명/props/manifest.json</code>(소품) 경로에 올리면 별도 업로드 없이 자동 로드됩니다.</div>
+        <div class="studio-hint">💡 <b>전 코스 자동 적용</b>: 포함된 <code>generate_studio_assets.py</code>를 PC에서 실행하면 22개 테마 배경·소품과 <code>assets/studio/index.json</code>이 자동 생성되어, 개별 업로드 없이 전 코스 및 멀티-테마 투어에 즉시 적용됩니다.</div>
       </div>
     </fieldset>
 
@@ -17752,9 +17752,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (!window.FUNRIDE_STUDIO) return;
     const ST = window.FUNRIDE_STUDIO;
     const allPacks = ST.listPacks();
+    const staticKeys = ST.listStaticKeys ? ST.listStaticKeys() : [];
     const cntEl = $('studioCountText');
     if (cntEl){
-      cntEl.textContent = allPacks.length ? `적용된 스튜디오 팩 ${allPacks.length}개` : '적용된 스튜디오 팩 0개';
+      if (staticKeys.length && allPacks.length){
+        cntEl.textContent = `자동 적용 테마 ${staticKeys.length}종 · 수동 ${allPacks.length}개`;
+      } else if (staticKeys.length){
+        cntEl.textContent = `✅ 자동 적용 테마 ${staticKeys.length}종 (index.json)`;
+      } else {
+        cntEl.textContent = allPacks.length ? `수동 스튜디오 팩 ${allPacks.length}개` : '자동 0종 · 수동 0개';
+      }
     }
 
     const scopeKey = currentStudioScopeKey();
@@ -17873,6 +17880,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const listEl = $('studioPacksList');
     if (listEl){
       listEl.textContent = '';
+      for (const sk of staticKeys){
+        const spk = ST.getStaticPack ? ST.getStaticPack(sk) : null;
+        if (!spk) continue;
+        const lCnt = ST.LAYER_ROLES.filter(r => !!(spk.layers && spk.layers[r])).length;
+        const pCnt = (spk.props || []).length;
+        const chip = document.createElement('span');
+        chip.className = 'studio-pack-chip';
+        chip.style.borderColor = 'rgba(74,222,128,.55)';
+        chip.textContent = `⚡ 자동: ${(ENV_META[sk] && ENV_META[sk].label) || (COURSES[sk] && COURSES[sk].name) || sk} (배경 ${lCnt} · 소품 ${pCnt})`;
+        listEl.appendChild(chip);
+      }
       for (const pk of allPacks){
         const lCnt = ST.LAYER_ROLES.filter(r => !!(pk.layers && pk.layers[r])).length;
         const pCnt = (pk.props || []).length;

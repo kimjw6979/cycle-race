@@ -1,11 +1,11 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Image-Extender Studio Asset Loader (studio.js v12)
-   - Direct Import for Image-Extender Exports & Standalone Transparent PNGs:
-     * Parallax Studio ZIP (parallax.json + sky.png / far.png / mid.png / near.png)
-     * Props Studio ZIP (manifest.json + transparent prop PNGs, skips atlas/sheets)
-     * Individual PNG Uploads for Sky / Far / Mid / Near + Multi-Select Props
-     * Zero-Click Static GitHub Pages Auto-Loader (./assets/studio/<course|env>/)
-   - IndexedDB Persistent Storage (Handles Large 3840px~7680px PNGs Effortlessly!)
+   FUN-RIDE 3D (펀라) — Image-Extender Studio Asset Loader (studio.js v13)
+   - Zero-Upload Automatic Theme & Course Asset Loading via ./assets/studio/index.json
+     * Single manifest fetch on startup -> ZERO 404s, instant multi-theme switching!
+     * Automatically matches Course ID -> Active Theme (env) -> Global fallback
+     * Works seamlessly with Multi-Theme Tours as riders cross zones!
+   - Optional Manual Override via ZIP/PNG Upload (IndexedDB Persistent Storage)
+   - LRU Texture Pack Cache (Keeps GPU memory clean during 20+ theme tours)
    - 3D Multi-Layer 360° Curved Parallax Cylinders + Ground-Anchored Cutout Props
    ========================================================================= */
 (function(){
@@ -15,25 +15,22 @@
 
   const LAYER_ROLES = ['sky', 'far', 'mid', 'near'];
   const ROLE_SPECS = {
-    sky:  { radius: 408, height: 218, yOff: 56, defaultSpeed: 0.05, renderOrder: -1.9, opaque: true,  fog: false },
-    far:  { radius: 356, height: 170, yOff: 48, defaultSpeed: 0.20, renderOrder: -1.6, opaque: false, fog: false },
-    mid:  { radius: 302, height: 134, yOff: 38, defaultSpeed: 0.50, renderOrder: -1.3, opaque: false, fog: true  },
+    sky:  { radius: 408, height: 224, yOff: 58, defaultSpeed: 0.05, renderOrder: -1.9, opaque: true,  fog: false },
+    far:  { radius: 356, height: 172, yOff: 48, defaultSpeed: 0.20, renderOrder: -1.6, opaque: false, fog: false },
+    mid:  { radius: 302, height: 136, yOff: 38, defaultSpeed: 0.50, renderOrder: -1.3, opaque: false, fog: true  },
     near: { radius: 248, height: 98,  yOff: 28, defaultSpeed: 0.88, renderOrder: -1.0, opaque: false, fog: true  }
   };
   const SKIP_PROP_FILES = new Set(['props_atlas.png', 'sheet.png', 'sheet_padded.png', 'strip.png', 'atlas.png']);
 
   let _dbPromise = null;
-  let _cachePacks = {};          // scopeKey -> normalized pack object (loaded from IDB)
-  let _staticCache = {};         // key -> pack | null (checked via fetch)
-  let _staticPending = {};       // key -> Promise
+  let _cachePacks = {};          // IndexedDB manual packs: scopeKey -> pack
+  let _staticIndexLoaded = false;
+  let _staticPacks = {};         // Static auto packs from assets/studio/index.json: key -> pack
   let _enabled = true;
 
-  /* =========================================================================
-     1. INDEXEDDB PERSISTENCE
-     ========================================================================= */
   function openDB(){
     if (_dbPromise) return _dbPromise;
-    _dbPromise = new Promise((resolve, reject) => {
+    _dbPromise = new Promise(resolve => {
       if (typeof indexedDB === 'undefined'){
         resolve(null);
         return;
@@ -65,6 +62,7 @@
     const base = makeEmptyPack(scopeKey || (raw && raw.scopeKey) || 'global');
     if (!raw) return base;
     base.updatedAt = raw.updatedAt || Date.now();
+    base.isStatic = !!raw.isStatic;
     if (raw.layers){
       for (const r of LAYER_ROLES){
         if (raw.layers[r] && raw.layers[r].dataUrl){
@@ -96,8 +94,74 @@
     return base;
   }
 
+  async function loadStaticIndex(){
+    if (_staticIndexLoaded) return _staticPacks;
+    _staticIndexLoaded = true;
+    if (typeof location !== 'undefined' && location.protocol === 'file:'){
+      return _staticPacks;
+    }
+    try {
+      const res = await fetch(`./assets/studio/index.json?t=${Date.now()}`, { cache: 'no-cache' });
+      if (!res.ok) return _staticPacks;
+      const idx = await res.json();
+      const rawPacks = (idx && idx.packs && typeof idx.packs === 'object') ? idx.packs : {};
+      const next = {};
+      for (const [key, entry] of Object.entries(rawPacks)){
+        if (!entry || typeof entry !== 'object') continue;
+        const base = `./assets/studio/${encodeURIComponent(key)}`;
+        const pack = makeEmptyPack(`static:${key}`);
+        pack.isStatic = true;
+        pack.updatedAt = Number(entry.updatedAt) || Number(idx.updatedAt) || 1;
+        let hasAny = false;
+
+        if (Array.isArray(entry.layers)){
+          for (const l of entry.layers){
+            const role = LAYER_ROLES.includes(l.role) ? l.role : detectLayerRole(l.file);
+            if (role && l.file){
+              pack.layers[role] = {
+                role,
+                name: l.file,
+                dataUrl: `${base}/${l.file}`,
+                width: l.width || 2048,
+                height: l.height || 878,
+                scrollSpeed: typeof l.scrollSpeed === 'number' ? l.scrollSpeed : ROLE_SPECS[role].defaultSpeed
+              };
+              hasAny = true;
+            }
+          }
+        }
+        if (Array.isArray(entry.props)){
+          entry.props.forEach((p, i) => {
+            const fn = typeof p === 'string' ? p : (p && (p.file || p.fileName));
+            if (fn && !SKIP_PROP_FILES.has(String(fn).toLowerCase())){
+              const rel = String(fn).startsWith('props/') ? fn : `props/${fn}`;
+              pack.props.push({
+                id: `st_${key}_${i}`,
+                name: (typeof p === 'object' && p.name) ? p.name : fn,
+                dataUrl: `${base}/${rel}`,
+                width: (typeof p === 'object' && p.width) ? p.width : 384,
+                height: (typeof p === 'object' && p.height) ? p.height : 384
+              });
+              hasAny = true;
+            }
+          });
+        }
+        if (entry.opts && typeof entry.opts === 'object'){
+          if (entry.opts.propScale) pack.opts.propScale = Number(entry.opts.propScale) || 1.0;
+          if (entry.opts.propDensity) pack.opts.propDensity = entry.opts.propDensity;
+          if (typeof entry.opts.bgYOffset === 'number') pack.opts.bgYOffset = entry.opts.bgYOffset;
+        }
+        if (hasAny) next[key] = pack;
+      }
+      _staticPacks = next;
+    } catch(e){
+      // Quietly fall back to built-in 3D scenery if no index.json exists yet
+    }
+    return _staticPacks;
+  }
+
   async function initStorage(){
-    const db = await openDB();
+    const [db] = await Promise.all([openDB(), loadStaticIndex()]);
     if (!db) return _cachePacks;
     return new Promise(resolve => {
       try {
@@ -122,6 +186,7 @@
   async function savePack(pack){
     const clean = normalizePack(pack, pack.scopeKey);
     clean.updatedAt = Date.now();
+    clean.isStatic = false;
     const hasContent = LAYER_ROLES.some(r => !!clean.layers[r]) || clean.props.length > 0;
     if (!hasContent){
       await deletePack(clean.scopeKey);
@@ -159,20 +224,13 @@
     }
   }
 
-  function getPack(scopeKey){
-    return _cachePacks[scopeKey] || null;
-  }
-
-  function listPacks(){
-    return Object.values(_cachePacks).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  }
-
+  function getPack(scopeKey){ return _cachePacks[scopeKey] || null; }
+  function listPacks(){ return Object.values(_cachePacks).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); }
+  function listStaticKeys(){ return Object.keys(_staticPacks).sort(); }
+  function getStaticPack(key){ return _staticPacks[key] || null; }
   function isEnabled(){ return _enabled; }
   function setEnabled(v){ _enabled = !!v; if (!_enabled) hideStudioWorld(); return _enabled; }
 
-  /* =========================================================================
-     2. PURE-JS ZIP UNPACKER (STORE + DEFLATE-RAW VIA BROWSER STREAM API!)
-     ========================================================================= */
   async function inflateRawBytes(u8){
     if (typeof DecompressionStream === 'undefined'){
       throw new Error('이 브라우저는 ZIP 압축 해제(DecompressionStream)를 지원하지 않습니다. 개별 PNG 파일로 올려주세요.');
@@ -188,7 +246,6 @@
   async function unzipEntries(arrayBuffer){
     const bytes = new Uint8Array(arrayBuffer);
     const dv = new DataView(arrayBuffer);
-    // Find End of Central Directory (0x06054b50) scanning backward
     let eocd = -1;
     const minOff = Math.max(0, bytes.length - 65557);
     for (let i = bytes.length - 22; i >= minOff; i--){
@@ -272,9 +329,6 @@
     return null;
   }
 
-  /* =========================================================================
-     3. HIGH-LEVEL IMPORTERS (ZIP + INDIVIDUAL PNGS!)
-     ========================================================================= */
   async function importZipFile(scopeKey, file){
     const buf = await file.arrayBuffer();
     const entries = await unzipEntries(buf);
@@ -288,7 +342,6 @@
     let addedProps  = 0;
     const consumed  = new Set();
 
-    // A. Check Parallax Studio manifest (parallax.json)
     const pJsonEntry = entries.find(e => e.lower === 'parallax.json');
     if (pJsonEntry){
       try {
@@ -317,13 +370,11 @@
       } catch(e){}
     }
 
-    // B. Check Props Studio manifest (manifest.json)
     const mJsonEntry = entries.find(e => e.lower === 'manifest.json');
     let isPropArchive = false;
     if (mJsonEntry){
       try {
         const meta = JSON.parse(dec.decode(mJsonEntry.data));
-        // Props Studio manifest typically lists items/props/sprites
         const list = Array.isArray(meta.props) ? meta.props : (Array.isArray(meta.items) ? meta.items : null);
         if (list && list.length){
           isPropArchive = true;
@@ -348,7 +399,6 @@
       } catch(e){}
     }
 
-    // C. Fallback scan for remaining PNG/WebP images in the ZIP
     const imgEntries = entries.filter(e =>
       !consumed.has(e.lower) &&
       (e.lower.endsWith('.png') || e.lower.endsWith('.webp') || e.lower.endsWith('.jpg') || e.lower.endsWith('.jpeg')) &&
@@ -384,7 +434,6 @@
     if (addedLayers === 0 && addedProps === 0){
       throw new Error('ZIP 안에서 적용할 배경(sky/far/mid/near) 또는 소품 PNG를 찾지 못했습니다.');
     }
-    // Cap prop count gently at 32 per pack to keep memory light
     if (pack.props.length > 32) pack.props = pack.props.slice(-32);
     await savePack(pack);
     return { pack, addedLayers, addedProps };
@@ -458,123 +507,49 @@
     return await savePack(pack);
   }
 
-  /* =========================================================================
-     4. STATIC GITHUB PAGES AUTO-LOADER (./assets/studio/<key>/)
-     ========================================================================= */
-  function probeStaticPack(key){
-    if (!key) return null;
-    if (Object.prototype.hasOwnProperty.call(_staticCache, key)) return _staticCache[key];
-    if (_staticPending[key]) return null;
-    if (typeof location !== 'undefined' && location.protocol === 'file:'){
-      _staticCache[key] = null;
-      return null;
-    }
-
-    const base = `./assets/studio/${encodeURIComponent(key)}`;
-    _staticPending[key] = (async () => {
-      const pack = makeEmptyPack(`static:${key}`);
-      let found = false;
-
-      // 1. Try parallax.json
-      try {
-        const res = await fetch(`${base}/parallax.json`, { cache: 'no-cache' });
-        if (res.ok){
-          const meta = await res.json();
-          if (meta && Array.isArray(meta.layers)){
-            for (const l of meta.layers){
-              const role = LAYER_ROLES.includes(l.role) ? l.role : detectLayerRole(l.file);
-              if (role && l.file){
-                pack.layers[role] = {
-                  role,
-                  name: l.file,
-                  dataUrl: `${base}/${l.file}`,
-                  width: l.width || 3840,
-                  height: l.height || 1080,
-                  scrollSpeed: typeof l.scrollSpeed === 'number' ? l.scrollSpeed : ROLE_SPECS[role].defaultSpeed
-                };
-                found = true;
-              }
-            }
-          }
-        }
-      } catch(e){}
-
-      // 2. Try props/manifest.json
-      try {
-        const res = await fetch(`${base}/props/manifest.json`, { cache: 'no-cache' });
-        if (res.ok){
-          const meta = await res.json();
-          const list = Array.isArray(meta.props) ? meta.props : (Array.isArray(meta.items) ? meta.items : []);
-          list.forEach((item, idx) => {
-            const fn = item.file || item.fileName;
-            if (fn && !SKIP_PROP_FILES.has(String(fn).toLowerCase())){
-              pack.props.push({
-                id: `sp_${idx}`,
-                name: item.name || fn,
-                dataUrl: `${base}/props/${fn}`,
-                width: item.width || 256,
-                height: item.height || 256
-              });
-              found = true;
-            }
-          });
-        }
-      } catch(e){}
-
-      _staticCache[key] = found ? pack : null;
-      delete _staticPending[key];
-      if (found) invalidateRuntimePack(pack.scopeKey);
-    })();
-    return null;
-  }
-
   function resolveEffectivePack(courseId, env){
     if (!_enabled) return null;
     if (courseId && _cachePacks[`course:${courseId}`]) return _cachePacks[`course:${courseId}`];
     if (env && _cachePacks[`env:${env}`]) return _cachePacks[`env:${env}`];
     if (_cachePacks['global']) return _cachePacks['global'];
-    // Static folder fallback (non-blocking background probe)
-    const sCourse = courseId ? probeStaticPack(courseId) : null;
-    if (sCourse) return sCourse;
-    const sEnv = env ? probeStaticPack(env) : null;
-    if (sEnv) return sEnv;
+    if (courseId && _staticPacks[courseId]) return _staticPacks[courseId];
+    if (env && _staticPacks[env]) return _staticPacks[env];
+    if (_staticPacks['global']) return _staticPacks['global'];
     return null;
   }
 
-  /* =========================================================================
-     5. THREE.JS 3D RUNTIME (MULTI-LAYER 360° PARALLAX + ROADSIDE CUTOUT PROPS!)
-     ========================================================================= */
   let _stGroup = null;
-  let _bgRings = {};           // role -> THREE.Mesh
-  let _propPool = [];          // Array of { group, sprite, shadow }
+  let _bgRings = {};
+  let _propPool = [];
   let _propPoolHQ = null;
-  let _runtimeKey = '';
-  let _runtimeVer = 0;
-  let _runtimeTexPack = null;  // { scopeKey, updatedAt, layers:{role:tex}, props:[{tex, aspect}] }
   let _shadowTex = null;
+
+  const _texCache = new Map();
+  const MAX_TEX_CACHE = 4;
 
   function hash1(n){
     const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
   }
 
-  function invalidateRuntimePack(scopeKey){
-    if (_runtimeTexPack && (!scopeKey || _runtimeTexPack.scopeKey === scopeKey)){
-      disposeRuntimeTextures();
+  function disposeRT(rt){
+    if (!rt) return;
+    for (const r of LAYER_ROLES){
+      const t = rt.layers && rt.layers[r];
+      if (t && t.dispose) t.dispose();
+    }
+    for (const p of (rt.props || [])){
+      if (p.tex && p.tex.dispose) p.tex.dispose();
     }
   }
 
-  function disposeRuntimeTextures(){
-    if (!_runtimeTexPack) return;
-    for (const r of LAYER_ROLES){
-      const t = _runtimeTexPack.layers[r];
-      if (t && t.dispose) t.dispose();
+  function invalidateRuntimePack(scopeKey){
+    for (const [k, rt] of Array.from(_texCache.entries())){
+      if (!scopeKey || rt.scopeKey === scopeKey){
+        disposeRT(rt);
+        _texCache.delete(k);
+      }
     }
-    for (const p of (_runtimeTexPack.props || [])){
-      if (p.tex && p.tex.dispose) p.tex.dispose();
-    }
-    _runtimeTexPack = null;
-    _runtimeKey = '';
   }
 
   function ensureShadowTex(THREE){
@@ -603,7 +578,6 @@
     _propPoolHQ = highQuality;
     _stGroup = new THREE.Group();
 
-    // 1. 4 Concentric 360° Curved Parallax Panorama Rings (Sky / Far / Mid / Near)
     for (const role of LAYER_ROLES){
       const spec = ROLE_SPECS[role];
       const geo = new THREE.CylinderGeometry(spec.radius, spec.radius, spec.height, 64, 1, true);
@@ -623,14 +597,13 @@
       _bgRings[role] = mesh;
     }
 
-    // 2. Pool of Upright Ground-Anchored Cutout 3D Billboard Props (Crisp Alpha-Cutout, Zero Sorting Flicker!)
     const poolSize = highQuality ? 36 : 20;
     const shTex = ensureShadowTex(THREE);
     const shGeo = new THREE.PlaneGeometry(3.2, 1.6);
     shGeo.rotateX(-Math.PI / 2);
     const shMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.72, depthWrite: false });
     const planeGeo = new THREE.PlaneGeometry(1, 1);
-    planeGeo.translate(0, 0.5, 0); // Pivot at exact bottom center (y = 0)!
+    planeGeo.translate(0, 0.5, 0);
 
     for (let i = 0; i < poolSize; i++){
       const g = new THREE.Group();
@@ -648,7 +621,7 @@
       g.visible = false;
       g.frustumCulled = false;
       _stGroup.add(g);
-      _propPool.push({ group: g, sprite, shadow, texIdx: -1 });
+      _propPool.push({ group: g, sprite, shadow });
     }
 
     scene.add(_stGroup);
@@ -657,10 +630,19 @@
 
   function loadPackTextures(THREE, pack, renderer){
     const key = `${pack.scopeKey}@${pack.updatedAt}`;
-    if (_runtimeKey === key && _runtimeTexPack) return _runtimeTexPack;
-    disposeRuntimeTextures();
-    _runtimeKey = key;
-    const myVer = ++_runtimeVer;
+    if (_texCache.has(key)){
+      const hit = _texCache.get(key);
+      _texCache.delete(key);
+      _texCache.set(key, hit);
+      return hit;
+    }
+
+    while (_texCache.size >= MAX_TEX_CACHE){
+      const oldestKey = _texCache.keys().next().value;
+      disposeRT(_texCache.get(oldestKey));
+      _texCache.delete(oldestKey);
+    }
+
     const aniso = (renderer && renderer.capabilities) ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 2;
     const loader = new THREE.TextureLoader();
 
@@ -675,13 +657,11 @@
       const l = pack.layers[role];
       if (!l || !l.dataUrl) continue;
       const tex = loader.load(l.dataUrl, loaded => {
-        if (myVer !== _runtimeVer) return;
         const img = loaded.image;
         if (img && img.width && img.height){
           const spec = ROLE_SPECS[role];
           const circ = 2 * Math.PI * spec.radius;
           const aspect = img.width / Math.max(1, img.height);
-          // Natural horizontal tiling count around 360° cylinder so artwork keeps true proportions!
           const tiles = Math.max(1, Math.round(circ / Math.max(120, spec.height * aspect)));
           loaded.repeat.set(tiles, 1);
           loaded.needsUpdate = true;
@@ -701,7 +681,6 @@
         tex: null
       };
       entry.tex = loader.load(p.dataUrl, loaded => {
-        if (myVer !== _runtimeVer) return;
         const img = loaded.image;
         if (img && img.width && img.height){
           entry.aspect = img.width / Math.max(1, img.height);
@@ -713,7 +692,7 @@
       rt.props.push(entry);
     }
 
-    _runtimeTexPack = rt;
+    _texCache.set(key, rt);
     return rt;
   }
 
@@ -737,7 +716,6 @@
     const rt = loadPackTextures(THREE, pack, renderer);
     const opts = pack.opts || { propScale: 1.0, propDensity: 'normal', bgYOffset: 0 };
 
-    // Time-of-day subtle tinting so Studio illustrated backgrounds blend with Day / Sunset / Night lighting!
     const bgTint = phase === 'night' ? '#6078a8' : (phase === 'sunset' ? '#ffd0a6' : '#ffffff');
 
     let hasBg = false;
@@ -758,17 +736,14 @@
         const spec = ROLE_SPECS[role];
         ring.position.set(camera.position.x, camera.position.y + spec.yOff + (opts.bgYOffset || 0), camera.position.z);
         const spd = typeof lMeta.scrollSpeed === 'number' ? lMeta.scrollSpeed : spec.defaultSpeed;
-        // Subtle parallax rotation tracking curves & forward speed!
         ring.rotation.y += ((curCurve || 0) * (meV || 0) * dt * 0.0011 * (0.4 + spd)) + (meV || 0) * dt * 0.00018 * spd;
       } else if (ring){
         ring.visible = false;
       }
     }
 
-    // Hide default painted horizonRing whenever custom Studio parallax layers are active!
     if (hasBg && horizonRing) horizonRing.visible = false;
 
-    // Place Roadside Transparent Cutout Props along the live 3D road & heightmap!
     const propList = rt.props || [];
     const hasProps = propList.length > 0;
     if (!hasProps){
@@ -835,13 +810,11 @@
           const py = sp.y + baseY + hRelief - 0.08;
           const pz = sp.z - sinY * lat;
 
-          // Natural height 3.4m ~ 6.2m scaled by user propScale, preserving exact PNG aspect ratio!
           const pH = (3.4 + h2 * 2.8) * scaleMul;
           const pW = Math.max(1.2, Math.min(14.0, pH * (pEntry.aspect || 1.0)));
 
           item.group.visible = true;
           item.group.position.set(px, py, pz);
-          // Cylindrical Y-axis billboard facing camera (upright, never tilts backward!)
           item.group.rotation.set(0, Math.atan2(camera.position.x - px, camera.position.z - pz), 0);
           item.sprite.scale.set(pW, pH, 1);
           item.shadow.scale.set(pW * 0.34, pW * 0.34, 1);
@@ -859,8 +832,11 @@
   window.FUNRIDE_STUDIO = {
     LAYER_ROLES,
     initStorage,
+    loadStaticIndex,
     getPack,
     listPacks,
+    listStaticKeys,
+    getStaticPack,
     savePack,
     deletePack,
     isEnabled,
