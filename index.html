@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=14"></script>
-<script src="./effects.js?v=14"></script>
-<script src="./animals.js?v=14"></script>
-<script src="./swim.js?v=14"></script>
-<script src="./studio.js?v=14"></script>
+<script src="./courses.js?v=15"></script>
+<script src="./effects.js?v=15"></script>
+<script src="./animals.js?v=15"></script>
+<script src="./swim.js?v=15"></script>
+<script src="./studio.js?v=15"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -14881,6 +14881,31 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // British Silverstone Aviation Hangar for UK F1 GP!
+  function createF1UkHangar3D(){
+    const g = new THREE.Group();
+    const mSteel = makeToonMat('#475569');
+    const mRoof  = makeToonMat('#cbd5e1');
+    const mBlue  = makeToonMat('#1d4ed8');
+    const mRed   = makeToonMat('#dc2626');
+    const archGeo = new THREE.CylinderGeometry(9.5, 9.5, 24, 16, 1, false, 0, Math.PI);
+    archGeo.rotateZ(Math.PI / 2);
+    archGeo.rotateY(Math.PI / 2);
+    const shell = new THREE.Mesh(archGeo, mRoof);
+    shell.scale.set(1.0, 0.72, 1.0);
+    shell.position.y = 0.2;
+    addInkOutline(shell, '#0f172a', 0.50);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, 18.5), mSteel);
+    door.position.set(-9.3, 3.1, 0);
+    const stripeB = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 20.0), mBlue);
+    stripeB.position.set(-9.35, 5.2, 0);
+    const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 20.0), mRed);
+    stripeR.position.set(-9.35, 6.1, 0);
+    g.add(shell, door, stripeB, stripeR);
+    g.userData.mirrorOnLeft = true;
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n, castSh=true) => {
       const arr = [];
@@ -15991,10 +16016,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
 
     const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0) => {
+      if (!pool || !pool.length) return;
       const effSpace = (isIndoorTrack ? spacing : Math.round(spacing * densityMult));
       const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
       const nPool = pool.length;
-      if (!nPool) return;
       let used = 0;
       for (let s = startSlot; used < nPool; s++){
         const dPos = s * effSpace + phaseShift;
@@ -16286,7 +16311,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (f1Key === 'belgium'){
         placeAlong(propPools.pine, 13, s => (s % 2 === 0 ? -14.8 : 15.2), false, true, 4);
         placeAlong(propPools.autumn, 26, s => (s % 2 === 0 ? 22.0 : -22.5), false, true, 10);
-        placeAlong(propPools.swissChalet, 78, s => (s % 2 === 0 ? -25.5 : 26.0), false, true, 24);
+        placeAlong(propPools.swChalet, 78, s => (s % 2 === 0 ? -25.5 : 26.0), false, true, 24);
       } else if (f1Key === 'uk'){
         placeAlong(propPools.f1UkHangar, 94, s => (s % 2 === 0 ? -26.5 : 27.0), false, false, 22);
         placeAlong(propPools.cityTree, 22, s => (s % 2 === 0 ? 23.5 : -24.0), false, true, 8);
@@ -16392,7 +16417,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.hwyGantry,      140, 0, false, false, 50);
         placeAlong(propPools.nightCityBlock,  32, s => (s % 2 === 0 ? 30.0 : -30.0), false, false, 12);
       } else {
-        placeAlong(propPools.cyberOverpass,  150, 0, false, false, 65);
+        placeAlong(propPools.tollGate,       165, 0, false, false, 65);
         placeAlong(propPools.nightCityBlock,  22, s => (s % 2 === 0 ? 20.0 : -20.0), false, false, 6);
         placeAlong(propPools.hwyGantry,      135, 0, false, false, 30);
       }
@@ -16569,13 +16594,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       } else if (sub === 1){
         placeAlong(propPools.spSolarPylon, 28, s => (s % 2 === 0 ? -10.4 : 10.4), false, false, 8);
         placeAlong(propPools.spRingGate,   84, 0, false, false, 36);
-        placeAlong(propPools.cyberBeacon,  44, s => (s % 2 === 0 ? 12.5 : -12.5), true, false, 20);
+        placeAlong(propPools.spSolarPylon, 44, s => (s % 2 === 0 ? 12.5 : -12.5), false, false, 20);
       } else if (sub === 2){
         placeAlong(propPools.spPlanet,     68, s => (s % 2 === 0 ? 22.5 : -22.5), false, false, 18);
         placeAlong(propPools.spRingGate,   72, 0, false, false, 30);
       } else {
         placeAlong(propPools.spRingGate,   56, 0, false, false, 16);
-        placeAlong(propPools.cyberGate,    88, 0, false, false, 44);
+        placeAlong(propPools.spRingGate,   88, 0, false, false, 44);
         placeAlong(propPools.spSolarPylon, 38, s => (s % 2 === 0 ? -11.0 : 11.0), false, false, 12);
         placeAlong(propPools.spPlanet,     88, s => (s % 2 === 0 ? 26.0 : -26.0), false, false, 42);
       }
