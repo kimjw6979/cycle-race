@@ -131,6 +131,58 @@
       src.start(now);
     }
 
+    function duckQuack(){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      for (const off of [0, 0.14]){
+        const t = now + off;
+        const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(520, t);
+        o.frequency.exponentialRampToValueAtTime(340, t + 0.09);
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(1150, t);
+        flt.frequency.exponentialRampToValueAtTime(640, t + 0.10);
+        flt.Q.value = 3.2;
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        o.connect(flt).connect(g).connect(AC.destination);
+        o.start(t); o.stop(t + 0.12);
+      }
+    }
+
+    function dinoRoar(){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      // Deep Jurassic T-Rex sub-bass growl + metallic screech roar!
+      for (const [f0, f1, tp, vol] of [[145, 58, 'sawtooth', 0.18], [260, 118, 'square', 0.09]]){
+        const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
+        o.type = tp;
+        o.frequency.setValueAtTime(f0, now);
+        o.frequency.exponentialRampToValueAtTime(f0 * 1.22, now + 0.18);
+        o.frequency.exponentialRampToValueAtTime(f1, now + 0.92);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(860, now);
+        flt.frequency.exponentialRampToValueAtTime(240, now + 0.92);
+        g.gain.setValueAtTime(0.01, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.10);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
+        o.connect(flt).connect(g).connect(AC.destination);
+        o.start(now); o.stop(now + 0.98);
+      }
+    }
+
+    function updateFlume(speedKmh, rpm, active){
+      if (!AC || !windGain || !windFilter) return;
+      if (muted || !active){
+        windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16);
+        return;
+      }
+      const rush = 0.036 + Math.min(0.085, (speedKmh / 48) * 0.085);
+      windGain.gain.setTargetAtTime(rush, AC.currentTime, 0.12);
+      windFilter.frequency.setTargetAtTime(420 + Math.min(900, speedKmh * 18), AC.currentTime, 0.12);
+    }
+
     function turnBuoyChime(){
       if (muted || !ensure()) return;
       beep(587.33, 0.14, 0.14, 'triangle');
@@ -271,7 +323,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep, animalCall,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, turnBuoyChime
     };
   })();
 
@@ -349,7 +401,7 @@
     }
 
     // 1.5 Ocean Swim Lens Spray Mist + Radial Motion Blur (Speed Vignette on High RPM / Fever!)
-    if (opts.env === 'ocean_swim'){
+    if (opts.env === 'ocean_swim' || opts.env === 'dino_flume'){
       const rpm = opts.rpm || 0;
       const spdK = opts.speedKmh || 0;
       const sprayAmt = Math.min(1, Math.max(0, (rpm - 45) / 55));
@@ -407,7 +459,7 @@
     {
       const rpm = opts.rpm || 0;
       const spdK = opts.speedKmh || 0;
-      const isOcean = opts.env === 'ocean_swim';
+      const isOcean = (opts.env === 'ocean_swim' || opts.env === 'dino_flume');
       const spdFactor = Math.max(0, (rpm - (isOcean ? 82 : 88)) / 30, (spdK - 42) / 22);
       const blurAmt = Math.min(1, spdFactor + (opts.feverActive ? 0.52 : 0));
       if (blurAmt > 0.08 && opts.setupHidden){
@@ -546,7 +598,8 @@
     desert_oasis:   { cols:['#c98a42','#b47434','#388e3c','#d8a258'], trunk:'#7c4d25', sy:0.72, sx:1.35 },
     secret_garden:  { cols:['#4a9c42','#6eb854','#2e7a38','#98cc64'], trunk:'#6d4628', sy:1.15, sx:1.12 },
     dessert_bakery: { cols:['#f48fb1','#fde047','#80cbc4','#ce93d8'], trunk:'#a8703f', sy:1.05, sx:1.12 },
-    f1_circuit:     { cols:['#266832','#3b8440','#1b4e26','#4f9c4a'], trunk:'#5c3c24', sy:1.35, sx:0.90 }
+    f1_circuit:     { cols:['#266832','#3b8440','#1b4e26','#4f9c4a'], trunk:'#5c3c24', sy:1.35, sx:0.90 },
+    dino_flume:     { cols:['#1f7a38','#38a044','#16582c','#5cb846','#8bc34a'], trunk:'#5c3a20', sy:1.32, sx:1.25 }
   };
 
   function ensureWorldOverlay(THREE, scene, texToonGrad, highQuality){

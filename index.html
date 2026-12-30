@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=18"></script>
-<script src="./effects.js?v=18"></script>
-<script src="./animals.js?v=18"></script>
-<script src="./swim.js?v=18"></script>
-<script src="./studio.js?v=18"></script>
+<script src="./courses.js?v=19"></script>
+<script src="./effects.js?v=19"></script>
+<script src="./animals.js?v=19"></script>
+<script src="./swim.js?v=19"></script>
+<script src="./dino_flume.js?v=19"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -1218,6 +1218,12 @@ body{
   border-color:rgba(251,191,36,.92);
   box-shadow:0 0 12px rgba(245,158,11,.36);
 }
+.tag.dinoflume{
+  background:linear-gradient(135deg,rgba(234,179,8,.46),rgba(22,163,74,.44),rgba(14,165,233,.40));
+  color:#fef9c3;
+  border-color:rgba(250,204,21,.95);
+  box-shadow:0 0 14px rgba(34,197,94,.42);
+}
 .tag.oceanswim{
   background:linear-gradient(135deg,rgba(2,132,199,.48),rgba(20,184,166,.40));
   color:#e0f7ff;
@@ -2074,203 +2080,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 .gpx-msg.ok{color:var(--good);font-weight:700}
 .gpx-msg.err{color:#fca5a5;font-weight:700}
 
-/* Studio Background & Props PNG/ZIP Loader Panel */
-.studio-toggle-btn{
-  background:linear-gradient(135deg,rgba(124,58,237,.24),rgba(14,165,233,.22));
-  color:#e0f2fe;
-  border:1px dashed rgba(125,211,252,.62);
-  border-radius:10px;
-  padding:8px 14px;
-  font:inherit;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-}
-.studio-toggle-btn:hover{background:linear-gradient(135deg,rgba(124,58,237,.36),rgba(14,165,233,.34))}
-.studio-panel{
-  background:linear-gradient(165deg,rgba(18,27,52,.96),rgba(12,18,36,.98));
-  border:1px solid rgba(125,211,252,.42);
-  border-radius:13px;
-  padding:14px;
-  display:grid;
-  gap:12px;
-}
-.studio-head-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.studio-head-row strong{font-size:13.5px;color:#7dd3fc}
-.studio-zip-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-  background:rgba(37,99,235,.14);
-  border:1px dashed rgba(56,189,248,.5);
-  border-radius:10px;
-  padding:10px 12px;
-}
-.studio-zip-bar span{font-size:12px;color:#cbd5e1;line-height:1.45}
-.studio-file-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:linear-gradient(135deg,#2563eb,#0284c7);
-  color:#fff;
-  border:1px solid #38bdf8;
-  border-radius:9px;
-  padding:7px 12px;
-  font:inherit;
-  font-size:12.5px;
-  font-weight:700;
-  cursor:pointer;
-  white-space:nowrap;
-}
-.studio-file-btn:hover{filter:brightness(1.08)}
-.studio-file-btn.sec{
-  background:var(--panel2);
-  border-color:rgba(125,211,252,.45);
-  color:#e0f2fe;
-}
-.studio-slots{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:8px;
-}
-.studio-slot{
-  background:rgba(10,16,32,.78);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:8px;
-  display:grid;
-  gap:6px;
-}
-.studio-slot.filled{border-color:rgba(74,222,128,.55)}
-.studio-slot-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:4px;
-  font-size:11.5px;
-  font-weight:700;
-  color:#e2e8f0;
-}
-.studio-slot-thumb{
-  height:56px;
-  border-radius:7px;
-  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/12px 12px;
-  border:1px solid rgba(148,210,255,.16);
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  font-size:11px;
-  color:#64748b;
-}
-.studio-slot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.studio-slot-actions{display:flex;gap:5px}
-.studio-mini-btn{
-  flex:1;
-  background:var(--panel2);
-  color:#e0f2fe;
-  border:1px solid rgba(125,211,252,.32);
-  border-radius:7px;
-  padding:4px 7px;
-  font:inherit;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-  text-align:center;
-}
-.studio-mini-btn:hover{border-color:var(--blue-hi);color:#fff}
-.studio-mini-btn.del{
-  flex:0 0 auto;
-  background:rgba(239,68,68,.15);
-  border-color:rgba(248,113,113,.45);
-  color:#fca5a5;
-}
-.studio-props-box{
-  background:rgba(10,16,32,.72);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:10px;
-  display:grid;
-  gap:8px;
-}
-.studio-props-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
-  gap:6px;
-}
-.studio-prop-thumb{
-  position:relative;
-  height:62px;
-  border-radius:8px;
-  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/10px 10px;
-  border:1px solid rgba(125,211,252,.28);
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  padding:4px;
-}
-.studio-prop-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.studio-prop-thumb button{
-  position:absolute;
-  top:2px;
-  right:2px;
-  width:18px;
-  height:18px;
-  border-radius:50%;
-  border:0;
-  background:rgba(15,23,42,.86);
-  color:#fca5a5;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-  display:grid;
-  place-items:center;
-  padding:0;
-}
-.studio-packs-list{
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-}
-.studio-pack-chip{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:rgba(30,48,78,.68);
-  border:1px solid rgba(125,211,252,.38);
-  border-radius:999px;
-  padding:4px 10px;
-  font-size:11.5px;
-  color:#e0f2fe;
-}
-.studio-pack-chip button{
-  background:transparent;
-  border:0;
-  color:#fca5a5;
-  font-weight:700;
-  cursor:pointer;
-  padding:0 2px;
-}
-.studio-hint{
-  font-size:11.5px;
-  color:var(--mute);
-  line-height:1.5;
-}
-.studio-hint code{
-  background:rgba(15,23,42,.8);
-  color:#7dd3fc;
-  padding:1px 5px;
-  border-radius:5px;
-  font-size:11px;
-}
-
 .ble-setup-box{
   display:flex;
   align-items:center;
@@ -2993,7 +2802,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <button type="button" class="pill-btn on" id="duelStartBtn">⚔️ 1:1 추월 도전 (D)</button>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
-          <button type="button" class="pill-btn on" id="studioToggleBtn">🎨 스튜디오 에셋 ON</button>
           <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
           <button type="button" class="pill-btn on" id="rpmLockBtn">🔒 다이얼 존 강제 ON</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
@@ -3074,7 +2882,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏎️ F1 그랑프리 서킷 3종(스페인 30랩·영국 40랩·벨기에 50랩), 🏊 철인 3종 오픈워터 [바다 수영 20km], 🦁 [애니멀 런 60km], 경륜·벨로드롬과 멀티-테마 투어까지 지루할 틈 없이 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🦆 NEW <b>[쥬라기 공룡 후룸라이드 · 오리배 대결 26km]</b>, 🏊 철인 3종 오픈워터 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종, 경륜·벨로드롬과 멀티-테마 투어까지 지루할 틈 없이 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -3085,6 +2893,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <fieldset id="skinFieldset">
       <legend>내 라이더 피부색 선택 (다양한 인종 · 피부 톤 · 다국적 랜덤 펠로톤)</legend>
       <div class="skin-grid" id="skinChoices"></div>
+    </fieldset>
+
+    <!-- Event Game: Jurassic Dino Flume Ride Cute Duck / Animal Pedal Boat Selector -->
+    <fieldset id="boatFieldset" hidden>
+      <legend>🦆 공룡 후룸라이드 · 내 오리배 / 동물 보트 6종 선택 (리프트 오르막 &amp; 티라노 워터 슬라이드 26km!)</legend>
+      <div class="animal-grid" id="boatChoices"></div>
     </fieldset>
 
     <!-- Event Game: Ironman Ocean Swim Wetsuit & Cap Selector (Auto-shown when Ocean Swim course is selected!) -->
@@ -3101,7 +2915,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (멀티-테마 투어 4종 + 테마 코스 20종 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (이벤트 게임 3종 + 멀티-테마 투어 4종 + 테마 코스 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="venice_canal70">
@@ -3128,6 +2942,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
+              <option value="dino_flume">🦆 쥬라기 공룡 후룸라이드 수로 (에메랄드 급류·공룡 정글·티라노 낙하)</option>
               <option value="venice_canal">🚤 이탈리아 베네치아 운하 (대리석 운하길·석조 아치 다리·곤돌라·베네치아 저택)</option>
               <option value="swiss_alps">🏔️ 스위스 알프스 · 빙하 열차 (만년설·에메랄드 호수·빨간 산악열차·석조 고가교·샬레)</option>
               <option value="dessert_bakery">🍩 디저트 베이커리 타운 (와플 도로·도넛 아치·휘낭시에 오두막·크림빵 집·마카롱 가로등)</option>
@@ -3161,69 +2976,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브와 거리(km)별 중간·피니시 SPRINT 및 업힐 KOM 구간을 자동 생성해 저장합니다.</div>
       </div>
 
-      <div class="gpx-toggle-row">
-        <button type="button" class="studio-toggle-btn" id="toggleStudioBtn">🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)</button>
-        <span class="gpx-count" id="studioCountText">적용된 스튜디오 팩 0개</span>
-      </div>
-
-      <div class="studio-panel" id="studioPanel" hidden>
-        <div class="studio-head-row">
-          <strong>🎨 Image-Extender 스튜디오 배경(Parallax) · 소품(Props) 로더</strong>
-          <label class="field" style="display:flex;align-items:center;gap:6px;flex-direction:row">
-            <span>적용 범위</span>
-            <select id="studioScope" style="width:auto;padding:5px 8px;font-size:12.5px">
-              <option value="course">현재 선택 코스 전용</option>
-              <option value="env">같은 테마 전체</option>
-              <option value="global">전 코스 공통</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="studio-zip-bar">
-          <span><b>원클릭 ZIP 가져오기</b> — Parallax Studio(<code>parallax.json</code> + 레이어 PNG) 또는 Props Studio(<code>manifest.json</code> + 투명 PNG)에서 내보낸 ZIP을 바로 올리세요.</span>
-          <label class="studio-file-btn">📦 스튜디오 ZIP 불러오기
-            <input type="file" id="studioZipFile" accept=".zip,application/zip" hidden>
-          </label>
-        </div>
-
-        <div>
-          <div style="font-size:12px;font-weight:700;color:#bae6fd;margin-bottom:6px">🌄 360° 다층 패럴랙스 배경 PNG (Sky · Far · Mid · Near)</div>
-          <div class="studio-slots" id="studioLayerSlots"></div>
-        </div>
-
-        <div class="studio-props-box">
-          <div class="studio-head-row">
-            <span style="font-size:12px;font-weight:700;color:#bae6fd">🌳 도로변 투명 소품 PNG (<span id="studioPropCnt">0</span>개)</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <label class="studio-file-btn sec">+ 소품 PNG 추가 (다중 선택)
-                <input type="file" id="studioPropsFiles" accept="image/png,image/webp" multiple hidden>
-              </label>
-              <button type="button" class="studio-mini-btn del" id="studioClearPropsBtn">소품 비우기</button>
-            </div>
-          </div>
-          <div class="studio-props-grid" id="studioPropsGrid"></div>
-        </div>
-
-        <div class="fields">
-          <label class="field">소품 크기 배율 (<span id="studioScaleVal">1.0</span>x)
-            <input type="range" id="studioPropScale" min="0.5" max="2.4" step="0.1" value="1.0">
-          </label>
-          <label class="field">소품 배치 밀도
-            <select id="studioPropDensity">
-              <option value="sparse">여유롭게 (32m 간격)</option>
-              <option value="normal" selected>보통 (21m 간격)</option>
-              <option value="dense">빽빽하게 (14m 간격)</option>
-            </select>
-          </label>
-          <label class="field">배경 높이 보정 (<span id="studioBgYVal">0</span>m)
-            <input type="range" id="studioBgY" min="-30" max="40" step="2" value="0">
-          </label>
-        </div>
-
-        <div class="gpx-msg" id="studioMsg">브라우저 IndexedDB에 자동 저장되어 새로고침해도 유지됩니다.</div>
-        <div class="studio-packs-list" id="studioPacksList"></div>
-        <div class="studio-hint">💡 <b>전 코스 자동 적용</b>: 포함된 <code>generate_studio_assets.py</code>를 PC에서 실행하면 22개 테마 배경·소품과 <code>assets/studio/index.json</code>이 자동 생성되어, 개별 업로드 없이 전 코스 및 멀티-테마 투어에 즉시 적용됩니다.</div>
-      </div>
     </fieldset>
 
     <!-- Rival Difficulty -->
@@ -4525,6 +4277,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh;
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
+  let matRoadFlume = null, matGroundFlume = null, texFlumeRoad = null, texFlumeJungle = null;
   let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadF1Spain = null, matRoadF1UK = null, matRoadF1Belgium = null, matRoadSavanna = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
   let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundF1SpainL = null, matGroundF1SpainR = null, matGroundF1UKL = null, matGroundF1UKR = null, matGroundF1BelgiumL = null, matGroundF1BelgiumR = null, matGroundSavanna = null;
@@ -7073,6 +6826,55 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 2, 2);
 
+
+    // 42. JURASSIC DINO FLUME WATER-CHUTE ROAD & PREHISTORIC JUNGLE RIVERBANK TEXTURES
+    texFlumeRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#5a3a1e');
+      gr.addColorStop(0.06, '#7c5028');
+      gr.addColorStop(0.08, '#9ef6ff');
+      gr.addColorStop(0.14, '#0c9cc0');
+      gr.addColorStop(0.50, '#18c8d8');
+      gr.addColorStop(0.86, '#0c9cc0');
+      gr.addColorStop(0.92, '#9ef6ff');
+      gr.addColorStop(0.94, '#7c5028');
+      gr.addColorStop(1.00, '#5a3a1e');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 48; i++){
+        const fx = 52 + tileHash(i, 1, 6401) * (w - 104);
+        const fy = tileHash(i, 2, 6401) * h;
+        const fw = 6 + tileHash(i, 3, 6401) * 14;
+        const fh = 38 + tileHash(i, 4, 6401) * 90;
+        g.fillStyle = i % 2 === 0 ? 'rgba(235,254,255,.46)' : 'rgba(6,86,118,.26)';
+        g.beginPath(); g.ellipse(fx, fy, fw * 0.5, fh * 0.5, 0, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = 'rgba(15,48,68,.26)';
+      g.fillRect(w * 0.5 - 18, 0, 36, h);
+      for (let y = 12; y < h; y += 48){
+        g.fillStyle = 'rgba(220,250,255,.32)';
+        g.fillRect(w * 0.5 - 14, y, 28, 8);
+      }
+    });
+
+    texFlumeJungle = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#387a30';
+      g.fillRect(0, 0, w, h);
+      const cols = ['rgba(86,154,54,.55)', 'rgba(26,74,34,.50)', 'rgba(128,176,56,.36)', 'rgba(96,68,44,.28)'];
+      for (let i = 0; i < 96; i++){
+        const px = tileHash(i, 1, 6427) * w, py = tileHash(i, 2, 6427) * h;
+        const r = 20 + tileHash(i, 3, 6427) * 52;
+        g.fillStyle = cols[i % cols.length];
+        g.beginPath(); g.ellipse(px, py, r * 1.3, r * 0.8, tileHash(i, 4, 6427) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+      for (let i = 0; i < 55; i++){
+        const sx = tileHash(i, 5, 6427) * w, sy = tileHash(i, 6, 6427) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(182,216,96,.38)' : 'rgba(54,48,44,.34)';
+        g.beginPath(); g.arc(sx, sy, 5 + (i % 5) * 2, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 1);
+
     window.FUNRIDE_PBR = {
       envMapOutdoor, envMapNight, envMapArena,
       texPbrPlushBump: texGiantPlushBump,
@@ -7162,6 +6964,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isKyotoAutumn = style === 'kyoto_autumn';
     const isF1Stadium = (style === 'f1_stadium' || style === 'f1_spain' || style === 'f1_uk' || style === 'f1_belgium');
     const isSavannaHor = style === 'savanna_horizon';
+    const isDinoJungle = style === 'dino_jungle';
+
+    if (isDinoJungle){
+      g.fillStyle = '#33585c';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.36 + Math.sin(a * 4 + 0.4) * 0.18 + Math.cos(a * 9 - 0.5) * 0.10;
+        g.lineTo(u * W, H * 0.84 - hn * H * 0.52);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      for (const vx of [W * 0.28, W * 0.78]){
+        g.fillStyle = '#3a343e';
+        g.beginPath();
+        g.moveTo(vx - 190, H * 0.85);
+        g.lineTo(vx - 34, H * 0.26);
+        g.lineTo(vx + 34, H * 0.26);
+        g.lineTo(vx + 190, H * 0.85);
+        g.closePath(); g.fill();
+        const lg = g.createRadialGradient(vx, H * 0.25, 4, vx, H * 0.25, 58);
+        lg.addColorStop(0, 'rgba(255,140,36,.90)'); lg.addColorStop(0.5, 'rgba(239,68,68,.32)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = lg; g.fillRect(vx - 60, H * 0.10, 120, 110);
+        g.fillStyle = 'rgba(218,224,232,.46)';
+        g.beginPath(); g.arc(vx - 14, H * 0.19, 26, 0, Math.PI * 2); g.arc(vx + 16, H * 0.14, 34, 0, Math.PI * 2); g.arc(vx + 48, H * 0.11, 28, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#246636';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 180; i++){
+        const u = i / 180, a = u * Math.PI * 2;
+        const hn = 0.24 + Math.sin(a * 7 + 1.1) * 0.11 + Math.cos(a * 15) * 0.05;
+        g.lineTo(u * W, H * 0.87 - hn * H * 0.36);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
+      horizonTex.needsUpdate = true;
+      return;
+    }
 
     // 1. Ref 1: Anime Neon City Skyline (Deep blue silhouettes + glowing cyan/amber windows & neon billboards!)
     if (isAnimeNeonCity){
@@ -8427,6 +8269,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSkyIsland     = mkSurfPBR(texSkyBridgeRoad,    { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.64, envMapIntensity:0.62 });
       matRoadVenice        = mkSurfPBR(texVeniceRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.09, roughnessMap:texPbrStoneRough, roughness:0.62, envMapIntensity:0.62 });
       matRoadSwiss         = mkSurfPBR(texSwissRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.62, envMapIntensity:0.58 });
+      matRoadFlume         = mkSurfPBR(texFlumeRoad,        { bumpMap:texPbrWaterBump, bumpScale:0.12, roughness:0.18, metalness:0.14, envMapIntensity:1.10 });
       matRoadDessert       = mkSurfPBR(texDessertRoad,      { bumpMap:texPbrWaffleBump, bumpScale:0.12, roughness:0.52, envMapIntensity:0.62 });
 
       matGroundInfield     = mkSurfPBR(texInfield,          { bumpMap:texPbrAsphaltBump, bumpScale:0.03, roughness:0.58, envMap:envMapArena, envMapIntensity:0.55 });
@@ -8463,6 +8306,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
       matGroundSwissLake   = mkSurfPBR(texSwissLake,        { bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
       matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundFlume       = mkSurfPBR(texFlumeJungle,      { bumpMap:texPbrGrassBump, bumpScale:0.10, roughness:0.86, envMapIntensity:0.36 });
       matGroundDessert     = mkSurfPBR(texDessertGround,    { bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
@@ -9553,7 +9397,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     const isAnimalMode = !!(S && S.course && S.course.isAnimalRun && window.FUNRIDE_ANIMALS);
     const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
+    const isFlumeMode = !!(S && S.course && S.course.isDinoFlume && window.FUNRIDE_FLUME);
     riderMeshes = riders.map((r, rIdx) => {
+      if (isFlumeMode){
+        const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
+        const bKit = r.me
+          ? window.FUNRIDE_FLUME.getBoatKit(r.boatKit || (cfg && cfg.boatKit))
+          : window.FUNRIDE_FLUME.BOAT_KIT_LIST[(rIdx + 1) % window.FUNRIDE_FLUME.BOAT_KIT_LIST.length];
+        const obj = window.FUNRIDE_FLUME.createDuckBoatRider3D(bKit, skinObj.hex, THREE, texToonGrad, texShadow);
+        scene.add(obj.root);
+        return obj;
+      }
       if (isSwimMode){
         const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
         const sKit = r.me
@@ -15417,7 +15271,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       uphillStone:     makePool(() => createUphillClimbPier3D('stone'), 24, false),
       uphillTimber:    makePool(() => createUphillClimbPier3D('timber'), 24, false),
       uphillModern:    makePool(() => createUphillClimbPier3D('modern'), 24, false),
-      uphillCandy:     makePool(() => createUphillClimbPier3D('candy'), 24, false)
+      uphillCandy:     makePool(() => createUphillClimbPier3D('candy'), 24, false),
+      dinoGate:        makePool(() => window.FUNRIDE_FLUME.createDinoParkGate3D(THREE, texToonGrad), 4, false),
+      dinoBrachio:     makePool(() => window.FUNRIDE_FLUME.createBrachiosaurus3D(THREE, texToonGrad), 10, false),
+      dinoStego:       makePool(() => window.FUNRIDE_FLUME.createStegosaurus3D(THREE, texToonGrad), 12, false),
+      dinoTricera:     makePool(() => window.FUNRIDE_FLUME.createTriceratops3D(THREE, texToonGrad), 12, false),
+      dinoPtera:       makePool(() => window.FUNRIDE_FLUME.createPteranodon3D(THREE, texToonGrad), 14, false),
+      dinoRaptor:      makePool(() => window.FUNRIDE_FLUME.createRaptorPack3D(THREE, texToonGrad), 12, false),
+      dinoFern:        makePool(() => window.FUNRIDE_FLUME.createJungleFernTree3D(THREE, texToonGrad), 40, false),
+      dinoVolcano:     makePool(() => window.FUNRIDE_FLUME.createVolcanoRock3D(THREE, texToonGrad), 18, false),
+      dinoLiftArch:    makePool(() => window.FUNRIDE_FLUME.createFlumeLiftArch3D(THREE, texToonGrad), 22, false),
+      dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false)
     };
   }
 
@@ -15484,7 +15348,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
         space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
         venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
-        taebaek: matRoadCanyon, coast: matRoadCoast
+        taebaek: matRoadCanyon, coast: matRoadCoast, dino_flume: matRoadFlume
       };
       const GROUND_L_MAP = {
         keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: f1GrLMat, savanna: matGroundSavanna,
@@ -15493,7 +15357,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
         space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
         venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
-        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater
+        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater, dino_flume: matGroundFlume
       };
       const GROUND_R_MAP = {
         f1_circuit: f1GrRMat, savanna: matGroundSavanna,
@@ -15502,7 +15366,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
         calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
         sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
-        dessert_bakery: matGroundDessert, city: matGroundSidewalk
+        dessert_bakery: matGroundDessert, city: matGroundSidewalk, dino_flume: matGroundFlume
       };
       roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
       groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
@@ -15891,6 +15755,79 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#b47434');
       gLInY = -0.06; gLOutY = 2.6;
       gRInY = -0.06; gROutY = 3.2;
+    } else if (env === 'dino_flume'){
+      const flumeG = segAt(course, Math.max(0, me.d)).g || 0;
+      const inLift = flumeG >= 4.2;
+      if (inLift){
+        skySpec = ['#141b2e', '#382234', '#7a3430', '#2b1c26', true, 'dino_jungle', 'desert_oasis'];
+        scene.fog.color.set('#582e2e'); scene.fog.density = 0.00145;
+        sunLight.color.set('#ff8b66'); sunLight.intensity = 0.85; hemiLight.intensity = 0.56;
+      } else {
+        skySpec = ['#0d8bd8', '#56ccf2', '#dcf5e6', '#286438', true, 'dino_jungle', 'clear_valley'];
+        scene.fog.color.set('#bce8d8'); scene.fog.density = 0.00086;
+        sunLight.color.set('#fff3cc'); sunLight.intensity = 1.08; hemiLight.intensity = 0.76;
+      }
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#6b4226');
+      curbRMesh.material.color.set('#6b4226');
+      gLInY = 0.25; gLOutY = 16.5;
+      gRInY = 0.25; gROutY = 18.0;
+    } else if (env === 'dino_flume'){
+      const gatePositions = [110, 8100, 16600];
+      let gUsed = 0;
+      for (const gd of gatePositions){
+        if (gd >= spineBaseD && gd <= maxVisibleD && propPools.dinoGate[gUsed]){
+          const gm = propPools.dinoGate[gUsed++];
+          const sp = sampleSpinePosition(gd);
+          gm.visible = true;
+          gm.position.set(sp.x, sp.y, sp.z);
+          gm.rotation.set(0, -sp.yaw, 0);
+        }
+      }
+
+      if (Array.isArray(course.dropCrests) && propPools.dinoTRexGate){
+        let tUsed = 0;
+        for (const cd of course.dropCrests){
+          if (cd >= spineBaseD - 10 && cd <= maxVisibleD && propPools.dinoTRexGate[tUsed]){
+            const tm = propPools.dinoTRexGate[tUsed++];
+            const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, cd)));
+            tm.visible = true;
+            tm.position.set(sp.x, sp.y, sp.z);
+            tm.rotation.set(0, -sp.yaw, 0);
+          }
+        }
+      }
+
+      const isLiftSlot = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) >= 4.2;
+      placeAlong(propPools.dinoLiftArch, 20, 0, false, false, 0, isLiftSlot);
+
+      const notOnLift = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) < 4.0;
+      if (sub === 0){
+        placeAlong(propPools.dinoBrachio, 46, s => (s % 2 === 0 ? -12.8 : 12.8), false, true, 16, notOnLift);
+        placeAlong(propPools.dinoStego,   38, s => (s % 2 === 0 ?  10.4 : -10.4), false, true, 28, notOnLift);
+        placeAlong(propPools.dinoPtera,   48, s => (s % 2 === 0 ? -11.0 : 11.0), false, false, 10);
+      } else if (sub === 1){
+        placeAlong(propPools.dinoTricera, 38, s => (s % 2 === 0 ? -10.8 : 10.8), false, true, 12, notOnLift);
+        placeAlong(propPools.dinoVolcano, 34, s => (s % 2 === 0 ?  16.5 : -16.5), false, true, 4, notOnLift);
+        placeAlong(propPools.dinoPtera,   34, s => (s % 2 === 0 ?  -9.5 :  9.5), false, false, 16);
+      } else if (sub === 2){
+        placeAlong(propPools.dinoRaptor,  34, s => (s % 2 === 0 ?  -9.4 :  9.4), false, true, 8, notOnLift);
+        placeAlong(propPools.dinoVolcano, 40, s => (s % 2 === 0 ?  17.5 : -17.5), false, true, 18, notOnLift);
+        placeAlong(propPools.dinoStego,   54, 11.8, false, true, 30, notOnLift);
+        placeAlong(propPools.dinoPtera,   42, s => (s % 2 === 0 ? -12.0 : 12.0), false, false, 20);
+      } else {
+        placeAlong(propPools.dinoBrachio, 52, -13.2, false, true, 14, notOnLift);
+        placeAlong(propPools.dinoRaptor,  40,   9.6, false, true, 22, notOnLift);
+        placeAlong(propPools.dinoTricera, 48,  11.4, false, true, 36, notOnLift);
+        placeAlong(propPools.dinoVolcano, 36, s => (s % 2 === 0 ? -17.0 : 17.0), false, true, 8, notOnLift);
+        placeAlong(propPools.dinoPtera,   38, s => (s % 2 === 0 ? -10.0 : 10.0), false, false, 12);
+      }
+      placeAlong(propPools.dinoFern, 14, s => (s % 2 === 0 ? -10.2 : 10.2) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -5.8 : 5.8)), false, true, 4, notOnLift);
+
+      if (window.FUNRIDE_FLUME){
+        window.FUNRIDE_FLUME.animateDinoFlumeProps(propPools, performance.now() * 0.001);
+      }
     } else if (env === 'japan_autumn'){
       // Radiant Kyoto Autumn Maple Valley + Turquoise Mountain River + Distant Alpine Peaks!
       skySpec = ['#2b76c8', '#78bce8', '#f6dec0', '#c87e52', true, 'kyoto_autumn', 'clear_valley'];
@@ -15927,7 +15864,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
         undersea:'undersea_reef', night_highway:'night_express', f1_circuit:('f1_' + ((course && course.f1Key) || 'uk')), savanna:'savanna_horizon',
         city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
-        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban'
+        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban', dino_flume:'dino_jungle'
       };
       const horStyle = HOR_STYLE_MAP[env] || 'mountain';
       const isScenicTimeCourse = (env === 'hanriver' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
@@ -16030,7 +15967,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (isIndoorTrack){
       if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
-      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
         if (m) m.visible = false;
@@ -16170,7 +16106,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
     if (course.isOceanSwim && window.FUNRIDE_SWIM){
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
-      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       if (sunLight) sunLight.castShadow = false;
       roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
       seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
@@ -16286,7 +16221,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 3. Update Road, Curbs & Sculpted Ground Ribbons (with smooth scrolling UVs & velodrome banking)
-    updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isIndoorTrack ? 10 : 12, isIndoorTrack, 0);
+    const roadUvScroll = (env === 'dino_flume') ? (waterAnimOffset * 1.45) : 0;
+    updateRibbon(roadMesh, -ROAD_HALF_W, ROAD_HALF_W, 0, 0, isIndoorTrack ? 10 : 12, isIndoorTrack, roadUvScroll);
     updateRibbon(curbLMesh, -ROAD_HALF_W - CURB_W, -ROAD_HALF_W, 0.04, 0.04, 12, isIndoorTrack, 0);
     updateRibbon(curbRMesh, ROAD_HALF_W, ROAD_HALF_W + CURB_W, 0.04, 0.04, 12, isIndoorTrack, 0);
     // Solid coastal/riverfront stone seawall connecting road curb down into water on either left or right side!
@@ -16341,7 +16277,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
     const hideDash = isIndoorTrack || canyonRoadEnv || env === 'f1_circuit' || env === 'savanna' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
-    dashMesh.visible = !hideDash;
+    dashMesh.visible = !hideDash && env !== 'dino_flume';
     if (!hideDash){
       const dummy = new THREE.Object3D();
       const firstDash = Math.floor(spineBaseD / 10) * 10;
@@ -17399,7 +17335,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
       mObj.root.rotation.order = 'YXZ';
       mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
-      if (mObj.isAnimal && window.FUNRIDE_ANIMALS){
+      if (mObj.isDuckBoat && window.FUNRIDE_FLUME){
+        const duel = S && S.arcade && S.arcade.duel;
+        const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
+        const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
+        window.FUNRIDE_FLUME.animateDuckBoat3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive, THREE);
+      } else if (mObj.isAnimal && window.FUNRIDE_ANIMALS){
         const duel = S && S.arcade && S.arcade.duel;
         const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
@@ -17459,19 +17400,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     camHillSmooth += (rawHillDy - camHillSmooth) * Math.min(1, dt * 3.5);
     const hillDy = camHillSmooth;
 
+    const isFlumeMode = !!(course && course.isDinoFlume);
     const isFalconPlayer = !!(course.isAnimalRun && me.animalId === 'falcon');
-    const camFlyLift = isFalconPlayer ? 1.15 : 0;
+    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : 0);
     const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
     const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35)), lookRefZ);
+      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35))), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + 0.42, camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55)), lookRefZ);
+      camera.position.set(camRefX + (isFlumeMode ? 0.85 : 0.42), camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55))), lookRefZ);
     } else {
-      camera.position.set(camRefX, camRefY + 1.48 + camFlyLift + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - 0.35);
-      camera.lookAt(lookRefX, camRefY + hillDy + 1.15 + camFlyLift * 0.6, lookRefZ);
+      camera.position.set(camRefX, camRefY + (isFlumeMode ? 1.28 : 1.48) + (isFalconPlayer ? 1.15 : 0) + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - (isFlumeMode ? 0.55 : 0.35));
+      camera.lookAt(lookRefX, camRefY + hillDy + (isFlumeMode ? 0.85 : 1.15) + (isFalconPlayer ? 0.69 : 0), lookRefZ);
     }
 
     // Keep camera horizon strictly level for zero-dizziness comfort
@@ -17490,16 +17432,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         waterLeft, waterRight, flatSide,
         gLInY, gLOutY, gRInY, gROutY,
         ROAD_HALF_W, CURB_W, TERRAIN_W,
-        sampleSpinePosition
-      });
-    }
-
-    if (window.FUNRIDE_STUDIO){
-      window.FUNRIDE_STUDIO.updateStudioWorld3D({
-        THREE, scene, renderer, camera, horizonRing,
-        highQuality, env, phase: lastRenderPhase, dt, meD: me.d, meV: me.v || 0,
-        curCurve, course, waterLeft, waterRight, flatSide,
-        gLInY, gLOutY, gRInY, gROutY, ROAD_HALF_W, CURB_W, TERRAIN_W,
         sampleSpinePosition
       });
     }
@@ -18236,6 +18168,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
+  function renderBoatChoices(selectedBoatKit){
+    const wrap = $('boatChoices');
+    if (!wrap || !window.FUNRIDE_FLUME) return;
+    wrap.textContent = '';
+    const valid = window.FUNRIDE_FLUME.BOAT_KITS[selectedBoatKit] ? selectedBoatKit : 'yellow_duck';
+    window.FUNRIDE_FLUME.BOAT_KIT_LIST.forEach(bk => {
+      const lbl = document.createElement('label');
+      lbl.className = 'animal-card';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'boatKit'; inp.value = bk.id;
+      if (bk.id === valid) inp.checked = true;
+      inp.addEventListener('change', () => { cfg = readCfg(); newRace(cfg); });
+      const ic = document.createElement('span');
+      ic.className = 'animal-icon';
+      ic.style.borderColor = bk.hull;
+      ic.style.background = `linear-gradient(135deg, ${bk.hull}33, ${bk.trim}33)`;
+      ic.textContent = bk.icon;
+      const info = document.createElement('span');
+      info.className = 'animal-info';
+      const nm = document.createElement('span'); nm.className = 'animal-name'; nm.textContent = bk.name;
+      const sb = document.createElement('span'); sb.className = 'animal-sub'; sb.textContent = bk.sub;
+      info.append(nm, sb);
+      lbl.append(inp, ic, info);
+      wrap.appendChild(lbl);
+    });
+  }
+
   function renderSwimChoices(selectedSwimKit){
     const wrap = $('swimChoices');
     if (!wrap || !window.FUNRIDE_SWIM) return;
@@ -18272,10 +18231,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const c = COURSES[courseId];
     const isAnimal = !!(c && c.isAnimalRun);
     const isSwim = !!(c && c.isOceanSwim);
-    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim;
+    const isFlume = !!(c && c.isDinoFlume);
+    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim || isFlume;
     if ($('skinFieldset')) $('skinFieldset').hidden = isAnimal;
     if ($('animalFieldset')) $('animalFieldset').hidden = !isAnimal;
     if ($('swimFieldset')) $('swimFieldset').hidden = !isSwim;
+    if ($('boatFieldset')) $('boatFieldset').hidden = !isFlume;
   }
 
   function renderSkinChoices(selectedSkin){
@@ -18444,7 +18405,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     showPB();
     newRace(c);
     closeCourseModal();
-    if ($('studioPanel') && !$('studioPanel').hidden) renderStudioLoaderUI();
   }
 
   function renderCourseChoices(selectedId){
@@ -18580,279 +18540,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     reader.readAsText(file);
   });
 
-  /* =========================================================================
-     STUDIO BACKGROUND & PROPS PNG/ZIP LOADER UI CONTROLLER
-     ========================================================================= */
-  const STUDIO_ROLE_LABELS = {
-    sky:  'Sky (하늘)',
-    far:  'Far (원경)',
-    mid:  'Mid (중경)',
-    near: 'Near (근경)'
-  };
-
-  function currentStudioScopeKey(){
-    const mode = $('studioScope')?.value || 'course';
-    const cid = $('fCourse')?.value || 'venice_canal70';
-    const cObj = COURSES[cid];
-    if (mode === 'global') return 'global';
-    if (mode === 'env') return `env:${(cObj && cObj.env) || 'mountain'}`;
-    return `course:${cid}`;
-  }
-
-  function formatStudioScopeLabel(scopeKey){
-    if (scopeKey === 'global') return '🌐 전 코스 공통';
-    if (scopeKey.startsWith('env:')){
-      const ek = scopeKey.slice(4);
-      return `🎨 테마: ${(ENV_META[ek] && ENV_META[ek].label) || ek}`;
-    }
-    if (scopeKey.startsWith('course:')){
-      const ck = scopeKey.slice(7);
-      return `🗺️ 코스: ${(COURSES[ck] && COURSES[ck].name) || ck}`;
-    }
-    return scopeKey;
-  }
-
-  function renderStudioLoaderUI(){
-    if (!window.FUNRIDE_STUDIO) return;
-    const ST = window.FUNRIDE_STUDIO;
-    const allPacks = ST.listPacks();
-    const staticKeys = ST.listStaticKeys ? ST.listStaticKeys() : [];
-    const cntEl = $('studioCountText');
-    if (cntEl){
-      if (staticKeys.length && allPacks.length){
-        cntEl.textContent = `자동 적용 테마 ${staticKeys.length}종 · 수동 ${allPacks.length}개`;
-      } else if (staticKeys.length){
-        cntEl.textContent = `✅ 자동 적용 테마 ${staticKeys.length}종 (index.json)`;
-      } else {
-        cntEl.textContent = allPacks.length ? `수동 스튜디오 팩 ${allPacks.length}개` : '자동 0종 · 수동 0개';
-      }
-    }
-
-    const scopeKey = currentStudioScopeKey();
-    const pack = ST.getPack(scopeKey);
-
-    const slotsEl = $('studioLayerSlots');
-    if (slotsEl){
-      slotsEl.textContent = '';
-      for (const role of ST.LAYER_ROLES){
-        const layer = pack && pack.layers ? pack.layers[role] : null;
-        const card = document.createElement('div');
-        card.className = 'studio-slot' + (layer ? ' filled' : '');
-
-        const top = document.createElement('div');
-        top.className = 'studio-slot-top';
-        const lbl = document.createElement('span');
-        lbl.textContent = STUDIO_ROLE_LABELS[role] || role;
-        const dim = document.createElement('span');
-        dim.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:500';
-        dim.textContent = layer && layer.width ? `${layer.width}×${layer.height}` : '미등록';
-        top.append(lbl, dim);
-
-        const thumb = document.createElement('div');
-        thumb.className = 'studio-slot-thumb';
-        if (layer && layer.dataUrl){
-          const im = document.createElement('img');
-          im.src = layer.dataUrl;
-          im.alt = layer.name || role;
-          thumb.appendChild(im);
-        } else {
-          thumb.textContent = 'PNG 없음';
-        }
-
-        const acts = document.createElement('div');
-        acts.className = 'studio-slot-actions';
-        const upLbl = document.createElement('label');
-        upLbl.className = 'studio-mini-btn';
-        upLbl.textContent = layer ? '교체' : '+ PNG';
-        const inp = document.createElement('input');
-        inp.type = 'file';
-        inp.accept = 'image/png,image/webp,image/jpeg';
-        inp.hidden = true;
-        inp.onchange = async () => {
-          const f = inp.files?.[0];
-          if (!f) return;
-          const msg = $('studioMsg');
-          try {
-            if (msg){ msg.className = 'gpx-msg'; msg.textContent = `${STUDIO_ROLE_LABELS[role]} 로딩 중...`; }
-            await ST.importLayerPng(currentStudioScopeKey(), role, f);
-            if (msg){ msg.className = 'gpx-msg ok'; msg.textContent = `✅ ${STUDIO_ROLE_LABELS[role]} 배경 PNG 적용 완료!`; }
-            renderStudioLoaderUI();
-          } catch(err){
-            if (msg){ msg.className = 'gpx-msg err'; msg.textContent = `⚠️ ${err.message || '업로드 실패'}`; }
-          }
-          inp.value = '';
-        };
-        upLbl.appendChild(inp);
-        acts.appendChild(upLbl);
-
-        if (layer){
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'studio-mini-btn del';
-          delBtn.textContent = '✕';
-          delBtn.title = '이 레이어 제거';
-          delBtn.onclick = async () => {
-            await ST.removeLayerPng(currentStudioScopeKey(), role);
-            renderStudioLoaderUI();
-          };
-          acts.appendChild(delBtn);
-        }
-
-        card.append(top, thumb, acts);
-        slotsEl.appendChild(card);
-      }
-    }
-
-    const props = (pack && pack.props) || [];
-    if ($('studioPropCnt')) $('studioPropCnt').textContent = String(props.length);
-    const pGrid = $('studioPropsGrid');
-    if (pGrid){
-      pGrid.textContent = '';
-      if (!props.length){
-        const empty = document.createElement('div');
-        empty.style.cssText = 'grid-column:1/-1;font-size:11.5px;color:#64748b;padding:8px 2px';
-        empty.textContent = '등록된 소품 PNG가 없습니다. Props Studio ZIP 또는 투명 배경 PNG 여러 장을 올려보세요.';
-        pGrid.appendChild(empty);
-      } else {
-        for (const p of props){
-          const box = document.createElement('div');
-          box.className = 'studio-prop-thumb';
-          box.title = p.name || 'prop';
-          const im = document.createElement('img');
-          im.src = p.dataUrl;
-          im.alt = p.name || 'prop';
-          const rm = document.createElement('button');
-          rm.type = 'button';
-          rm.textContent = '×';
-          rm.onclick = async () => {
-            await ST.removePropPng(currentStudioScopeKey(), p.id);
-            renderStudioLoaderUI();
-          };
-          box.append(im, rm);
-          pGrid.appendChild(box);
-        }
-      }
-    }
-
-    const opts = (pack && pack.opts) || { propScale: 1.0, propDensity: 'normal', bgYOffset: 0 };
-    if ($('studioPropScale')) $('studioPropScale').value = String(opts.propScale || 1.0);
-    if ($('studioScaleVal')) $('studioScaleVal').textContent = Number(opts.propScale || 1.0).toFixed(1);
-    if ($('studioPropDensity')) $('studioPropDensity').value = opts.propDensity || 'normal';
-    if ($('studioBgY')) $('studioBgY').value = String(opts.bgYOffset || 0);
-    if ($('studioBgYVal')) $('studioBgYVal').textContent = String(opts.bgYOffset || 0);
-
-    const listEl = $('studioPacksList');
-    if (listEl){
-      listEl.textContent = '';
-      for (const sk of staticKeys){
-        const spk = ST.getStaticPack ? ST.getStaticPack(sk) : null;
-        if (!spk) continue;
-        const lCnt = ST.LAYER_ROLES.filter(r => !!(spk.layers && spk.layers[r])).length;
-        const pCnt = (spk.props || []).length;
-        const chip = document.createElement('span');
-        chip.className = 'studio-pack-chip';
-        chip.style.borderColor = 'rgba(74,222,128,.55)';
-        chip.textContent = `⚡ 자동: ${(ENV_META[sk] && ENV_META[sk].label) || (COURSES[sk] && COURSES[sk].name) || sk} (배경 ${lCnt} · 소품 ${pCnt})`;
-        listEl.appendChild(chip);
-      }
-      for (const pk of allPacks){
-        const lCnt = ST.LAYER_ROLES.filter(r => !!(pk.layers && pk.layers[r])).length;
-        const pCnt = (pk.props || []).length;
-        const chip = document.createElement('span');
-        chip.className = 'studio-pack-chip';
-        const txt = document.createElement('span');
-        txt.textContent = `${formatStudioScopeLabel(pk.scopeKey)} (배경 ${lCnt} · 소품 ${pCnt})`;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.textContent = '✕';
-        del.title = '이 팩 삭제';
-        del.onclick = async () => {
-          await ST.deletePack(pk.scopeKey);
-          renderStudioLoaderUI();
-        };
-        chip.append(txt, del);
-        listEl.appendChild(chip);
-      }
-    }
-  }
-
-  $('toggleStudioBtn').onclick = () => {
-    const p = $('studioPanel');
-    p.hidden = !p.hidden;
-    $('toggleStudioBtn').textContent = p.hidden
-      ? '🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)'
-      : '− 스튜디오 로더 패널 접기';
-    if (!p.hidden) renderStudioLoaderUI();
-  };
-
-  $('studioScope').addEventListener('change', () => renderStudioLoaderUI());
-
-  $('studioZipFile').addEventListener('change', async (e) => {
-    const f = e.target.files?.[0];
-    if (!f || !window.FUNRIDE_STUDIO) return;
-    const msg = $('studioMsg');
-    try {
-      msg.className = 'gpx-msg';
-      msg.textContent = '📦 ZIP 압축 해제 및 3D 에셋 변환 중...';
-      const res = await window.FUNRIDE_STUDIO.importZipFile(currentStudioScopeKey(), f);
-      msg.className = 'gpx-msg ok';
-      msg.textContent = `✅ ZIP 불러오기 완료! (배경 레이어 ${res.addedLayers}개 · 소품 PNG ${res.addedProps}개 적용)`;
-      renderStudioLoaderUI();
-    } catch(err){
-      msg.className = 'gpx-msg err';
-      msg.textContent = `⚠️ ${err.message || 'ZIP 불러오기 실패'}`;
-    }
-    e.target.value = '';
-  });
-
-  $('studioPropsFiles').addEventListener('change', async (e) => {
-    const files = e.target.files;
-    if (!files || !files.length || !window.FUNRIDE_STUDIO) return;
-    const msg = $('studioMsg');
-    try {
-      msg.className = 'gpx-msg';
-      msg.textContent = `🌳 소품 PNG ${files.length}개 등록 중...`;
-      const res = await window.FUNRIDE_STUDIO.importPropPngs(currentStudioScopeKey(), files);
-      msg.className = 'gpx-msg ok';
-      msg.textContent = `✅ 소품 PNG ${res.added}개 추가 완료! (총 ${res.pack.props.length}개)`;
-      renderStudioLoaderUI();
-    } catch(err){
-      msg.className = 'gpx-msg err';
-      msg.textContent = `⚠️ ${err.message || '소품 추가 실패'}`;
-    }
-    e.target.value = '';
-  });
-
-  $('studioClearPropsBtn').onclick = async () => {
-    if (!window.FUNRIDE_STUDIO) return;
-    await window.FUNRIDE_STUDIO.clearProps(currentStudioScopeKey());
-    renderStudioLoaderUI();
-  };
-
-  $('studioPropScale').addEventListener('input', async (e) => {
-    const v = Number(e.target.value) || 1.0;
-    $('studioScaleVal').textContent = v.toFixed(1);
-    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propScale: v });
-  });
-  $('studioPropDensity').addEventListener('change', async (e) => {
-    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propDensity: e.target.value });
-  });
-  $('studioBgY').addEventListener('input', async (e) => {
-    const v = Number(e.target.value) || 0;
-    $('studioBgYVal').textContent = String(v);
-    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { bgYOffset: v });
-  });
-
-  $('studioToggleBtn').onclick = () => {
-    if (!window.FUNRIDE_STUDIO) return;
-    const on = window.FUNRIDE_STUDIO.setEnabled(!window.FUNRIDE_STUDIO.isEnabled());
-    $('studioToggleBtn').textContent = on ? '🎨 스튜디오 에셋 ON' : '🎨 스튜디오 에셋 OFF';
-    $('studioToggleBtn').classList.toggle('on', on);
-    $('utilMenu').hidden = true;
-    toast(on ? '🎨 스튜디오 배경·소품 표시 ON' : '🎨 기본 3D 배경으로 전환 (스튜디오 에셋 OFF)', 1.9);
-  };
-
-
   function readCfg(){
     const max = +$('fMax').value;
     const cVal = $('fCourse')?.value;
@@ -18860,12 +18547,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const sEl = document.querySelector('input[name=skin]:checked');
     const aEl = document.querySelector('input[name=animal]:checked');
     const swEl = document.querySelector('input[name=swimKit]:checked');
+    const bkEl = document.querySelector('input[name=boatKit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
       animal: (aEl && window.FUNRIDE_ANIMALS && window.FUNRIDE_ANIMALS.ANIMAL_MAP[aEl.value]) ? aEl.value : 'cheetah',
       swimKit: (swEl && window.FUNRIDE_SWIM && window.FUNRIDE_SWIM.SWIM_KITS[swEl.value]) ? swEl.value : 'neon_orange',
+      boatKit: (bkEl && window.FUNRIDE_FLUME && window.FUNRIDE_FLUME.BOAT_KITS[bkEl.value]) ? bkEl.value : 'yellow_duck',
       course: (cVal && COURSES[cVal]) ? cVal : 'venice_canal70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
@@ -18900,6 +18589,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     renderSkinChoices(saved?.skin || 'ivory');
     renderAnimalChoices(saved?.animal || 'cheetah');
     renderSwimChoices(saved?.swimKit || 'neon_orange');
+    renderBoatChoices(saved?.boatKit || 'yellow_duck');
     renderCourseChoices(saved?.course || 'venice_canal70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
@@ -18988,7 +18678,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         animalId: isAnimalRun ? playerAnimal.id : null,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
         swimKit: c.swimKit || 'neon_orange',
-        color: isAnimalRun ? playerAnimal.color : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey),
+        boatKit: c.boatKit || 'yellow_duck',
+        color: isAnimalRun ? playerAnimal.color : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey)),
         skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
@@ -19609,7 +19300,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     el.className = 'rideon-pop';
     el.textContent = label;
     layer.appendChild(el);
-    SoundFX.rideOnChime();
+    if (S && S.course && S.course.isDinoFlume && SoundFX.duckQuack) SoundFX.duckQuack();
+    else SoundFX.rideOnChime();
     setTimeout(() => { if (el.parentNode) el.remove(); }, 1500);
   }
 
@@ -19705,6 +19397,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function freeSprintKind(){
     if (isFinalFreeSprint()) return 'final';
     if (activeSprintSeg()) return 'sprint';
+    if (S && S.course && S.course.isDinoFlume){
+      const gNow = segAt(S.course, Math.max(0, S.riders[0].d)).g || 0;
+      if (gNow <= -5.0) return 'sprint';
+    }
     return null;
   }
 
@@ -19999,6 +19695,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
         r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.9);
       }
+      if (S.course && S.course.isDinoFlume && Array.isArray(S.course.splashPoints) && window.FUNRIDE_FLUME){
+        for (const sd of S.course.splashPoints){
+          if (prev < sd && r.d >= sd){
+            const rIdx = S.riders.indexOf(r);
+            if (riderMeshes[rIdx]) window.FUNRIDE_FLUME.triggerBoatSplash(riderMeshes[rIdx]);
+          }
+        }
+      }
       if (prev < S.len && r.d >= S.len){
         r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
         if (!r.me) SoundFX.beep(520, 0.08, 0.05);
@@ -20009,6 +19713,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumRpm += rpm * dt;
     S.sumV += me.v * dt;
     if (S.course && S.course.isOceanSwim && SoundFX.updateOcean) SoundFX.updateOcean(me.v * 3.6, rpm, true);
+    else if (S.course && S.course.isDinoFlume && SoundFX.updateFlume) SoundFX.updateFlume(me.v * 3.6, rpm, true);
     else SoundFX.updateWind(me.v * 3.6, true);
 
     // --- KEIRIN DERNY PACER & BELL LAP SIMULATION ---
@@ -20113,6 +19818,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         yf.feverT = 12;
         $('stage').classList.add('fever-on');
         toast('🔥 FEVER TIME 발동! (12초간 소폭 가속 & 포인트 2배!)', 3.2);
+        if (S.course && S.course.isDinoFlume && SoundFX.duckQuack) SoundFX.duckQuack();
         SoundFX.feverFanfare();
         Coach.say('피버 타임 발동! 지금 12초 동안 최고 속도로 질주해 볼까요?', true);
       }
@@ -20341,6 +20047,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             if (SoundFX.turnBuoyChime) SoundFX.turnBuoyChime();
             if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('10KM TURNAROUND U-TURN!', '반환점 통과 · 해변 피니시로 복귀!', '#22d3ee');
             Coach.say('10킬로 반환점 유턴 완료! 이제 순조류를 타고 해변 피니시까지 힘차게 돌아가 볼까요?', true);
+          } else if (S.course && S.course.isDinoFlume && Array.isArray(S.course.dropCrests) && S.course.dropCrests.includes(tm.d)){
+            if (SoundFX.dinoRoar) SoundFX.dinoRoar();
+            if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('🦖 T-REX WATER SLIDE DROP!', '티라노 포효! 급경사 워터 슬라이드 급강하!!', '#ef4444');
+            Coach.say('티라노사우루스가 포효합니다! 워터 슬라이드 급강하 돌입! 힘차게 페달을 밟아 탈출하세요!', true);
+          } else if (S.course && S.course.isDinoFlume && Array.isArray(S.course.splashPoints) && S.course.splashPoints.includes(tm.d)){
+            if (SoundFX.swimSplash) SoundFX.swimSplash();
+            if (window.FUNRIDE_FLUME && riderMeshes[0]) window.FUNRIDE_FLUME.triggerBoatSplash(riderMeshes[0]);
+            if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('🌊 SPLASHDOWN BOOST!', '초대형 물보라 착수 성공! 급류 쾌속 질주!', '#38bdf8');
           }
         }
       });
@@ -21166,17 +20880,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     const isSwimHud = !!(S.course && S.course.isOceanSwim);
+    const isFlumeHud = !!(S.course && S.course.isDinoFlume);
     const ge = $('hGrade');
     if (isSwimHud){
       ge.textContent = g > 0.3 ? `▲역류` : (g < -0.3 ? `▼순류` : '잔잔');
       if ($('hGradeLbl')) $('hGradeLbl').textContent = `해류 ${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
+    } else if (isFlumeHud){
+      ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
+      if ($('hGradeLbl')) $('hGradeLbl').textContent = g >= 4.2 ? '🚨리프트' : (g <= -5.0 ? '🌊급강하' : '수로경사');
     } else {
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
       if ($('hGradeLbl')) $('hGradeLbl').textContent = '경사';
     }
     const gc = $('hGradeCell');
     if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
-    $('draft').textContent = isSwimHud ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
+    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
     $('draft').hidden = !S.draft;
     // Keirin Pacer Banner
     const pb = $('pacerBanner');
@@ -21332,10 +21050,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         if (cur !== prev){
           if (S.course && S.course.isF1) SoundFX.f1LightBeep(cur <= 0);
           else if (S.course && S.course.isOceanSwim && cur <= 0 && SoundFX.swimHorn) SoundFX.swimHorn();
+          else if (S.course && S.course.isDinoFlume && cur <= 0 && SoundFX.duckQuack) SoundFX.duckQuack();
           else SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
           if (cur <= 0 && window.FUNRIDE_FX){
             if (S.course && S.course.isF1) window.FUNRIDE_FX.triggerCutIn('LIGHTS OUT & AWAY WE GO!', S.course.name, '#ef4444');
             else if (S.course && S.course.isOceanSwim) window.FUNRIDE_FX.triggerCutIn('IRONMAN BEACH DIVE START!', '스타트 데크 질주 후 바다로 다이빙 입수!', '#38bdf8');
+            else if (S.course && S.course.isDinoFlume) window.FUNRIDE_FX.triggerCutIn('🦆 JURASSIC DINO FLUME 26KM!', '오리배로 공룡 정글 · 티라노 급강하 대결 출발!', '#facc15');
             else if (S.course && S.course.isAnimalRun){
               SoundFX.animalCall(S.riders[0].animalId);
               window.FUNRIDE_FX.triggerCutIn('WILD SAVANNA RUN!', `${S.riders[0].name} 출발!`, '#facc15');
@@ -21502,8 +21222,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     try { initThree(); } catch(e){ console.error('initThree error:', e); }
     try { resizeAll(); } catch(e){ console.error('resizeAll error:', e); }
     try { initSetup(); } catch(e){ console.error('initSetup error:', e); }
-    if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.initStorage().then(() => { try { renderStudioLoaderUI(); } catch(e){} });
-    try { newRace(cfg); } catch(e){ console.error('newRace error:', e); }
+      try { newRace(cfg); } catch(e){ console.error('newRace error:', e); }
     requestAnimationFrame(frame);
   });
 })();

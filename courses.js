@@ -14,6 +14,7 @@
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
     savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
+    dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
     ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
     snow:          { label:'겨울 눈길',       tagClass:'snow' },
@@ -186,6 +187,12 @@
       { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
       { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
     ],
+    dino_flume: [
+      { name:'🦕 1구간 · 공룡 정글 강가 (브라키오 & 스테고)', phase:'day' },
+      { name:'🌋 2구간 · 화산 협곡 & 익룡 급류 슬라이드',    phase:'day' },
+      { name:'🚨 3구간 · 통제구역 랩터 & 리프트 급경사',     phase:'sunset' },
+      { name:'🦖 4구간 · 티라노 포효 & 최종 폭포 급강하',    phase:'sunset' }
+    ],
     savanna: [
       { name:'아침 황금 사바나 · 바오밥 & 기린', phase:'day' },
       { name:'오아시스 물웅덩이 · 코끼리 & 얼룩말', phase:'day' },
@@ -321,6 +328,64 @@
   };
 
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: JURASSIC DINO FLUME RIDE & PEDAL DUCK BOAT RACE (26KM ONE-WAY) ===== */
+    dino_flume26: {
+      name:'🦆 이벤트 · 쥬라기 공룡 후룸라이드 (오리배 26km)', env:'dino_flume', group:'event',
+      isDinoFlume:true,
+      longBadge:'🦖 공룡 오리배 26km', badgeClass:'dinoflume',
+      desc:'귀여운 오리배·동물 보트 6종을 직접 페달로 저으며 거대 공룡 정글을 가르는 26km 후룸라이드 대결! 3번의 통제구역 리프트 급경사(KOM)와 티라노사우루스 포효 직후 초대형 워터 슬라이드 급강하·물보라 탈출!',
+      dropCrests:[6500, 14500, 23000],
+      splashPoints:[7300, 15500, 24000],
+      segments:[
+        { name:'공룡 정글 강가 SPRINT',        kind:'sprint', start:3200,  end:4200 },
+        { name:'1차 리프트 급경사 KOM',        kind:'kom',    start:5300,  end:6500 },
+        { name:'화산 협곡 급류 SPRINT',        kind:'sprint', start:9500,  end:10500 },
+        { name:'2차 통제구역 리프트 KOM',      kind:'kom',    start:13000, end:14500 },
+        { name:'최종 티라노 연구소 리프트 KOM', kind:'kom',    start:21400, end:23000 },
+        { name:'폭포 급강하 피니시 SPRINT',     kind:'sprint', start:24000, end:26000 }
+      ],
+      tdfMarks:[
+        { d:160,   text:'🔥 DINO RIVER PARK 입구 통과! 귀여운 오리배로 공룡 정글 탐험 출발!' },
+        { d:5300,  text:'🚨 1차 통제구역 컨베이어 리프트 진입! 다이얼을 조여 오르막을 밀어 올리세요!' },
+        { d:6500,  text:'🦖 크아앙!! 티라노사우루스 출현! 1차 초대형 워터 슬라이드 급강하!!' },
+        { d:7300,  text:'🌊 풍덩!! 1차 폭포 착수 대성공! 화산 협곡 급류 구간으로 진입합니다!' },
+        { d:13000, text:'🚨 2차 연구소 리프트 상승 구간! 랩터 무리를 피해 정상까지 파워 페달링!' },
+        { d:14500, text:'🦖 티라노사우루스 매복 포효!! 2차 수직 워터 슬라이드 급강하 돌입!' },
+        { d:15500, text:'🌊 초대형 물보라 착수! 황금빛 석양 공룡 협곡을 가로질러 질주하세요!' },
+        { d:21400, text:'🚨 최종 티라노 타워 리프트 상승! 마지막 승부처 KOM을 정복하세요!' },
+        { d:23000, text:'🦖 파이널 티라노 포효!! 마지막 25.9m 초대형 워터 슬라이드 낙하!!' },
+        { d:24000, text:'🌊 최종 착수 완료! 피니시까지 마지막 2km 오리배 전력 스퍼트!' }
+      ],
+      segs:[
+        // Zone 1: Peaceful Dino Jungle River -> 1st Lift-Hill Climb -> 1st T-Rex Water-Slide Drop! (0..8.0km)
+        [1500,  0.2,  0.04], // 0.0~1.5km Park Gate & Brachiosaurus Lagoon
+        [1700,  0.8, -0.08], // 1.5~3.2km Stegosaurus Bend
+        [1000,  0.0,  0.05], // 3.2~4.2km Jungle River SPRINT
+        [1100,  1.6, -0.09], // 4.2~5.3km Approach 1st Lift
+        [1200,  6.5,  0.02], // 5.3~6.5km 1st Restricted Lift-Hill Climb (KOM!)
+        [ 800, -9.8, -0.03], // 6.5~7.3km 1st T-REX WATER-SLIDE PLUNGE!
+        [ 700, -1.2,  0.06], // 7.3~8.0km Splashdown Recovery Pool
+
+        // Zone 2: Volcanic Canyon & Pteranodon Cliffs -> 2nd Lift Climb -> 2nd T-Rex Plunge! (8.0..16.5km)
+        [1500,  0.6, -0.10], // 8.0~9.5km Volcanic Basalt Gorge
+        [1000, -0.4,  0.08], // 9.5~10.5km Volcano Rapids SPRINT
+        [1500,  1.2, -0.09], // 10.5~12.0km Triceratops Valley
+        [1000,  2.2,  0.07], // 12.0~13.0km Restricted Perimeter Approach
+        [1500,  7.4, -0.02], // 13.0~14.5km 2nd Restricted Lab Lift-Hill Climb (KOM!)
+        [1000,-10.8,  0.03], // 14.5~15.5km 2nd T-REX MEGA WATER-SLIDE PLUNGE!
+        [1000, -1.4, -0.07], // 15.5~16.5km Sunset Rapids Glide
+
+        // Zone 3 & 4: Restricted Raptor Canyon -> Final T-Rex Tower Climb -> Final Mega Plunge -> 2km Sprint! (16.5..26.0km)
+        [1700,  0.8,  0.11], // 16.5~18.2km Broken Fence Raptor Pack Alley
+        [1600,  1.8, -0.10], // 18.2~19.8km Volcanic Canyon Winding Rapids
+        [1600,  2.4,  0.08], // 19.8~21.4km Approach Final Lift Tower
+        [1600,  8.2, -0.02], // 21.4~23.0km Final T-Rex Tower Lift-Hill Climb (KOM!)
+        [1000,-11.5,  0.02], // 23.0~24.0km FINAL 25.9m MEGA WATER-SLIDE PLUNGE!
+        [1000, -1.5, -0.05], // 24.0~25.0km Splashdown Speed Boost Straight
+        [1000,  0.0,  0.01]  // 25.0~26.0km Final Duck Boat Sprint to Finish!
+      ]
+    },
+
     /* ===== EVENT GAME: IRONMAN OPEN-WATER OCEAN SWIM (20KM OUT-AND-BACK U-TURN) ===== */
     ocean_swim20: {
       name:'🏊 이벤트 · 철인 바다 수영 (반환점 20km)', env:'ocean_swim', group:'event',
@@ -650,43 +715,6 @@
         [3500,  1.6,  0.10], [3500, -2.6, -0.08], [3000, -0.8,  0.04]
       ]
     },
-    jeju50: {
-      name:'제주 환상 해안길 50km', env:'coast', group:'granfondo',
-      longBadge:'해안 50km', badgeClass:'coast',
-      desc:'김녕→월정→세화→성산→표선 · 에메랄드 바다와 완만한 해안 언덕 50km 크루징',
-      segments:[
-        { name:'월정리 해안 SPRINT',   kind:'sprint', start:10500, end:11500 },
-        { name:'종달리 언덕 KOM',      kind:'kom',    start:22000, end:24000 },
-        { name:'성산 해안도로 SPRINT', kind:'sprint', start:32000, end:33000 },
-        { name:'표선 피니시 SPRINT',   kind:'sprint', start:48000, end:50000 }
-      ],
-      booths:[
-        { d:15000, name:'15km 김녕성세기 인증센터' },
-        { d:30000, name:'30km 성산일출봉 인증센터' },
-        { d:49950, name:'50km 표선해비치 최종 인증센터' }
-      ],
-      lighthouses:[
-        { d:7500,  name:'김녕 하얀 등대', red:false },
-        { d:31500, name:'성산 빨간 등대', red:true },
-        { d:44500, name:'표선 해안 등대', red:false }
-      ],
-      tdfMarks:[
-        { d:11500, text:'🌊 월정리 에메랄드 해안 통과! 쾌적한 평지 리듬 유지!' },
-        { d:24000, text:'⛰️ 종달리 완만한 해안 언덕 정복! 시원한 바다 다운힐!' },
-        { d:35000, text:'🌬️ 제주 해안 풍력 도로 35km 돌파! 후반 페이스 좋아요!' }
-      ],
-      segs:[
-        [2500,  0.4,  0.05], [2000,  1.6, -0.08], [2000, -1.6,  0.07], [2000,  0.8, -0.05], [2000, -0.8,  0.06],
-        [1000,  0.0,  0.03],
-        [2000,  0.4, -0.07], [1500,  2.4,  0.10], [1500, -2.4, -0.09], [2500,  0.2,  0.06], [1500,  2.6, -0.10], [1500, -2.6,  0.08],
-        [1000,  3.2, -0.12], [1000,  4.2,  0.14],
-        [1500, -3.0, -0.10], [1500, -2.2,  0.08], [2000,  0.2, -0.06], [1500,  1.8,  0.09], [1500, -1.8, -0.07],
-        [1000,  0.2,  0.04],
-        [2000,  0.4, -0.06], [1500,  2.6,  0.10], [1000,  3.6, -0.12], [1500, -2.8,  0.09], [1500, -2.2, -0.05], [2500,  0.2,  0.07],
-        [1500,  2.0, -0.06], [1500, -2.0,  0.05], [2000,  0.2, -0.08],
-        [1000, -0.4,  0.04], [1000,  0.0,  0.02]
-      ]
-    },
     city50: {
       name:'서울 비비드 시티 투어 50km', env:'city', group:'granfondo',
       longBadge:'애니 도심 50km', badgeClass:'city',
@@ -851,34 +879,6 @@
         [1000,  0.0,  0.02]
       ]
     },
-    calm_trail70: {
-      name:'고요한 수변 힐링 로드 70km', env:'calm_trail', group:'special',
-      longBadge:'🌿 힐링 70km · 200m', badgeClass:'calmtrail',
-      desc:'눈이 편안한 담백한 수변 산책길 · 최대경사 3% · 누적 상승 200m · 잔잔한 호수와 자작나무 70km Z2 투어',
-      segments:[
-        { name:'호숫가 산책로 1차 SPRINT', kind:'sprint', start:20500, end:21500 },
-        { name:'완만한 둔치 1차 KOM',      kind:'kom',    start:25000, end:26000 },
-        { name:'자작나무 숲길 SPRINT',     kind:'sprint', start:40000, end:41000 },
-        { name:'수변 3% 언덕 KOM',         kind:'kom',    start:47000, end:48000 },
-        { name:'고요한 피니시 SPRINT',     kind:'sprint', start:68000, end:70000 }
-      ],
-      tdfMarks:[
-        { d:15000, text:'🌿 15km 통과! 호흡이 편안한 Z2 페이스로 길게 타기 딱 좋은 길입니다.' },
-        { d:35000, text:'💧 고요한 수변 힐링 35km 반환점! 누적 상승 65m 지점입니다.' },
-        { d:48000, text:'🌳 마지막 3% 완만한 언덕 통과! 이제 잔잔한 평지 위주로 이어집니다.' },
-        { d:68000, text:'🏁 마지막 2km! 부담 없이 기분 좋게 마무리해 보세요.' }
-      ],
-      segs:[
-        [4000,  0.0,  0.03], [3000,  0.0, -0.04], [1500,  1.0,  0.04], [2000,  0.0, -0.03], [1500, -1.0,  0.03],
-        [2000,  0.0, -0.02], [3000,  0.0,  0.04], [1000,  2.0, -0.06], [1000,  0.0,  0.02], [1000, -1.5,  0.04],
-        [500, -1.0, -0.03], [1500,  0.0,  0.02], [3000,  0.0, -0.03], [1000,  3.0,  0.08], [1000,  0.0, -0.04],
-        [1000, -2.0,  0.05], [500, -2.0, -0.04], [3500,  0.0,  0.03], [3000,  0.0, -0.03], [1500,  2.0,  0.06],
-        [1500,  0.0, -0.02], [1500, -2.0,  0.04], [2500,  0.0, -0.03], [1000,  1.5,  0.05], [1000, -1.5, -0.04],
-        [3000,  0.0,  0.03], [1000,  3.0, -0.07], [1500,  0.0,  0.02], [1500, -2.0,  0.04], [3000,  0.0, -0.03],
-        [2000,  0.0,  0.02], [1500,  2.0,  0.05], [2000, -1.5, -0.05], [2500,  0.0,  0.03], [1500,  1.0, -0.03],
-        [1500, -1.0,  0.03], [1500,  1.0,  0.04], [1500, -1.0, -0.03], [2000,  0.0,  0.01]
-      ]
-    },
     giant_room75: {
       name:'거인의 방 미니어처 75km', env:'giant_room', group:'special',
       longBadge:'🧸 소인국 75km', badgeClass:'giant',
@@ -907,35 +907,6 @@
         [2000,  5.2, -0.17], [2000,  6.8,  0.20], [2500, -5.0, -0.15], [2500, -3.0,  0.11], [2000,  0.4, -0.06],
         [2000,  0.2,  0.04], [1000,  0.0,  0.02], [2000,  1.0, -0.07], [2000,  1.8,  0.09], [1500,  4.2, -0.14],
         [1500,  5.6,  0.16], [2500, -4.2, -0.12], [2500, -1.8,  0.08], [1000,  0.2, -0.03], [1000,  0.0,  0.02]
-      ]
-    },
-    night_highway80: {
-      name:'야간 고속도로 익스프레스 80km', env:'night_highway', group:'special',
-      longBadge:'🌃 야간고속 80km', badgeClass:'nighthwy',
-      desc:'심야 고속도로 가로등 · 대형 표지판 갠트리 · 하이패스 톨게이트 · 도시 야경 80km 고속 질주',
-      segments:[
-        { name:'심야 직선 1차 SPRINT',     kind:'sprint', start:13000, end:14000 },
-        { name:'IC 고가 램프 1차 KOM',     kind:'kom',    start:21000, end:24000 },
-        { name:'하이패스 톨게이트 SPRINT', kind:'sprint', start:38000, end:39000 },
-        { name:'야간 고개 메인 KOM',       kind:'kom',    start:51000, end:55000 },
-        { name:'강변 야경 직선 SPRINT',    kind:'sprint', start:65000, end:66000 },
-        { name:'익스프레스 피니시 SPRINT', kind:'sprint', start:78000, end:80000 }
-      ],
-      tdfMarks:[
-        { d:14000, text:'🌃 심야 고속도로 1차 스프린트 통과! 가로등 불빛 아래 리듬 최고!' },
-        { d:24000, text:'🛣️ IC 고가 램프 정복! 시원한 야간 고속 다운힐!' },
-        { d:40000, text:'🚙 야간 고속도로 40km 반환점 돌파! 하이패스 게이트 통과!' },
-        { d:55000, text:'🌙 야간 고개 메인 KOM 정복! 반짝이는 도심 야경 구간 진입!' },
-        { d:78000, text:'🔥 야간 고속도로 마지막 2km! 헤드라이트 켜고 최종 피니시 스퍼트!' }
-      ],
-      segs:[
-        [3000,  0.2,  0.04], [2500,  1.2, -0.07], [2500, -1.0,  0.06], [2500,  0.5, -0.05], [2500,  0.2,  0.04],
-        [1000,  0.0,  0.02], [1000, -0.3, -0.04], [3000,  0.8,  0.07], [3000,  1.8, -0.09], [1500,  4.2,  0.13],
-        [1500,  5.4, -0.15], [3000, -3.8,  0.11], [3000, -1.8, -0.08], [3000,  0.3,  0.05], [2500, -0.5, -0.06],
-        [2500,  0.4,  0.04], [1000,  0.0,  0.02], [3000,  1.0, -0.07], [3000, -0.8,  0.06], [3000,  1.4, -0.08],
-        [3000,  2.4,  0.10], [2000,  4.8, -0.14], [2000,  6.0,  0.16], [2500, -4.4, -0.12], [2500, -2.4,  0.09],
-        [2500,  0.2, -0.05], [2500,  0.6,  0.05], [1000,  0.0,  0.02], [2000,  1.8, -0.08], [2000, -1.4,  0.07],
-        [2500,  1.2, -0.06], [2500, -1.0,  0.05], [3000,  0.4, -0.04], [1000,  0.2,  0.02], [1000,  0.0,  0.01]
       ]
     },
     countryside42: {
@@ -993,10 +964,10 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 바다 수영 20km · 애니멀 런 60km', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 공룡 후룸라이드 26km · 바다 수영 20km · 애니멀 런 60km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
-    { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 수변 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)', test:c => !c.custom && c.group === 'granfondo' },
     { key:'world',     label:'🌏 세계 테마 · 서킷 코스 (베네치아 · 알프스 · 베이커리)', test:c => !c.custom && !['event','track','multitour','special','granfondo'].includes(c.group) && c.env !== 'keirin' && c.env !== 'velodrome' && c.env !== 'f1_circuit' },
     { key:'custom',    label:'📍 내 동네 GPX 코스', test:c => !!c.custom }
