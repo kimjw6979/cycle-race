@@ -13,12 +13,12 @@
    ========================================================================= */
 (function(){
   const SWIM_KITS = {
-    neon_orange: { id:'neon_orange', name:'아이언 네온 오렌지', sub:'네온 오렌지 수모 · 시안 웻슈트', cap:'#ff5500', suit:'#141c2c', stripe:'#22d3ee', stripe2:'#ff5500', goggle:'#38bdf8' },
-    elec_yellow: { id:'elec_yellow', name:'트라이 옐로 프로',   sub:'형광 옐로 수모 · 네이비 웻슈트', cap:'#facc15', suit:'#0f172a', stripe:'#facc15', stripe2:'#38bdf8', goggle:'#fde047' },
-    aqua_cyan:   { id:'aqua_cyan',   name:'오션 아쿠아 시안',   sub:'시안 블루 수모 · 화이트 웻슈트', cap:'#06b6d4', suit:'#172554', stripe:'#f8fafc', stripe2:'#22d3ee', goggle:'#67e8f9' },
-    hot_pink:    { id:'hot_pink',    name:'비비드 핑크 레이서', sub:'핫핑크 수모 · 차콜 웻슈트',     cap:'#ec4899', suit:'#18181b', stripe:'#f472b6', stripe2:'#fde047', goggle:'#f9a8d4' },
-    lime_pro:    { id:'lime_pro',    name:'에메랄드 라임 프로', sub:'형광 라임 수모 · 딥그린 웻슈트', cap:'#84cc16', suit:'#0d2329', stripe:'#4ade80', stripe2:'#facc15', goggle:'#a3e635' },
-    coral_red:   { id:'coral_red',   name:'코랄 레드 챔피언',   sub:'코랄 레드 수모 · 스텔스 웻슈트', cap:'#ef4444', suit:'#111827', stripe:'#fb7185', stripe2:'#38bdf8', goggle:'#fca5a5' }
+    neon_orange: { id:'neon_orange', name:'선버스트 트라이 프로', sub:'화이트 · 오렌지 · 블루 트라이슈트', cap:'#ff542e', suit:'#fffdf7', stripe:'#ff542e', stripe2:'#0095e8', sleeve:'#00a8f0', shorts:'#0d182e', gripper:'#facc15', goggle:'#0088ee' },
+    elec_yellow: { id:'elec_yellow', name:'선샤인 골드 트라이',   sub:'골드 옐로 · 네이비 · 오렌지',       cap:'#ffd426', suit:'#ffd426', stripe:'#162036', stripe2:'#ff5a2a', sleeve:'#ff8c1a', shorts:'#0d182e', gripper:'#ff5a2a', goggle:'#0088ee' },
+    aqua_cyan:   { id:'aqua_cyan',   name:'오션 블루·핑크 트라이', sub:'화이트 · 코발트 · 핑크 스트라이프', cap:'#22d3ee', suit:'#fffdf7', stripe:'#0095e8', stripe2:'#f472b6', sleeve:'#0284c7', shorts:'#0e172a', gripper:'#f472b6', goggle:'#38bdf8' },
+    hot_pink:    { id:'hot_pink',    name:'비비드 핑크 레이서',   sub:'핫핑크 · 화이트 · 골드 트라이슈트', cap:'#fde047', suit:'#ff4d94', stripe:'#fffdf7', stripe2:'#fde047', sleeve:'#ec4899', shorts:'#121826', gripper:'#22d3ee', goggle:'#38bdf8' },
+    lime_pro:    { id:'lime_pro',    name:'에메랄드 라임 트라이', sub:'에메랄드 · 골드 · 시안 팀킷',       cap:'#fffdf7', suit:'#18c96c', stripe:'#fde047', stripe2:'#00a8f0', sleeve:'#0ea5e9', shorts:'#0d182e', gripper:'#fde047', goggle:'#0088ee' },
+    coral_red:   { id:'coral_red',   name:'블레이즈 코랄 챔피언', sub:'코랄 레드 · 화이트 · 블루',         cap:'#ff4b36', suit:'#ff4b36', stripe:'#fffdf7', stripe2:'#0095e8', sleeve:'#ff7a29', shorts:'#0d182e', gripper:'#38bdf8', goggle:'#fde047' }
   };
 
   const SWIM_KIT_LIST = Object.values(SWIM_KITS);
@@ -41,10 +41,10 @@
     const ex = extra || {};
     const opts = {
       color,
-      roughness: ex.roughness !== undefined ? ex.roughness : 0.28,
-      metalness: ex.metalness !== undefined ? ex.metalness : 0.08,
+      roughness: ex.roughness !== undefined ? ex.roughness : 0.56,
+      metalness: ex.metalness !== undefined ? ex.metalness : 0.05,
       envMap: pbr ? pbr.envMapOutdoor : null,
-      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.92
+      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.62
     };
     if (ex.map) opts.map = ex.map;
     if (ex.side !== undefined) opts.side = ex.side;
@@ -65,41 +65,45 @@
 
   const _wetsuitTexCache = {};
   function getCartoonWetsuitTex(THREE, kit){
-    const key = `${kit.suit}|${kit.stripe}|${kit.stripe2 || kit.cap}`;
+    const key = `${kit.suit}|${kit.stripe}|${kit.stripe2 || kit.cap}|${kit.shorts || ''}`;
     if (_wetsuitTexCache[key]) return _wetsuitTexCache[key];
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    const ink = '#0c1220';
-    const base = kit.suit || '#141c2c';
-    const b1 = kit.stripe || '#22d3ee';
-    const b2 = kit.stripe2 || kit.cap || '#ff5500';
+    const ink = '#141b2d';
+    const base = kit.suit || '#fffdf7';
+    const b1 = kit.stripe || '#ff542e';
+    const b2 = kit.stripe2 || '#0095e8';
+    const shortsCol = kit.shorts || '#0d182e';
+
+    // Bright Cartoon Sports Tri-Suit Jersey Base (identical aesthetic to cyclist getCartoonJerseyTex!)
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
-
-    g.fillStyle = 'rgba(255,255,255,.06)';
-    g.fillRect(0, 0, 256, 46);
-    g.fillStyle = 'rgba(8,14,28,.28)';
-    g.fillRect(0, 198, 256, 58);
 
     const drawBand = (y, bh, col) => {
       g.fillStyle = col;
       g.fillRect(0, y, 256, bh);
       g.fillStyle = ink;
-      g.fillRect(0, y, 256, 3);
-      g.fillRect(0, y + bh - 3, 256, 3);
+      g.fillRect(0, y, 256, 3.5);
+      g.fillRect(0, y + bh - 3.5, 256, 3.5);
     };
-    drawBand(62, 24, b1);
-    drawBand(96, 18, b2);
-    drawBand(124, 14, b1);
+    drawBand(54, 34, b1);
+    drawBand(100, 32, b2);
+    drawBand(144, 28, b1);
 
+    // Crisp Dark Aero Tri-Shorts Waistband Transition at bottom of torso
+    g.fillStyle = shortsCol;
+    g.fillRect(0, 206, 256, 50);
     g.fillStyle = ink;
-    g.fillRect(126, 0, 4, 256);
-    g.fillStyle = 'rgba(255,255,255,.32)';
-    g.fillRect(127, 8, 2, 185);
-    g.fillStyle = 'rgba(12,18,32,.55)';
+    g.fillRect(0, 203, 256, 4);
+
+    // Crisp Comic Side Seam & Center Back Zipper Lines (exact cyclist jersey feel!)
+    g.fillStyle = 'rgba(20,27,45,.52)';
+    g.fillRect(126, 0, 4, 206);
     g.fillRect(62, 0, 3, 256);
     g.fillRect(191, 0, 3, 256);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    g.fillRect(127, 8, 2, 180);
 
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
@@ -108,23 +112,55 @@
     return tex;
   }
 
+  const _bibTexCache = {};
+  function getTriBibTex(THREE, num, accentHex){
+    const label = String(num || 1).padStart(2, '0');
+    const key = `${label}|${accentHex || '#ff542e'}`;
+    if (_bibTexCache[key]) return _bibTexCache[key];
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fffef8';
+    g.fillRect(0, 0, 128, 96);
+    g.fillStyle = accentHex || '#ff542e';
+    g.fillRect(0, 0, 128, 20);
+    g.fillStyle = '#141b2d';
+    g.font = '900 12px sans-serif';
+    g.textAlign = 'center';
+    g.fillStyle = '#ffffff';
+    g.fillText('IRONMAN', 64, 14);
+    g.fillStyle = '#141b2d';
+    g.font = '900 54px sans-serif';
+    g.fillText(label, 64, 76);
+    g.strokeStyle = '#141b2d';
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, 122, 90);
+    const tex = new THREE.CanvasTexture(c);
+    _bibTexCache[key] = tex;
+    return tex;
+  }
+
   const _capTexCache = {};
   function getCartoonCapTex(THREE, kit){
-    const key = `${kit.cap}|${kit.stripe}`;
+    const key = `${kit.cap}|${kit.stripe}|${kit.stripe2 || ''}`;
     if (_capTexCache[key]) return _capTexCache[key];
     const c = document.createElement('canvas');
     c.width = 256; c.height = 128;
     const g = c.getContext('2d');
-    g.fillStyle = kit.cap || '#ff5500';
+    g.fillStyle = kit.cap || '#ff542e';
     g.fillRect(0, 0, 256, 128);
-    g.fillStyle = '#fffef8';
-    g.fillRect(114, 0, 28, 128);
-    g.fillStyle = kit.stripe || '#22d3ee';
+    // Bold racing center double stripe + crisp comic ink borders (mirrors cyclist helmet graphic!)
+    g.fillStyle = '#141b2d';
+    g.fillRect(108, 0, 40, 128);
+    g.fillStyle = '#fffdf7';
+    g.fillRect(112, 0, 32, 128);
+    g.fillStyle = kit.stripe2 || kit.stripe || '#0095e8';
     g.fillRect(121, 0, 14, 128);
-    g.fillStyle = '#121826';
-    g.fillRect(0, 108, 256, 20);
-    g.fillStyle = 'rgba(255,255,255,.26)';
-    g.fillRect(0, 102, 256, 6);
+    // Bold graphic side chevron accent
+    g.fillStyle = kit.stripe || '#141b2d';
+    g.fillRect(0, 98, 256, 16);
+    g.fillStyle = '#141b2d';
+    g.fillRect(0, 114, 256, 14);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -231,11 +267,11 @@
     };
   }
 
-  function createSwimmerMesh3D(kit, skinHex, THREE, texToonGrad){
+  function createSwimmerMesh3D(kit, skinHex, THREE, texToonGrad, bibNum){
     ensureWaterFxTextures(THREE);
     const root = new THREE.Group();
     const swimmerRig = new THREE.Group();
-    swimmerRig.scale.setScalar(1.18);
+    swimmerRig.scale.setScalar(1.22);
     root.add(swimmerRig);
 
     const bodyRollGroup = new THREE.Group();
@@ -243,53 +279,72 @@
 
     const suitTex = getCartoonWetsuitTex(THREE, kit);
     const capTex  = getCartoonCapTex(THREE, kit);
+    const bibTex  = getTriBibTex(THREE, bibNum || 1, kit.stripe || kit.cap);
 
     const mTorso  = mkToon(THREE, '#ffffff', texToonGrad, { map: suitTex });
-    const mSuit   = mkToon(THREE, kit.suit   || '#141c2c', texToonGrad);
-    const mSleeve = mkToon(THREE, kit.stripe || '#22d3ee', texToonGrad);
-    const mGrip   = mkToon(THREE, kit.stripe2 || kit.cap || '#ff5500', texToonGrad);
+    const mShorts = mkToon(THREE, kit.shorts  || '#0d182e', texToonGrad);
+    const mAccent = mkToon(THREE, kit.stripe  || '#ff542e', texToonGrad);
+    const mSleeve = mkToon(THREE, kit.sleeve  || kit.stripe2 || '#00a8f0', texToonGrad);
+    const mGrip   = mkToon(THREE, kit.gripper || kit.stripe2 || '#facc15', texToonGrad);
     const mCap    = mkToon(THREE, '#ffffff', texToonGrad, { map: capTex });
-    const mSkin   = mkToon(THREE, skinHex    || '#f5bc92', texToonGrad);
-    const mGoggle = new THREE.MeshPhongMaterial({ color: kit.goggle || '#38bdf8', shininess:180, specular:'#ffffff' });
-    const mStrap  = mkToon(THREE, '#0f172a', texToonGrad);
+    const mSkin   = mkToon(THREE, skinHex     || '#f5bc92', texToonGrad);
+    const mBib    = new THREE.MeshBasicMaterial({ map: bibTex });
+    const mGoggle = new THREE.MeshPhongMaterial({ color: kit.goggle || '#0088ee', shininess:180, specular:'#d8f6ff' });
+    const mStrap  = mkToon(THREE, '#141b2d', texToonGrad);
+    const mSuit   = mShorts;
 
-    // 1A. Sculpted Athletic Torso (Broad Chest + Tapered Waist + Rounded Pelvis!)
+    // 1A. Sculpted Cartoon Sports Tri-Suit Torso (Matching Cyclist Multi-Stripe Pro Jersey + Dark Bib Shorts!)
     const chest = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.146, 0.180, 0.34, 14).rotateX(Math.PI / 2),
+      new THREE.CylinderGeometry(0.148, 0.184, 0.34, 14).rotateX(Math.PI / 2),
       mTorso
     );
-    chest.scale.set(1.08, 0.72, 1.0);
+    chest.scale.set(1.08, 0.74, 1.0);
     chest.position.set(0, 0.015, -0.22);
     addOutline(THREE, chest, 1.06, 1.08, 1.02);
     bodyRollGroup.add(chest);
+
+    // Cyclist-style 3D Accent Chest/Back Team Band (pops cleanly from 3rd-person camera!)
+    const backBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.168, 0.175, 0.088, 14).rotateX(Math.PI / 2),
+      mAccent
+    );
+    backBand.scale.set(1.09, 0.76, 1.0);
+    backBand.position.set(0, 0.016, -0.23);
+    bodyRollGroup.add(backBand);
 
     const waist = new THREE.Mesh(
       new THREE.CylinderGeometry(0.142, 0.148, 0.28, 14).rotateX(Math.PI / 2),
       mTorso
     );
-    waist.scale.set(1.05, 0.72, 1.0);
+    waist.scale.set(1.05, 0.74, 1.0);
     waist.position.set(0, 0.010, 0.07);
     addOutline(THREE, waist, 1.06, 1.08, 1.02);
     bodyRollGroup.add(waist);
 
-    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.156, 14, 10), mSuit);
-    pelvis.scale.set(1.10, 0.74, 1.18);
+    // Crisp Ironman Race Bib Number Plate mounted neatly on lower back (clearly readable from behind!)
+    const bibPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.165, 0.125), mBib);
+    bibPlate.rotation.x = -Math.PI * 0.5;
+    bibPlate.position.set(0, 0.122, 0.05);
+    bodyRollGroup.add(bibPlate);
+
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10), mShorts);
+    pelvis.scale.set(1.12, 0.75, 1.18);
     pelvis.position.set(0, 0.005, 0.27);
-    addOutline(THREE, pelvis, 1.06, 1.08, 1.05);
+    addOutline(THREE, pelvis, 1.07, 1.08, 1.06);
     bodyRollGroup.add(pelvis);
 
     const collar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068, 0.088, 0.06, 10).rotateX(Math.PI / 2),
-      mSleeve
+      new THREE.CylinderGeometry(0.068, 0.088, 0.065, 10).rotateX(Math.PI / 2),
+      mAccent
     );
     collar.position.set(0, 0.025, -0.40);
     bodyRollGroup.add(collar);
 
     for (const s of [-1, 1]){
-      const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), mSleeve);
-      deltoid.scale.set(1.02, 0.92, 1.08);
+      const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.084, 12, 10), mSleeve);
+      deltoid.scale.set(1.04, 0.94, 1.08);
       deltoid.position.set(s * 0.205, 0.025, -0.33);
-      addOutline(THREE, deltoid, 1.09, 1.09, 1.09);
+      addOutline(THREE, deltoid, 1.10, 1.10, 1.10);
       bodyRollGroup.add(deltoid);
     }
 
@@ -308,12 +363,17 @@
     addOutline(THREE, head, 1.07, 1.07, 1.07);
     headPivot.add(head);
 
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66), mCap);
-    cap.scale.set(0.95, 0.96, 1.12);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.126, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66), mCap);
+    cap.scale.set(0.96, 0.96, 1.14);
     cap.rotation.x = 0.24;
     cap.position.set(0, 0.018, -0.115);
-    addOutline(THREE, cap, 1.06, 1.06, 1.06);
+    addOutline(THREE, cap, 1.07, 1.07, 1.07);
     headPivot.add(cap);
+
+    // Bold Cartoon Sports Center Cap Stripe (mirrors cyclist helmet stripe!)
+    const capStripe = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.032, 0.22), mAccent);
+    capStripe.position.set(0, 0.125, -0.115);
+    headPivot.add(capStripe);
 
     const gogFrame = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.044, 0.052), mStrap);
     gogFrame.position.set(0, -0.056, -0.19);
@@ -1427,8 +1487,8 @@
     } else {
       updateSkyPalette('#0a4e98', '#227cc0', '#6bb8e2', '#126498', true, 'coast', 'ocean_open');
       scene.fog.color.set('#5ca6d8'); scene.fog.density = 0.00055;
-      sunLight.color.set('#fff4d8'); sunLight.intensity = 0.96;
-      hemiLight.intensity = 0.68;
+      sunLight.color.set('#fff5dc'); sunLight.intensity = 1.10;
+      hemiLight.intensity = 0.78;
       oceanUniforms.uDeepCol.value.set('#04244a');
       oceanUniforms.uShallowCol.value.set('#08527a');
       oceanUniforms.uSubsurfCol.value.set('#149cb0');
@@ -1670,8 +1730,8 @@
     }
     camera.up.set(0, 1, 0);
 
-    sunLight.position.set(22, 42, -52);
-    sunLight.target.position.set(0, 0, -24);
+    sunLight.position.set(24, 46, 26);
+    sunLight.target.position.set(0, 0, -10);
     sunLight.target.updateMatrixWorld();
 
     if (skyDome) skyDome.position.copy(camera.position);

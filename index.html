@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=17"></script>
-<script src="./effects.js?v=17"></script>
-<script src="./animals.js?v=17"></script>
-<script src="./swim.js?v=17"></script>
-<script src="./studio.js?v=17"></script>
+<script src="./courses.js?v=18"></script>
+<script src="./effects.js?v=18"></script>
+<script src="./animals.js?v=18"></script>
+<script src="./swim.js?v=18"></script>
+<script src="./studio.js?v=18"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -3089,7 +3089,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Event Game: Ironman Ocean Swim Wetsuit & Cap Selector (Auto-shown when Ocean Swim course is selected!) -->
     <fieldset id="swimFieldset" hidden>
-      <legend>🏊 바다 수영 · 내 웻슈트 &amp; 수모 색상 선택 (철인 3종 오픈워터 20km 반환점 레이스!)</legend>
+      <legend>🏊 바다 수영 · 내 트라이슈트 6종 선택 (카툰 스포츠 철인 3종 · 육지 스타트 &amp; 다이빙 20km!)</legend>
       <div class="kit-grid" id="swimChoices"></div>
     </fieldset>
 
@@ -9559,7 +9559,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const sKit = r.me
           ? window.FUNRIDE_SWIM.getSwimKit(r.swimKit || (cfg && cfg.swimKit))
           : window.FUNRIDE_SWIM.SWIM_KIT_LIST[(rIdx + 1) % window.FUNRIDE_SWIM.SWIM_KIT_LIST.length];
-        const obj = window.FUNRIDE_SWIM.createSwimmerMesh3D(sKit, skinObj.hex, THREE, texToonGrad);
+        const obj = window.FUNRIDE_SWIM.createSwimmerMesh3D(sKit, skinObj.hex, THREE, texToonGrad, r.me ? 1 : (rIdx + 1));
         scene.add(obj.root);
         return obj;
       }
@@ -18253,10 +18253,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sw.style.background = sk.suit;
       const st1 = document.createElement('span');
       st1.className = 'kstripe';
-      st1.style.background = sk.cap;
+      st1.style.background = sk.stripe;
       const st2 = document.createElement('span');
       st2.className = 'kstripe2';
-      st2.style.background = sk.stripe;
+      st2.style.background = sk.stripe2 || sk.cap;
       sw.append(st1, st2);
       const info = document.createElement('span');
       info.className = 'kit-info';
