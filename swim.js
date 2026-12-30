@@ -37,7 +37,20 @@
 
   let _swimOutlineMat = null;
   function mkToon(THREE, color, texToonGrad, extra){
-    return new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: texToonGrad || null }, extra || {}));
+    const pbr = (typeof window !== 'undefined' && window.FUNRIDE_PBR) ? window.FUNRIDE_PBR : null;
+    const ex = extra || {};
+    const opts = {
+      color,
+      roughness: ex.roughness !== undefined ? ex.roughness : 0.28,
+      metalness: ex.metalness !== undefined ? ex.metalness : 0.08,
+      envMap: pbr ? pbr.envMapOutdoor : null,
+      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.92
+    };
+    if (ex.map) opts.map = ex.map;
+    if (ex.side !== undefined) opts.side = ex.side;
+    if (ex.transparent) opts.transparent = true;
+    if (ex.opacity !== undefined) opts.opacity = ex.opacity;
+    return new THREE.MeshStandardMaterial(opts);
   }
   function addOutline(THREE, mesh, sx=1.07, sy=1.02, sz=1.07){
     if (!_swimOutlineMat){

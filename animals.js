@@ -400,8 +400,27 @@
   }
 
   function mkToon(THREE, color, texToonGrad, extra){
-    const opts = Object.assign({ color, gradientMap:texToonGrad || null }, extra || {});
-    return new THREE.MeshToonMaterial(opts);
+    const pbr = (typeof window !== 'undefined' && window.FUNRIDE_PBR) ? window.FUNRIDE_PBR : null;
+    const ex = extra || {};
+    const opts = {
+      color,
+      roughness: ex.roughness !== undefined ? ex.roughness : 0.72,
+      metalness: ex.metalness !== undefined ? ex.metalness : 0.04,
+      envMap: pbr ? pbr.envMapOutdoor : null,
+      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.52
+    };
+    if (ex.map) opts.map = ex.map;
+    if (ex.side !== undefined) opts.side = ex.side;
+    if (ex.transparent) opts.transparent = true;
+    if (ex.opacity !== undefined) opts.opacity = ex.opacity;
+    if (ex.bumpMap){
+      opts.bumpMap = ex.bumpMap;
+      opts.bumpScale = ex.bumpScale !== undefined ? ex.bumpScale : 0.06;
+    } else if (pbr && pbr.texPbrPlushBump && !ex.noBump){
+      opts.bumpMap = pbr.texPbrPlushBump;
+      opts.bumpScale = 0.045;
+    }
+    return new THREE.MeshStandardMaterial(opts);
   }
 
   function addOutline(THREE, mesh, sx, sy, sz){

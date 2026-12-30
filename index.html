@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=15"></script>
-<script src="./effects.js?v=15"></script>
-<script src="./animals.js?v=15"></script>
-<script src="./swim.js?v=15"></script>
-<script src="./studio.js?v=15"></script>
+<script src="./courses.js?v=16"></script>
+<script src="./effects.js?v=16"></script>
+<script src="./animals.js?v=16"></script>
+<script src="./swim.js?v=16"></script>
+<script src="./studio.js?v=16"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -4557,7 +4557,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texGiantWood = null, texGiantWoodBump = null, texGiantPlushBump = null;
   let texGiantFabricBump = null, texGiantPages = null, texGiantPagesBump = null;
   let texGiantPlasticBump = null, texGiantSoda = null, giantEnvMap = null;
-  let giantFloorDrop = 0;
+  let giantFloorDrop = 0, uphillDropSmooth = 0;
+  let envMapOutdoor = null, envMapNight = null, envMapArena = null;
+  let texPbrAsphaltBump = null, texPbrAsphaltRough = null, texPbrStoneBump = null, texPbrStoneRough = null;
+  let texPbrWoodPlankBump = null, texPbrWoodPlankRough = null, texPbrWaterBump = null;
+  let texPbrGrassBump = null, texPbrSandBump = null, texPbrSnowBump = null;
+  let texPbrWaffleBump = null, texPbrMetalBump = null, texPbrBarkBump = null, texPbrFoliageBump = null;
   let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null, texVeniceRoad = null, texVeniceWater = null, texVeniceTerrace = null, texSwissRoad = null, texSwissLake = null, texSwissMeadow = null, texSwissRailway = null, texDessertRoad = null, texDessertGround = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
@@ -4628,8 +4633,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function makeToonMat(color, extra={}){
-    const { shininess, specular, bumpMap, bumpScale, ...rest } = extra;
-    return new THREE.MeshToonMaterial({ color, gradientMap:texToonGrad, ...rest });
+    const { shininess, specular, gradientMap, ...rest } = extra || {};
+    let roughness = rest.roughness !== undefined ? rest.roughness : 0.56;
+    let metalness = rest.metalness !== undefined ? rest.metalness : 0.06;
+    let bumpMap   = rest.bumpMap || null;
+    let bumpScale = rest.bumpScale !== undefined ? rest.bumpScale : 0.04;
+    let envMap    = rest.envMap !== undefined ? rest.envMap : envMapOutdoor;
+    let envMapIntensity = rest.envMapIntensity !== undefined ? rest.envMapIntensity : 0.64;
+
+    if (rest.map && rest.map === texBark){
+      roughness = 0.88; metalness = 0.02; bumpMap = bumpMap || texPbrBarkBump; bumpScale = 0.08; envMapIntensity = 0.35;
+    } else if (rest.map && rest.map === texFoliage){
+      roughness = 0.84; metalness = 0.02; bumpMap = bumpMap || texPbrFoliageBump; bumpScale = 0.05; envMapIntensity = 0.38;
+    } else if (rest.map && (rest.map === texCityWinA || rest.map === texCityWinB || rest.map === texCityWinC || rest.map === texCityWinD || rest.map === texF1PitFacade)){
+      roughness = 0.28; metalness = 0.28; envMapIntensity = 0.92;
+    } else if (rest.map && rest.map === texRock){
+      roughness = 0.86; metalness = 0.03; bumpMap = bumpMap || texPbrStoneBump; bumpScale = 0.09; envMapIntensity = 0.42;
+    } else if (shininess !== undefined){
+      if (shininess >= 100){
+        roughness = 0.22; metalness = 0.46; envMapIntensity = 0.98;
+      } else if (shininess >= 40){
+        roughness = 0.36; metalness = 0.18; envMapIntensity = 0.80;
+      } else {
+        roughness = 0.78; metalness = 0.04; envMapIntensity = 0.45;
+      }
+    }
+
+    const matOpts = {
+      ...rest,
+      color,
+      roughness,
+      metalness,
+      envMap,
+      envMapIntensity
+    };
+    if (bumpMap){
+      matOpts.bumpMap = bumpMap;
+      matOpts.bumpScale = bumpScale;
+    }
+    return new THREE.MeshStandardMaterial(matOpts);
   }
 
   function addInkOutline(mesh, color='#141b2d', opacity=0.72){
@@ -6810,6 +6852,233 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + 5, gy - 11); g.stroke();
       }
     }, 3, 1);
+
+    // 41. GLOBAL PROCEDURAL PBR SUITE (3 Environment Maps + 14 Surface Bump/Roughness Maps for ALL Courses!)
+    {
+      const mkEnvFace = (c0, c1, c2, sunSpot=false, nightStars=false) => {
+        const fc = document.createElement('canvas');
+        fc.width = 64; fc.height = 64;
+        const fg = fc.getContext('2d');
+        const gr = fg.createLinearGradient(0, 0, 0, 64);
+        gr.addColorStop(0.0, c0);
+        gr.addColorStop(0.52, c1);
+        gr.addColorStop(1.0, c2);
+        fg.fillStyle = gr; fg.fillRect(0, 0, 64, 64);
+        if (sunSpot){
+          const sg = fg.createRadialGradient(40, 18, 2, 40, 18, 20);
+          sg.addColorStop(0, 'rgba(255,254,235,.95)');
+          sg.addColorStop(0.4, 'rgba(255,236,170,.42)');
+          sg.addColorStop(1, 'rgba(255,236,170,0)');
+          fg.fillStyle = sg; fg.fillRect(16, 0, 48, 42);
+        }
+        if (nightStars){
+          fg.fillStyle = 'rgba(186,230,253,.85)';
+          for (let k = 0; k < 18; k++){
+            fg.fillRect(tileHash(k, 1, 6101) * 62, tileHash(k, 2, 6101) * 32, 1.5, 1.5);
+          }
+          fg.fillStyle = 'rgba(251,191,36,.35)';
+          fg.fillRect(0, 34, 64, 8);
+        }
+        return fc;
+      };
+      envMapOutdoor = new THREE.CubeTexture([
+        mkEnvFace('#38bdf8', '#c8ecff', '#7cb356', true,  false),
+        mkEnvFace('#38bdf8', '#c8ecff', '#7cb356', false, false),
+        mkEnvFace('#1e88e5', '#64c8fa', '#b8e6ff', true,  false),
+        mkEnvFace('#689f38', '#7d6e4c', '#584a36', false, false),
+        mkEnvFace('#29a3eb', '#d8f0ff', '#82b65c', false, false),
+        mkEnvFace('#29a3eb', '#ffe8b6', '#8a7652', true,  false)
+      ]);
+      envMapOutdoor.needsUpdate = true;
+
+      envMapNight = new THREE.CubeTexture([
+        mkEnvFace('#061028', '#152c58', '#181e30', false, true),
+        mkEnvFace('#061028', '#152c58', '#181e30', false, true),
+        mkEnvFace('#040818', '#0d1c3c', '#182b52', false, true),
+        mkEnvFace('#141c2c', '#1e283b', '#0d1220', false, false),
+        mkEnvFace('#061028', '#1c3464', '#22283a', false, true),
+        mkEnvFace('#061028', '#223b6e', '#262b3e', false, true)
+      ]);
+      envMapNight.needsUpdate = true;
+
+      envMapArena = new THREE.CubeTexture([
+        mkEnvFace('#e2e8f0', '#94a3b8', '#c99356', true,  false),
+        mkEnvFace('#e2e8f0', '#94a3b8', '#c99356', true,  false),
+        mkEnvFace('#ffffff', '#f1f5f9', '#cbd5e1', true,  false),
+        mkEnvFace('#e8b870', '#c48d48', '#22a6e0', false, false),
+        mkEnvFace('#e2e8f0', '#bae6fd', '#c99356', true,  false),
+        mkEnvFace('#e2e8f0', '#bae6fd', '#c99356', true,  false)
+      ]);
+      envMapArena.needsUpdate = true;
+    }
+
+    // 41.1 Fine Asphalt Aggregate Bump & Tire-Track Sheen Roughness Map (F1, City, Highway, Coast, Alps, Snow!)
+    texPbrAsphaltBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2400; i++){
+        const x = tileHash(i, 1, 6131) * w, y = tileHash(i, 2, 6131) * h;
+        const s = 1 + (i % 3);
+        g.fillStyle = i % 2 === 0 ? 'rgba(218,218,218,.34)' : 'rgba(38,38,38,.34)';
+        g.fillRect(x, y, s, s);
+      }
+    }, 2, 2);
+
+    texPbrAsphaltRough = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#c4c4c4'; // matte tarmac base ~0.77
+      g.fillRect(0, 0, w, h);
+      // Slightly smoother polished racing wheel tracks down lanes
+      const grL = g.createLinearGradient(w * 0.16, 0, w * 0.44, 0);
+      grL.addColorStop(0, 'rgba(120,120,120,0)'); grL.addColorStop(0.5, 'rgba(96,96,96,.55)'); grL.addColorStop(1, 'rgba(120,120,120,0)');
+      g.fillStyle = grL; g.fillRect(w * 0.16, 0, w * 0.28, h);
+      const grR = g.createLinearGradient(w * 0.56, 0, w * 0.84, 0);
+      grR.addColorStop(0, 'rgba(120,120,120,0)'); grR.addColorStop(0.5, 'rgba(96,96,96,.55)'); grR.addColorStop(1, 'rgba(120,120,120,0)');
+      g.fillStyle = grR; g.fillRect(w * 0.56, 0, w * 0.28, h);
+      // Painted edge lines slightly smoother
+      g.fillStyle = '#989898';
+      g.fillRect(6, 0, 14, h); g.fillRect(w - 20, 0, 14, h);
+    }, 1, 1);
+
+    // 41.2 Cut Stone / Masonry Block Paving Bump & Roughness (Venice, Desert, Sky Island, Canyon, Seawall!)
+    texPbrStoneBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#9c9c9c'; g.fillRect(0, 0, w, h);
+      const rows = 8, rh = h / rows, cols = 4, cw = w / cols;
+      for (let r = 0; r < rows; r++){
+        const y0 = r * rh;
+        for (let c = 0; c < cols; c++){
+          const x0 = (c * cw + (r % 2) * (cw * 0.5)) % w;
+          const v = 135 + Math.floor(tileHash(c, r, 6143) * 45);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(x0 + 2, y0 + 2, cw - 4, rh - 4);
+        }
+        g.fillStyle = '#242424';
+        g.fillRect(0, y0, w, 3);
+      }
+      for (let i = 0; i < 900; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(235,235,235,.18)' : 'rgba(30,30,30,.18)';
+        g.fillRect(tileHash(i, 1, 6151) * w, tileHash(i, 2, 6151) * h, 2, 2);
+      }
+    }, 1, 1);
+
+    texPbrStoneRough = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, w, h);
+      const rows = 8, rh = h / rows;
+      for (let r = 0; r < rows; r++){
+        g.fillStyle = '#f0f0f0'; g.fillRect(0, r * rh, w, 3);
+      }
+    }, 1, 1);
+
+    // 41.3 Polished Wooden Track / Cedar Floorboard PBR Bump & Roughness (Velodrome, Keirin, Secret Garden!)
+    texPbrWoodPlankBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#929292'; g.fillRect(0, 0, w, h);
+      const planks = 8, pw = w / planks;
+      for (let c = 0; c < planks; c++){
+        for (let s = 0; s < 16; s++){
+          g.fillStyle = s % 2 === 0 ? 'rgba(210,210,210,.22)' : 'rgba(55,55,55,.22)';
+          g.fillRect(c * pw + 3 + tileHash(c, s, 6163) * (pw - 6), 0, 2, h);
+        }
+        g.fillStyle = '#1c1c1c'; g.fillRect(c * pw, 0, 3, h);
+      }
+    }, 2, 1);
+
+    texPbrWoodPlankRough = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#6c6c6c'; // varnished timber satin-gloss!
+      g.fillRect(0, 0, w, h);
+      const planks = 8, pw = w / planks;
+      for (let c = 0; c < planks; c++){
+        g.fillStyle = c % 2 === 0 ? 'rgba(92,92,92,.35)' : 'rgba(130,130,130,.28)';
+        g.fillRect(c * pw + 3, 0, pw - 3, h);
+        g.fillStyle = '#f0f0f0'; g.fillRect(c * pw, 0, 3, h);
+      }
+    }, 2, 1);
+
+    // 41.4 Rippling Water Wave PBR Bump Map (Coast, Han River, Venice Lagoon, Swiss Lake, Autumn River, Calm Lake!)
+    texPbrWaterBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 180; i++){
+        const x = tileHash(i, 1, 6173) * w, y = tileHash(i, 2, 6173) * h;
+        const rw = 12 + tileHash(i, 3, 6173) * 28, rh = 3 + tileHash(i, 4, 6173) * 7;
+        g.fillStyle = i % 2 === 0 ? 'rgba(235,235,235,.32)' : 'rgba(35,35,35,.32)';
+        g.beginPath(); g.ellipse(x, y, rw, rh, 0.12, 0, Math.PI * 2); g.fill();
+      }
+    }, 2, 3);
+
+    // 41.5 Organic Meadow Grass, Desert Sand, Sparkling Snow, Waffle, Metal, Bark & Foliage PBR Bump Maps!
+    texPbrGrassBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1400; i++){
+        const x = tileHash(i, 1, 6197) * w, y = tileHash(i, 2, 6197) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(220,220,220,.30)' : 'rgba(40,40,40,.30)';
+        g.fillRect(x, y, 2, 6);
+      }
+    }, 3, 2);
+
+    texPbrSandBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 18){
+        g.strokeStyle = y % 36 === 0 ? 'rgba(230,230,230,.55)' : 'rgba(45,45,45,.55)';
+        g.lineWidth = 6;
+        g.beginPath();
+        for (let x = 0; x <= w; x += 16){
+          const wy = y + Math.sin(x * 0.05 + y * 0.04) * 5;
+          x === 0 ? g.moveTo(x, wy) : g.lineTo(x, wy);
+        }
+        g.stroke();
+      }
+    }, 3, 2);
+
+    texPbrSnowBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#888888'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 950; i++){
+        const x = tileHash(i, 1, 6203) * w, y = tileHash(i, 2, 6203) * h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.45)' : 'rgba(75,75,75,.22)';
+        g.beginPath(); g.arc(x, y, 1.5 + (i % 4), 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 2);
+
+    texPbrWaffleBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h);
+      const cell = 32;
+      for (let y = 0; y < h; y += cell){
+        for (let x = 22; x < w - 22; x += cell){
+          g.fillStyle = '#242424';
+          g.fillRect(x + 4, y + 4, cell - 8, cell - 8);
+        }
+      }
+    }, 1, 1);
+
+    texPbrMetalBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#909090'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#202020';
+      for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 3);
+      for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 3, h);
+      for (let i = 0; i < 240; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(210,210,210,.16)' : 'rgba(60,60,60,.16)';
+        g.fillRect(tileHash(i, 1, 6211) * w, 0, 2, h);
+      }
+    }, 1, 1);
+
+    texPbrBarkBump = makeCanvasTex(128, 256, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 8){
+        g.fillStyle = x % 16 === 0 ? '#303030' : '#d0d0d0';
+        g.fillRect(x, 0, 3, h);
+      }
+    }, 1, 2);
+
+    texPbrFoliageBump = makeCanvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 380; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(235,235,235,.40)' : 'rgba(35,35,35,.40)';
+        g.beginPath(); g.arc(tileHash(i, 1, 6229) * w, tileHash(i, 2, 6229) * h, 4 + (i % 5), 0, Math.PI * 2); g.fill();
+      }
+    }, 2, 2);
+
+    window.FUNRIDE_PBR = {
+      envMapOutdoor, envMapNight, envMapArena,
+      texPbrPlushBump: texGiantPlushBump,
+      texPbrBarkBump, texPbrFoliageBump, texPbrStoneBump
+    };
+
   }
 
   /* ---------- Atmospheric Sky Dome + Painted Clouds + 360° Layered Mountain Panorama ---------- */
@@ -8116,69 +8385,85 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       buildProceduralTextures();
       buildSkyAndHorizon();
 
-      // Vibrant Cartoon Sports Lambert Road & Terrain Materials (vivid colors + crisp cast shadows!)
-      matRoadAsphalt   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAsphalt,   side:THREE.DoubleSide });
-      matRoadCoast     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCoastRoad, side:THREE.DoubleSide });
-      matRoadVelodrome = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVelodrome, side:THREE.DoubleSide });
-      matRoadKeirin    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texKeirin,    side:THREE.DoubleSide });
-      matRoadSnow      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnowRoad,  side:THREE.DoubleSide });
-      matRoadCity      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCityRoad,  side:THREE.DoubleSide });
-      matRoadAutumn    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRoad,side:THREE.DoubleSide });
-      matRoadCanyon    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCanyonRoad,side:THREE.DoubleSide });
-      matRoadCountry   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCountryRoad,side:THREE.DoubleSide });
-      matRoadRainbow   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texRainbowRoad,side:THREE.DoubleSide });
-      matRoadF1        = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1Road,        side:THREE.DoubleSide });
-      matRoadF1Spain   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadSpain,   side:THREE.DoubleSide });
-      matRoadF1UK      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadUK,      side:THREE.DoubleSide });
-      matRoadF1Belgium = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RoadBelgium, side:THREE.DoubleSide });
-      matRoadSavanna   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaRoad, side:THREE.DoubleSide });
-      matRoadUndersea  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texUnderseaRoad, side:THREE.DoubleSide });
-      matRoadNightHwy  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightHwyRoad, side:THREE.DoubleSide });
-      matRoadGiant     = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texGiantRoad, bumpMap:texGiantRoadBump, bumpScale:0.08, roughnessMap:texGiantRoadRough, roughness:0.62, metalness:0.04, envMap:giantEnvMap, envMapIntensity:0.55, side:THREE.DoubleSide });
-      matRoadSecretGarden  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenRoad, side:THREE.DoubleSide });
-      matRoadCalm      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmRoad, side:THREE.DoubleSide });
-      matRoadSpace     = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceRoad, side:THREE.DoubleSide });
-      matRoadDesert    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertRoad, side:THREE.DoubleSide });
-      matRoadSkyIsland = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSkyBridgeRoad, side:THREE.DoubleSide });
-      matRoadVenice    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceRoad, side:THREE.DoubleSide });
-      matRoadSwiss     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRoad, side:THREE.DoubleSide });
-      matRoadDessert   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDessertRoad, side:THREE.DoubleSide });
+      // Full Procedural PBR Road & Terrain Materials (Albedo + Bump + Roughness + Environment Map across ALL 25 Courses!)
+      const mkSurfPBR = (map, opts={}) => new THREE.MeshStandardMaterial({
+        color: opts.color || '#ffffff',
+        map,
+        bumpMap: opts.bumpMap || null,
+        bumpScale: opts.bumpScale !== undefined ? opts.bumpScale : 0.08,
+        roughnessMap: opts.roughnessMap || null,
+        roughness: opts.roughness !== undefined ? opts.roughness : 0.72,
+        metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
+        envMap: opts.envMap !== undefined ? opts.envMap : envMapOutdoor,
+        envMapIntensity: opts.envMapIntensity !== undefined ? opts.envMapIntensity : 0.55,
+        emissive: opts.emissive || '#000000',
+        emissiveMap: opts.emissiveMap || null,
+        emissiveIntensity: opts.emissiveIntensity || 0,
+        side: THREE.DoubleSide
+      });
 
-      matGroundInfield  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texInfield,   side:THREE.DoubleSide });
-      matGroundWater    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texWater,     side:THREE.DoubleSide });
-      matGroundRiver    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texRiverWater,side:THREE.DoubleSide });
-      matGroundGrass    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGrass,     side:THREE.DoubleSide });
-      matGroundRock     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texRock,      side:THREE.DoubleSide });
-      matGroundSnow     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSnow,      side:THREE.DoubleSide });
-      matGroundSidewalk = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSidewalk,  side:THREE.DoubleSide });
-      matGroundAutumn   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnGrass, side:THREE.DoubleSide });
-      matGroundCountry  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCountryGrass, side:THREE.DoubleSide });
-      matGroundPopL     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundL, side:THREE.DoubleSide });
-      matGroundPopR     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texPopGroundR, side:THREE.DoubleSide });
-      matGroundAutumnRiver = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texAutumnRiver, side:THREE.DoubleSide });
-      matGroundF1L         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffL,        side:THREE.DoubleSide });
-      matGroundF1R         = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffR,        side:THREE.DoubleSide });
-      matGroundF1SpainL    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffSpainL,   side:THREE.DoubleSide });
-      matGroundF1SpainR    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffSpainR,   side:THREE.DoubleSide });
-      matGroundF1UKL       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffUKL,      side:THREE.DoubleSide });
-      matGroundF1UKR       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffUKR,      side:THREE.DoubleSide });
-      matGroundF1BelgiumL  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffBelgiumL, side:THREE.DoubleSide });
-      matGroundF1BelgiumR  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texF1RunoffBelgiumR, side:THREE.DoubleSide });
-      matGroundSavanna     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaGrass, side:THREE.DoubleSide });
-      matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
-      matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
-      matGroundGiant       = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texGiantFloor, bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52, side:THREE.DoubleSide });
-      matGroundSecretGarden    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenGround, side:THREE.DoubleSide });
-      matGroundCalmGrass   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmGrass, side:THREE.DoubleSide });
-      matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
-      matGroundSpace       = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceVoid, side:THREE.DoubleSide });
-      matGroundDesert      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDesertSand, side:THREE.DoubleSide });
-      matGroundSkyIsland   = new THREE.MeshLambertMaterial({ color:'#dce8f5', map:texCloudSea, side:THREE.DoubleSide });
-      matGroundVeniceWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceWater, side:THREE.DoubleSide });
-      matGroundVeniceTerrace = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texVeniceTerrace, side:THREE.DoubleSide });
-      matGroundSwissLake     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissLake, side:THREE.DoubleSide });
-      matGroundSwissMeadow   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissMeadow, side:THREE.DoubleSide });
-      matGroundDessert       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texDessertGround, side:THREE.DoubleSide });
+      matRoadAsphalt       = mkSurfPBR(texAsphalt,          { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.74, envMapIntensity:0.50 });
+      matRoadCoast         = mkSurfPBR(texCoastRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.70, envMapIntensity:0.58 });
+      matRoadVelodrome     = mkSurfPBR(texVelodrome,        { bumpMap:texPbrWoodPlankBump, bumpScale:0.05, roughnessMap:texPbrWoodPlankRough, roughness:0.42, envMap:envMapArena, envMapIntensity:0.72 });
+      matRoadKeirin        = mkSurfPBR(texKeirin,           { bumpMap:texPbrWoodPlankBump, bumpScale:0.05, roughnessMap:texPbrWoodPlankRough, roughness:0.44, envMap:envMapArena, envMapIntensity:0.70 });
+      matRoadSnow          = mkSurfPBR(texSnowRoad,         { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.54, envMapIntensity:0.68 });
+      matRoadCity          = mkSurfPBR(texCityRoad,         { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.52, metalness:0.08, envMapIntensity:0.72 });
+      matRoadAutumn        = mkSurfPBR(texAutumnRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.05, roughness:0.78, envMapIntensity:0.45 });
+      matRoadCanyon        = mkSurfPBR(texCanyonRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.06, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.55 });
+      matRoadCountry       = mkSurfPBR(texCountryRoad,      { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.45 });
+      matRoadRainbow       = mkSurfPBR(texRainbowRoad,      { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.28, metalness:0.06, envMapIntensity:0.86 });
+      matRoadF1            = mkSurfPBR(texF1Road,           { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.56, metalness:0.06, envMapIntensity:0.68 });
+      matRoadF1Spain       = mkSurfPBR(texF1RoadSpain,      { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.54, metalness:0.06, envMapIntensity:0.70 });
+      matRoadF1UK          = mkSurfPBR(texF1RoadUK,         { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.52, metalness:0.08, envMapIntensity:0.72 });
+      matRoadF1Belgium     = mkSurfPBR(texF1RoadBelgium,    { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.48, metalness:0.08, envMapIntensity:0.76 });
+      matRoadSavanna       = mkSurfPBR(texSavannaRoad,      { bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.88, envMapIntensity:0.35 });
+      matRoadUndersea      = mkSurfPBR(texUnderseaRoad,     { bumpMap:texPbrMetalBump, bumpScale:0.05, roughness:0.26, metalness:0.22, envMap:envMapNight, envMapIntensity:0.85, emissive:'#ffffff', emissiveMap:texUnderseaRoad, emissiveIntensity:0.52 });
+      matRoadNightHwy      = mkSurfPBR(texNightHwyRoad,     { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.44, metalness:0.10, envMap:envMapNight, envMapIntensity:0.82, emissive:'#ffffff', emissiveMap:texNightHwyRoad, emissiveIntensity:0.55 });
+      matRoadGiant         = mkSurfPBR(texGiantRoad,        { bumpMap:texGiantRoadBump, bumpScale:0.08, roughnessMap:texGiantRoadRough, roughness:0.62, metalness:0.04, envMap:giantEnvMap, envMapIntensity:0.55 });
+      matRoadSecretGarden  = mkSurfPBR(texSecretGardenRoad, { bumpMap:texPbrWoodPlankBump, bumpScale:0.10, roughnessMap:texPbrWoodPlankRough, roughness:0.66, envMapIntensity:0.50 });
+      matRoadCalm          = mkSurfPBR(texCalmRoad,         { bumpMap:texPbrAsphaltBump, bumpScale:0.05, roughness:0.82, envMapIntensity:0.40 });
+      matRoadSpace         = mkSurfPBR(texSpaceRoad,        { bumpMap:texPbrMetalBump, bumpScale:0.06, roughness:0.22, metalness:0.46, envMap:envMapNight, envMapIntensity:1.05, emissive:'#ffffff', emissiveMap:texSpaceRoad, emissiveIntensity:0.60 });
+      matRoadDesert        = mkSurfPBR(texDesertRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.10, roughnessMap:texPbrStoneRough, roughness:0.82, envMapIntensity:0.44 });
+      matRoadSkyIsland     = mkSurfPBR(texSkyBridgeRoad,    { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.64, envMapIntensity:0.62 });
+      matRoadVenice        = mkSurfPBR(texVeniceRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.09, roughnessMap:texPbrStoneRough, roughness:0.62, envMapIntensity:0.62 });
+      matRoadSwiss         = mkSurfPBR(texSwissRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.62, envMapIntensity:0.58 });
+      matRoadDessert       = mkSurfPBR(texDessertRoad,      { bumpMap:texPbrWaffleBump, bumpScale:0.12, roughness:0.52, envMapIntensity:0.62 });
+
+      matGroundInfield     = mkSurfPBR(texInfield,          { bumpMap:texPbrAsphaltBump, bumpScale:0.03, roughness:0.58, envMap:envMapArena, envMapIntensity:0.55 });
+      matGroundWater       = mkSurfPBR(texWater,            { bumpMap:texPbrWaterBump, bumpScale:0.12, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
+      matGroundRiver       = mkSurfPBR(texRiverWater,       { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.20, metalness:0.12, envMapIntensity:1.02 });
+      matGroundGrass       = mkSurfPBR(texGrass,            { bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
+      matGroundRock        = mkSurfPBR(texRock,             { bumpMap:texPbrStoneBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
+      matGroundSnow        = mkSurfPBR(texSnow,             { bumpMap:texPbrSnowBump, bumpScale:0.08, roughness:0.46, metalness:0.04, envMapIntensity:0.72 });
+      matGroundSidewalk    = mkSurfPBR(texSidewalk,         { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.76, envMapIntensity:0.48 });
+      matGroundAutumn      = mkSurfPBR(texAutumnGrass,      { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundCountry     = mkSurfPBR(texCountryGrass,     { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.88, envMapIntensity:0.34 });
+      matGroundPopL        = mkSurfPBR(texPopGroundL,       { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
+      matGroundPopR        = mkSurfPBR(texPopGroundR,       { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
+      matGroundAutumnRiver = mkSurfPBR(texAutumnRiver,      { bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.28, metalness:0.10, envMapIntensity:0.88 });
+      matGroundF1L         = mkSurfPBR(texF1RunoffL,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
+      matGroundF1R         = mkSurfPBR(texF1RunoffR,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
+      matGroundF1SpainL    = mkSurfPBR(texF1RunoffSpainL,   { bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
+      matGroundF1SpainR    = mkSurfPBR(texF1RunoffSpainR,   { bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
+      matGroundF1UKL       = mkSurfPBR(texF1RunoffUKL,      { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
+      matGroundF1UKR       = mkSurfPBR(texF1RunoffUKR,      { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
+      matGroundF1BelgiumL  = mkSurfPBR(texF1RunoffBelgiumL, { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
+      matGroundF1BelgiumR  = mkSurfPBR(texF1RunoffBelgiumR, { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
+      matGroundSavanna     = mkSurfPBR(texSavannaGrass,     { bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
+      matGroundSeabed      = mkSurfPBR(texSeabed,           { bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.84, envMap:envMapNight, envMapIntensity:0.50, emissive:'#ffffff', emissiveMap:texSeabed, emissiveIntensity:0.52 });
+      matGroundNightHwy    = mkSurfPBR(texNightGround,      { bumpMap:texPbrGrassBump, bumpScale:0.05, roughness:0.82, envMap:envMapNight, envMapIntensity:0.48, emissive:'#ffffff', emissiveMap:texNightGround, emissiveIntensity:0.65 });
+      matGroundGiant       = mkSurfPBR(texGiantFloor,       { bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52 });
+      matGroundSecretGarden= mkSurfPBR(texSecretGardenGround,{ bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.36 });
+      matGroundCalmGrass   = mkSurfPBR(texCalmGrass,        { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.88, envMapIntensity:0.34 });
+      matGroundCalmWater   = mkSurfPBR(texCalmWater,        { bumpMap:texPbrWaterBump, bumpScale:0.06, roughness:0.24, metalness:0.10, envMapIntensity:0.88 });
+      matGroundSpace       = mkSurfPBR(texSpaceVoid,        { roughness:0.90, envMap:envMapNight, envMapIntensity:0.30, emissive:'#ffffff', emissiveMap:texSpaceVoid, emissiveIntensity:0.85 });
+      matGroundDesert      = mkSurfPBR(texDesertSand,       { bumpMap:texPbrSandBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
+      matGroundSkyIsland   = mkSurfPBR(texCloudSea,         { color:'#e4f0fb', bumpMap:texPbrSnowBump, bumpScale:0.05, roughness:0.84, envMapIntensity:0.58 });
+      matGroundVeniceWater = mkSurfPBR(texVeniceWater,      { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.16, metalness:0.16, envMapIntensity:1.12 });
+      matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
+      matGroundSwissLake   = mkSurfPBR(texSwissLake,        { bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
+      matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundDessert     = mkSurfPBR(texDessertGround,    { bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -8188,17 +8473,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       roadMesh = createRibbonMesh('#ffffff', texAsphalt);
       roadMesh.material = matRoadAsphalt;
       curbLMesh = createRibbonMesh('#cbd5e1', null);
-      curbLMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
+      curbLMesh.material = new THREE.MeshStandardMaterial({ color:'#e2e8f0', bumpMap:texPbrStoneBump, bumpScale:0.04, roughness:0.68, metalness:0.05, envMap:envMapOutdoor, envMapIntensity:0.52, side:THREE.DoubleSide });
       curbRMesh = createRibbonMesh('#cbd5e1', null);
-      curbRMesh.material = new THREE.MeshLambertMaterial({ color:'#e2e8f0', side:THREE.DoubleSide });
+      curbRMesh.material = new THREE.MeshStandardMaterial({ color:'#e2e8f0', bumpMap:texPbrStoneBump, bumpScale:0.04, roughness:0.68, metalness:0.05, envMap:envMapOutdoor, envMapIntensity:0.52, side:THREE.DoubleSide });
       seawallLMesh = createRibbonMesh('#b88962', texRock);
-      seawallLMesh.material = new THREE.MeshLambertMaterial({ color:'#c29874', map:texRock, side:THREE.DoubleSide });
+      seawallLMesh.material = new THREE.MeshStandardMaterial({ color:'#c29874', map:texRock, bumpMap:texPbrStoneBump, bumpScale:0.10, roughness:0.84, metalness:0.03, envMap:envMapOutdoor, envMapIntensity:0.42, side:THREE.DoubleSide });
       seawallLMesh.visible = false;
       swissRailMesh = createRibbonMesh('#ffffff', texSwissRailway);
-      swissRailMesh.material = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSwissRailway, side:THREE.DoubleSide });
+      swissRailMesh.material = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texSwissRailway, bumpMap:texPbrMetalBump, bumpScale:0.06, roughness:0.48, metalness:0.32, envMap:envMapOutdoor, envMapIntensity:0.75, side:THREE.DoubleSide });
       swissRailMesh.visible = false;
       swissRailWallMesh = createRibbonMesh('#8e96a2', texRock);
-      swissRailWallMesh.material = new THREE.MeshLambertMaterial({ color:'#9ba3b0', map:texRock, side:THREE.DoubleSide });
+      swissRailWallMesh.material = new THREE.MeshStandardMaterial({ color:'#9ba3b0', map:texRock, bumpMap:texPbrStoneBump, bumpScale:0.10, roughness:0.84, metalness:0.04, envMap:envMapOutdoor, envMapIntensity:0.45, side:THREE.DoubleSide });
       swissRailWallMesh.visible = false;
       groundLMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.90, 0.02);
       groundRMesh = createTerrainRibbonMesh('#4c7a52', texGrass, texGrassBump, 0.92, 0.02);
@@ -14906,6 +15191,68 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  // =========================================================================
+  // UNIVERSAL UPHILL CLIMB VIADUCT & RAMP SUPPORT ARCHITECTURE (ALL COURSES!)
+  // =========================================================================
+  function createUphillClimbPier3D(style='stone'){
+    const g = new THREE.Group();
+    const isStone  = (style === 'stone');
+    const isTimber = (style === 'timber');
+    const isCandy  = (style === 'candy');
+
+    const pierMat = isStone
+      ? new THREE.MeshStandardMaterial({ color:'#94a3b8', map:texRock, bumpMap:texPbrStoneBump, bumpScale:0.11, roughness:0.84, metalness:0.04, envMap:envMapOutdoor, envMapIntensity:0.45 })
+      : isTimber
+      ? new THREE.MeshStandardMaterial({ color:'#a46a3a', map:texGiantWood, bumpMap:texPbrWoodPlankBump, bumpScale:0.10, roughness:0.72, metalness:0.03, envMap:envMapOutdoor, envMapIntensity:0.48 })
+      : isCandy
+      ? new THREE.MeshStandardMaterial({ color:'#e2a86b', bumpMap:texPbrWaffleBump, bumpScale:0.10, roughness:0.48, metalness:0.04, envMap:envMapOutdoor, envMapIntensity:0.62 })
+      : new THREE.MeshStandardMaterial({ color:'#64748b', bumpMap:texPbrMetalBump, bumpScale:0.05, roughness:0.34, metalness:0.55, envMap:envMapOutdoor, envMapIntensity:0.85 });
+
+    const railMat = isStone
+      ? new THREE.MeshStandardMaterial({ color:'#cbd5e1', bumpMap:texPbrStoneBump, bumpScale:0.05, roughness:0.72, metalness:0.08, envMap:envMapOutdoor, envMapIntensity:0.52 })
+      : isTimber
+      ? new THREE.MeshStandardMaterial({ color:'#7c4a26', map:texGiantWood, bumpMap:texPbrWoodPlankBump, bumpScale:0.08, roughness:0.78, envMap:envMapOutdoor, envMapIntensity:0.42 })
+      : isCandy
+      ? new THREE.MeshStandardMaterial({ color:'#f472b6', roughness:0.24, metalness:0.06, envMap:envMapOutdoor, envMapIntensity:0.92 })
+      : new THREE.MeshStandardMaterial({ color:'#38bdf8', roughness:0.26, metalness:0.62, envMap:envMapOutdoor, envMapIntensity:0.95 });
+
+    const accentMat = isCandy
+      ? new THREE.MeshStandardMaterial({ color:'#fffbeb', roughness:0.24, metalness:0.05, envMap:envMapOutdoor, envMapIntensity:0.88 })
+      : new THREE.MeshBasicMaterial({ color: isStone || isTimber ? '#facc15' : '#38bdf8' });
+
+    // Twin elevated viaduct piers extending deep beneath the climbing road deck (y = -0.3 .. -8.2m) + low bridge parapet rail!
+    for (const side of [-1, 1]){
+      const col = new THREE.Mesh(
+        isTimber ? new THREE.CylinderGeometry(0.65, 0.78, 8.2, 10) : new THREE.BoxGeometry(1.55, 8.2, 2.1),
+        pierMat
+      );
+      col.position.set(side * 5.65, -4.35, 0);
+      g.add(col);
+
+      // Structural corbel / bridge cap right under road shoulder
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 2.6), pierMat);
+      cap.position.set(side * 5.45, -0.45, 0);
+      g.add(cap);
+
+      // Elevated side parapet post + continuous bridge handrail (clear of road at x = ±5.35m)
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.35, 0.36), pierMat);
+      post.position.set(side * 5.35, 0.65, 0);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 15.8), railMat);
+      rail.position.set(side * 5.35, 1.05, 0);
+      // Glowing / reflective uphill climb chevron guide bead on inner post face!
+      const chev = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.42), accentMat);
+      chev.position.set(side * 5.18, 1.02, 0);
+      g.add(post, rail, chev);
+    }
+
+    // Solid underside bridge deck girder spanning under the road between left & right piers
+    const girder = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.68, 1.6), pierMat);
+    girder.position.set(0, -0.52, 0);
+    g.add(girder);
+    g.userData.exemptOcc = true;
+    return g;
+  }
+
   function buildPropPools(){
     const makePool = (fn, n, castSh=true) => {
       const arr = [];
@@ -14917,7 +15264,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return arr;
     };
     propPools = {
-      pine:            makePool(() => createTree3D('#3aa424', '#7a4a2c'), 32),
+      pine:            makePool(() => createTree3D('#3aa424', '#7a4a2c'), 44),
       cityTree:        makePool(() => createTree3D('#5ac028', '#7a4a2c'), 32),
       autumn:          makePool(() => createTree3D('#ef621a', '#7a4a2c'), 20),
       cherry:          makePool(() => createCherryTree3D(), 32),
@@ -14942,8 +15289,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       observatory:     makePool(() => createObservatory3D(), 3),
       tdfBarrier:      makePool(() => createTdfBarrier3D(), 32),
       alpinePeak:      Array.from({ length: 18 }, (_, idx) => { const m = createAlpinePeak3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
-      palm:            makePool(() => createPalmTree3D(), 28),
-      snowPine:        makePool(() => createSnowPine3D(), 32),
+      palm:            makePool(() => createPalmTree3D(), 38),
+      snowPine:        makePool(() => createSnowPine3D(), 44),
       cityBldgA:       makePool(() => createCityBuilding3D(0), 10),
       cityBldgB:       makePool(() => createCityBuilding3D(1), 10),
       cityBldgC:       makePool(() => createCityBuilding3D(2), 10),
@@ -14968,7 +15315,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       canyonBridge:    makePool(() => createCanyonArchBridge3D(), 3),
       utilityPole:     makePool(() => createUtilityPole3D(), 22),
       countryFence:    makePool(() => createCountryFence3D(), 32),
-      countryHouse:    makePool(() => createCountryHouse3D(), 14),
+      countryHouse:    makePool(() => createCountryHouse3D(), 20),
       rainbowGate:     makePool(() => createRainbowGate3D(), 5),
       popArchRed:      makePool(() => createPopArch3D('#ff5c6c'), 16),
       popArchBlue:     makePool(() => createPopArch3D('#3b82f6'), 16),
@@ -15032,9 +15379,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       giantDice:        Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       sgPorchBeam:     makePool(() => createGardenPorchBeam3D(), 12, false),
       sgVineArch:      makePool(() => createGardenVineArch3D(), 8, false),
-      sgMushroom:      Array.from({ length: 22 }, (_, idx) => { const m = createGardenMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      sgFlower:        Array.from({ length: 24 }, (_, idx) => { const m = createGardenFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      sgHouse:         Array.from({ length: 14 }, (_, idx) => { const m = createGardenHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      sgMushroom:      Array.from({ length: 34 }, (_, idx) => { const m = createGardenMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      sgFlower:        Array.from({ length: 38 }, (_, idx) => { const m = createGardenFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      sgHouse:         Array.from({ length: 20 }, (_, idx) => { const m = createGardenHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       sgLantern:       makePool(() => createGardenLantern3D(), 20, false),
       calmFence:       makePool(() => createCalmFence3D(), 36, false),
       calmTree:        Array.from({ length: 22 }, (_, idx) => { const m = createCalmTree3D(idx % 2); m.visible = false; scene.add(m); return m; }),
@@ -15045,28 +15392,32 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       spRail:          makePool(() => createSpaceRail3D(), 56, false),
       desTempleGate:   makePool(() => createDesertTempleGate3D(), 8, false),
       desPyramid:      Array.from({ length: 10 }, (_, idx) => { const m = createDesertPyramid3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desPalm:         makePool(() => createDesertPalm3D(), 24, false),
+      desPalm:         makePool(() => createDesertPalm3D(), 36, false),
       desBrazier:      makePool(() => createDesertBrazier3D(), 20, false),
       desObelisk:      makePool(() => createDesertObelisk3D(), 10, false),
-      skyBalloon:      Array.from({ length: 20 }, (_, idx) => { const m = createSkyBalloon3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      skyBalloon:      Array.from({ length: 28 }, (_, idx) => { const m = createSkyBalloon3D(idx % 4); m.visible = false; scene.add(m); return m; }),
       skyIslandProp:   Array.from({ length: 12 }, (_, idx) => { const m = createFloatingIsland3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       skyArch:         makePool(() => createSkyRibbonArch3D(), 8, false),
       skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false),
       venArchBridge:   makePool(() => createVeniceArchBridge3D(), 8, false),
-      venPalazzo:      Array.from({ length: 24 }, (_, idx) => { const m = createVenicePalazzo3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      venPalazzo:      Array.from({ length: 32 }, (_, idx) => { const m = createVenicePalazzo3D(idx % 4); m.visible = false; scene.add(m); return m; }),
       venGondola:      Array.from({ length: 12 }, (_, idx) => { const m = createVeniceGondola3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       venMooring:      Array.from({ length: 24 }, (_, idx) => { const m = createVeniceMooring3D(idx % 3); m.visible = false; scene.add(m); return m; }),
       venLamp:         makePool(() => createVeniceLamp3D(), 24, false),
       swViaduct:       makePool(() => createSwissViaduct3D(), 6, false),
       swTrain:         Array.from({ length: 6 }, (_, idx) => { const m = createSwissTrainCar3D(idx, 6); m.visible = false; scene.add(m); return m; }),
-      swChalet:        Array.from({ length: 14 }, (_, idx) => { const m = createSwissChalet3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      swPine:          Array.from({ length: 28 }, (_, idx) => { const m = createSwissPine3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      swChalet:        Array.from({ length: 22 }, (_, idx) => { const m = createSwissChalet3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      swPine:          Array.from({ length: 40 }, (_, idx) => { const m = createSwissPine3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       swPeak:          Array.from({ length: 10 }, (_, idx) => { const m = createSwissPeak3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       desDonutArch:    Array.from({ length: 8 }, (_, idx) => { const m = createDessertDonutArch3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desBakeryHouse:  Array.from({ length: 16 }, (_, idx) => { const m = createDessertBakeryHouse3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desBakeryHouse:  Array.from({ length: 24 }, (_, idx) => { const m = createDessertBakeryHouse3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       desMacaronLamp:  Array.from({ length: 22 }, (_, idx) => { const m = createDessertMacaronLamp3D(idx % 5); m.visible = false; scene.add(m); return m; }),
-      desCake:         Array.from({ length: 16 }, (_, idx) => { const m = createDessertCake3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desLollipop:     Array.from({ length: 20 }, (_, idx) => { const m = createDessertLollipop3D(idx % 4); m.visible = false; scene.add(m); return m; })
+      desCake:         Array.from({ length: 24 }, (_, idx) => { const m = createDessertCake3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      desLollipop:     Array.from({ length: 28 }, (_, idx) => { const m = createDessertLollipop3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      uphillStone:     makePool(() => createUphillClimbPier3D('stone'), 24, false),
+      uphillTimber:    makePool(() => createUphillClimbPier3D('timber'), 24, false),
+      uphillModern:    makePool(() => createUphillClimbPier3D('modern'), 24, false),
+      uphillCandy:     makePool(() => createUphillClimbPier3D('candy'), 24, false)
     };
   }
 
@@ -15616,26 +15967,44 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         || (!applyTimeOverride && env === 'hanriver' && pStep >= 0.35 && pStep <= 0.65);
       lastRenderPhase = isDarkScene ? 'night' : (isSunsetScene ? 'sunset' : 'day');
     if (!isDarkScene && !isSunsetScene){
-        sunLight.intensity = Math.min(0.66, sunLight.intensity * 0.62);
-        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.64);
-        if (rimLight) rimLight.intensity = 0.16;
+        // Balanced Physically-Based (PBR) Daylight Rig: crisp sunlit highlights + rich shadow contrast, zero dimness!
+        sunLight.intensity = Math.min(1.16, Math.max(0.88, sunLight.intensity * 1.02));
+        hemiLight.intensity = Math.min(0.84, Math.max(0.64, hemiLight.intensity * 1.04));
+        if (rimLight) rimLight.intensity = 0.28;
       } else if (isSunsetScene){
-        sunLight.intensity = Math.min(0.74, sunLight.intensity * 0.78);
-        hemiLight.intensity = Math.min(0.46, hemiLight.intensity * 0.76);
-        if (rimLight) rimLight.intensity = 0.20;
+        sunLight.intensity = Math.min(1.06, Math.max(0.80, sunLight.intensity * 1.04));
+        hemiLight.intensity = Math.min(0.72, Math.max(0.54, hemiLight.intensity * 1.04));
+        if (rimLight) rimLight.intensity = 0.32;
       } else {
-        sunLight.intensity = Math.min(0.66, sunLight.intensity);
-        hemiLight.intensity = Math.min(0.50, hemiLight.intensity);
-        if (rimLight) rimLight.intensity = 0.22;
+        sunLight.intensity = Math.min(0.86, Math.max(0.62, sunLight.intensity * 1.12));
+        hemiLight.intensity = Math.min(0.68, Math.max(0.52, hemiLight.intensity * 1.12));
+        if (rimLight) rimLight.intensity = 0.30;
       }
       sunLight.position.set(28, 46, 22);
       sunLight.target.position.set(0, 0, -10);
       sunLight.target.updateMatrixWorld();
     } else {
-      // Indoor track balanced broadcast lighting (avoid bright wooden track glare)
-      sunLight.intensity = isDomeNightShow ? 0.68 : 0.72;
-      hemiLight.intensity = isDomeNightShow ? 0.50 : 0.54;
-      if (rimLight) rimLight.intensity = 0.18;
+      // Indoor PBR Arena Broadcast Lighting (gleaming Siberian pine boards & vivid stadium stands)
+      sunLight.intensity = isDomeNightShow ? 0.90 : 1.04;
+      hemiLight.intensity = isDomeNightShow ? 0.68 : 0.78;
+      if (rimLight) rimLight.intensity = 0.26;
+    }
+
+    // Universal Smooth Uphill Climb Valley-Floor Drop (visually accentuates climbing onto elevated bridges/ridges!)
+    if (!isIndoorTrack && env !== 'giant_room' && env !== 'space_station' && env !== 'sky_island' && env !== 'undersea' && env !== 'f1_circuit'){
+      const curGUp = segAt(course, Math.min(course.len, me.d)).g || 0;
+      const targetUpDrop = Math.abs(curGUp) >= 2.2 ? Math.min(2.8, (Math.abs(curGUp) - 1.9) * 0.72) : 0;
+      uphillDropSmooth += (targetUpDrop - uphillDropSmooth) * Math.min(1, (dt || 0.016) * 2.0);
+      if (uphillDropSmooth > 0.02){
+        gLInY -= uphillDropSmooth;
+        gLOutY -= uphillDropSmooth * 0.75;
+        if (!waterRight){
+          gRInY -= uphillDropSmooth;
+          gROutY -= uphillDropSmooth * 0.65;
+        }
+      }
+    } else {
+      uphillDropSmooth = 0;
     }
     if (skySpec) updateSkyPalette(...skySpec);
 
@@ -16015,18 +16384,74 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return 0;
     };
 
-    const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0) => {
+    // Global 2D World-Space Zero-Overlap Registry (prevents ANY tree/prop clipping into buildings, animals, cottages, or landmarks across ALL courses!)
+    const worldOcc = [];
+    const worldClear = (dPos, xPos, rd, rx) => {
+      for (let k = 0; k < worldOcc.length; k++){
+        const o = worldOcc[k];
+        if (Math.abs(dPos - o.d) < (rd + o.rd) && Math.abs(xPos - o.x) < (rx + o.rx)) return false;
+      }
+      return true;
+    };
+    const EXEMPT_POOLS = new Set([
+      propPools.guardrail, propPools.wall, propPools.coastFence, propPools.countryFence,
+      propPools.autumnFence, propPools.hwyRail, propPools.spRail, propPools.skyRail,
+      propPools.calmFence, propPools.f1FenceL, propPools.f1FenceR, propPools.f1PitWall,
+      propPools.cityRail, propPools.ironRail, propPools.tdfBarrier, propPools.underseaArch,
+      propPools.sgPorchBeam, propPools.arenaArch, propPools.keirinArch,
+      propPools.uphillStone, propPools.uphillTimber, propPools.uphillModern, propPools.uphillCandy,
+      propPools.seaManta, propPools.seaShark, propPools.seaDolphin, propPools.seaJellyfish, propPools.seaSchool,
+      propPools.skyBalloon
+    ]);
+    const _occBox = new THREE.Box3();
+    const _occSize = new THREE.Vector3();
+    const getPoolFootprint = (pool) => {
+      if (pool._occMeta) return pool._occMeta;
+      const exempt = EXEMPT_POOLS.has(pool) || (pool[0] && pool[0].userData && pool[0].userData.exemptOcc);
+      if (exempt){
+        pool._occMeta = { exempt:true, rd:0, rx:0 };
+        return pool._occMeta;
+      }
+      const m0 = pool[0];
+      if (!m0){ pool._occMeta = { exempt:true, rd:0, rx:0 }; return pool._occMeta; }
+      const pPos = m0.position.clone(), pRot = m0.rotation.clone();
+      m0.position.set(0, 0, 0); m0.rotation.set(0, 0, 0); m0.updateMatrixWorld(true);
+      _occBox.setFromObject(m0);
+      _occBox.getSize(_occSize);
+      m0.position.copy(pPos); m0.rotation.copy(pRot); m0.updateMatrixWorld(true);
+      // Compact 36% half-footprint ensures zero interpenetration while allowing lush dense roadside groves!
+      const rd = Math.min(11.0, Math.max(1.2, _occSize.z * 0.36));
+      const rx = Math.min(10.0, Math.max(1.1, _occSize.x * 0.36));
+      pool._occMeta = { exempt:false, rd, rx, spanX: _occSize.x };
+      return pool._occMeta;
+    };
+
+    const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0, filterFn=null) => {
       if (!pool || !pool.length) return;
-      const effSpace = (isIndoorTrack ? spacing : Math.round(spacing * densityMult));
+      const effSpace = (isIndoorTrack ? spacing : Math.max(10, Math.round(spacing * densityMult)));
       const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
       const nPool = pool.length;
+      const fp = getPoolFootprint(pool);
       let used = 0;
       for (let s = startSlot; used < nPool; s++){
         const dPos = s * effSpace + phaseShift;
         if (dPos > maxVisibleD) break;
         if (dPos < spineBaseD + 4) continue;
-        const sp = sampleSpinePosition(dPos);
+        if (filterFn && !filterFn(dPos, s)) continue;
         const side = typeof sideOffset === 'function' ? sideOffset(s) : sideOffset;
+        const isCenterArch = (Math.abs(side) < 1.0);
+        if (!fp.exempt){
+          if (isCenterArch){
+            // Overhead arches: reserve only their left & right roadside support pillars so road & sky stay clear!
+            const pX = Math.max(5.8, Math.min(13.5, (fp.spanX || 14) * 0.44));
+            worldOcc.push({ d: dPos, x: -pX, rd: Math.min(4.8, fp.rd), rx: 2.2 });
+            worldOcc.push({ d: dPos, x:  pX, rd: Math.min(4.8, fp.rd), rx: 2.2 });
+          } else {
+            if (!worldClear(dPos, side, fp.rd, fp.rx)) continue;
+            worldOcc.push({ d: dPos, x: side, rd: fp.rd, rx: fp.rx });
+          }
+        }
+        const sp = sampleSpinePosition(dPos);
         const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
         // Permanent world-slot binding: slot `s` ALWAYS keeps the exact same 3D mesh from horizon to pass-by (ZERO morphing/flicker!)
         const m = pool[((s % nPool) + nPool) % nPool];
@@ -16042,6 +16467,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     };
 
+    // Universal Uphill/Downhill Elevated Viaduct Piers on Significant Climbs (|grade| >= 2.3%) for ALL Outdoor Courses!
+    if (!isIndoorTrack && env !== 'giant_room' && env !== 'undersea' && env !== 'f1_circuit'){
+      const isClimbSlot = dPos => Math.abs((segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0)) >= 2.3;
+      const climbPool = (env === 'dessert_bakery') ? propPools.uphillCandy
+        : (env === 'secret_garden' || env === 'countryside' || env === 'savanna' || env === 'coast' || env === 'calm_trail') ? propPools.uphillTimber
+        : (env === 'city' || env === 'night_highway' || env === 'hanriver' || env === 'space_station' || env === 'sky_island' || env === 'rainbow_pop') ? propPools.uphillModern
+        : propPools.uphillStone;
+      placeAlong(climbPool, 16, 0, false, false, 0, isClimbSlot);
+    }
+
     if (isKeirin){
       placeAlong(propPools.keirinArch, 35, 0);
     } else if (isVelodrome){
@@ -16050,18 +16485,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       placeAlong(propPools.wall, 15, -6.5);
       placeAlong(propPools.guardrail, 26, 5.6);
       if (sub === 1){
-        // Autumn mountain ridge: red maples & golden ginkgo!
-        placeAlong(propPools.mapleRed, 18, s => (s % 2 === 0 ? 8.8 : -10.4));
-        placeAlong(propPools.ginkgo, 28, 12.6, false, true, 10);
+        placeAlong(propPools.mapleRed, 14, s => (s % 2 === 0 ? 8.8 : -10.4), false, true);
+        placeAlong(propPools.ginkgo, 20, 14.2, false, true, 8);
       } else if (sub === 2){
-        // High rocky ridge with cliff walls & mountain observatory
-        placeAlong(propPools.cliff, 24, 13.5, false, true);
-        placeAlong(propPools.pine, 26, -10.5);
-        placeAlong(propPools.observatory, 220, 18.0, false, true, 80);
+        placeAlong(propPools.observatory, 210, 18.5, false, true, 80);
+        placeAlong(propPools.cliff, 22, 13.8, false, true);
+        placeAlong(propPools.pine, 16, s => (s % 2 === 0 ? -10.5 : 10.6), false, true);
       } else {
-        placeAlong(propPools.pine, 20, s => (s % 2 === 0 ? 8.8 : -10.2));
-        placeAlong(propPools.autumn, 32, 12.0);
-        if (sub === 3) placeAlong(propPools.lamp, 36, 6.0);
+        if (sub === 3) placeAlong(propPools.lamp, 32, 6.0);
+        placeAlong(propPools.pine, 13, s => (s % 2 === 0 ? 8.8 : -10.2) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? 4.8 : -4.4)), false, true);
+        placeAlong(propPools.autumn, 24, 14.8, false, true, 10);
       }
     } else if (env === 'namsan'){
       placeAlong(propPools.cherry, 18, s => (s % 2 === 0 ? -8.0 : 8.0));
@@ -16119,6 +16552,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             bm.visible = true;
             bm.position.set(sp.x + cosY * 6.5, sp.y, sp.z - sinY * 6.5);
             bm.rotation.set(0, -sp.yaw, 0);
+            worldOcc.push({ d: bt.d, x: 6.5, rd: 5.5, rx: 3.5 });
           }
         });
       }
@@ -16194,16 +16628,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.turbine, 84, 24.0, true, true);
       }
     } else if (env === 'snow'){
-      placeAlong(propPools.snowPine, sub === 1 ? 22 : 16, s => (s % 2 === 0 ? 8.4 : -8.8), false, true);
-      placeAlong(propPools.alpinePeak, sub === 2 ? 36 : 48, s => (s % 2 === 0 ? 24.0 : -24.0), false, true);
       placeAlong(propPools.guardrail, 26, -5.15);
       placeAlong(propPools.lamp, sub === 3 ? 24 : 44, sub === 3 ? (s => (s % 2 === 0 ? 6.0 : -6.0)) : 6.1);
-      if (sub === 1 || sub === 0){
-        placeAlong(propPools.turbine, sub === 1 ? 48 : 84, 18.0, true, true);
-      }
       if (sub === 2 || sub === 3){
-        placeAlong(propPools.swChalet, 54, 15.8, false, true, 20);
+        placeAlong(propPools.swChalet, 44, 15.8, false, true, 20);
       }
+      if (sub === 1 || sub === 0){
+        placeAlong(propPools.turbine, sub === 1 ? 46 : 80, 18.0, true, true);
+      }
+      placeAlong(propPools.alpinePeak, sub === 2 ? 34 : 44, s => (s % 2 === 0 ? 24.5 : -24.5), false, true);
+      placeAlong(propPools.snowPine, sub === 1 ? 16 : 12, s => (s % 2 === 0 ? 8.6 : -8.8) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? 4.8 : -4.8)), false, true);
     } else if (env === 'city'){
       if (sub === 0){
         // Teheran-ro Skyscraper Financial District: dense soaring glass towers!
@@ -16322,28 +16756,28 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.venPalazzo, 68, s => (s % 2 === 0 ? 25.0 : -25.5), false, false, 34);
       }
     } else if (env === 'savanna'){
-      // African Savanna 60km: Clear lateral lanes (Meerkats ±6.2m, Wildlife ±8.4~10.2m, Trees ±13.5~16.0m) -> ZERO tree clipping!
-      placeAlong(propPools.savBaobab,  32, s => (s % 2 === 0 ? -13.8 : 13.8), false, true, 0);
-      placeAlong(propPools.savAcacia,  28, s => (s % 2 === 0 ?  15.5 : -15.5), false, true, 14);
-      placeAlong(propPools.savMeerkat, 32, s => (s % 2 === 0 ?  -6.2 :  6.2), false, false, 6);
+      // Hero-First Zero-Overlap Savanna: Wildlife & Meerkats reserve clear viewing alcoves FIRST, then dense Baobab/Acacia groves & Rocks frame them!
+      placeAlong(propPools.savMeerkat, 28, s => (s % 2 === 0 ?  -6.4 :  6.4), false, false, 6);
       if (sub === 0){
-        placeAlong(propPools.savGiraffe, 38, s => (s % 2 === 0 ? -8.6 : 8.6), false, false, 16);
-        placeAlong(propPools.savZebra,   34, s => (s % 2 === 0 ?  8.0 : -8.0), false, false, 24);
-        placeAlong(propPools.savRock,    52, s => (s % 2 === 0 ? -19.5 : 19.5), false, true, 10);
+        placeAlong(propPools.savGiraffe, 34, s => (s % 2 === 0 ? -9.0 : 9.0), false, false, 16);
+        placeAlong(propPools.savZebra,   30, s => (s % 2 === 0 ?  8.2 : -8.2), false, false, 24);
+        placeAlong(propPools.savRock,    44, s => (s % 2 === 0 ? -20.0 : 20.0), false, true, 10);
       } else if (sub === 1){
-        placeAlong(propPools.savElephant, 44, s => (s % 2 === 0 ? -10.0 : 10.0), false, false, 10);
-        placeAlong(propPools.savZebra,    34, s => (s % 2 === 0 ?   7.8 :  -7.8), false, false, 18);
-        placeAlong(propPools.savGiraffe,  48, -9.2, false, false, 28);
+        placeAlong(propPools.savElephant, 38, s => (s % 2 === 0 ? -10.4 : 10.4), false, false, 10);
+        placeAlong(propPools.savZebra,    30, s => (s % 2 === 0 ?   8.0 :  -8.0), false, false, 18);
+        placeAlong(propPools.savGiraffe,  44, -9.4, false, false, 28);
       } else if (sub === 2){
-        placeAlong(propPools.savRhino,   42, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 12);
-        placeAlong(propPools.savRock,    36, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 4);
-        placeAlong(propPools.savGiraffe, 54, 9.2, false, false, 26);
+        placeAlong(propPools.savRhino,   38, s => (s % 2 === 0 ? -9.2 : 9.2), false, false, 12);
+        placeAlong(propPools.savGiraffe, 48, 9.4, false, false, 26);
+        placeAlong(propPools.savRock,    32, s => (s % 2 === 0 ? -19.0 : 19.0), false, true, 4);
       } else {
-        placeAlong(propPools.savElephant, 48, -10.2, false, false, 8);
-        placeAlong(propPools.savGiraffe,  42,  8.8,  false, false, 18);
-        placeAlong(propPools.savRhino,    52, -8.8,  false, false, 30);
-        placeAlong(propPools.savZebra,    36,  7.8,  false, false, 22);
+        placeAlong(propPools.savElephant, 42, -10.4, false, false, 8);
+        placeAlong(propPools.savGiraffe,  38,   9.0, false, false, 18);
+        placeAlong(propPools.savRhino,    46,  -9.0, false, false, 30);
+        placeAlong(propPools.savZebra,    32,   8.0, false, false, 22);
       }
+      placeAlong(propPools.savBaobab,  24, s => (s % 2 === 0 ? -14.8 : 14.8), false, true, 0);
+      placeAlong(propPools.savAcacia,  20, s => (s % 2 === 0 ?  16.8 : -16.8), false, true, 11);
       if (window.FUNRIDE_ANIMALS){
         window.FUNRIDE_ANIMALS.animateSavannaProps(propPools, performance.now() * 0.001);
       }
@@ -16547,27 +16981,29 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
     } else if (env === 'secret_garden'){
-      placeAlong(propPools.sgLantern, sub === 3 ? 22 : 32, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
+      // Hero-First Zero-Overlap Layering: Porch Beams & Vine Arches -> Tiny Cottages -> Dense Giant Mushrooms & Wildflower Groves!
+      placeAlong(propPools.sgLantern, sub === 3 ? 20 : 28, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
       if (sub === 0){
-        placeAlong(propPools.sgPorchBeam, 38, 0, false, false, 14);
-        placeAlong(propPools.sgMushroom,  28, s => (s % 2 === 0 ? -9.4 : 9.4), false, true, 0);
-        placeAlong(propPools.sgFlower,    26, s => (s % 2 === 0 ? 11.6 : -11.8), false, true, 10);
+        placeAlong(propPools.sgPorchBeam, 34, 0, false, false, 14);
+        placeAlong(propPools.sgHouse,     48, s => (s % 2 === 0 ? -15.2 : 15.4), false, true, 20);
+        placeAlong(propPools.sgMushroom,  16, s => (s % 2 === 0 ? -9.4 : 9.4) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -4.5 : 4.5)), false, true, 0);
+        placeAlong(propPools.sgFlower,    14, s => (s % 2 === 0 ? 10.8 : -10.8) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? 5.2 : -5.2)), false, true, 7);
       } else if (sub === 1){
-        // Fairy Mushroom Village: dense giant spotted mushrooms + tiny storybook cottages!
-        placeAlong(propPools.sgMushroom,  18, s => (s % 2 === 0 ? -8.8 : 9.0), false, true, 0);
-        placeAlong(propPools.sgHouse,     36, s => (s % 2 === 0 ? -13.2 : 13.6), false, true, 16);
-        placeAlong(propPools.sgVineArch,  86, 0, false, false, 42);
+        placeAlong(propPools.sgVineArch,  78, 0, false, false, 38);
+        placeAlong(propPools.sgHouse,     30, s => (s % 2 === 0 ? -14.2 : 14.4), false, true, 14);
+        placeAlong(propPools.sgMushroom,  14, s => (s % 2 === 0 ? -8.8 : 9.0) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -5.0 : 5.0)), false, true, 0);
+        placeAlong(propPools.sgFlower,    16, s => (s % 2 === 0 ? 11.4 : -11.6), false, true, 6);
       } else if (sub === 2){
-        // Floral Vine Arches & Teacup Terrace
-        placeAlong(propPools.sgVineArch,  62, 0, false, false, 24);
-        placeAlong(propPools.sgFlower,    18, s => (s % 2 === 0 ? 10.6 : -10.8), false, true, 6);
-        placeAlong(propPools.sgHouse,     48, s => (s % 2 === 0 ? 14.0 : -14.0), false, true, 22);
+        placeAlong(propPools.sgVineArch,  58, 0, false, false, 24);
+        placeAlong(propPools.sgHouse,     38, s => (s % 2 === 0 ? 14.4 : -14.4), false, true, 20);
+        placeAlong(propPools.sgFlower,    13, s => (s % 2 === 0 ? 10.2 : -10.4) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? 5.2 : -5.2)), false, true, 5);
+        placeAlong(propPools.sgMushroom,  20, s => (s % 2 === 0 ? -12.6 : 12.6), false, true, 11);
       } else {
-        // Dusk Lantern Secret Blossom Garden
-        placeAlong(propPools.sgPorchBeam, 54, 0, false, false, 20);
-        placeAlong(propPools.sgVineArch,  78, 0, false, false, 52);
-        placeAlong(propPools.sgHouse,     42, s => (s % 2 === 0 ? -13.6 : 13.8), false, true, 18);
-        placeAlong(propPools.sgMushroom,  24, s => (s % 2 === 0 ? 9.2 : -9.4), false, true, 8);
+        placeAlong(propPools.sgPorchBeam, 52, 0, false, false, 20);
+        placeAlong(propPools.sgVineArch,  74, 0, false, false, 48);
+        placeAlong(propPools.sgHouse,     34, s => (s % 2 === 0 ? -14.2 : 14.4), false, true, 16);
+        placeAlong(propPools.sgMushroom,  16, s => (s % 2 === 0 ? 9.2 : -9.4), false, true, 8);
+        placeAlong(propPools.sgFlower,    15, s => (s % 2 === 0 ? -11.8 : 11.8), false, true, 4);
       }
     } else if (env === 'calm_trail'){
       placeAlong(propPools.calmFence, 14, -5.15, false, false, 0);
@@ -16627,10 +17063,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.desObelisk,    52, s => (s % 2 === 0 ? 14.2 : -14.2), false, false, 26);
         placeAlong(propPools.desTempleGate, 112, 0, false, false, 52);
       } else if (sub === 2){
-        // Lush Palm Oasis Village
-        placeAlong(propPools.desPalm,       16, s => (s % 2 === 0 ? 8.4 : -8.4), false, true, 4);
-        placeAlong(propPools.desTempleGate, 96, 0, false, false, 36);
-        placeAlong(propPools.desPyramid,   130, -36.0, false, false, 48);
+        // Lush Palm Oasis Village (Hero Temple & Pyramids first -> Dense Oasis Palms around!)
+        placeAlong(propPools.desTempleGate, 90, 0, false, false, 36);
+        placeAlong(propPools.desPyramid,   118, -36.0, false, false, 48);
+        placeAlong(propPools.desObelisk,    66,  14.8, false, false, 20);
+        placeAlong(propPools.desPalm,       12, s => (s % 2 === 0 ? 8.6 : -8.6) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? 4.4 : -4.4)), false, true, 4);
       } else {
         // Torchlit Sunset Temple Finale
         placeAlong(propPools.desTempleGate, 82, 0, false, false, 32);
@@ -16707,30 +17144,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       });
     } else if (env === 'swiss_alps'){
       if (sub === 0){
-        // Brienz Lakeside Chalet Village
-        placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
-        placeAlong(propPools.swChalet,   32, 18.8, false, false, 12);
-        placeAlong(propPools.swPine,     18, s => (s % 2 === 0 ? 7.3 : 24.8), false, false, 4);
-        placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
-      } else if (sub === 1){
-        // Glacier Stone Viaduct Gorge: frequent towering railway viaducts + dramatic snow peaks!
-        placeAlong(propPools.swViaduct,  86, 0, false, false, 32);
-        placeAlong(propPools.swPine,     20, s => (s % 2 === 0 ? 7.4 : 23.5), false, false, 4);
-        placeAlong(propPools.swPeak,     64, 42.0, false, false, 20);
-        placeAlong(propPools.swChalet,   58, 19.6, false, false, 26);
-      } else if (sub === 2){
-        // Jungfrau High Snow Plateau: snow-covered alpine pines + close jagged snow peaks + snowfall!
-        placeAlong(propPools.snowPine,   16, s => (s % 2 === 0 ? 7.6 : 22.8), false, false, 4);
-        placeAlong(propPools.alpinePeak, 46, 32.0, false, false, 14);
-        placeAlong(propPools.swPeak,     72, 46.0, false, false, 32);
         placeAlong(propPools.swViaduct, 120, 0, false, false, 52);
+        placeAlong(propPools.swChalet,   26, 18.8, false, false, 12);
+        placeAlong(propPools.swPeak,     78, 44.0, false, false, 30);
+        placeAlong(propPools.swPine,     12, s => (s % 2 === 0 ? 7.4 : 25.4), false, false, 4);
+      } else if (sub === 1){
+        placeAlong(propPools.swViaduct,  82, 0, false, false, 32);
+        placeAlong(propPools.swChalet,   44, 19.6, false, false, 24);
+        placeAlong(propPools.swPeak,     56, 40.0, false, false, 18);
+        placeAlong(propPools.swPine,     13, s => (s % 2 === 0 ? 7.4 : 24.2), false, false, 4);
+      } else if (sub === 2){
+        placeAlong(propPools.swViaduct, 112, 0, false, false, 52);
+        placeAlong(propPools.alpinePeak, 40, 31.0, false, false, 14);
+        placeAlong(propPools.swPeak,     66, 45.0, false, false, 32);
+        placeAlong(propPools.snowPine,   12, s => (s % 2 === 0 ? 7.6 : 22.8), false, false, 4);
       } else {
-        // Grindelwald Sunset Meadow Descent: cozy chalets + golden autumn & spruce trees + lamps!
-        placeAlong(propPools.swChalet,   34, 18.8, false, false, 10);
-        placeAlong(propPools.swPine,     22, 24.2, false, false, 6);
-        placeAlong(propPools.ginkgo,     28,  7.6, false, false, 12);
-        placeAlong(propPools.swViaduct, 130, 0, false, false, 52);
-        placeAlong(propPools.swPeak,     92, 46.0, false, false, 30);
+        placeAlong(propPools.swViaduct, 120, 0, false, false, 52);
+        placeAlong(propPools.swChalet,   28, 18.8, false, false, 10);
+        placeAlong(propPools.swPeak,     78, 44.0, false, false, 30);
+        placeAlong(propPools.swPine,     14, 24.6, false, false, 6);
+        placeAlong(propPools.ginkgo,     22,  7.6, false, false, 12);
       }
 
       // Advance ONE continuous articulated 6-car Glacier Express smoothly along the unbroken hillside railway
@@ -16764,27 +17197,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         car.rotation.set(carPitch, -sp.yaw, 0);
       }
     } else if (env === 'dessert_bakery'){
-      placeAlong(propPools.desMacaronLamp, 26, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
+      placeAlong(propPools.desMacaronLamp, 22, s => (s % 2 === 0 ? 6.1 : -6.1), false, false, 6);
       if (sub === 0){
-        placeAlong(propPools.desDonutArch,   72, 0, false, false, 28);
-        placeAlong(propPools.desBakeryHouse, 42, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
-        placeAlong(propPools.desLollipop,    26, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
+        placeAlong(propPools.desDonutArch,   68, 0, false, false, 28);
+        placeAlong(propPools.desBakeryHouse, 28, s => (s % 2 === 0 ? -15.2 : 15.4), false, true, 10);
+        placeAlong(propPools.desCake,        30, s => (s % 2 === 0 ? 11.6 : -11.6), false, true, 20);
+        placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 4);
       } else if (sub === 1){
-        // Financier & Cream-Bun Cottage Village
-        placeAlong(propPools.desBakeryHouse, 28, s => (s % 2 === 0 ? -13.2 : 13.6), false, true, 8);
-        placeAlong(propPools.desCake,        36, s => (s % 2 === 0 ? 10.6 : -10.6), false, true, 18);
-        placeAlong(propPools.desDonutArch,  104, 0, false, false, 44);
+        placeAlong(propPools.desDonutArch,   92, 0, false, false, 44);
+        placeAlong(propPools.desBakeryHouse, 24, s => (s % 2 === 0 ? -14.8 : 15.0), false, true, 8);
+        placeAlong(propPools.desCake,        24, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 16);
+        placeAlong(propPools.desLollipop,    18, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 12);
       } else if (sub === 2){
-        // Macaron & Lollipop Candy Plaza
-        placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.0 : 8.0), false, false, 6);
-        placeAlong(propPools.desCake,        26, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 14);
-        placeAlong(propPools.desDonutArch,   86, 0, false, false, 32);
+        placeAlong(propPools.desDonutArch,   80, 0, false, false, 32);
+        placeAlong(propPools.desBakeryHouse, 34, s => (s % 2 === 0 ? -16.0 : 16.0), false, true, 18);
+        placeAlong(propPools.desCake,        22, s => (s % 2 === 0 ? 11.4 : -11.4), false, true, 10);
+        placeAlong(propPools.desLollipop,    14, s => (s % 2 === 0 ? -8.0 : 8.0), false, false, 5);
       } else {
-        // Sunset Strawberry Cake Finale
-        placeAlong(propPools.desDonutArch,   82, 0, false, false, 30);
-        placeAlong(propPools.desBakeryHouse, 34, s => (s % 2 === 0 ? -13.8 : 14.0), false, true, 12);
-        placeAlong(propPools.desCake,        28, s => (s % 2 === 0 ? 10.8 : -10.8), false, true, 18);
-        placeAlong(propPools.desLollipop,    24, s => (s % 2 === 0 ? -8.4 : 8.4), false, false, 14);
+        placeAlong(propPools.desDonutArch,   76, 0, false, false, 30);
+        placeAlong(propPools.desBakeryHouse, 26, s => (s % 2 === 0 ? -15.0 : 15.2), false, true, 10);
+        placeAlong(propPools.desCake,        24, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 18);
+        placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 6);
       }
     } else if (env === 'japan_autumn'){
       // Radiant Kyoto Autumn Maple Valley: glowing red/orange maples + stone valley bridges + torii + traditional kyoto houses!
