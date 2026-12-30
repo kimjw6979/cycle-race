@@ -27,12 +27,9 @@
     return SWIM_KITS[id] || SWIM_KITS.neon_orange;
   }
 
+  // v21: the exact Gerstner surface drawn by water.js, so everything floats on the real waves
   function waveHeightAt(wx, wz, t, ampScale=1.0){
-    const w1 = Math.sin(wx * 0.085 + wz * 0.135 + t * 1.75) * 0.24;
-    const w2 = Math.sin(-wx * 0.125 + wz * 0.095 + t * 2.20) * 0.15;
-    const w3 = Math.cos(wx * 0.220 + wz * 0.195 - t * 2.85) * 0.065;
-    const w4 = Math.sin(wz * 0.360 - t * 3.60) * 0.025;
-    return (w1 + w2 + w3 + w4) * ampScale;
+    return window.FUNRIDE_WATER.oceanHeight(wx, wz, t, ampScale);
   }
 
   let _swimOutlineMat = null;
@@ -53,6 +50,7 @@
     return new THREE.MeshStandardMaterial(opts);
   }
   function addOutline(THREE, mesh, sx=1.07, sy=1.02, sz=1.07){
+    return null;   // v21: film look, no ink shell
     if (!_swimOutlineMat){
       _swimOutlineMat = new THREE.MeshBasicMaterial({ color:'#121826', side:THREE.BackSide });
     }
@@ -267,7 +265,7 @@
     };
   }
 
-  function createSwimmerMesh3D(kit, skinHex, THREE, texToonGrad, bibNum){
+  function buildSwimmerRig(kit, skinHex, THREE, texToonGrad, bibNum){
     ensureWaterFxTextures(THREE);
     const root = new THREE.Group();
     const swimmerRig = new THREE.Group();
@@ -568,6 +566,19 @@
     };
   }
 
+  // v21: the rig above only supplies joints; human.js grows one skinned body around them
+  function createSwimmerMesh3D(kit, skinHex, THREE, texToonGrad, bibNum){
+    const H = window.FUNRIDE_HUMAN;
+    const colors = H.kitColors({ jersey:kit.suit, accent:kit.stripe, stripe2:kit.stripe2, sleeve:kit.sleeve || kit.stripe2, shorts:kit.shorts, gripper:kit.gripper, helmet:kit.cap, lens:kit.goggle, skinHex });
+    const rig = window.FUNRIDE_ACTOR.instance('swimmer', () => H.dressSwimmer(buildSwimmerRig(kit, skinHex, THREE, texToonGrad, bibNum), p => {
+      p.bodyRollGroup.rotation.set(0, 0, 0); p.bodyRollGroup.position.set(0, 0, 0); p.headPivot.rotation.set(0, 0, 0);
+      poseArmLocalIK(THREE, p.armL, -0.80, -0.06, -0.44, -0.3, 0.9, 0.3);
+      poseArmLocalIK(THREE, p.armR,  0.80, -0.06, -0.44,  0.3, 0.9, 0.3);
+    }), colors);
+    rig.strokePhase = Math.random() * 6.28; rig.runPhase = Math.random() * 6.28;
+    return rig;
+  }
+
   const START_DECK_Y   = 1.25;
   const DIVE_TAKEOFF_D = 10.0;
   const DIVE_ENTRY_D   = 18.0;
@@ -821,6 +832,17 @@
     driveWaveLeg(mObj.legL, kickPh);
     driveWaveLeg(mObj.legR, kickPh + Math.PI);
 
+    // v21: hand-entry splash, forearm drip and kick spray (GPU particles)
+    const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX, seen = mObj.root.visible && mObj.root.position.z > -34 && mObj.root.position.z < 6;
+    if (FX && seen && moving > 0.12 && dt > 0){
+      const cl = Math.floor(ph / (Math.PI * 2)), cr = Math.floor((ph + Math.PI) / (Math.PI * 2));
+      if (mObj.strokeL !== undefined && cl !== mObj.strokeL) FX.spray(mObj.root, -0.22, 0.08, -1.10, 20, 1.9 + sp, 0.95, 1.0);
+      if (mObj.strokeR !== undefined && cr !== mObj.strokeR) FX.spray(mObj.root,  0.22, 0.08, -1.10, 20, 1.9 + sp, 0.95, 1.0);
+      mObj.strokeL = cl; mObj.strokeR = cr;
+      if (Math.random() < dt * (26 + sp * 30)) FX.spray(mObj.root, (Math.random() - 0.5) * 0.3, 0.06, 1.25, 3, 1.5 + sp * 1.2, 0.55, 1.15);
+      if (Math.random() < dt * 10) FX.spray(mObj.root, (Math.random() - 0.5) * 0.5, 0.05, -0.5, 1, 0.6, 0.4, 1.3);
+    }
+
     const cycL = (((ph) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
     const cycR = (((ph + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
     for (let i = 0; i < mObj.handSplashes.length; i++){
@@ -848,7 +870,8 @@
       if (mObj.wakePlane.visible){
         const pulseW = 1.0 + Math.sin(nowS * 9.0 + ph) * 0.06;
         mObj.wakePlane.scale.set((0.88 + sp * 0.32) * pulseW, 1, 0.80 + sp * 0.45);
-        mObj.wakePlane.material.opacity = (0.36 + sp * 0.26) * moving;
+        mObj.wakePlane.material.opacity = (0.20 + sp * 0.18) * moving;
+        mObj.wakePlane.position.y = 0.09;
       }
     }
 
@@ -866,7 +889,7 @@
     }
 
     if (mObj.auraRing){
-      const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
+      const showAura = !!((r.me && (rpm >= 95 || feverActive)) || isDuelTarget);
       mObj.auraRing.visible = showAura;
       if (showAura){
         const pulse = 1 + Math.sin(nowS * 14) * 0.10;
@@ -1220,10 +1243,6 @@
     _builtHighQ = highQuality;
     oceanGroup = new THREE.Group();
 
-    const segs = highQuality ? 64 : 42;
-    const oGeo = new THREE.PlaneGeometry(460, 460, segs, segs);
-    oGeo.rotateX(-Math.PI / 2);
-
     oceanUniforms = {
       uTime:      { value: 0 },
       uOffsetX:   { value: 0 },
@@ -1239,105 +1258,7 @@
       uFogDensity:{ value: 0.0024 }
     };
 
-    const oceanVert = `
-      uniform float uTime;
-      uniform float uOffsetX;
-      uniform float uOffsetZ;
-      uniform float uAmpScale;
-      varying vec3 vWorldPos;
-      varying vec3 vNormalW;
-      varying float vCrest;
-      varying float vDist;
-
-      float waveH(vec2 p, float t){
-        float w1 = sin(p.x * 0.085 + p.y * 0.135 + t * 1.75) * 0.24;
-        float w2 = sin(-p.x * 0.125 + p.y * 0.095 + t * 2.20) * 0.15;
-        float w3 = cos(p.x * 0.220 + p.y * 0.195 - t * 2.85) * 0.065;
-        float w4 = sin(p.y * 0.360 - t * 3.60) * 0.025;
-        return (w1 + w2 + w3 + w4) * uAmpScale;
-      }
-
-      void main(){
-        vec3 pos = position;
-        vec2 wp = vec2(pos.x + uOffsetX, pos.z + uOffsetZ);
-        float h = waveH(wp, uTime);
-        float eps = 0.70;
-        float hx = waveH(wp + vec2(eps, 0.0), uTime);
-        float hz = waveH(wp + vec2(0.0, eps), uTime);
-        vec3 n = normalize(vec3(h - hx, eps, h - hz));
-
-        pos.y += h;
-        vCrest = h;
-        vNormalW = n;
-        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-        vWorldPos = (modelMatrix * vec4(pos, 1.0)).xyz;
-        vDist = length(mvPos.xyz);
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `;
-
-    const oceanFrag = `
-      uniform float uTime;
-      uniform float uOffsetX;
-      uniform float uOffsetZ;
-      uniform vec3 uSunDir;
-      uniform vec3 uDeepCol;
-      uniform vec3 uShallowCol;
-      uniform vec3 uSubsurfCol;
-      uniform vec3 uSkyRefCol;
-      uniform vec3 uSunCol;
-      uniform vec3 uFogCol;
-      uniform float uFogDensity;
-      varying vec3 vWorldPos;
-      varying vec3 vNormalW;
-      varying float vCrest;
-      varying float vDist;
-
-      void main(){
-        vec2 wp = vec2(vWorldPos.x + uOffsetX, vWorldPos.z + uOffsetZ);
-        float r1 = sin(wp.x * 0.65 + wp.y * 0.92 + uTime * 2.4);
-        float r2 = cos(wp.x * 1.15 - wp.y * 0.78 - uTime * 3.1);
-        float r3 = sin(wp.x * 1.85 + wp.y * 1.65 + uTime * 3.8);
-        vec3 N = normalize(vNormalW + vec3((r1 * 0.10 + r3 * 0.05), 0.0, (r2 * 0.10 - r3 * 0.05)));
-
-        vec3 V = normalize(cameraPosition - vWorldPos);
-        vec3 L = normalize(uSunDir);
-
-        float diff = 0.55 + 0.45 * clamp(dot(N, L), 0.0, 1.0);
-        float crestFactor = smoothstep(-0.22, 0.34, vCrest);
-        vec3 waterCol = mix(uDeepCol, uShallowCol, 0.25 + crestFactor * 0.75) * diff;
-
-        float sss = pow(clamp(dot(V, -L + N * 0.50), 0.0, 1.0), 3.0) * crestFactor;
-        waterCol += uSubsurfCol * sss * 0.30;
-
-        float ndv = clamp(dot(N, V), 0.0, 1.0);
-        float fresnel = pow(1.0 - ndv, 3.6);
-        vec3 col = mix(waterCol, uSkyRefCol, clamp(fresnel * 0.38, 0.0, 0.40));
-
-        vec3 H = normalize(L + V);
-        float specSharp = pow(max(dot(N, H), 0.0), 180.0);
-        float specSoft  = pow(max(dot(N, H), 0.0), 28.0);
-        col += uSunCol * (specSharp * 0.85 + specSoft * 0.08);
-
-        float foamPat = 0.5 + 0.28 * r1 + 0.22 * r2;
-        float whitecap = smoothstep(0.66, 0.90, crestFactor * 0.78 + foamPat * 0.38);
-        col = mix(col, vec3(0.86, 0.95, 0.99), whitecap * 0.34);
-
-        float fogF = 1.0 - exp(-pow(vDist * uFogDensity, 1.65));
-        col = mix(col, uFogCol, clamp(fogF, 0.0, 0.92));
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    const oceanMat = new THREE.ShaderMaterial({
-      uniforms: oceanUniforms,
-      vertexShader: oceanVert,
-      fragmentShader: oceanFrag,
-      side: THREE.FrontSide
-    });
-    oceanMesh = new THREE.Mesh(oGeo, oceanMat);
-    oceanMesh.frustumCulled = false;
+    oceanMesh = window.FUNRIDE_WATER.createOcean();
     oceanGroup.add(oceanMesh);
 
     godRayGroup = new THREE.Group();
@@ -1472,8 +1393,8 @@
       godRayMat.uniforms.uOpacity.value = 0.02;
       godRayMat.uniforms.uColor.value.set('#93c5fd');
     } else if (isSunset){
-      updateSkyPalette('#1e2462', '#b85050', '#e09a64', '#8f4438', true, 'coast', 'ocean_open');
-      scene.fog.color.set('#c48462'); scene.fog.density = 0.00065;
+      updateSkyPalette('#2b3f86', '#d98a86', '#ffcf94', '#8f4438', true, 'coast', 'ocean_open');
+      scene.fog.color.set('#e8ac86'); scene.fog.density = 0.00065;
       sunLight.color.set('#ffcb80'); sunLight.intensity = 0.90;
       hemiLight.intensity = 0.60;
       oceanUniforms.uDeepCol.value.set('#082448');
@@ -1504,6 +1425,8 @@
     oceanUniforms.uOffsetX.value = 0;
     oceanUniforms.uOffsetZ.value = -me.d;
     oceanUniforms.uAmpScale.value = swellAmp;
+    window.FUNRIDE_WATER.updateOcean(me.d, nowS, swellAmp, isNight ? oceanUniforms.uDeepCol.value : null, isNight ? oceanUniforms.uShallowCol.value : null, oceanUniforms.uSubsurfCol.value);
+    godRayGroup.visible = false; oceanCloudGroup.visible = false;
     godRayMat.uniforms.uTime.value = nowS;
 
     if (!_instDummy) _instDummy = new THREE.Object3D();
@@ -1685,6 +1608,7 @@
         if (!mObj.didSplash){
           mObj.didSplash = true;
           mObj.splashT = 0.001;
+          if (window.FUNRIDE_PARTICLES) window.FUNRIDE_PARTICLES.FX.burst(mObj.root, 170, 3.4, 1.1);
           if (r.me && typeof ctx.onDiveSplash === 'function') ctx.onDiveSplash();
         }
       }
@@ -1695,7 +1619,7 @@
       mObj.root.rotation.set(0, -sp.yaw, 0);
       if (mObj.isSwimmer){
         const duel = S && S.arcade && S.arcade.duel;
-        const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
+        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
         animateSwimmer3D(mObj, r, dt, curCurve, nowS, isDuelTarget, feverActive, THREE, swimStage);
       }

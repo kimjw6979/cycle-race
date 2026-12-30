@@ -66,11 +66,26 @@
 
   let _flumeOutlineMat = null;
   function mkToon(THREE, color, texToonGrad, extra){
-    const opts = Object.assign({ color, gradientMap: texToonGrad || null }, extra || {});
-    return new THREE.MeshToonMaterial(opts);
+    const pbr = (typeof window !== 'undefined' && window.FUNRIDE_PBR) ? window.FUNRIDE_PBR : null;
+    const ex = extra || {};
+    const opts = {
+      color,
+      roughness: ex.roughness !== undefined ? ex.roughness : 0.62,
+      metalness: ex.metalness !== undefined ? ex.metalness : 0.04,
+      envMap: pbr ? pbr.envMapOutdoor : null,
+      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.32
+    };
+    if (ex.map) opts.map = ex.map;
+    if (ex.side !== undefined) opts.side = ex.side;
+    if (ex.transparent) opts.transparent = true;
+    if (ex.opacity !== undefined) opts.opacity = ex.opacity;
+    const m = new THREE.MeshStandardMaterial(opts);
+    if (ex.pat) m.userData.pat = 1;
+    return m;
   }
 
   function addOutline(THREE, mesh, sx=1.06, sy=1.04, sz=1.06){
+    return null;   // v21: film look, no ink shell
     if (!_flumeOutlineMat){
       _flumeOutlineMat = new THREE.MeshBasicMaterial({ color:'#121826', side:THREE.BackSide });
     }
@@ -97,17 +112,7 @@
   }
 
   function addCuteEyes(THREE, parent, xOff, yOff, zOff, r, irisHex='#141824'){
-    const matW = new THREE.MeshBasicMaterial({ color:'#ffffff' });
-    const matI = new THREE.MeshBasicMaterial({ color:irisHex });
-    for (const s of [-1, 1]){
-      const ew = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 8), matW);
-      ew.position.set(s * xOff, yOff, zOff);
-      const ei = new THREE.Mesh(new THREE.SphereGeometry(r * 0.66, 8, 6), matI);
-      ei.position.set(s * xOff * 1.03, yOff, zOff - r * 0.56);
-      const gl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.25, 6, 6), matW);
-      gl.position.set(s * (xOff + r * 0.24), yOff + r * 0.26, zOff - r * 0.94);
-      parent.add(ew, ei, gl);
-    }
+    window.FUNRIDE_ACTOR.addEyes(parent, xOff, yOff, zOff, r, irisHex);
   }
 
   let _texWake = null, _texFoam = null;
@@ -225,7 +230,7 @@
   /* =========================================================================
      1. BUILD OPEN-TOP CUTE DUCK / ANIMAL PEDAL BOAT + SEATED IK CYCLIST!
      ========================================================================= */
-  function createDuckBoatRider3D(kit, skinHex, THREE, texToonGrad, texShadow){
+  function buildBoatRig(kit, skinHex, THREE, texToonGrad, texShadow){
     ensureFxTextures(THREE);
     const root = new THREE.Group();
     const boatGroup = new THREE.Group();
@@ -622,6 +627,18 @@
     };
   }
 
+  // v21: soft vinyl boat + one-piece skinned pilot (human.js); IK below still drives the pedals
+  function createDuckBoatRider3D(kit, skinHex, THREE, texToonGrad, texShadow){
+    const H = window.FUNRIDE_HUMAN;
+    const colors = H.kitColors({ jersey:kit.jersey, accent:kit.accent, stripe2:kit.stripe2, helmet:kit.helmet, skinHex });
+    const rig = window.FUNRIDE_ACTOR.instance('boat_' + kit.id, () => H.dressPilot(buildBoatRig(kit, skinHex, THREE, texToonGrad, texShadow), p => {
+      for (let i = 0; i < 3; i++) animateDuckBoat3D(p, { v:0, rpm:0, phase:Math.PI * 0.5, me:false }, 0.016, 0, 0, 0, false, false, THREE);
+      p.boatGroup.position.set(0, 0, 0); p.boatGroup.rotation.set(0, 0, 0);
+    }), colors);
+    rig.bobPhase = Math.random() * 6.28;
+    return rig;
+  }
+
   function triggerBoatSplash(mObj){
     if (mObj) mObj.splashT = 0.001;
   }
@@ -694,6 +711,18 @@
         mObj.wakePlane.material.opacity = (0.38 + (isDrop ? 0.32 : 0.22)) * moving;
       }
     }
+    // v21: paddle-wheel spray, bow splash and landing plume (GPU particles)
+    const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
+    if (FX && dt > 0 && mObj.root.visible && mObj.root.position.z > -34 && mObj.root.position.z < 6){
+      const n = rate => { const f = rate * dt; return (f | 0) + (Math.random() < f - (f | 0) ? 1 : 0); };
+      if (moving > 0.08){
+        const side = Math.random() < 0.5 ? -1 : 1;
+        FX.spray(mObj.root, side * 0.22, 0.36, 1.42, n(46 * moving * (0.5 + rpm / 110) * (isDrop ? 1.8 : 1)), 2.0 + rpm / 90 + (isDrop ? 1.2 : 0), 0.6, 1.1);
+        FX.spray(mObj.root, side * 0.62, 0.10, -0.62, n(12 * moving * (isDrop ? 6 : 1)), isDrop ? 2.6 : 0.9, isDrop ? 1.5 : 0.7, 1.2);
+      }
+      if (mObj.splashT > 0 && !mObj.splashDone){ mObj.splashDone = true; FX.burst(mObj.root, 220, 4.6, 1.5); }
+      if (!(mObj.splashT > 0)) mObj.splashDone = false;
+    }
     const sprayRate = 2.4 + (rpm / 80) * 2.2 + (isDrop ? 1.8 : 0);
     for (let i = 0; i < mObj.wheelSpray.length; i++){
       const p = mObj.wheelSpray[i];
@@ -743,7 +772,7 @@
 
     // 7. Aura Ring (Overdrive / Fever / Duel)
     if (mObj.auraRing){
-      const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
+      const showAura = !!((r.me && (rpm >= 95 || feverActive)) || isDuelTarget);
       mObj.auraRing.visible = showAura;
       if (showAura){
         const pulse = 1 + Math.sin(nowS * 14) * 0.10;
@@ -816,7 +845,7 @@
   // 2B. Towering Brachiosaurus (14m Long-Necked Herbivore Swaying Over Riverbank!)
   function createBrachiosaurus3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#4d9a54', texToonGrad);
+    const mBody = mkToon(THREE, '#4d9a54', texToonGrad, { pat:1 });
     const mBelly = mkToon(THREE, '#b8df8c', texToonGrad);
     const mSpot = mkToon(THREE, '#2d6836', texToonGrad);
 
@@ -856,6 +885,7 @@
     tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.6,2.2], [0,-1.0,4.8], [0,-0.4,6.6]], 0.52, 10, 7, mBody, true));
     g.add(tailPivot);
 
+    g.scale.setScalar(1.26);
     g.userData = { neckPivot, tailPivot, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
@@ -863,7 +893,7 @@
   // 2C. Armored Stegosaurus w/ Vivid Terracotta Dorsal Plates & Spiked Tail!
   function createStegosaurus3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody  = mkToon(THREE, '#5a9440', texToonGrad);
+    const mBody  = mkToon(THREE, '#5a9440', texToonGrad, { pat:1 });
     const mPlate = mkToon(THREE, '#ea580c', texToonGrad);
     const mSpike = mkToon(THREE, '#fef3c7', texToonGrad);
 
@@ -914,6 +944,7 @@
     }
     g.add(tailPivot);
 
+    g.scale.setScalar(1.25);
     g.userData = { tailPivot, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
@@ -921,7 +952,7 @@
   // 2D. Triceratops w/ Grand Ornamental Frill & Three Curved Horns!
   function createTriceratops3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#b56c3b', texToonGrad);
+    const mBody = mkToon(THREE, '#b56c3b', texToonGrad, { pat:1 });
     const mFrill = mkToon(THREE, '#d97706', texToonGrad);
     const mHorn = mkToon(THREE, '#fffbeb', texToonGrad);
 
@@ -958,6 +989,7 @@
     headPivot.add(frill, skull, noseHorn);
     g.add(headPivot);
 
+    g.scale.setScalar(1.25);
     g.userData = { headPivot, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
@@ -965,7 +997,7 @@
   // 2E. Flapping Pteranodon Gliding High Across the Gorge!
   function createPteranodon3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#c25934', texToonGrad);
+    const mBody = mkToon(THREE, '#c25934', texToonGrad, { pat:1 });
     const mWing = mkToon(THREE, '#ea8c4a', texToonGrad, { side:THREE.DoubleSide });
     const mBeak = mkToon(THREE, '#fbbf24', texToonGrad);
 
@@ -1003,7 +1035,7 @@
   // 2F. Velociraptor Pack + Broken Restricted-Zone Warning Fence!
   function createRaptorPack3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mRap  = mkToon(THREE, '#4a6b3e', texToonGrad);
+    const mRap  = mkToon(THREE, '#4a6b3e', texToonGrad, { pat:1 });
     const mStr  = mkToon(THREE, '#263820', texToonGrad);
     const mPost = mkToon(THREE, '#475569', texToonGrad);
     const mWarn = mkToon(THREE, '#facc15', texToonGrad);
@@ -1048,6 +1080,7 @@
       raptors.push(rap);
     }
 
+    g.scale.setScalar(1.28);
     g.userData = { raptors, beacon, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
@@ -1123,7 +1156,7 @@
     const mSteel = mkToon(THREE, '#1e293b', texToonGrad);
     const mWarn  = mkToon(THREE, '#facc15', texToonGrad);
     const mRed   = new THREE.MeshBasicMaterial({ color:'#ef4444' });
-    const mRex   = mkToon(THREE, '#6b4c32', texToonGrad);
+    const mRex   = mkToon(THREE, '#6b4c32', texToonGrad, { pat:1 });
     const mBelly = mkToon(THREE, '#b99364', texToonGrad);
     const mEye   = new THREE.MeshBasicMaterial({ color:'#facc15' });
     const mTooth = new THREE.MeshBasicMaterial({ color:'#ffffff' });
@@ -1293,6 +1326,8 @@
     }
   }
 
+  const fused = (fn, o) => (THREE, g) => { const m = fn(THREE, g); window.FUNRIDE_ACTOR.fuse(m, null, o); return m; };
+
   window.FUNRIDE_FLUME = {
     BOAT_KITS,
     BOAT_KIT_LIST,
@@ -1301,15 +1336,15 @@
     animateDuckBoat3D,
     triggerBoatSplash,
     createDinoParkGate3D,
-    createBrachiosaurus3D,
-    createStegosaurus3D,
-    createTriceratops3D,
+    createBrachiosaurus3D: fused(createBrachiosaurus3D, { pattern:'scales', h:0.21, k:0.75, sigma:0.40, aoScale:7, minR:0.2 }),
+    createStegosaurus3D: fused(createStegosaurus3D, { pattern:'scales', h:0.13, k:0.45, sigma:0.25, aoScale:5, minR:0.14 }),
+    createTriceratops3D: fused(createTriceratops3D, { pattern:'scales', h:0.13, k:0.45, sigma:0.22, aoScale:5, minR:0.14 }),
     createPteranodon3D,
-    createRaptorPack3D,
+    createRaptorPack3D: fused(createRaptorPack3D, { pattern:'scales', h:0.075, k:0.20, sigma:0.10, aoScale:2.6, minR:0.08 }),
     createJungleFernTree3D,
     createVolcanoRock3D,
     createFlumeLiftArch3D,
-    createTRexAmbushGate3D,
+    createTRexAmbushGate3D: fused(createTRexAmbushGate3D, { pattern:'scales', h:0.15, k:0.55, sigma:0.25, aoScale:5, minR:0.3 }),
     animateDinoFlumeProps
   };
 })();

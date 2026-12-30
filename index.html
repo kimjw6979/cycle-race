@@ -8,11 +8,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=19"></script>
-<script src="./effects.js?v=19"></script>
-<script src="./animals.js?v=19"></script>
-<script src="./swim.js?v=19"></script>
-<script src="./dino_flume.js?v=19"></script>
+<script src="./gfx.js?v=21"></script>
+<script src="./batch.js?v=21"></script>
+<script src="./trees.js?v=21"></script>
+<script src="./water.js?v=21"></script>
+<script src="./particles.js?v=21"></script>
+<script src="./actor.js?v=21"></script>
+<script src="./human.js?v=21"></script>
+<script src="./courses.js?v=21"></script>
+<script src="./effects.js?v=21"></script>
+<script src="./animals.js?v=21"></script>
+<script src="./swim.js?v=21"></script>
+<script src="./dino_flume.js?v=21"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -4392,7 +4399,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     let bumpMap   = rest.bumpMap || null;
     let bumpScale = rest.bumpScale !== undefined ? rest.bumpScale : 0.04;
     let envMap    = rest.envMap !== undefined ? rest.envMap : envMapOutdoor;
-    let envMapIntensity = rest.envMapIntensity !== undefined ? rest.envMapIntensity : 0.64;
+    let envMapIntensity = rest.envMapIntensity !== undefined ? rest.envMapIntensity : 0.34;
 
     if (rest.map && rest.map === texBark){
       roughness = 0.88; metalness = 0.02; bumpMap = bumpMap || texPbrBarkBump; bumpScale = 0.08; envMapIntensity = 0.35;
@@ -4427,7 +4434,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return new THREE.MeshStandardMaterial(matOpts);
   }
 
+  // v21: the animated-film look shapes forms with light instead of ink lines (this also halves draw calls)
   function addInkOutline(mesh, color='#141b2d', opacity=0.72){
+    return null;
     const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
     const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent:true, opacity }));
     line.userData.noShadow = true;
@@ -4437,6 +4446,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   let _toonOutlineMat = null;
   function addToonOutline(mesh, sx=1.08, sy=1.02, sz=1.08){
+    return null;
     if (!_toonOutlineMat){
       _toonOutlineMat = new THREE.MeshBasicMaterial({ color:'#121826', side:THREE.BackSide });
     }
@@ -6827,18 +6837,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }, 2, 2);
 
 
-    // 42. JURASSIC DINO FLUME WATER-CHUTE ROAD & PREHISTORIC JUNGLE RIVERBANK TEXTURES
+    // 42. JURASSIC DINO FLUME WATER-CHUTE ROAD & PREHISTORIC JUNGLE RIVERBANK TEXTURES (Rich Deep Jungle Palette!)
     texFlumeRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#5a3a1e');
-      gr.addColorStop(0.06, '#7c5028');
-      gr.addColorStop(0.08, '#9ef6ff');
-      gr.addColorStop(0.14, '#0c9cc0');
-      gr.addColorStop(0.50, '#18c8d8');
-      gr.addColorStop(0.86, '#0c9cc0');
-      gr.addColorStop(0.92, '#9ef6ff');
-      gr.addColorStop(0.94, '#7c5028');
-      gr.addColorStop(1.00, '#5a3a1e');
+      gr.addColorStop(0.00, '#442b16');
+      gr.addColorStop(0.06, '#623f22');
+      gr.addColorStop(0.08, '#7ecfd8');
+      gr.addColorStop(0.14, '#0b5d72');
+      gr.addColorStop(0.50, '#137d8c');
+      gr.addColorStop(0.86, '#0b5d72');
+      gr.addColorStop(0.92, '#7ecfd8');
+      gr.addColorStop(0.94, '#623f22');
+      gr.addColorStop(1.00, '#442b16');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
 
@@ -6847,21 +6857,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const fy = tileHash(i, 2, 6401) * h;
         const fw = 6 + tileHash(i, 3, 6401) * 14;
         const fh = 38 + tileHash(i, 4, 6401) * 90;
-        g.fillStyle = i % 2 === 0 ? 'rgba(235,254,255,.46)' : 'rgba(6,86,118,.26)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(186,238,244,.26)' : 'rgba(5,48,66,.32)';
         g.beginPath(); g.ellipse(fx, fy, fw * 0.5, fh * 0.5, 0, 0, Math.PI * 2); g.fill();
       }
-      g.fillStyle = 'rgba(15,48,68,.26)';
+      g.fillStyle = 'rgba(10,34,48,.34)';
       g.fillRect(w * 0.5 - 18, 0, 36, h);
       for (let y = 12; y < h; y += 48){
-        g.fillStyle = 'rgba(220,250,255,.32)';
+        g.fillStyle = 'rgba(176,226,234,.24)';
         g.fillRect(w * 0.5 - 14, y, 28, 8);
       }
     });
 
     texFlumeJungle = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#387a30';
+      g.fillStyle = '#265624';
       g.fillRect(0, 0, w, h);
-      const cols = ['rgba(86,154,54,.55)', 'rgba(26,74,34,.50)', 'rgba(128,176,56,.36)', 'rgba(96,68,44,.28)'];
+      const cols = ['rgba(52,110,40,.55)', 'rgba(18,52,24,.58)', 'rgba(78,124,42,.38)', 'rgba(66,48,32,.34)'];
       for (let i = 0; i < 96; i++){
         const px = tileHash(i, 1, 6427) * w, py = tileHash(i, 2, 6427) * h;
         const r = 20 + tileHash(i, 3, 6427) * 52;
@@ -6870,7 +6880,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       for (let i = 0; i < 55; i++){
         const sx = tileHash(i, 5, 6427) * w, sy = tileHash(i, 6, 6427) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(182,216,96,.38)' : 'rgba(54,48,44,.34)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(116,154,62,.32)' : 'rgba(42,38,34,.38)';
         g.beginPath(); g.arc(sx, sy, 5 + (i % 5) * 2, 0, Math.PI * 2); g.fill();
       }
     }, 3, 1);
@@ -6891,7 +6901,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     skyTex = new THREE.CanvasTexture(skyCanvas);
     skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(460, 28, 18),
-      new THREE.MeshBasicMaterial({ map:skyTex, side:THREE.BackSide, fog:false, depthWrite:false })
+      window.FUNRIDE_GFX.makeSkyMaterial()
     );
     scene.add(skyDome);
 
@@ -7816,6 +7826,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const key = `${topHex}|${midHex}|${botHex}|${ridgeHex}|${sunGlow}|${horizonStyle}|${skyStyle}`;
     if (key === lastSkyKey) return;
     lastSkyKey = key;
+    window.FUNRIDE_GFX.setSky(topHex, midHex, botHex, ridgeHex, sunGlow, horizonStyle, skyStyle, skyTex, horizonStyle === 'urban' && !!(S && S.course && (S.course.env === 'velodrome' || S.course.env === 'keirin')));
     const g = skyCtx, w = skyCanvas.width, h = skyCanvas.height;
 
     const gr = g.createLinearGradient(0, 0, 0, h);
@@ -8179,6 +8190,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     paintHorizonPanorama(botHex, ridgeHex, horizonStyle);
   }
 
+  // Rendering is multisampled in gfx.js, so 1.5x is plenty; resScale drops automatically on slow GPUs
+  function renderPixelRatio(){
+    return Math.min(window.devicePixelRatio || 1, highQuality ? 1.5 : 1.0) * (window.FUNRIDE_GFX ? window.FUNRIDE_GFX.resScale : 1);
+  }
+
   function initThree(){
     if (typeof THREE === 'undefined'){
       const errBox = $('webglErr');
@@ -8188,10 +8204,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     try {
       const canvas = $('view3d');
-      renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+      renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
+      renderer.setPixelRatio(renderPixelRatio());
       renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 450, false);
-      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.toneMapping = THREE.NoToneMapping;   // tone mapping + colour grade happen in gfx.js
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -8209,14 +8225,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sunLight = new THREE.DirectionalLight('#ffefc2', 1.04);
       sunLight.position.set(28, 46, 22);
       sunLight.castShadow = highQuality;
-      sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 165;
-      sunLight.shadow.camera.left = -28;
-      sunLight.shadow.camera.right = 28;
-      sunLight.shadow.camera.top = 34;
-      sunLight.shadow.camera.bottom = -20;
-      sunLight.shadow.bias = -0.0008;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 190;
+      sunLight.shadow.camera.left = -40;
+      sunLight.shadow.camera.right = 40;
+      sunLight.shadow.camera.top = 40;
+      sunLight.shadow.camera.bottom = -40;
+      sunLight.shadow.bias = -0.0006;
+      sunLight.shadow.normalBias = 0.035;
+      sunLight.shadow.radius = 2.2;
       scene.add(sunLight);
       scene.add(sunLight.target);
 
@@ -8228,21 +8246,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       buildSkyAndHorizon();
 
       // Full Procedural PBR Road & Terrain Materials (Albedo + Bump + Roughness + Environment Map across ALL 25 Courses!)
-      const mkSurfPBR = (map, opts={}) => new THREE.MeshStandardMaterial({
-        color: opts.color || '#ffffff',
-        map,
-        bumpMap: opts.bumpMap || null,
-        bumpScale: opts.bumpScale !== undefined ? opts.bumpScale : 0.08,
-        roughnessMap: opts.roughnessMap || null,
-        roughness: opts.roughness !== undefined ? opts.roughness : 0.72,
-        metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
-        envMap: opts.envMap !== undefined ? opts.envMap : envMapOutdoor,
-        envMapIntensity: opts.envMapIntensity !== undefined ? opts.envMapIntensity : 0.55,
-        emissive: opts.emissive || '#000000',
-        emissiveMap: opts.emissiveMap || null,
-        emissiveIntensity: opts.emissiveIntensity || 0,
-        side: THREE.DoubleSide
-      });
+      const mkSurfPBR = (map, opts={}) => {
+        const grain = opts.bumpMap === texPbrAsphaltBump || (!opts.ground && (opts.bumpMap === texPbrStoneBump || opts.bumpMap === texPbrSandBump || opts.bumpMap === texGiantRoadBump));   // v21: fine grain normal map instead of coarse pits
+        const m = new THREE.MeshStandardMaterial({
+          color: opts.color || '#ffffff',
+          map,
+          bumpMap: grain ? null : (opts.bumpMap || null),
+          bumpScale: opts.bumpScale !== undefined ? opts.bumpScale : 0.08,
+          roughnessMap: grain ? null : (opts.roughnessMap || null),
+          roughness: opts.roughness !== undefined ? opts.roughness : 0.72,
+          metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
+          envMapIntensity: opts.envMapIntensity !== undefined ? opts.envMapIntensity : 0.30,
+          emissive: opts.emissive || '#000000',
+          emissiveMap: opts.emissiveMap || null,
+          emissiveIntensity: opts.emissiveIntensity || 0,
+          side: THREE.DoubleSide
+        });
+        m.defines = { STANDARD:'', GFX_GROUND: opts.ground ? '1.0' : '0.55', GFX_MIXB: opts.ground ? '0.55' : '0.0', GFX_RIM:'0.10' };
+        if (grain){ m.normalMap = window.FUNRIDE_GFX.grainNormalTex; m.normalScale.set(0.55, 0.55); m.defines.GFX_NUV = '11.0'; m.roughness = Math.max(0.62, m.roughness); }
+        return m;
+      };
 
       matRoadAsphalt       = mkSurfPBR(texAsphalt,          { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.74, envMapIntensity:0.50 });
       matRoadCoast         = mkSurfPBR(texCoastRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.70, envMapIntensity:0.58 });
@@ -8269,45 +8292,45 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSkyIsland     = mkSurfPBR(texSkyBridgeRoad,    { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.64, envMapIntensity:0.62 });
       matRoadVenice        = mkSurfPBR(texVeniceRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.09, roughnessMap:texPbrStoneRough, roughness:0.62, envMapIntensity:0.62 });
       matRoadSwiss         = mkSurfPBR(texSwissRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.62, envMapIntensity:0.58 });
-      matRoadFlume         = mkSurfPBR(texFlumeRoad,        { bumpMap:texPbrWaterBump, bumpScale:0.12, roughness:0.18, metalness:0.14, envMapIntensity:1.10 });
+      matRoadFlume         = mkSurfPBR(texFlumeRoad,        { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.32, metalness:0.08, envMapIntensity:0.34 });
       matRoadDessert       = mkSurfPBR(texDessertRoad,      { bumpMap:texPbrWaffleBump, bumpScale:0.12, roughness:0.52, envMapIntensity:0.62 });
 
-      matGroundInfield     = mkSurfPBR(texInfield,          { bumpMap:texPbrAsphaltBump, bumpScale:0.03, roughness:0.58, envMap:envMapArena, envMapIntensity:0.55 });
-      matGroundWater       = mkSurfPBR(texWater,            { bumpMap:texPbrWaterBump, bumpScale:0.12, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
-      matGroundRiver       = mkSurfPBR(texRiverWater,       { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.20, metalness:0.12, envMapIntensity:1.02 });
-      matGroundGrass       = mkSurfPBR(texGrass,            { bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
-      matGroundRock        = mkSurfPBR(texRock,             { bumpMap:texPbrStoneBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
-      matGroundSnow        = mkSurfPBR(texSnow,             { bumpMap:texPbrSnowBump, bumpScale:0.08, roughness:0.46, metalness:0.04, envMapIntensity:0.72 });
-      matGroundSidewalk    = mkSurfPBR(texSidewalk,         { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.76, envMapIntensity:0.48 });
-      matGroundAutumn      = mkSurfPBR(texAutumnGrass,      { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
-      matGroundCountry     = mkSurfPBR(texCountryGrass,     { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.88, envMapIntensity:0.34 });
-      matGroundPopL        = mkSurfPBR(texPopGroundL,       { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
-      matGroundPopR        = mkSurfPBR(texPopGroundR,       { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
-      matGroundAutumnRiver = mkSurfPBR(texAutumnRiver,      { bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.28, metalness:0.10, envMapIntensity:0.88 });
-      matGroundF1L         = mkSurfPBR(texF1RunoffL,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
-      matGroundF1R         = mkSurfPBR(texF1RunoffR,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
-      matGroundF1SpainL    = mkSurfPBR(texF1RunoffSpainL,   { bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
-      matGroundF1SpainR    = mkSurfPBR(texF1RunoffSpainR,   { bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
-      matGroundF1UKL       = mkSurfPBR(texF1RunoffUKL,      { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
-      matGroundF1UKR       = mkSurfPBR(texF1RunoffUKR,      { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
-      matGroundF1BelgiumL  = mkSurfPBR(texF1RunoffBelgiumL, { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
-      matGroundF1BelgiumR  = mkSurfPBR(texF1RunoffBelgiumR, { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
-      matGroundSavanna     = mkSurfPBR(texSavannaGrass,     { bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
-      matGroundSeabed      = mkSurfPBR(texSeabed,           { bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.84, envMap:envMapNight, envMapIntensity:0.50, emissive:'#ffffff', emissiveMap:texSeabed, emissiveIntensity:0.52 });
-      matGroundNightHwy    = mkSurfPBR(texNightGround,      { bumpMap:texPbrGrassBump, bumpScale:0.05, roughness:0.82, envMap:envMapNight, envMapIntensity:0.48, emissive:'#ffffff', emissiveMap:texNightGround, emissiveIntensity:0.65 });
-      matGroundGiant       = mkSurfPBR(texGiantFloor,       { bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52 });
-      matGroundSecretGarden= mkSurfPBR(texSecretGardenGround,{ bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.36 });
-      matGroundCalmGrass   = mkSurfPBR(texCalmGrass,        { bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.88, envMapIntensity:0.34 });
-      matGroundCalmWater   = mkSurfPBR(texCalmWater,        { bumpMap:texPbrWaterBump, bumpScale:0.06, roughness:0.24, metalness:0.10, envMapIntensity:0.88 });
-      matGroundSpace       = mkSurfPBR(texSpaceVoid,        { roughness:0.90, envMap:envMapNight, envMapIntensity:0.30, emissive:'#ffffff', emissiveMap:texSpaceVoid, emissiveIntensity:0.85 });
-      matGroundDesert      = mkSurfPBR(texDesertSand,       { bumpMap:texPbrSandBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
-      matGroundSkyIsland   = mkSurfPBR(texCloudSea,         { color:'#e4f0fb', bumpMap:texPbrSnowBump, bumpScale:0.05, roughness:0.84, envMapIntensity:0.58 });
-      matGroundVeniceWater = mkSurfPBR(texVeniceWater,      { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.16, metalness:0.16, envMapIntensity:1.12 });
-      matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
-      matGroundSwissLake   = mkSurfPBR(texSwissLake,        { bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
-      matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
-      matGroundFlume       = mkSurfPBR(texFlumeJungle,      { bumpMap:texPbrGrassBump, bumpScale:0.10, roughness:0.86, envMapIntensity:0.36 });
-      matGroundDessert     = mkSurfPBR(texDessertGround,    { bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
+      matGroundInfield     = mkSurfPBR(texInfield,          { ground:true, bumpMap:texPbrAsphaltBump, bumpScale:0.03, roughness:0.58, envMap:envMapArena, envMapIntensity:0.55 });
+      matGroundWater       = mkSurfPBR(texWater,            { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.12, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
+      matGroundRiver       = mkSurfPBR(texRiverWater,       { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.20, metalness:0.12, envMapIntensity:1.02 });
+      matGroundGrass       = mkSurfPBR(texGrass,            { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
+      matGroundRock        = mkSurfPBR(texRock,             { ground:true, bumpMap:texPbrStoneBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
+      matGroundSnow        = mkSurfPBR(texSnow,             { ground:true, bumpMap:texPbrSnowBump, bumpScale:0.08, roughness:0.46, metalness:0.04, envMapIntensity:0.72 });
+      matGroundSidewalk    = mkSurfPBR(texSidewalk,         { ground:true, bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.76, envMapIntensity:0.48 });
+      matGroundAutumn      = mkSurfPBR(texAutumnGrass,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundCountry     = mkSurfPBR(texCountryGrass,     { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.88, envMapIntensity:0.34 });
+      matGroundPopL        = mkSurfPBR(texPopGroundL,       { ground:true, bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
+      matGroundPopR        = mkSurfPBR(texPopGroundR,       { ground:true, bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.36, envMapIntensity:0.75 });
+      matGroundAutumnRiver = mkSurfPBR(texAutumnRiver,      { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.28, metalness:0.10, envMapIntensity:0.88 });
+      matGroundF1L         = mkSurfPBR(texF1RunoffL,        { ground:true, bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
+      matGroundF1R         = mkSurfPBR(texF1RunoffR,        { ground:true, bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
+      matGroundF1SpainL    = mkSurfPBR(texF1RunoffSpainL,   { ground:true, bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
+      matGroundF1SpainR    = mkSurfPBR(texF1RunoffSpainR,   { ground:true, bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
+      matGroundF1UKL       = mkSurfPBR(texF1RunoffUKL,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
+      matGroundF1UKR       = mkSurfPBR(texF1RunoffUKR,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
+      matGroundF1BelgiumL  = mkSurfPBR(texF1RunoffBelgiumL, { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
+      matGroundF1BelgiumR  = mkSurfPBR(texF1RunoffBelgiumR, { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
+      matGroundSavanna     = mkSurfPBR(texSavannaGrass,     { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
+      matGroundSeabed      = mkSurfPBR(texSeabed,           { ground:true, bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.84, envMap:envMapNight, envMapIntensity:0.50, emissive:'#ffffff', emissiveMap:texSeabed, emissiveIntensity:0.52 });
+      matGroundNightHwy    = mkSurfPBR(texNightGround,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.05, roughness:0.82, envMap:envMapNight, envMapIntensity:0.48, emissive:'#ffffff', emissiveMap:texNightGround, emissiveIntensity:0.65 });
+      matGroundGiant       = mkSurfPBR(texGiantFloor,       { ground:true, bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52 });
+      matGroundSecretGarden= mkSurfPBR(texSecretGardenGround,{ ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.36 });
+      matGroundCalmGrass   = mkSurfPBR(texCalmGrass,        { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.88, envMapIntensity:0.34 });
+      matGroundCalmWater   = mkSurfPBR(texCalmWater,        { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.06, roughness:0.24, metalness:0.10, envMapIntensity:0.88 });
+      matGroundSpace       = mkSurfPBR(texSpaceVoid,        { ground:true, roughness:0.90, envMap:envMapNight, envMapIntensity:0.30, emissive:'#ffffff', emissiveMap:texSpaceVoid, emissiveIntensity:0.85 });
+      matGroundDesert      = mkSurfPBR(texDesertSand,       { ground:true, bumpMap:texPbrSandBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
+      matGroundSkyIsland   = mkSurfPBR(texCloudSea,         { ground:true, color:'#e4f0fb', bumpMap:texPbrSnowBump, bumpScale:0.05, roughness:0.84, envMapIntensity:0.58 });
+      matGroundVeniceWater = mkSurfPBR(texVeniceWater,      { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.16, metalness:0.16, envMapIntensity:1.12 });
+      matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { ground:true, bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
+      matGroundSwissLake   = mkSurfPBR(texSwissLake,        { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
+      matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundFlume       = mkSurfPBR(texFlumeJungle,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.10, roughness:0.86, envMapIntensity:0.36 });
+      matGroundDessert     = mkSurfPBR(texDessertGround,    { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
 
       matLedVelodrome   = new THREE.MeshBasicMaterial({ color:'#0ea5e9', side:THREE.DoubleSide });
       matLedKeirin      = new THREE.MeshBasicMaterial({ color:'#2563eb', side:THREE.DoubleSide });
@@ -8365,26 +8388,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
       buildPropPools();
 
-      finishArchMesh = createArch3D('#ffd23a');
+      finishArchMesh = BATCH.compact(createArch3D('#ffd23a'));
       finishArchMesh.visible = false;
     for (const fm of finishMarkers) fm.mesh.visible = false;
       scene.add(finishArchMesh);
 
       finishMarkers = [
-        { distBefore:300, mesh:createFinishDistanceSign3D('300m') },
-        { distBefore:200, mesh:createFinishDistanceSign3D('200m') },
-        { distBefore:100, mesh:createFinishDistanceSign3D('100m') }
+        { distBefore:300, mesh:BATCH.compact(createFinishDistanceSign3D('300m')) },
+        { distBefore:200, mesh:BATCH.compact(createFinishDistanceSign3D('200m')) },
+        { distBefore:100, mesh:BATCH.compact(createFinishDistanceSign3D('100m')) }
       ];
       for (const fm of finishMarkers){
         fm.mesh.visible = false;
         scene.add(fm.mesh);
       }
 
-      namsanTowerMesh = createNSeoulTower();
+      namsanTowerMesh = BATCH.compact(createNSeoulTower());
       namsanTowerMesh.visible = false;
       scene.add(namsanTowerMesh);
 
-      namhanGateMesh = createKoreanGate();
+      namhanGateMesh = BATCH.compact(createKoreanGate());
       namhanGateMesh.visible = false;
     if (pacerMesh) pacerMesh.visible = false;
       scene.add(namhanGateMesh);
@@ -8392,23 +8415,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       landmarkGroup = new THREE.Group();
       scene.add(landmarkGroup);
 
-      pacerMesh = createDernyPacer3D();
+      pacerMesh = BATCH.compact(createDernyPacer3D());
       pacerMesh.visible = false;
       scene.add(pacerMesh);
 
-      arcDeTriompheMesh = createArcDeTriomphe3D();
+      arcDeTriompheMesh = BATCH.compact(createArcDeTriomphe3D());
       arcDeTriompheMesh.visible = false;
       scene.add(arcDeTriompheMesh);
 
-      eiffelTowerMesh = createEiffelTower3D();
+      eiffelTowerMesh = BATCH.compact(createEiffelTower3D());
       eiffelTowerMesh.visible = false;
       scene.add(eiffelTowerMesh);
 
-      flammeRougeMesh = createFlammeRouge3D();
+      flammeRougeMesh = BATCH.compact(createFlammeRouge3D());
       flammeRougeMesh.visible = false;
       scene.add(flammeRougeMesh);
 
-      cityTowerMesh = createAnimeCityTower3D();
+      cityTowerMesh = BATCH.compact(createAnimeCityTower3D());
       cityTowerMesh.visible = false;
       scene.add(cityTowerMesh);
 
@@ -8422,7 +8445,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
-  const TERRAIN_COLS = 8;
+  const TERRAIN_COLS = 18;
 
   function createRibbonMesh(color, mapTex, pbr={}){
     const verts = new Float32Array(WIN_SLICES * 2 * 3);
@@ -8962,438 +8985,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
   }
 
+  // v21: one seamless skinned athlete + bike per rider (human.js); the IK below still drives every joint
   function createHumanCyclist3D(kit){
-    const root = new THREE.Group();
-    const bikeGroup = new THREE.Group();
-    root.add(bikeGroup);
-
-    // Ground Contact Shadow (tapered ellipse aligned under both wheels)
-    const shadowDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.90, 22),
-      new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, depthWrite:false })
-    );
-    shadowDisc.rotation.x = -Math.PI / 2;
-    shadowDisc.scale.set(0.58, 1.52, 1);
-    shadowDisc.position.set(0, 0.025, 0);
-    shadowDisc.userData.noShadow = true;
-    root.add(shadowDisc);
-
-    // Photorealistic Clear-Coat Carbon Frame, Matte Rubber Tire & Brushed Alloy Bike Materials
-    const matFrame  = makeToonMat(kit.frame || kit.jersey, { shininess:115, specular:'#c8d8e8' });
-    const matCarbon = makeToonMat('#1f242e', { shininess:42, specular:'#4b5668' });
-    const matDark   = makeToonMat('#14171f', { shininess:16, specular:'#282e3a' });
-    const matMetal  = makeToonMat('#d6dee8', { shininess:150, specular:'#ffffff' });
-    const matTire   = makeToonMat('#15181e', { shininess:7,  specular:'#22262e' });
-    const matRim    = makeToonMat('#242b38', { shininess:65, specular:'#64748b' });
-    const matDecal  = new THREE.MeshBasicMaterial({ color:kit.accent || '#22d3ee' });
-
-    // --- Clean Open-Spoke Racing Wheel Builder (Zero inner oval / disc clutter!) ---
-    function makeAeroWheel(isRear){
-      const wg = new THREE.Group();
-      // Round slick racing tire
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.028, 10, 32), matTire);
-      tire.rotation.y = Math.PI / 2;
-      wg.add(tire);
-      // Flush circular rim edge (perfectly concentric with tire, scaled ONLY on thickness Z)
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.314, 0.015, 8, 32), matRim);
-      rim.rotation.y = Math.PI / 2;
-      rim.scale.set(1, 1, 0.65);
-      wg.add(rim);
-      // Slim center hub & crisp spinning spokes
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.082, 10), matMetal);
-      hub.rotation.z = Math.PI / 2;
-      wg.add(hub);
-      for (let s = 0; s < 6; s++){
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.61, 0.006), s === 0 ? matDecal : matMetal);
-        spoke.rotation.x = (s * Math.PI) / 6;
-        wg.add(spoke);
-      }
-      return wg;
-    }
-
-    const rearWheel = makeAeroWheel(true);
-    rearWheel.position.set(0, 0.370, 0.54);
-    bikeGroup.add(rearWheel);
-
-    // Front Steering Assembly (Fork + Wheel + Stem + Drop Handlebars)
-    const steerGroup = new THREE.Group();
-    steerGroup.position.set(0, 0.78, -0.40);
-    bikeGroup.add(steerGroup);
-
-    const frontWheel = makeAeroWheel(false);
-    frontWheel.position.set(0, -0.410, -0.18);
-    steerGroup.add(frontWheel);
-
-    // Helper for frame tubes (supports aero elliptical scale)
-    const addTube = (parent, p1, p2, r1, r2, mat, scaleX=1) => {
-      const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
-      const dist = v1.distanceTo(v2);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, dist, 8), mat);
-      cyl.position.copy(v1).add(v2).multiplyScalar(0.5);
-      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
-      if (scaleX !== 1) cyl.scale.set(scaleX, 1, 1);
-      parent.add(cyl);
-    };
-
-    // Dual-blade Carbon Aero Front Fork (inside steerGroup)
-    for (const sx of [-0.048, 0.048]){
-      addTube(steerGroup, [sx * 0.55, 0.01, -0.01], [sx, -0.410, -0.18], 0.014, 0.011, matFrame, 0.65);
-    }
-    // Head tube collar & Aero Stem
-    addTube(steerGroup, [0, -0.02, 0.01], [0, 0.14, 0.04], 0.022, 0.024, matFrame);
-    addTube(steerGroup, [0, 0.13, 0.03], [0, 0.15, -0.10], 0.018, 0.016, matCarbon);
-
-    // Curved Pro Drop Handlebars + Brake Hoods + Bar Tape
-    const barTop = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 8), matDark);
-    barTop.rotation.z = Math.PI / 2;
-    barTop.position.set(0, 0.15, -0.10);
-    steerGroup.add(barTop);
-
-    for (const side of [-1, 1]){
-      // Forward curved drop hook
-      const dropHook = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.014, 7, 14, Math.PI * 1.15), matDark);
-      dropHook.rotation.y = Math.PI / 2;
-      dropHook.rotation.z = Math.PI * 0.48;
-      dropHook.position.set(side * 0.21, 0.078, -0.11);
-      steerGroup.add(dropHook);
-      // Ergonomic Brake/Shift Hood (where hands grip!)
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.068, 0.056), matCarbon);
-      hood.position.set(side * 0.21, 0.175, -0.17);
-      hood.rotation.x = 0.25;
-      steerGroup.add(hood);
-      // Brake lever blade
-      const lever = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.085, 0.016), matMetal);
-      lever.position.set(side * 0.21, 0.105, -0.20);
-      lever.rotation.x = -0.15;
-      steerGroup.add(lever);
-    }
-
-    // Out-front Cycling Computer (GPS mount)
-    const comp = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.014, 0.072), matDark);
-    comp.position.set(0, 0.165, -0.17);
-    steerGroup.add(comp);
-    const compScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.038, 0.056), new THREE.MeshBasicMaterial({ color:'#22d3ee' }));
-    compScreen.rotation.x = -Math.PI / 2;
-    compScreen.position.set(0, 0.173, -0.17);
-    steerGroup.add(compScreen);
-
-    // --- Aero Carbon Main Diamond Frame (BB at 0, 0.31, 0.06) ---
-    addTube(bikeGroup, [0, 0.31, 0.06], [0, 0.82, 0.22], 0.022, 0.026, matFrame, 0.72); // Seat tube
-    addTube(bikeGroup, [0, 0.80, 0.21], [0, 0.86, -0.37], 0.019, 0.022, matFrame, 0.78); // Sloping top tube
-    addTube(bikeGroup, [0, 0.31, 0.06], [0, 0.76, -0.40], 0.026, 0.030, matFrame, 0.68); // Aero down tube
-    // Dual Chainstays & Dropped Aero Seatstays
-    for (const sx of [-0.046, 0.046]){
-      addTube(bikeGroup, [sx * 0.55, 0.31, 0.08], [sx, 0.370, 0.54], 0.012, 0.015, matFrame);
-      addTube(bikeGroup, [sx * 0.45, 0.72, 0.19], [sx, 0.370, 0.54], 0.010, 0.012, matFrame);
-    }
-    // Aero Seatpost + Sculpted Racing Saddle
-    addTube(bikeGroup, [0, 0.80, 0.21], [0, 0.94, 0.26], 0.014, 0.016, matCarbon, 0.65);
-    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 0.27), matDark);
-    saddle.position.set(0, 0.95, 0.26);
-    bikeGroup.add(saddle);
-    const saddleNose = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 6), matDark);
-    saddleNose.rotation.x = -Math.PI / 2;
-    saddleNose.scale.set(0.85, 1, 0.38);
-    saddleNose.position.set(0, 0.948, 0.10);
-    bikeGroup.add(saddleNose);
-
-    // Drivetrain: Chainring, Chain & Rear Derailleur (Right Side +X)
-    const chainRing = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.012, 18), matCarbon);
-    chainRing.rotation.z = Math.PI / 2;
-    chainRing.position.set(0.056, 0.31, 0.06);
-    bikeGroup.add(chainRing);
-    const chainRingInner = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.008, 6, 16), matMetal);
-    chainRingInner.rotation.y = Math.PI / 2;
-    chainRingInner.position.set(0.062, 0.31, 0.06);
-    bikeGroup.add(chainRingInner);
-    // Upper & Lower Chain Strands
-    addTube(bikeGroup, [0.056, 0.41, 0.06], [0.052, 0.40, 0.54], 0.005, 0.005, matMetal);
-    addTube(bikeGroup, [0.056, 0.21, 0.06], [0.052, 0.25, 0.54], 0.005, 0.005, matMetal);
-    // Rear Derailleur Cage
-    const rd = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.09, 0.034), matCarbon);
-    rd.position.set(0.062, 0.27, 0.55);
-    rd.rotation.x = 0.22;
-    bikeGroup.add(rd);
-
-    // Twin Aero Water Bottles (Downtube + Seat Tube)
-    const matBottle = new THREE.MeshPhongMaterial({ color:'#e2e8f0', shininess:45 });
-    const bottle1 = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.19, 10), matBottle);
-    bottle1.position.set(0, 0.52, -0.14);
-    bottle1.rotation.x = 0.72;
-    bikeGroup.add(bottle1);
-    const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.034, 0.032, 10), matDecal);
-    bCap.position.set(0, 0.59, -0.22);
-    bCap.rotation.x = 0.72;
-    bikeGroup.add(bCap);
-
-    // Glowing Red Rear LED Taillight + Soft Glow Halo
-    const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.072, 0.028), new THREE.MeshBasicMaterial({ color:'#ff2442' }));
-    tailLight.position.set(0, 0.87, 0.265);
-    bikeGroup.add(tailLight);
-    const tailHalo = new THREE.Mesh(
-      new THREE.CircleGeometry(0.095, 14),
-      new THREE.MeshBasicMaterial({ color:'#ff2442', transparent:true, opacity:0.42, side:THREE.DoubleSide, depthWrite:false })
-    );
-    tailHalo.position.set(0, 0.87, 0.285);
-    bikeGroup.add(tailHalo);
-
-    // Front White LED Headlight + Subtle Beam Cone
-    const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.034, 0.048), new THREE.MeshBasicMaterial({ color:'#f0f9ff' }));
-    headLight.position.set(0, 0.11, -0.15);
-    steerGroup.add(headLight);
-    const beamGeo = new THREE.ConeGeometry(1.15, 7.8, 12, 1, true);
-    beamGeo.rotateX(Math.PI / 2);
-    const headBeam = new THREE.Mesh(
-      beamGeo,
-      new THREE.MeshBasicMaterial({ color:'#bae6fd', transparent:true, opacity:0.14, side:THREE.DoubleSide, depthWrite:false })
-    );
-    headBeam.position.set(0, 0.62, -4.3);
-    headBeam.visible = false;
-    bikeGroup.add(headBeam);
-
-    // --- 180-Degree Opposed Crankset + Clipless Pedals ---
-    const crankPivot = new THREE.Group();
-    crankPivot.position.set(0, 0.31, 0.06);
-    bikeGroup.add(crankPivot);
-    const crankL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.175, 0.030), matCarbon);
-    crankL.position.set(-0.088, 0.0875, 0);
-    crankPivot.add(crankL);
-    const crankR = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.175, 0.030), matCarbon);
-    crankR.position.set(0.088, -0.0875, 0);
-    crankPivot.add(crankR);
-
-    // Horizontal pedal platforms (positioned dynamically in animateCyclist3D so they stay level!)
-    const pedalL = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.018, 0.092), matDark);
-    const pedalR = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.018, 0.092), matDark);
-    bikeGroup.add(pedalL, pedalR);
-
-    // =========================================================================
-    // SCULPTED ANATOMICAL PRO CYCLIST (IK LEGS + IK ARMS + DETAILED JERSEY)
-    // =========================================================================
-    const riderGroup = new THREE.Group();
-    bikeGroup.add(riderGroup);
-
-    // Vibrant Cartoon Sports Team Materials (Multi-Stripe Jersey, Vented Helmet, Diverse Skin Tone & Blue Mirror Shades!)
-    const jerseyTex = getCartoonJerseyTex(kit);
-    const helmetTex = getCartoonHelmetTex(kit);
-    const matJersey = makeToonMat('#ffffff', { map:jerseyTex });
-    const matSleeve = makeToonMat(kit.sleeve || kit.accent || '#00a8f0');
-    const matAccent = makeToonMat(kit.accent || '#ff542e');
-    const matGrip   = makeToonMat(kit.gripper || kit.stripe2 || '#facc15');
-    const matShorts = makeToonMat(kit.shorts || '#0e172a');
-    const matSkin   = makeToonMat(kit.skinHex || '#f5bc92');
-    const matHelmet = makeToonMat('#ffffff', { map:helmetTex });
-    const matVisor  = new THREE.MeshPhongMaterial({ color:'#0088ee', shininess:180, specular:'#d8f6ff' });
-    const matShoe   = makeToonMat('#141b2d');
-    const matSock   = makeToonMat('#fffef8');
-    const matGlove  = makeToonMat('#162036');
-
-    // Sculpted Pelvis & Glutes (rounded bib shorts silhouette from behind)
-    const pelvisGroup = new THREE.Group();
-    pelvisGroup.position.set(0, 1.00, 0.25);
-    riderGroup.add(pelvisGroup);
-
-    const pelvisMesh = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), matShorts);
-    pelvisMesh.scale.set(1.12, 0.72, 0.96);
-    addToonOutline(pelvisMesh, 1.07, 1.07, 1.07);
-    pelvisGroup.add(pelvisMesh);
-
-    // Upper Torso Pivot (at lower lumbar spine, pitches forward into normal / aero tuck)
-    const torsoPivot = new THREE.Group();
-    torsoPivot.position.set(0, 0.03, -0.02);
-    pelvisGroup.add(torsoPivot);
-
-    // Lower back / waist (tapered cylinder with cartoon team stripes + ink outline!)
-    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.125, 0.26, 12), matJersey);
-    waist.scale.set(1.06, 1, 0.74);
-    waist.position.set(0, 0.14, 0);
-    addToonOutline(waist, 1.06, 1.01, 1.08);
-    torsoPivot.add(waist);
-
-    // Athletic upper back / chest (broader shoulders with multi-stripe jersey + ink outline!)
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.146, 0.28, 12), matJersey);
-    chest.scale.set(1.08, 1, 0.74);
-    chest.position.set(0, 0.37, 0.01);
-    addToonOutline(chest, 1.06, 1.01, 1.08);
-    torsoPivot.add(chest);
-
-    // Vibrant Contrasting Team Shoulder Caps + Comic Outline!
-    const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.070, 10, 8), matSleeve);
-    shoulderL.position.set(-0.185, 0.47, 0.01);
-    addToonOutline(shoulderL, 1.11, 1.11, 1.11);
-    torsoPivot.add(shoulderL);
-    const shoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.070, 10, 8), matSleeve);
-    shoulderR.position.set(0.185, 0.47, 0.01);
-    addToonOutline(shoulderR, 1.11, 1.11, 1.11);
-    torsoPivot.add(shoulderR);
-
-    // Pro Jersey Back Details (tailored flush against torso curve)
-    const backStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.158, 0.075, 12), matAccent);
-    backStripe.scale.set(1.09, 1, 0.76);
-    backStripe.position.set(0, 0.34, 0.01);
-    torsoPivot.add(backStripe);
-
-    // 3 Tailored Rear Jersey Pockets + Reflective Piping
-    for (const px of [-0.076, 0, 0.076]){
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.092, 0.014), matJersey);
-      pocket.position.set(px, 0.145, 0.102 - Math.abs(px) * 0.14);
-      pocket.rotation.y = px * 1.4;
-      torsoPivot.add(pocket);
-    }
-    const pocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.010, 0.014), matAccent);
-    pocketTrim.position.set(0, 0.194, 0.104);
-    torsoPivot.add(pocketTrim);
-
-    // Collar + Neck + Head + Sculpted Aero Helmet + Rear Vents + Wraparound Glasses
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.045, 10), matAccent);
-    collar.position.set(0, 0.515, 0.0);
-    torsoPivot.add(collar);
-
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.58, -0.02);
-    torsoPivot.add(headPivot);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.052, 0.08, 8), matSkin);
-    neck.position.set(0, -0.03, 0.01);
-    headPivot.add(neck);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.102, 12, 10), matSkin);
-    head.scale.set(0.92, 1.04, 1.0);
-    head.position.set(0, 0.045, -0.01);
-    addToonOutline(head, 1.08, 1.08, 1.08);
-    headPivot.add(head);
-
-    // Sleek Cartoon Vented Aero Road Helmet Shell + Crisp Ink Outline!
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.120, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), matHelmet);
-    helmet.position.set(0, 0.062, 0.0);
-    helmet.scale.set(0.96, 0.92, 1.28);
-    addToonOutline(helmet, 1.07, 1.08, 1.06);
-    headPivot.add(helmet);
-
-    const helmVent = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.032, 0.04), matDark);
-    helmVent.position.set(0, 0.072, 0.135);
-    headPivot.add(helmVent);
-
-    const helmStripe = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.035, 0.22), matAccent);
-    helmStripe.position.set(0, 0.155, 0.01);
-    headPivot.add(helmStripe);
-
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.046, 0.065), matVisor);
-    visor.position.set(0, 0.042, -0.09);
-    headPivot.add(visor);
-
-    // --- Articulated 2-Segment IK Arms (Upper Arm + Elbow + Forearm + Gloved Hand) ---
-    function makeArm(){
-      const upper = new THREE.Group();
-      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.050, 0.56, 8), matSleeve);
-      sleeve.position.y = -0.22;
-      addToonOutline(sleeve, 1.13, 1.01, 1.13);
-      upper.add(sleeve);
-      const sleeveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.075, 8), matGrip);
-      sleeveCuff.position.y = 0.08;
-      upper.add(sleeveCuff);
-      const bicepSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.041, 0.40, 8), matSkin);
-      bicepSkin.position.y = 0.30;
-      addToonOutline(bicepSkin, 1.13, 1.01, 1.13);
-      upper.add(bicepSkin);
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), matSkin);
-      addToonOutline(elbow, 1.14, 1.14, 1.14);
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.036, 1, 8), matSkin);
-      addToonOutline(forearm, 1.15, 1.01, 1.15);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), matGlove);
-      riderGroup.add(upper, elbow, forearm, hand);
-      return { upper, elbow, forearm, hand };
-    }
-    const leftArm = makeArm();
-    const rightArm = makeArm();
-
-    // --- Articulated 2-Segment Analytical IK Legs (Cartoon Muscle Outline + Colored Bib Gripper + Diverse Skin!) ---
-    function makeIKLeg(){
-      // Tapered Thigh (Bib Shorts + Bold Colored Leg Gripper Band + Lower Quad Skin)
-      const thigh = new THREE.Group();
-      const shortSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.72, 10), matShorts);
-      shortSeg.position.y = -0.14;
-      addToonOutline(shortSeg, 1.09, 1.01, 1.09);
-      thigh.add(shortSeg);
-      const gripper = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.058, 0.085, 10), matGrip);
-      gripper.position.y = 0.22;
-      thigh.add(gripper);
-      const lowerQuad = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.055, 0.25, 10), matSkin);
-      lowerQuad.position.y = 0.375;
-      addToonOutline(lowerQuad, 1.11, 1.01, 1.11);
-      thigh.add(lowerQuad);
-
-      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), matSkin);
-      addToonOutline(knee, 1.11, 1.11, 1.11);
-
-      // Clean Smooth Tapered Calf (seamless Lathe silhouette + Pro high white cycling sock + ink outline!)
-      const calf = new THREE.Group();
-      const calfProfile = [
-        new THREE.Vector2(0.046, -0.50),
-        new THREE.Vector2(0.050, -0.34),
-        new THREE.Vector2(0.047, -0.18),
-        new THREE.Vector2(0.043, -0.02),
-        new THREE.Vector2(0.039,  0.12)
-      ];
-      const shinUpper = new THREE.Mesh(new THREE.LatheGeometry(calfProfile, 12), matSkin);
-      addToonOutline(shinUpper, 1.11, 1.01, 1.11);
-      calf.add(shinUpper);
-      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.0395, 0.38, 12), matSock);
-      sock.position.y = 0.31;
-      addToonOutline(sock, 1.12, 1.01, 1.12);
-      calf.add(sock);
-      const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.0402, 0.0405, 0.055, 12), matAccent);
-      sockBand.position.y = 0.14;
-      calf.add(sockBand);
-
-      // Sleek Aero Road Cycling Shoe (Heel cup + Tapered toe box + Carbon sole)
-      const footGroup = new THREE.Group();
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.016, 0.22), matCarbon);
-      sole.position.set(0, -0.028, -0.025);
-      footGroup.add(sole);
-      const upperShoe = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.054, 0.18), matShoe);
-      upperShoe.position.set(0, 0.002, -0.015);
-      footGroup.add(upperShoe);
-      const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), matShoe);
-      toeCap.scale.set(1.0, 0.65, 1.45);
-      toeCap.position.set(0, -0.006, -0.105);
-      footGroup.add(toeCap);
-      const heelAccent = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.036, 0.045), matAccent);
-      heelAccent.position.set(0, 0.006, 0.062);
-      footGroup.add(heelAccent);
-
-      riderGroup.add(thigh, knee, calf, footGroup);
-      return { thigh, knee, calf, footGroup };
-    }
-
-    const leftLeg = makeIKLeg();
-    const rightLeg = makeIKLeg();
-
-    // 3D Overdrive / Fever Neon Aura Ring under bike
-    const auraMat = new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent:true, opacity:0.58, side:THREE.DoubleSide });
-    const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.02, 28), auraMat);
-    auraRing.rotation.x = -Math.PI / 2;
-    auraRing.position.set(0, 0.055, 0);
-    auraRing.visible = false;
-    root.add(auraRing);
-
-    auraRing.userData.noShadow = true;
-    headBeam.userData.noShadow = true;
-    tailHalo.userData.noShadow = true;
-    enableShadowFlags(bikeGroup, true, true);
-    return {
-      root, bikeGroup, steerGroup, riderGroup, pelvisGroup, torsoPivot, headPivot,
-      auraRing, headBeam, tailHalo, rearWheel, frontWheel, crankPivot, pedalL, pedalR,
-      leftLeg, rightLeg, leftArm, rightArm,
-      // Smooth animation state per cyclist
-      danceAmt:0, tuckAmt:0, swaySmooth:0, pitchSmooth:0
-    };
+    return window.FUNRIDE_HUMAN.createCyclist(kit, texShadow, parts => {
+      const still = { v:0, rpm:0, phase:Math.PI * 0.5, me:false };
+      for (let i = 0; i < 3; i++) animateCyclist3D(parts, still, 0.016, 0, 0, 0, false, 0);
+      parts.ikTick = 0; parts.ikInit = false;
+    });
   }
 
   function rebuildRiderMeshes(riders, playerKit){
     if (!threeReady || !scene) return;
     for (const m of riderMeshes){
-      if (m && m.root) scene.remove(m.root);
+      if (m && m.root){ scene.remove(m.root); window.FUNRIDE_ACTOR.release(m.root); }
     }
     const isAnimalMode = !!(S && S.course && S.course.isAnimalRun && window.FUNRIDE_ANIMALS);
     const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
@@ -9600,15 +9204,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Headlight beam & subtle pulsing taillight halo
     if (meshObj.headBeam) meshObj.headBeam.visible = !!showHeadBeam;
     if (meshObj.tailHalo){
-      const p = 0.32 + Math.abs(Math.sin(performance.now() * 0.006)) * 0.26;
+      const p = 0.16 + Math.abs(Math.sin(performance.now() * 0.006)) * 0.18;
       meshObj.tailHalo.material.opacity = p;
     }
 
     // Overdrive / Fever Neon Aura Ring (Player) + Crimson Target Lock-On Ring (1:1 Duel Rival!)
     if (meshObj.auraRing){
       const duel = S && S.arcade && S.arcade.duel;
-      const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
-      const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
+      const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
+      const feverActive = !!(r.me && S && S.arcade && S.arcade.feverT > 0);
       const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
       meshObj.auraRing.visible = showAura;
       if (showAura){
@@ -9630,72 +9234,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     g.add(sh);
   }
 
-  function createTree3D(leafColor, trunkColor='#8a5c40'){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.5);
-    const barkMat = makeToonMat(trunkColor, { map:texBark });
-    const baseCol = new THREE.Color(leafColor);
-    const darkCol = baseCol.clone().lerp(new THREE.Color('#114a28'), 0.36);
-    const litCol  = baseCol.clone().lerp(new THREE.Color('#d8f444'), 0.40);
-    const matDark = makeToonMat(darkCol, { map:texFoliage });
-    const matMid  = makeToonMat(baseCol, { map:texFoliage });
-    const matLit  = makeToonMat(litCol,  { map:texFoliage });
-
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 3.2, 7), barkMat);
-    trunk.position.y = 1.6;
-    g.add(trunk);
-
-    // Organic multi-cluster canopy (natural conifer / broad-leaf silhouette, zero toy cones!)
-    const clusters = [
-      [ 0.00, 3.2,  0.00, 1.55, 1.05, 1.48, matDark],
-      [-0.85, 3.5,  0.55, 1.15, 0.92, 1.10, matDark],
-      [ 0.88, 3.6, -0.45, 1.18, 0.94, 1.12, matMid],
-      [-0.45, 4.4, -0.58, 1.15, 0.98, 1.08, matMid],
-      [ 0.52, 4.5,  0.52, 1.12, 0.95, 1.06, matMid],
-      [ 0.05, 5.2,  0.05, 1.05, 1.05, 1.02, matLit],
-      [ 0.15, 5.9, -0.10, 0.72, 0.85, 0.72, matLit]
-    ];
-    for (const [cx, cy, cz, sx, sy, sz, mat] of clusters){
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
-      m.position.set(cx, cy, cz);
-      m.scale.set(sx, sy, sz);
-      m.rotation.set(cx * 0.6, cy * 0.4, cz * 0.5);
-      g.add(m);
-    }
-    return g;
+  function createTree3D(leafColor, trunkColor='#8a5c40', variant=0){
+    // L-system broadleaf
+    return window.FUNRIDE_TREES.make('broad', { height:6.6 + variant * 0.5, tint:leafColor, bark:trunkColor, seed:11 + variant * 7, width:1.0 });
   }
 
-  function createCherryTree3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.5);
-    const barkMat = makeToonMat('#7a533e', { map:texBark });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.5, 7), barkMat);
-    trunk.position.y = 1.25;
-    g.add(trunk);
-    for (const [bx, bz, rz] of [[-0.4, 0.2, 0.42], [0.45, -0.25, -0.38]]){
-      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.5, 6), barkMat);
-      br.position.set(bx, 2.5, bz);
-      br.rotation.z = rz;
-      g.add(br);
-    }
-    const mDeep = makeToonMat('#d894b0', { map:texFoliage, shininess:8 });
-    const mSoft = makeToonMat('#ecc6d6', { map:texFoliage, shininess:8 });
-    const mLite = makeToonMat('#f7e8ee', { map:texFoliage, shininess:8 });
-    const blobs = [
-      [ 0.0, 3.5,  0.0, 1.55, 1.15, 1.45, mDeep],
-      [-1.0, 3.6,  0.4, 1.15, 0.95, 1.12, mSoft],
-      [ 1.0, 3.7, -0.4, 1.18, 0.96, 1.15, mSoft],
-      [ 0.3, 4.3,  0.7, 1.08, 0.90, 1.05, mLite],
-      [-0.5, 4.4, -0.6, 1.10, 0.92, 1.08, mLite],
-      [ 0.1, 4.8,  0.0, 0.95, 0.85, 0.95, mLite]
-    ];
-    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
-      m.position.set(cx, cy, cz);
-      m.scale.set(sx, sy, sz);
-      g.add(m);
-    }
-    return g;
+  function createCherryTree3D(variant=0){
+    return window.FUNRIDE_TREES.make('cherry', { height:5.6 + variant * 0.4, tint:variant % 3 === 1 ? '#ff9ec4' : '#ffb9d6', bark:'#5a3a34', seed:21 + variant * 5, width:1.18 });
   }
 
   function createLamp3D(){
@@ -10660,50 +10205,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // Stylized Anime Mediterranean Palm Tree (Barcelona Grand Départ)
-  function createPalmTree3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.5);
-    const barkMat = makeToonMat('#94623e', { map:texBark });
-    const leafMat1 = makeToonMat('#248c38', { map:texFoliage, side:THREE.DoubleSide });
-    const leafMat2 = makeToonMat('#46b83e', { map:texFoliage, side:THREE.DoubleSide });
-    for (let s = 0; s < 5; s++){
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - s * 0.025, 0.28 - s * 0.025, 1.32, 8), barkMat);
-      seg.position.set(-s * s * 0.032, 0.64 + s * 1.22, 0);
-      seg.rotation.z = 0.03 + s * 0.022;
-      g.add(seg);
-    }
-    const crownX = -0.52, crownY = 6.2;
-    const crownCore = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), barkMat);
-    crownCore.position.set(crownX, crownY - 0.15, 0);
-    g.add(crownCore);
-
-    const tiers = [
-      { count:8, yOff:0.0, pitch0:-0.26, pitch1:0.22, pitch2:0.68, mat:leafMat1, sc:1.05 },
-      { count:6, yOff:0.25, pitch0:-0.58, pitch1:-0.12, pitch2:0.35, mat:leafMat2, sc:0.86 }
-    ];
-    for (const tr of tiers){
-      for (let i = 0; i < tr.count; i++){
-        const ang = (i / tr.count) * Math.PI * 2 + tr.yOff * 2.1;
-        const fg = new THREE.Group();
-        fg.position.set(crownX, crownY + tr.yOff, 0);
-        fg.rotation.y = ang;
-        const seg1 = new THREE.Mesh(new THREE.ConeGeometry(0.38 * tr.sc, 1.35 * tr.sc, 4), tr.mat);
-        seg1.scale.set(1.0, 1.0, 0.14);
-        seg1.rotation.x = Math.PI / 2 + tr.pitch0;
-        seg1.position.set(0, 0.18 * tr.sc, 0.62 * tr.sc);
-        const seg2 = new THREE.Mesh(new THREE.ConeGeometry(0.34 * tr.sc, 1.45 * tr.sc, 4), tr.mat);
-        seg2.scale.set(1.0, 1.0, 0.12);
-        seg2.rotation.x = Math.PI / 2 + tr.pitch1;
-        seg2.position.set(0, 0.12 * tr.sc, 1.65 * tr.sc);
-        const seg3 = new THREE.Mesh(new THREE.ConeGeometry(0.24 * tr.sc, 1.25 * tr.sc, 4), tr.mat);
-        seg3.scale.set(1.0, 1.0, 0.10);
-        seg3.rotation.x = Math.PI / 2 + tr.pitch2;
-        seg3.position.set(0, -0.32 * tr.sc, 2.55 * tr.sc);
-        fg.add(seg1, seg2, seg3);
-        g.add(fg);
-      }
-    }
-    return g;
+  function createPalmTree3D(variant=0){
+    return window.FUNRIDE_TREES.palm({ height:5.4 + variant * 0.7, radius:0.17, lean:0.7 + variant * 0.4, tint:'#58a63a', fronds:16, frond:3.0, coco:true, seed:3 + variant });
   }
 
   // Stylized Anime Parisian Arc de Triomphe (개선문)
@@ -10794,29 +10297,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // Winter Snow-Laden Pine Tree (heavy white snow caps over dark winter evergreen!)
-  function createSnowPine3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.3);
-    const barkMat = makeToonMat('#785540', { map:texBark });
-    const leafMat = makeToonMat('#228454', { map:texFoliage });
-    const snowMat = makeToonMat('#f4faff');
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 2.4, 7), barkMat);
-    trunk.position.y = 1.2;
-    g.add(trunk);
-    const tiers = [
-      { y:2.5, r:1.95, h:2.2 },
-      { y:4.0, r:1.50, h:2.0 },
-      { y:5.3, r:1.05, h:1.7 }
-    ];
-    for (const tr of tiers){
-      const foliage = new THREE.Mesh(new THREE.ConeGeometry(tr.r, tr.h, 8), leafMat);
-      foliage.position.y = tr.y;
-      g.add(foliage);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(tr.r * 0.86, tr.h * 0.62, 8), snowMat);
-      cap.position.y = tr.y + tr.h * 0.24;
-      g.add(cap);
-    }
-    return g;
+  function createSnowPine3D(variant=0){
+    return window.FUNRIDE_TREES.make('pine', { height:6.4 + variant * 0.7, tint:variant % 3 === 1 ? '#e4f0fa' : '#c4dde2', bark:'#5b4334', seed:41 + variant * 3, width:0.98 });
   }
 
   // Ref 1: Anime Neon Metropolis Glass Towers with Glowing Vertical Neon Signs & Lit Windows!
@@ -10987,39 +10469,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // Ref 3: Lush Multi-Lobe Stylized Rounded Tree + Bright Orange Roadside Flower Cluster
-  function createRoundTree3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.3);
-    const trunkMat = makeToonMat('#5c3824', { map:texBark });
-    const crownDark = makeToonMat('#289432', { map:texFoliage });
-    const crownMid  = makeToonMat('#46be30', { map:texFoliage });
-    const crownHi   = makeToonMat('#84de3c', { map:texFoliage });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.25, 3.4, 8), trunkMat);
-    trunk.position.set(0, 1.65, 0);
-    trunk.rotation.z = 0.10;
-    g.add(trunk);
-    // Multi-lobe plump leafy canopy (natural silhouette instead of single mushroom cap)
-    const lobes = [
-      [-0.15, 3.35,  0.00, 1.65, 0.72, 1.55, crownDark],
-      [ 0.72, 3.55,  0.42, 1.15, 0.78, 1.10, crownMid],
-      [-0.82, 3.60, -0.35, 1.18, 0.76, 1.12, crownMid],
-      [-0.10, 4.18,  0.10, 1.25, 0.62, 1.18, crownHi]
-    ];
-    for (const [lx, ly, lz, rx, sy, rz, lm] of lobes){
-      const d = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), lm);
-      d.scale.set(rx, rx * sy, rz);
-      d.position.set(lx, ly, lz);
-      g.add(d);
-    }
-    // Vibrant orange roadside wildflowers at tree base
-    const flMat = makeToonMat('#ff6a1a');
-    for (let i = -2; i <= 2; i++){
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), flMat);
-      fl.scale.set(1.3, 0.58, 1.2);
-      fl.position.set(0.35 + (i % 2) * 0.4, 0.20, i * 0.85);
-      g.add(fl);
-    }
-    return g;
+  function createRoundTree3D(variant=0){
+    return window.FUNRIDE_TREES.make('broad', { height:5.4 + variant * 0.5, tint:variant % 3 === 2 ? '#86c23a' : '#5fb032', bark:'#6e4a30', seed:31 + variant * 3, width:1.05 });
   }
 
   // Ref 3: Grounded Panoramic Valley Arch Overpass Bridge (Embedded Stone Piers into Hillsides — ZERO Floating Gray Tubes!)
@@ -11334,36 +10785,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   // Stylized Anime Deep-Pink Double Cherry Blossom Tree (겹벚꽃 / 야에자쿠라)
   function createDeepCherryTree3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.6);
-    const barkMat = makeToonMat('#694534', { map:texBark });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 2.7, 7), barkMat);
-    trunk.position.y = 1.35;
-    g.add(trunk);
-    for (const [bx, bz, rz] of [[-0.45, 0.22, 0.44], [0.48, -0.25, -0.40]]){
-      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 1.6, 6), barkMat);
-      br.position.set(bx, 2.65, bz);
-      br.rotation.z = rz;
-      g.add(br);
-    }
-    const mDeep = makeToonMat('#c4688c', { map:texFoliage, shininess:8 });
-    const mSoft = makeToonMat('#de96b4', { map:texFoliage, shininess:8 });
-    const mLite = makeToonMat('#f2d4e2', { map:texFoliage, shininess:8 });
-    const blobs = [
-      [ 0.0, 3.7,  0.0, 1.68, 1.22, 1.58, mDeep],
-      [-1.1, 3.8,  0.4, 1.25, 1.00, 1.20, mSoft],
-      [ 1.1, 3.9, -0.4, 1.28, 1.02, 1.22, mSoft],
-      [ 0.3, 4.5,  0.7, 1.16, 0.94, 1.12, mLite],
-      [-0.5, 4.6, -0.6, 1.18, 0.96, 1.14, mLite],
-      [ 0.1, 5.1,  0.0, 1.04, 0.88, 1.04, mLite]
-    ];
-    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
-      m.position.set(cx, cy, cz);
-      m.scale.set(sx, sy, sz);
-      g.add(m);
-    }
-    return g;
+    return window.FUNRIDE_TREES.make('cherry', { height:7.4, tint:'#ff8fbb', bark:'#4a3030', seed:83, width:1.2 });
   }
 
   // Stylized Anime Japanese Sakura Festival Paper Lantern (사쿠라 초롱 / ぼんぼり)
@@ -11651,54 +11073,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   // Ref Image 2: Towering Luminous Golden-Orange & Fiery Amber Autumn Valley Tree (Sunlit Gold Crown + Deep Burnt-Orange Underside!)
   function createAutumnGlowTree3D(variant=0){
-    const g = new THREE.Group();
-    addPropShadow(g, 3.2);
-    const barkMat = makeToonMat('#3b282b', { map:texBark });
-    const cCrimson = makeToonMat('#ba3818', { map:texFoliage });
-    const cOrange  = makeToonMat('#f26a1b', { map:texFoliage });
-    const cGold    = makeToonMat('#ffb826', { map:texFoliage });
-
-    const sc = 1.0 + (variant % 3) * 0.16;
-    const rootBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * sc, 0.58 * sc, 1.1, 8), barkMat);
-    rootBase.position.y = 0.55;
-    g.add(rootBase);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * sc, 0.36 * sc, 4.4 * sc, 8), barkMat);
-    trunk.position.y = 2.4 * sc;
-    g.add(trunk);
-
-    // Expressive dark Y-spreading branches visible beneath the glowing autumn crown (signature Image 2!)
-    for (const [bx, by, bz, rz, rx] of [
-      [-1.0 * sc, 4.5 * sc,  0.3,  0.55,  0.10],
-      [ 1.1 * sc, 4.7 * sc, -0.2, -0.60, -0.08],
-      [ 0.2 * sc, 5.0 * sc,  0.9, -0.14,  0.48],
-      [-0.3 * sc, 4.9 * sc, -0.9,  0.22, -0.45]
-    ]){
-      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * sc, 0.16 * sc, 2.5 * sc, 6), barkMat);
-      br.position.set(bx, by, bz);
-      br.rotation.set(rx, 0, rz);
-      g.add(br);
-    }
-
-    // Layered glowing autumn canopy: deep crimson underside -> rich fiery orange body -> bright sunlit golden-amber top!
-    const blobs = [
-      [-1.4, 5.1,  0.6, 2.1, 1.25, 1.9, cCrimson],
-      [ 1.5, 5.0, -0.5, 2.2, 1.25, 2.0, cCrimson],
-      [ 0.0, 5.2,  1.2, 2.0, 1.20, 1.9, cCrimson],
-      [-1.6, 6.2, -0.4, 2.3, 1.35, 2.1, cOrange],
-      [ 1.4, 6.3,  0.7, 2.4, 1.38, 2.2, cOrange],
-      [ 0.1, 6.6, -1.1, 2.3, 1.40, 2.1, cOrange],
-      [-0.4, 7.6,  0.2, 2.4, 1.35, 2.2, cGold],
-      [ 1.1, 7.4, -0.3, 1.9, 1.20, 1.8, cGold],
-      [ 0.0, 8.6,  0.0, 1.8, 1.15, 1.7, cGold]
-    ];
-    for (const [cx, cy, cz, sx, sy, sz, mat] of blobs){
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), mat);
-      m.position.set(cx * sc, cy * sc, cz * sc);
-      m.scale.set(sx * sc, sy * sc, sz * sc);
-      m.rotation.set(cx * 0.4, cy * 0.3, cz * 0.5);
-      g.add(m);
-    }
-    return g;
+    return window.FUNRIDE_TREES.make('broad', { height:8.2 + (variant % 3) * 0.9, tint:['#e2481c', '#f7841e', '#ffb92e'][variant % 3], bark:'#3d2a2a', seed:71 + variant * 3, width:1.12 });
   }
 
   // Ref Image 2: Warm Sandstone / Terracotta Stone Arch Bridge Spanning the Turquoise River on the Right!
@@ -13738,22 +13113,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function createCalmTree3D(variant=0){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.0);
-    const isBirch = (variant % 2 === 0);
-    const trunkMat = makeToonMat(isBirch ? '#d8d4cb' : '#736556');
-    const leafMatA = makeToonMat(isBirch ? '#89a37d' : '#6f8769');
-    const leafMatB = makeToonMat(isBirch ? '#9eb592' : '#7e9676');
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.22, 3.6, 7), trunkMat);
-    trunk.position.y = 1.8;
-    g.add(trunk);
-    const crown1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 1), leafMatA);
-    crown1.scale.set(1.1, 1.25, 1.05);
-    crown1.position.set(0, 4.1, 0);
-    const crown2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), leafMatB);
-    crown2.position.set(0.55, 4.85, 0.2);
-    g.add(crown1, crown2);
-    return g;
+    return window.FUNRIDE_TREES.make(variant % 2 ? 'broad' : 'birch', { height:6.2 + (variant % 2) * 0.5, tint:variant % 2 ? '#86a86e' : '#a8c27c', bark:variant % 2 ? '#6b5a4a' : '#d9d4c8', seed:61 + variant, width:variant % 2 ? 1.0 : 1.12 });
   }
 
   function createCalmBench3D(){
@@ -13977,33 +13337,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // 3. Swaying Desert Oasis Palm Tree (planted along road edges at x = ±8.6m)
-  function createDesertPalm3D(){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.4);
-    const trunkMat = makeToonMat('#8c5a34');
-    const leafMat1 = makeToonMat('#3f9c42');
-    const leafMat2 = makeToonMat('#5ec250');
-
-    // Segmented gracefully curved palm trunk
-    for (let i = 0; i < 6; i++){
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.26 - i * 0.02, 0.30 - i * 0.02, 1.25, 7), trunkMat);
-      seg.position.set(Math.sin(i * 0.25) * 0.65, 0.6 + i * 1.12, 0);
-      seg.rotation.z = -0.06 - i * 0.03;
-      g.add(seg);
-    }
-    const crown = new THREE.Group();
-    crown.position.set(0.65, 7.1, 0);
-    for (let i = 0; i < 7; i++){
-      const ang = (i / 7) * Math.PI * 2;
-      const frond = new THREE.Mesh(new THREE.SphereGeometry(1.15, 7, 5), i % 2 === 0 ? leafMat1 : leafMat2);
-      frond.scale.set(2.3, 0.18, 0.62);
-      frond.position.set(Math.cos(ang) * 2.1, -0.15, Math.sin(ang) * 2.1);
-      frond.rotation.y = -ang;
-      frond.rotation.z = -0.34;
-      crown.add(frond);
-    }
-    g.add(crown);
-    return g;
+  function createDesertPalm3D(variant=0){
+    return window.FUNRIDE_TREES.palm({ height:6.2 + variant * 0.8, radius:0.21, lean:0.3 + variant * 0.4, tint:'#7c9c3a', bark:'#94703f', fronds:18, frond:3.4, droop:0.72, coco:true, seed:13 + variant });
   }
 
   // 4. Flaming Sandstone Temple Fire Brazier (x = ±6.1m)
@@ -14508,19 +13843,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   // 4. Crisp Alpine Spruce Pine Tree (layered green boughs with subtle snow-dusted tips)
   function createSwissPine3D(variant=0){
-    const g = new THREE.Group();
-    addPropShadow(g, 2.2);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 2.6, 7), makeToonMat('#6b4226'));
-    trunk.position.y = 1.3;
-    g.add(trunk);
-    const matA = makeToonMat(variant % 2 === 0 ? '#246b3a' : '#2d7d44');
-    const matB = makeToonMat('#3c944c');
-    for (let i = 0; i < 4; i++){
-      const c = new THREE.Mesh(new THREE.ConeGeometry(2.1 - i * 0.38, 2.4, 8), i < 2 ? matA : matB);
-      c.position.y = 2.8 + i * 1.45;
-      g.add(c);
-    }
-    return g;
+    return window.FUNRIDE_TREES.make('pine', { height:7.6 + (variant % 3) * 0.8, tint:variant % 2 ? '#2f7a4a' : '#3d8c46', bark:'#5a3d2a', seed:51 + variant * 3, width:0.86 });
   }
 
   // 5. Towering Snow-Capped Alpine Granite Peak
@@ -14532,7 +13855,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const r = variant % 2 === 0 ? 20 : 15;
     const mtn = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), rockMat);
     mtn.position.y = h * 0.45;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, h * 0.42, 5), snowMat);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.47, h * 0.45, 5), snowMat);
     cap.position.y = h * 0.74;
     g.add(mtn, cap);
     return g;
@@ -15107,21 +14430,37 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
+  const BATCH = window.FUNRIDE_BATCH;
+  // Pools are baked the first time a world needs them
+  function ensurePools(names){
+    for (const n of names) if (propPools[n] && propPools[n].build) propPools[n].build();
+  }
   function buildPropPools(){
     const makePool = (fn, n, castSh=true) => {
+      return makeVariantPool(fn, n, 1);
+    };
+    // One baked prototype per variant; every other copy shares its geometry and materials.
+    const makeVariantPool = (fn, n, variants) => {
       const arr = [];
-      for (let i = 0; i < n; i++){
-        const m = fn();
-        if (castSh) enableShadowFlags(m, true, true);
-        m.visible = false; scene.add(m); arr.push(m);
-      }
+      arr.build = () => {
+        if (arr.length) return arr;
+        const protos = [];
+        for (let i = 0; i < n; i++){
+          const k = i % variants;
+          let m;
+          if (!protos[k]) m = protos[k] = BATCH.compact(fn(k));
+          else m = BATCH.cloneProp(protos[k]);
+          m.visible = false; scene.add(m); arr.push(m);
+        }
+        return arr;
+      };
       return arr;
     };
     propPools = {
-      pine:            makePool(() => createTree3D('#3aa424', '#7a4a2c'), 44),
-      cityTree:        makePool(() => createTree3D('#5ac028', '#7a4a2c'), 32),
-      autumn:          makePool(() => createTree3D('#ef621a', '#7a4a2c'), 20),
-      cherry:          makePool(() => createCherryTree3D(), 32),
+      pine:            makeVariantPool(v => createTree3D('#4c9e30', '#7a4a2c', v), 44, 3),
+      cityTree:        makeVariantPool(v => createTree3D('#72b83a', '#7a4a2c', v), 32, 3),
+      autumn:          makeVariantPool(v => createTree3D('#f0762a', '#7a4a2c', v), 20, 3),
+      cherry:          makeVariantPool(v => createCherryTree3D(v), 32, 3),
       lamp:            makePool(() => createLamp3D(), 26),
       guardrail:       makePool(() => createGuardrail3D(), 24),
       coastFence:      makePool(() => createCoastFence3D(), 32),
@@ -15142,9 +14481,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       cliff:           makePool(() => createCliff3D(), 24),
       observatory:     makePool(() => createObservatory3D(), 3),
       tdfBarrier:      makePool(() => createTdfBarrier3D(), 32),
-      alpinePeak:      Array.from({ length: 18 }, (_, idx) => { const m = createAlpinePeak3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
-      palm:            makePool(() => createPalmTree3D(), 38),
-      snowPine:        makePool(() => createSnowPine3D(), 44),
+      alpinePeak:      makeVariantPool(idx => createAlpinePeak3D(idx % 3), 18, 3),
+      palm:            makeVariantPool(v => createPalmTree3D(v), 38, 3),
+      snowPine:        makeVariantPool(v => createSnowPine3D(v), 44, 3),
       cityBldgA:       makePool(() => createCityBuilding3D(0), 10),
       cityBldgB:       makePool(() => createCityBuilding3D(1), 10),
       cityBldgC:       makePool(() => createCityBuilding3D(2), 10),
@@ -15152,8 +14491,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       cityBldgE:       makePool(() => createCityBuilding3D(4), 10),
       cityBldgF:       makePool(() => createCityBuilding3D(5), 10),
       trafficLight:    makePool(() => createTrafficLight3D(), 8),
-      mapleRed:        makePool(() => createTree3D('#e62e24', '#6b3e28'), 28),
-      ginkgo:          makePool(() => createTree3D('#f5bf18', '#784e30'), 22),
+      mapleRed:        makeVariantPool(v => createTree3D('#e6402a', '#6b3e28', v), 28, 3),
+      ginkgo:          makeVariantPool(v => createTree3D('#fbc72a', '#784e30', v), 22, 3),
       torii:           makePool(() => createTorii3D(), 6),
       stoneLantern:    makePool(() => createStoneLantern3D(), 20),
       pagoda:          makePool(() => createPagoda3D(), 3),
@@ -15164,8 +14503,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       citySkyD:        makePool(() => createCitySkyscraper3D(3), 7),
       kyotoHouse:      makePool(() => createKyotoHouse3D(), 10),
       riverBoulder:    makePool(() => createRiverBoulder3D(), 28),
-      canyonSpire:     Array.from({ length: 36 }, (_, idx) => { const m = createCanyonSpire3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
-      roundTree:       makePool(() => createRoundTree3D(), 32),
+      canyonSpire:     makeVariantPool(idx => createCanyonSpire3D(idx % 3), 36, 3),
+      roundTree:       makeVariantPool(v => createRoundTree3D(v), 32, 3),
       canyonBridge:    makePool(() => createCanyonArchBridge3D(), 3),
       utilityPole:     makePool(() => createUtilityPole3D(), 22),
       countryFence:    makePool(() => createCountryFence3D(), 32),
@@ -15180,7 +14519,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ironRail:        makePool(() => createIronRail3D(), 36),
       vintageLamp:     makePool(() => createVintageLamp3D(), 20),
       parkBench:       makePool(() => createParkBench3D(), 16),
-      autumnGlow:      Array.from({ length: 36 }, (_, idx) => { const m = createAutumnGlowTree3D(idx % 3); enableShadowFlags(m, true, true); m.visible = false; scene.add(m); return m; }),
+      autumnGlow:      makeVariantPool(idx => createAutumnGlowTree3D(idx % 3), 36, 3),
       autumnStoneBridge: makePool(() => createAutumnStoneBridge3D(), 4),
       autumnFence:     makePool(() => createAutumnFence3D(), 36),
       autumnRock:      makePool(() => createAutumnRock3D(), 26),
@@ -15195,8 +14534,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       f1Jumbotron:     makePool(() => createF1Jumbotron3D(), 6, false),
       f1Brake100:      makePool(() => createF1BrakeBoard3D('100'), 10, false),
       f1UkHangar:      makePool(() => createF1UkHangar3D(), 5, false),
-      savBaobab:       Array.from({ length: 18 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createBaobabTree3D(THREE, texToonGrad, idx % 2 === 0); m.visible = false; scene.add(m); return m; }),
-      savAcacia:       Array.from({ length: 22 }, (_, idx) => { const m = window.FUNRIDE_ANIMALS.createAcaciaTree3D(THREE, texToonGrad, idx % 3 === 0); m.visible = false; scene.add(m); return m; }),
+      savBaobab:       makeVariantPool(idx => window.FUNRIDE_ANIMALS.createBaobabTree3D(THREE, texToonGrad, idx % 2 === 0), 18, 2),
+      savAcacia:       makeVariantPool(idx => window.FUNRIDE_ANIMALS.createAcaciaTree3D(THREE, texToonGrad, idx % 3 === 0), 22, 3),
       savGiraffe:      makePool(() => window.FUNRIDE_ANIMALS.createGiraffeSpectator3D(THREE, texToonGrad), 10, false),
       savMeerkat:      makePool(() => window.FUNRIDE_ANIMALS.createMeerkatGroup3D(THREE, texToonGrad), 14, false),
       savElephant:     makePool(() => window.FUNRIDE_ANIMALS.createElephantSpectator3D(THREE, texToonGrad), 8, false),
@@ -15205,69 +14544,69 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       savRock:         makePool(() => window.FUNRIDE_ANIMALS.createSavannaRock3D(THREE, texToonGrad), 16, false),
       underseaArch:    makePool(() => createUnderseaArch3D(), 36, false),
       underseaHub:     makePool(() => createUnderseaBulkhead3D(), 5, false),
-      seaCoral:        Array.from({ length: 32 }, (_, idx) => { const m = createSeaCoral3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      seaManta:        Array.from({ length: 12 }, (_, idx) => { const m = createSeaManta3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      seaShark:        Array.from({ length: 10 }, (_, idx) => { const m = createSeaShark3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      seaDolphin:      Array.from({ length: 12 }, (_, idx) => { const m = createSeaDolphin3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      seaJellyfish:    Array.from({ length: 20 }, (_, idx) => { const m = createSeaJellyfish3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      seaSchool:       Array.from({ length: 16 }, (_, idx) => { const m = createSeaSchool3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      seaCoral:        makeVariantPool(idx => createSeaCoral3D(idx % 4), 32, 4),
+      seaManta:        makeVariantPool(idx => createSeaManta3D(idx % 3), 12, 3),
+      seaShark:        makeVariantPool(idx => createSeaShark3D(idx % 2), 10, 2),
+      seaDolphin:      makeVariantPool(idx => createSeaDolphin3D(idx % 2), 12, 2),
+      seaJellyfish:    makeVariantPool(idx => createSeaJellyfish3D(idx % 4), 20, 4),
+      seaSchool:       makeVariantPool(idx => createSeaSchool3D(idx % 2), 16, 2),
       nightLamp:       makePool(() => createNightLamp3D(), 30, false),
       hwyRail:         makePool(() => createHwyRail3D(), 36, false),
       hwyGantry:       makePool(() => createHwyGantry3D(), 5, false),
       tollGate:        makePool(() => createTollGate3D(), 3, false),
-      nightCar:        Array.from({ length: 14 }, (_, idx) => { const m = createNightCar3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      nightCityBlock:  Array.from({ length: 24 }, (_, idx) => { const m = createNightCityBlock3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      nightCar:        makeVariantPool(idx => createNightCar3D(idx % 2), 14, 2),
+      nightCityBlock:  makeVariantPool(idx => createNightCityBlock3D(idx % 3), 24, 3),
       giantPencilArch:  makePool(() => createGiantPencilArch3D(), 6, false),
       giantDeskArch:    makePool(() => createGiantDeskArch3D(), 6, false),
-      giantRampSupport: Array.from({ length: 24 }, (_, idx) => { const m = createGiantRampSupport3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      giantDeskLamp:    Array.from({ length: 6 },  (_, idx) => { const m = createGiantDeskLamp3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      giantRampSupport: makeVariantPool(idx => createGiantRampSupport3D(idx % 4), 24, 4),
+      giantDeskLamp:    makeVariantPool(idx => createGiantDeskLamp3D(idx % 3), 6, 3),
       giantTeddy:       makePool(() => createGiantTeddyBear3D(), 6, false),
       giantRobotArch:   makePool(() => createGiantRobotArch3D(), 4, false),
       giantRobotSide:   makePool(() => createGiantRobotSide3D(), 5, false),
-      giantBooks:       Array.from({ length: 34 }, (_, idx) => { const m = createGiantBookStack3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      giantLego:        Array.from({ length: 36 }, (_, idx) => { const m = createGiantLego3D(idx % 6); m.visible = false; scene.add(m); return m; }),
-      giantLegoCluster: Array.from({ length: 28 }, (_, idx) => { const m = createGiantLegoCluster3D(idx % 6); m.visible = false; scene.add(m); return m; }),
-      giantMug:         Array.from({ length: 10 }, (_, idx) => { const m = createGiantMug3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      giantBooks:       makeVariantPool(idx => createGiantBookStack3D(idx % 4), 34, 4),
+      giantLego:        makeVariantPool(idx => createGiantLego3D(idx % 6), 36, 6),
+      giantLegoCluster: makeVariantPool(idx => createGiantLegoCluster3D(idx % 6), 28, 6),
+      giantMug:         makeVariantPool(idx => createGiantMug3D(idx % 3), 10, 3),
       giantCube:        makePool(() => createGiantCube3D(), 8, false),
       giantSoda:        makePool(() => createGiantSodaCan3D(), 8, false),
-      giantDice:        Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      giantDice:        makeVariantPool(idx => createGiantDice3D(idx % 2), 16, 2),
       sgPorchBeam:     makePool(() => createGardenPorchBeam3D(), 12, false),
       sgVineArch:      makePool(() => createGardenVineArch3D(), 8, false),
-      sgMushroom:      Array.from({ length: 34 }, (_, idx) => { const m = createGardenMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      sgFlower:        Array.from({ length: 38 }, (_, idx) => { const m = createGardenFlower3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      sgHouse:         Array.from({ length: 20 }, (_, idx) => { const m = createGardenHouse3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      sgMushroom:      makeVariantPool(idx => createGardenMushroom3D(idx % 4), 34, 4),
+      sgFlower:        makeVariantPool(idx => createGardenFlower3D(idx % 4), 38, 4),
+      sgHouse:         makeVariantPool(idx => createGardenHouse3D(idx % 3), 20, 3),
       sgLantern:       makePool(() => createGardenLantern3D(), 20, false),
       calmFence:       makePool(() => createCalmFence3D(), 36, false),
-      calmTree:        Array.from({ length: 22 }, (_, idx) => { const m = createCalmTree3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      calmTree:        makeVariantPool(idx => createCalmTree3D(idx % 2), 22, 2),
       calmBench:       makePool(() => createCalmBench3D(), 6, false),
       spRingGate:      makePool(() => createSpaceRingGate3D(), 8, false),
       spSolarPylon:    makePool(() => createSpaceSolarPylon3D(), 16, false),
-      spPlanet:        Array.from({ length: 10 }, (_, idx) => { const m = createSpacePlanet3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      spPlanet:        makeVariantPool(idx => createSpacePlanet3D(idx % 3), 10, 3),
       spRail:          makePool(() => createSpaceRail3D(), 56, false),
       desTempleGate:   makePool(() => createDesertTempleGate3D(), 8, false),
-      desPyramid:      Array.from({ length: 10 }, (_, idx) => { const m = createDesertPyramid3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desPalm:         makePool(() => createDesertPalm3D(), 36, false),
+      desPyramid:      makeVariantPool(idx => createDesertPyramid3D(idx % 2), 10, 2),
+      desPalm:         makeVariantPool(v => createDesertPalm3D(v), 36, 3),
       desBrazier:      makePool(() => createDesertBrazier3D(), 20, false),
       desObelisk:      makePool(() => createDesertObelisk3D(), 10, false),
-      skyBalloon:      Array.from({ length: 28 }, (_, idx) => { const m = createSkyBalloon3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      skyIslandProp:   Array.from({ length: 12 }, (_, idx) => { const m = createFloatingIsland3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      skyBalloon:      makeVariantPool(idx => createSkyBalloon3D(idx % 4), 28, 4),
+      skyIslandProp:   makeVariantPool(idx => createFloatingIsland3D(idx % 2), 12, 2),
       skyArch:         makePool(() => createSkyRibbonArch3D(), 8, false),
       skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false),
       venArchBridge:   makePool(() => createVeniceArchBridge3D(), 8, false),
-      venPalazzo:      Array.from({ length: 32 }, (_, idx) => { const m = createVenicePalazzo3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      venGondola:      Array.from({ length: 12 }, (_, idx) => { const m = createVeniceGondola3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      venMooring:      Array.from({ length: 24 }, (_, idx) => { const m = createVeniceMooring3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      venPalazzo:      makeVariantPool(idx => createVenicePalazzo3D(idx % 4), 32, 4),
+      venGondola:      makeVariantPool(idx => createVeniceGondola3D(idx % 2), 12, 2),
+      venMooring:      makeVariantPool(idx => createVeniceMooring3D(idx % 3), 24, 3),
       venLamp:         makePool(() => createVeniceLamp3D(), 24, false),
       swViaduct:       makePool(() => createSwissViaduct3D(), 6, false),
-      swTrain:         Array.from({ length: 6 }, (_, idx) => { const m = createSwissTrainCar3D(idx, 6); m.visible = false; scene.add(m); return m; }),
-      swChalet:        Array.from({ length: 22 }, (_, idx) => { const m = createSwissChalet3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      swPine:          Array.from({ length: 40 }, (_, idx) => { const m = createSwissPine3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      swPeak:          Array.from({ length: 10 }, (_, idx) => { const m = createSwissPeak3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desDonutArch:    Array.from({ length: 8 }, (_, idx) => { const m = createDessertDonutArch3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desBakeryHouse:  Array.from({ length: 24 }, (_, idx) => { const m = createDessertBakeryHouse3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desMacaronLamp:  Array.from({ length: 22 }, (_, idx) => { const m = createDessertMacaronLamp3D(idx % 5); m.visible = false; scene.add(m); return m; }),
-      desCake:         Array.from({ length: 24 }, (_, idx) => { const m = createDessertCake3D(idx % 2); m.visible = false; scene.add(m); return m; }),
-      desLollipop:     Array.from({ length: 28 }, (_, idx) => { const m = createDessertLollipop3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      swTrain:         makeVariantPool(idx => createSwissTrainCar3D(idx, 6), 6, 6),
+      swChalet:        makeVariantPool(idx => createSwissChalet3D(idx % 2), 22, 2),
+      swPine:          makeVariantPool(idx => createSwissPine3D(idx % 3), 40, 3),
+      swPeak:          makeVariantPool(idx => createSwissPeak3D(idx % 2), 10, 2),
+      desDonutArch:    makeVariantPool(idx => createDessertDonutArch3D(idx % 2), 8, 2),
+      desBakeryHouse:  makeVariantPool(idx => createDessertBakeryHouse3D(idx % 2), 24, 2),
+      desMacaronLamp:  makeVariantPool(idx => createDessertMacaronLamp3D(idx % 5), 22, 5),
+      desCake:         makeVariantPool(idx => createDessertCake3D(idx % 2), 24, 2),
+      desLollipop:     makeVariantPool(idx => createDessertLollipop3D(idx % 4), 28, 4),
       uphillStone:     makePool(() => createUphillClimbPier3D('stone'), 24, false),
       uphillTimber:    makePool(() => createUphillClimbPier3D('timber'), 24, false),
       uphillModern:    makePool(() => createUphillClimbPier3D('modern'), 24, false),
@@ -15283,6 +14622,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       dinoLiftArch:    makePool(() => window.FUNRIDE_FLUME.createFlumeLiftArch3D(THREE, texToonGrad), 22, false),
       dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false)
     };
+    ensurePools(['funraRing', 'holoSprint', 'holoKom', 'bridge', 'booth', 'lighthouseRed', 'lighthouseWhite', 'tunnel']);
   }
 
   function hideAllProps(){
@@ -15312,6 +14652,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
   }
 
+  // Hands the finished scene to the film pipeline (HDR sky light, reflections, volumetrics, colour grade)
+  let presentedEnv = '', presentedD = 0;
+  function presentFrame(env, dt){
+    const jump = presentedEnv === '';
+    presentedEnv = env;
+    const me = S && S.riders[0], z = me ? activeZoneAt(S.course, me.d) : null;
+    const travel = me ? Math.max(0, Math.min(6, me.d - presentedD)) : 0;
+    presentedD = me ? me.d : 0;
+    window.FUNRIDE_GFX.render(renderer, scene, camera, {
+      env, phase: lastRenderPhase || 'day', dt, jump, highQuality, sunLight, hemiLight, rimLight, skyDome, horizonRing,
+      riders: riderMeshes, player: me, state: S, travel, weather: z && z.weather, grade: me ? segAt(S.course, Math.max(0, Math.min(S.course.len, me.d))).g : 0, spineX, spineY, spineZ, spineYaw, setResolution: () => resizeAll()
+    });
+  }
+
   function updateWorld3D(dt){
     if (!S || !threeReady) return;
     const me = S.riders[0];
@@ -15336,6 +14690,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : env;
     if (lastRoadEnv !== roadEnvKey){
       lastRoadEnv = roadEnvKey;
+      if (env === 'swiss_alps') ensurePools(['swTrain']);
+      if (env === 'dino_flume') ensurePools(['dinoGate', 'dinoTRexGate']);
       const isCoastRoad = (env === 'coast');
       const f1RoadMat = f1KeyNow === 'spain' ? matRoadF1Spain : (f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1UK);
       const f1GrLMat  = f1KeyNow === 'spain' ? matGroundF1SpainL : (f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1UKL);
@@ -15361,7 +14717,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       };
       const GROUND_R_MAP = {
         f1_circuit: f1GrRMat, savanna: matGroundSavanna,
-        snow: matGroundSnow, japan_autumn: matGroundAutumnRiver, countryside: matGroundCountry,
+        snow: matGroundSnow, japan_autumn: matGroundAutumn, countryside: matGroundCountry,
         rainbow_pop: matGroundPopR, undersea: matGroundSeabed,
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
         calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
@@ -15401,6 +14757,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     const isDomeNightShow = isIndoorTrack && (timeMode === 'night');
+    if (isIndoorTrack) lastRenderPhase = 'day';
 
     // 1. Dynamic Gradient Sky Dome, Fog, Lighting & Sculpted Terrain Profile
     if (sunLight) sunLight.color.set('#fff3d4');
@@ -15672,7 +15029,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = -18.0; gROutY = -18.0;
     } else if (env === 'desert_oasis'){
       // Ancient Desert Pyramid Oasis: Rich Turquoise-to-Golden-Hour Desert Sky + Rolling Golden Dunes!
-      skySpec = ['#1b6ba8', '#e6a85c', '#f8d594', '#c97e38', true, 'desert_pyramids', 'desert_oasis'];
+      skySpec = ['#1b6fb4', '#7fc0dc', '#f9dfa8', '#c97e38', true, 'desert_pyramids', 'desert_oasis'];
       scene.fog.color.set('#f2c886'); scene.fog.density = 0.00078;
       sunLight.color.set('#ffdfa0');
       sunLight.intensity = 1.02;
@@ -15743,7 +15100,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.10; gLOutY = 2.4;
       gRInY = -0.10; gROutY = 2.4;
     } else if (env === 'savanna'){
-      skySpec = ['#1f7ec8', '#f0a648', '#fde098', '#b8682c', true, 'savanna_horizon', 'desert_oasis'];
+      skySpec = ['#2b84cc', '#8fcbe4', '#fde2a8', '#b8682c', true, 'savanna_horizon', 'desert_oasis'];
       scene.fog.color.set('#f4cf88'); scene.fog.density = 0.00076;
       sunLight.color.set('#ffe2a8');
       sunLight.intensity = 1.02;
@@ -15759,75 +15116,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const flumeG = segAt(course, Math.max(0, me.d)).g || 0;
       const inLift = flumeG >= 4.2;
       if (inLift){
-        skySpec = ['#141b2e', '#382234', '#7a3430', '#2b1c26', true, 'dino_jungle', 'desert_oasis'];
-        scene.fog.color.set('#582e2e'); scene.fog.density = 0.00145;
-        sunLight.color.set('#ff8b66'); sunLight.intensity = 0.85; hemiLight.intensity = 0.56;
+        skySpec = ['#121829', '#321c2c', '#6a2c28', '#22151f', true, 'dino_jungle', 'desert_oasis'];
+        scene.fog.color.set('#4c2626'); scene.fog.density = 0.00150;
+        sunLight.color.set('#ff8b66'); sunLight.intensity = 0.72; hemiLight.intensity = 0.44;
       } else {
-        skySpec = ['#0d8bd8', '#56ccf2', '#dcf5e6', '#286438', true, 'dino_jungle', 'clear_valley'];
-        scene.fog.color.set('#bce8d8'); scene.fog.density = 0.00086;
-        sunLight.color.set('#fff3cc'); sunLight.intensity = 1.08; hemiLight.intensity = 0.76;
+        skySpec = ['#0c5c9e', '#328ec2', '#9cd0c4', '#1d4c2c', true, 'dino_jungle', 'ocean_open'];
+        scene.fog.color.set('#8ec2b6'); scene.fog.density = 0.00095;
+        sunLight.color.set('#ffeec6'); sunLight.intensity = 0.88; hemiLight.intensity = 0.56;
       }
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#6b4226');
-      curbRMesh.material.color.set('#6b4226');
+      curbLMesh.material.color.set('#5c381e');
+      curbRMesh.material.color.set('#5c381e');
       gLInY = 0.25; gLOutY = 16.5;
       gRInY = 0.25; gROutY = 18.0;
-    } else if (env === 'dino_flume'){
-      const gatePositions = [110, 8100, 16600];
-      let gUsed = 0;
-      for (const gd of gatePositions){
-        if (gd >= spineBaseD && gd <= maxVisibleD && propPools.dinoGate[gUsed]){
-          const gm = propPools.dinoGate[gUsed++];
-          const sp = sampleSpinePosition(gd);
-          gm.visible = true;
-          gm.position.set(sp.x, sp.y, sp.z);
-          gm.rotation.set(0, -sp.yaw, 0);
-        }
-      }
-
-      if (Array.isArray(course.dropCrests) && propPools.dinoTRexGate){
-        let tUsed = 0;
-        for (const cd of course.dropCrests){
-          if (cd >= spineBaseD - 10 && cd <= maxVisibleD && propPools.dinoTRexGate[tUsed]){
-            const tm = propPools.dinoTRexGate[tUsed++];
-            const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, cd)));
-            tm.visible = true;
-            tm.position.set(sp.x, sp.y, sp.z);
-            tm.rotation.set(0, -sp.yaw, 0);
-          }
-        }
-      }
-
-      const isLiftSlot = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) >= 4.2;
-      placeAlong(propPools.dinoLiftArch, 20, 0, false, false, 0, isLiftSlot);
-
-      const notOnLift = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) < 4.0;
-      if (sub === 0){
-        placeAlong(propPools.dinoBrachio, 46, s => (s % 2 === 0 ? -12.8 : 12.8), false, true, 16, notOnLift);
-        placeAlong(propPools.dinoStego,   38, s => (s % 2 === 0 ?  10.4 : -10.4), false, true, 28, notOnLift);
-        placeAlong(propPools.dinoPtera,   48, s => (s % 2 === 0 ? -11.0 : 11.0), false, false, 10);
-      } else if (sub === 1){
-        placeAlong(propPools.dinoTricera, 38, s => (s % 2 === 0 ? -10.8 : 10.8), false, true, 12, notOnLift);
-        placeAlong(propPools.dinoVolcano, 34, s => (s % 2 === 0 ?  16.5 : -16.5), false, true, 4, notOnLift);
-        placeAlong(propPools.dinoPtera,   34, s => (s % 2 === 0 ?  -9.5 :  9.5), false, false, 16);
-      } else if (sub === 2){
-        placeAlong(propPools.dinoRaptor,  34, s => (s % 2 === 0 ?  -9.4 :  9.4), false, true, 8, notOnLift);
-        placeAlong(propPools.dinoVolcano, 40, s => (s % 2 === 0 ?  17.5 : -17.5), false, true, 18, notOnLift);
-        placeAlong(propPools.dinoStego,   54, 11.8, false, true, 30, notOnLift);
-        placeAlong(propPools.dinoPtera,   42, s => (s % 2 === 0 ? -12.0 : 12.0), false, false, 20);
-      } else {
-        placeAlong(propPools.dinoBrachio, 52, -13.2, false, true, 14, notOnLift);
-        placeAlong(propPools.dinoRaptor,  40,   9.6, false, true, 22, notOnLift);
-        placeAlong(propPools.dinoTricera, 48,  11.4, false, true, 36, notOnLift);
-        placeAlong(propPools.dinoVolcano, 36, s => (s % 2 === 0 ? -17.0 : 17.0), false, true, 8, notOnLift);
-        placeAlong(propPools.dinoPtera,   38, s => (s % 2 === 0 ? -10.0 : 10.0), false, false, 12);
-      }
-      placeAlong(propPools.dinoFern, 14, s => (s % 2 === 0 ? -10.2 : 10.2) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -5.8 : 5.8)), false, true, 4, notOnLift);
-
-      if (window.FUNRIDE_FLUME){
-        window.FUNRIDE_FLUME.animateDinoFlumeProps(propPools, performance.now() * 0.001);
-      }
     } else if (env === 'japan_autumn'){
       // Radiant Kyoto Autumn Maple Valley + Turquoise Mountain River + Distant Alpine Peaks!
       skySpec = ['#2b76c8', '#78bce8', '#f6dec0', '#c87e52', true, 'kyoto_autumn', 'clear_valley'];
@@ -15904,18 +15206,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         || (!applyTimeOverride && env === 'hanriver' && pStep >= 0.35 && pStep <= 0.65);
       lastRenderPhase = isDarkScene ? 'night' : (isSunsetScene ? 'sunset' : 'day');
     if (!isDarkScene && !isSunsetScene){
-        // Balanced Physically-Based (PBR) Daylight Rig: crisp sunlit highlights + rich shadow contrast, zero dimness!
-        sunLight.intensity = Math.min(1.16, Math.max(0.88, sunLight.intensity * 1.02));
-        hemiLight.intensity = Math.min(0.84, Math.max(0.64, hemiLight.intensity * 1.04));
-        if (rimLight) rimLight.intensity = 0.28;
+        // Balanced Filmic Daylight Rig: rich colors & clear depth, zero neon blowout!
+        sunLight.intensity = Math.min(0.92, Math.max(0.72, sunLight.intensity * 0.85));
+        hemiLight.intensity = Math.min(0.60, Math.max(0.46, hemiLight.intensity * 0.78));
+        if (rimLight) rimLight.intensity = 0.14;
       } else if (isSunsetScene){
-        sunLight.intensity = Math.min(1.06, Math.max(0.80, sunLight.intensity * 1.04));
-        hemiLight.intensity = Math.min(0.72, Math.max(0.54, hemiLight.intensity * 1.04));
-        if (rimLight) rimLight.intensity = 0.32;
+        sunLight.intensity = Math.min(0.84, Math.max(0.64, sunLight.intensity * 0.84));
+        hemiLight.intensity = Math.min(0.54, Math.max(0.40, hemiLight.intensity * 0.78));
+        if (rimLight) rimLight.intensity = 0.18;
       } else {
-        sunLight.intensity = Math.min(0.86, Math.max(0.62, sunLight.intensity * 1.12));
-        hemiLight.intensity = Math.min(0.68, Math.max(0.52, hemiLight.intensity * 1.12));
-        if (rimLight) rimLight.intensity = 0.30;
+        sunLight.intensity = Math.min(0.70, Math.max(0.50, sunLight.intensity * 0.90));
+        hemiLight.intensity = Math.min(0.52, Math.max(0.38, hemiLight.intensity * 0.84));
+        if (rimLight) rimLight.intensity = 0.16;
       }
       sunLight.position.set(28, 46, 22);
       sunLight.target.position.set(0, 0, -10);
@@ -16093,7 +15395,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       camera.lookAt(camSmoothLook);
       if (skyDome) skyDome.position.copy(camera.position);
 
-      renderer.render(scene, camera);
+      window.FUNRIDE_WATER.hideRiver();
+      presentFrame(env, dt);
       updateRivalTags();
       drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
       return;
@@ -16176,7 +15479,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           Coach.say('풍덩! 완벽한 다이빙 입수! 이제 힘차게 자유형으로 치고 나가세요!', true);
         }
       });
-      renderer.render(scene, camera);
+      window.FUNRIDE_WATER.hideRiver();
+      presentFrame(env, dt);
       updateRivalTags();
       drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
       return;
@@ -16251,6 +15555,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isAutumnValleyR = (env === 'japan_autumn');
     const gLInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
     const gRInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
+    groundLMesh.visible = true;
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false, env);
     if (groundRMesh.visible){
       updateTerrainRibbon(groundRMesh, gRInnerX, ROAD_HALF_W + CURB_W + TERRAIN_W, gRInY, gROutY, waterRight ? 28 : 26, rUvScroll, !flatSide, false, isAutumnValleyR, env);
@@ -16368,6 +15673,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
 
     const placeAlong = (pool, spacing, sideOffset, spinRotor=false, matchSlope=false, phaseShift=0, filterFn=null) => {
+      if (pool && !pool.length && pool.build) pool.build();
       if (!pool || !pool.length) return;
       const effSpace = (isIndoorTrack ? spacing : Math.max(10, Math.round(spacing * densityMult)));
       const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
@@ -16809,6 +16115,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const placeGiantSafe = (pool, spacing, sideFn, rd, rx, phaseShift=0, filterFn=null, matchSlope=true, extraOccFn=null) => {
         const effSpace = Math.max(12, Math.round(spacing * densityMult));
         const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
+        if (!pool.length && pool.build) pool.build();
         const nPool = pool.length;
         if (!nPool) return;
         let used = 0;
@@ -17160,6 +16467,68 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.desCake,        24, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 18);
         placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 6);
       }
+    } else if (env === 'dino_flume'){
+      // 1. Monumental Timber Dino River Park Entrance Gate right ahead at Start (d=75m) & Zone Gates!
+      const gatePositions = [75, 8100, 16600];
+      let gUsed = 0;
+      for (const gd of gatePositions){
+        if (gd >= spineBaseD && gd <= maxVisibleD && propPools.dinoGate[gUsed]){
+          const gm = propPools.dinoGate[gUsed++];
+          const sp = sampleSpinePosition(gd);
+          gm.visible = true;
+          gm.position.set(sp.x, sp.y, sp.z);
+          gm.rotation.set(0, -sp.yaw, 0);
+        }
+      }
+
+      // 2. Monumental T-Rex Ambush Gantries right at every Water-Slide Drop Crest (6.5km, 14.5km, 23km)!
+      if (Array.isArray(course.dropCrests) && propPools.dinoTRexGate){
+        let tUsed = 0;
+        for (const cd of course.dropCrests){
+          if (cd >= spineBaseD - 10 && cd <= maxVisibleD && propPools.dinoTRexGate[tUsed]){
+            const tm = propPools.dinoTRexGate[tUsed++];
+            const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, cd)));
+            tm.visible = true;
+            tm.position.set(sp.x, sp.y, sp.z);
+            tm.rotation.set(0, -sp.yaw, 0);
+          }
+        }
+      }
+
+      // 3. Restricted Lab Industrial Lift-Hill Arches w/ Flashing Red Beacons on every climb (g >= 4.2%)!
+      const isLiftSlot = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) >= 4.2;
+      placeAlong(propPools.dinoLiftArch, 20, 0, false, false, 0, isLiftSlot);
+
+      // 4. Hero-First Prehistoric Dinosaurs lining BOTH Riverbanks right from the start (Zero Overlap!)
+      const notOnLift = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) < 4.0;
+      if (sub === 0){
+        placeAlong(propPools.dinoBrachio, 42, s => (s % 2 === 0 ? -11.4 :  11.4), false, true, 24, notOnLift);
+        placeAlong(propPools.dinoStego,   34, s => (s % 2 === 0 ?   9.2 :  -9.2), false, true, 12, notOnLift);
+        placeAlong(propPools.dinoTricera, 54, s => (s % 2 === 0 ? -10.2 :  10.2), false, true, 40, notOnLift);
+        placeAlong(propPools.dinoPtera,   38, s => (s % 2 === 0 ?  -8.5 :   8.5), false, false, 14);
+      } else if (sub === 1){
+        placeAlong(propPools.dinoTricera, 36, s => (s % 2 === 0 ?  -9.8 :   9.8), false, true, 10, notOnLift);
+        placeAlong(propPools.dinoBrachio, 56, s => (s % 2 === 0 ?  12.2 : -12.2), false, true, 26, notOnLift);
+        placeAlong(propPools.dinoVolcano, 34, s => (s % 2 === 0 ?  17.5 : -17.5), false, true,  4, notOnLift);
+        placeAlong(propPools.dinoPtera,   32, s => (s % 2 === 0 ?  -8.0 :   8.0), false, false, 12);
+      } else if (sub === 2){
+        placeAlong(propPools.dinoRaptor,  32, s => (s % 2 === 0 ?  -8.8 :   8.8), false, true,  8, notOnLift);
+        placeAlong(propPools.dinoVolcano, 38, s => (s % 2 === 0 ?  17.5 : -17.5), false, true, 16, notOnLift);
+        placeAlong(propPools.dinoStego,   48, s => (s % 2 === 0 ?  10.6 : -10.6), false, true, 28, notOnLift);
+        placeAlong(propPools.dinoPtera,   36, s => (s % 2 === 0 ?  -9.0 :   9.0), false, false, 18);
+      } else {
+        placeAlong(propPools.dinoBrachio, 46, -11.8, false, true, 14, notOnLift);
+        placeAlong(propPools.dinoRaptor,  36,   9.0, false, true, 20, notOnLift);
+        placeAlong(propPools.dinoTricera, 44,  10.4, false, true, 34, notOnLift);
+        placeAlong(propPools.dinoVolcano, 34, s => (s % 2 === 0 ? -17.0 :  17.0), false, true,  6, notOnLift);
+        placeAlong(propPools.dinoPtera,   34, s => (s % 2 === 0 ?  -8.5 :   8.5), false, false, 10);
+      }
+      // Lush Prehistoric Jungle Fern Palms framing both banks cleanly around all dinosaurs!
+      placeAlong(propPools.dinoFern, 13, s => (s % 2 === 0 ? -10.5 : 10.5) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -6.5 : 6.5)), false, true, 3, notOnLift);
+
+      if (window.FUNRIDE_FLUME){
+        window.FUNRIDE_FLUME.animateDinoFlumeProps(propPools, performance.now() * 0.001);
+      }
     } else if (env === 'japan_autumn'){
       // Radiant Kyoto Autumn Maple Valley: glowing red/orange maples + stone valley bridges + torii + traditional kyoto houses!
       placeAlong(propPools.autumnFence,       14,  5.05, false, false, 0);
@@ -17337,12 +16706,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
       if (mObj.isDuckBoat && window.FUNRIDE_FLUME){
         const duel = S && S.arcade && S.arcade.duel;
-        const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
+        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
         window.FUNRIDE_FLUME.animateDuckBoat3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive, THREE);
       } else if (mObj.isAnimal && window.FUNRIDE_ANIMALS){
         const duel = S && S.arcade && S.arcade.duel;
-        const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
+        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
         window.FUNRIDE_ANIMALS.animateAnimal3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive);
       } else {
@@ -17436,7 +16805,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       });
     }
 
-    renderer.render(scene, camera);
+    // v21: real water (Gerstner waves + planar reflection) replaces the painted water ribbons
+    window.FUNRIDE_WATER.updateRiver(scene, { env, spineX, spineY, spineZ, spineYaw, baseD:spineBaseD, levelL:gLInY, levelR:gRInY });
+    if (waterLeft) groundLMesh.visible = false;
+    if (env === 'dino_flume') roadMesh.visible = false;
+
+    presentFrame(env, dt);
     updateRivalTags();
     drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
   }
@@ -17560,156 +16934,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const _fxEnv = _fxZ ? _fxZ.env : (S?.course?.env || '');
     const _fxW = _fxZ ? _fxZ.weather : null;
 
-    // Gentle speed-reactive winter snowfall when riding Snow theme or high-altitude snow zone!
-    if (_fxEnv === 'snow' || _fxW === 'snow'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const spdBoost = 1 + Math.min(2.2, (speedKmh || 0) / 28);
-      const count = highQuality ? SNOW_FLAKES.length : 36;
-      fxCtx.fillStyle = 'rgba(248,252,255,0.82)';
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * spdBoost * sDt) % 1;
-        f.x = (f.x + (f.drift + Math.sin(nowMs * 0.0012 + i) * 0.035) * sDt + 1) % 1;
-        fxCtx.beginPath();
-        fxCtx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
-        fxCtx.fill();
-      }
-    }
-
-    // Starlight warp motes & occasional shooting stars in Space Station Milky Way Skyway!
-    if (_fxEnv === 'space_station'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const spdBoost = 1 + Math.min(2.2, (speedKmh || 0) / 30);
-      const count = highQuality ? 28 : 14;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.28 * spdBoost * sDt) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0008 + i) * 0.008 * sDt + 1) % 1;
-        fxCtx.fillStyle = i % 3 === 0 ? 'rgba(125,211,252,.65)' : (i % 4 === 0 ? 'rgba(196,181,253,.55)' : 'rgba(255,255,255,.55)');
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.7 + 0.7, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Subtle sunlit golden desert sand shimmer motes in Ancient Desert Pyramid Oasis!
-    if (_fxEnv === 'desert_oasis'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 22 : 10;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.x = (f.x + f.spd * 0.35 * sDt) % 1;
-        f.y = (f.y + Math.sin(nowMs * 0.0015 + i) * 0.01 * sDt + 1) % 1;
-        fxCtx.fillStyle = 'rgba(255,232,174,.40)';
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.6 + 0.7, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Airy sunlit cloud-wisp sparkles drifting in Sky Island & Balloon Festival!
-    if (_fxEnv === 'sky_island'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 20 : 10;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y - f.spd * 0.14 * sDt + 1) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0012 + i * 1.6) * 0.014 * sDt + 1) % 1;
-        fxCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,.55)' : 'rgba(254,240,138,.45)';
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.75 + 0.8, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Sweet pastel powdered-sugar & rainbow sprinkle sparkles in Dessert Bakery Town!
-    if (_fxEnv === 'dessert_bakery'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 26 : 12;
-      const bakePal = ['rgba(255,248,232,.68)', 'rgba(249,168,212,.65)', 'rgba(253,224,71,.62)', 'rgba(125,211,252,.58)'];
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.24 * sDt) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0014 + i * 1.5) * 0.015 * sDt + 1) % 1;
-        fxCtx.fillStyle = bakePal[i % bakePal.length];
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.85 + 0.8, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Crisp sunlit alpine breeze specks in Swiss Alps!
-    if (_fxEnv === 'swiss_alps' && _fxW !== 'snow'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 18 : 9;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.18 * sDt) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0011 + i) * 0.012 * sDt + 1) % 1;
-        fxCtx.fillStyle = 'rgba(240,250,255,.48)';
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.7 + 0.7, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Gentle warm golden pollen & sun-mote specks drifting softly in the Secret Garden
-    if (_fxEnv === 'secret_garden'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 20 : 10;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.14 * sDt) % 1;
-        f.x = (f.x + Math.sin(nowMs * 0.0011 + i * 1.7) * 0.012 * sDt + 1) % 1;
-        fxCtx.fillStyle = 'rgba(255,252,230,.52)';
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.8 + 0.9, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Cozy golden sunlit indoor dust motes floating lazily in the Giant's Room!
-    if (_fxEnv === 'giant_room'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const count = highQuality ? 28 : 14;
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.16 * sDt) % 1;
-        f.x = (f.x + (Math.sin(nowMs * 0.0012 + i * 1.9) * 0.014) * sDt + 1) % 1;
-        const glow = 0.25 + 0.35 * Math.abs(Math.sin(nowMs * 0.002 + i));
-        fxCtx.fillStyle = `rgba(255,244,196,${glow.toFixed(2)})`;
-        fxCtx.beginPath(); fxCtx.arc(f.x * W, f.y * H, f.r * 0.95 + 0.8, 0, Math.PI * 2); fxCtx.fill();
-      }
-    }
-
-    // Gentle rising neon cyan & magenta digital micro-sparks when riding the Cyber theme!
-    // Floating golden-crimson autumn maple leaves in Autumn Valley or Autumn Ridge sub-districts!
-    if (_fxEnv === 'japan_autumn' || _fxW === 'autumn'){
-      const nowMs = performance.now();
-      const sDt = Math.min(0.08, Math.max(0.001, (nowMs - lastSnowMs) / 1000));
-      lastSnowMs = nowMs;
-      const spdBoost = 1 + Math.min(1.8, (speedKmh || 0) / 28);
-      const count = highQuality ? 42 : 20;
-      const leafPal = ['#f97316', '#ef4444', '#f59e0b', '#fbbf24', '#ea580c'];
-      for (let i = 0; i < count; i++){
-        const f = SNOW_FLAKES[i];
-        f.y = (f.y + f.spd * 0.65 * spdBoost * sDt) % 1;
-        f.x = (f.x + (f.drift * 1.4 + Math.sin(nowMs * 0.0022 + i * 1.3) * 0.06) * sDt + 1) % 1;
-        fxCtx.save();
-        fxCtx.translate(f.x * W, f.y * H);
-        fxCtx.rotate(nowMs * 0.0025 + i);
-        fxCtx.fillStyle = leafPal[i % leafPal.length];
-        fxCtx.beginPath();
-        fxCtx.ellipse(0, 0, f.r * 2.1, f.r * 1.05, 0, 0, Math.PI * 2);
-        fxCtx.fill();
-        fxCtx.restore();
-      }
-    }
-
+    // v21: snow, leaves, petals, dust, bubbles… are real 3D GPU particles now (particles.js)
     if (window.FUNRIDE_FX){
       window.FUNRIDE_FX.drawExtraEffects(fxCtx, W, H, {
         env: _fxEnv,
@@ -17760,8 +16985,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const pulse = performance.now() * 0.025;
     for (let i = 0; i < count; i++){
       fxCtx.strokeStyle = i % 2 === 0
-        ? `rgba(255,232,102,${0.32 + c * 0.48})`
-        : `rgba(56,216,255,${0.28 + c * 0.44})`;
+        ? `rgba(255,240,170,${0.12 + c * 0.26})`
+        : `rgba(170,236,255,${0.10 + c * 0.24})`;
       const ang = (i / count) * Math.PI * 2 + Math.sin(pulse + i) * 0.02;
       const r1 = Math.min(W, H) * (0.44 - c * 0.08) + ((i * 37 + Math.floor(pulse * 8)) % 42);
       const r2 = Math.max(W, H) * 0.8;
@@ -19165,7 +18390,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
     $('gfxBtn').classList.toggle('on', highQuality);
-    if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+    if (renderer) renderer.setPixelRatio(renderPixelRatio());
     if (sunLight) sunLight.castShadow = highQuality;
     toast(highQuality ? '✨ 고화질 카툰 스포츠 모드 적용 (그림자·구름 ON)' : '⚡ 저사양 경량 모드 적용 (그림자 OFF·프레임 우선)', 2.0);
   };
@@ -20221,7 +19446,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const st = $('stage');
     const W = Math.max(1, st.clientWidth), H = Math.max(1, st.clientHeight);
     if (renderer && camera){
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+      renderer.setPixelRatio(renderPixelRatio());
       renderer.setSize(W, H, false);
       camera.aspect = W / H;
       camera.updateProjectionMatrix();

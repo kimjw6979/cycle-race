@@ -400,11 +400,17 @@
   }
 
   function mkToon(THREE, color, texToonGrad, extra){
-    const opts = Object.assign({ color, gradientMap: texToonGrad || null }, extra || {});
-    return new THREE.MeshToonMaterial(opts);
+    return new THREE.MeshStandardMaterial(Object.assign({ color, roughness:0.74, metalness:0 }, extra || {}));
+  }
+  // Fur / hide that carries the species' markings (painted per pixel in actor.js)
+  function mkCoat(THREE, color){
+    const m = mkToon(THREE, color);
+    m.userData.pat = 1;
+    return m;
   }
 
   function addOutline(THREE, mesh, sx, sy, sz){
+    return null;   // v21: film look, no ink shell
     if (!_outlineMat){
       _outlineMat = new THREE.MeshBasicMaterial({ color:'#141926', side:THREE.BackSide });
     }
@@ -470,6 +476,7 @@
       return geo;
     };
     const m = new THREE.Mesh(buildGeo(0), mat);
+    m.userData.ring = radSegs + 1;
     if (outline){
       if (!_outlineMat){
         _outlineMat = new THREE.MeshBasicMaterial({ color:'#141926', side:THREE.BackSide });
@@ -563,17 +570,7 @@
 
   // Expressive anime/cartoon eyes with glossy white highlight catchlights!
   function addCuteEyes(THREE, parent, xOff, yOff, zOff, r, irisHex='#1e1b18'){
-    const matW = new THREE.MeshBasicMaterial({ color:'#ffffff' });
-    const matI = new THREE.MeshBasicMaterial({ color:irisHex });
-    for (const s of [-1, 1]){
-      const ew = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), matW);
-      ew.position.set(s * xOff, yOff, zOff);
-      const ei = new THREE.Mesh(new THREE.SphereGeometry(r * 0.68, 8, 6), matI);
-      ei.position.set(s * xOff * 1.03, yOff, zOff - r * 0.55);
-      const gl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.26, 6, 6), matW);
-      gl.position.set(s * (xOff + r * 0.25), yOff + r * 0.28, zOff - r * 0.96);
-      parent.add(ew, ei, gl);
-    }
+    window.FUNRIDE_ACTOR.addEyes(parent, xOff, yOff, zOff, r, irisHex);
   }
 
   // Sculpted 2-Joint Articulated Anatomical Leg (Hip Pivot -> Muscular Thigh -> Knee Pivot -> Tapered Shin -> Paw/Hoof!)
@@ -631,7 +628,7 @@
   /* =========================================================================
      BUILD PLAYABLE / RIVAL 3D ANIMAL (10 HIGH-QUALITY SCULPTED SPECIES)
      ========================================================================= */
-  function createAnimalMesh3D(animalId, THREE, texToonGrad, texShadow){
+  function sculptAnimal(animalId, THREE, texToonGrad, texShadow){
     const spec = getAnimalById(animalId);
     const root = new THREE.Group();
     const bodyGroup = new THREE.Group();
@@ -660,9 +657,8 @@
       parts.baseY = 2.08;
       bodyGroup.position.y = parts.baseY;
 
-      const texBody = getCoatTexture(THREE, 'falcon_body');
       const texWing = getCoatTexture(THREE, 'falcon_wing');
-      const mBody   = mkToon(THREE, '#ffffff', texToonGrad, { map:texBody });
+      const mBody   = mkCoat(THREE, '#5a6a80');
       const mSlate  = mkToon(THREE, '#3d4c63', texToonGrad);
       const mDarkW  = mkToon(THREE, '#1e293b', texToonGrad);
       const mWing   = mkToon(THREE, '#ffffff', texToonGrad, { map:texWing });
@@ -700,17 +696,13 @@
       // Fanned Extruded Raptor Tail with Barred Tail Feather Band
       const tailPivot = new THREE.Group();
       tailPivot.position.set(0, 0.01, 0.50);
-      const tShape = new THREE.Shape();
-      tShape.moveTo(-0.08, 0);
-      tShape.lineTo( 0.08, 0);
-      tShape.quadraticCurveTo( 0.28, 0.30,  0.30, 0.56);
-      tShape.quadraticCurveTo( 0.00, 0.64, -0.30, 0.56);
-      tShape.quadraticCurveTo(-0.28, 0.30, -0.08, 0);
-      const tGeo = new THREE.ExtrudeGeometry(tShape, { depth:0.028, bevelEnabled:true, bevelThickness:0.008, bevelSize:0.008, bevelSegments:2 });
-      tGeo.rotateX(Math.PI / 2);
-      const tailMesh = new THREE.Mesh(tGeo, mWing);
-      addOutline(THREE, tailMesh, 1.04, 1.15, 1.04);
-      tailPivot.add(tailMesh);
+      const mTailA = mkToon(THREE, '#3a475c', texToonGrad), mTailB = mkToon(THREE, '#232d3d', texToonGrad);
+      for (let f = -4; f <= 4; f++){
+        const m = f % 2 ? mTailB : mTailA, q = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), m);
+        m.userData.soft = false; q.geometry.translate(0, 0, 0.85);
+        q.scale.set(0.052, 0.010, 0.31 - Math.abs(f) * 0.012); q.rotation.y = f * 0.085; q.position.set(f * 0.012, 0.004 * (f & 1), 0);
+        tailPivot.add(q);
+      }
       bodyGroup.add(tailPivot);
       parts.tailPivot = tailPivot;
 
@@ -725,42 +717,23 @@
         const wRoot = new THREE.Group();
         wRoot.position.set(side * 0.20, 0.08, -0.14);
 
-        const inShape = new THREE.Shape();
-        inShape.moveTo(0, 0.16);
-        inShape.quadraticCurveTo(side * 0.38, 0.22, side * 0.78, 0.10);
-        inShape.lineTo(side * 0.78, -0.26);
-        inShape.quadraticCurveTo(side * 0.42, -0.34, 0, -0.32);
-        inShape.closePath();
-        const inGeo = new THREE.ExtrudeGeometry(inShape, { depth:0.042, bevelEnabled:true, bevelThickness:0.012, bevelSize:0.012, bevelSegments:2 });
-        inGeo.rotateX(-Math.PI / 2);
-        const inMesh = new THREE.Mesh(inGeo, mWing);
-        addOutline(THREE, inMesh, 1.03, 1.12, 1.04);
-        wRoot.add(inMesh);
+        // v21: layered flight feathers over a muscular leading edge
+        const mTipF = mkToon(THREE, '#1b2432', texToonGrad), mMid = mkToon(THREE, '#46566e', texToonGrad), mPale = mkToon(THREE, '#93a2b6', texToonGrad);
+        const feather = (parent, mat, x, z, len, wid, yaw, y) => {
+          const f = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat);
+          f.geometry.translate(0, 0, 0.86); mat.userData.soft = false;
+          f.scale.set(wid, 0.010, len * 0.5); f.position.set(side * x, y || 0, z); f.rotation.set(0.05, side * yaw, side * 0.05, 'YXZ');
+          parent.add(f);
+        };
+        wRoot.add(makeCurvedTube(THREE, [[0, 0, 0.0], [side * 0.30, 0.03, -0.09], [side * 0.58, 0.02, -0.08], [side * 0.77, 0, -0.02]], 0.046, 14, 8, mSlate, false));
+        for (let f = 0; f < 11; f++) feather(wRoot, f % 2 ? mMid : mSlate, 0.02 + f * 0.073, -0.03, 0.46 - Math.abs(f - 3) * 0.012, 0.062, 0.05 + f * 0.012, -0.004 * (f % 2));
+        for (let f = 0; f < 10; f++) feather(wRoot, mPale, 0.04 + f * 0.076, -0.07, 0.24, 0.052, 0.06, 0.016 + 0.003 * (f % 2));
 
-        // Outer swept scythe wingtip + 4 slotted primary flight feathers!
         const tipPivot = new THREE.Group();
         tipPivot.position.set(side * 0.76, 0, -0.02);
-        const outShape = new THREE.Shape();
-        outShape.moveTo(0, 0.12);
-        outShape.quadraticCurveTo(side * 0.42, 0.08, side * 0.92, -0.24);
-        outShape.quadraticCurveTo(side * 0.55, -0.34, 0, -0.24);
-        outShape.closePath();
-        const outGeo = new THREE.ExtrudeGeometry(outShape, { depth:0.028, bevelEnabled:true, bevelThickness:0.008, bevelSize:0.008, bevelSegments:2 });
-        outGeo.rotateX(-Math.PI / 2);
-        const outMesh = new THREE.Mesh(outGeo, mDarkW);
-        addOutline(THREE, outMesh, 1.03, 1.14, 1.04);
-        tipPivot.add(outMesh);
-
-        // Splayed aerodynamic primary feather tips
-        for (let f = 0; f < 4; f++){
-          const fLen = 0.28 - f * 0.03;
-          const ft = makeTaperedCyl(THREE, 0.012, 0.032, fLen, 6, mDarkW, false);
-          ft.scale.set(1, 1, 0.35);
-          ft.rotation.z = -side * (Math.PI * 0.5 + 0.14 + f * 0.12);
-          ft.rotation.y = -side * (0.18 + f * 0.10);
-          ft.position.set(side * (0.76 - f * 0.08), 0, 0.12 + f * 0.09);
-          tipPivot.add(ft);
-        }
+        tipPivot.add(makeCurvedTube(THREE, [[0, 0, 0], [side * 0.20, 0.01, -0.03], [side * 0.42, 0, 0.02]], 0.034, 10, 8, mDarkW, false));
+        for (let f = 0; f < 10; f++) feather(tipPivot, f % 2 ? mTipF : mDarkW, 0.02 + f * 0.044, -0.01 + f * 0.003, 0.46 + f * 0.034, 0.046 - f * 0.0012, 0.16 + f * 0.118, 0.003 * (f % 2));
+        for (let f = 0; f < 6; f++) feather(tipPivot, mMid, 0.02 + f * 0.068, -0.05, 0.22, 0.046, 0.20 + f * 0.10, 0.016);
         wRoot.add(tipPivot);
         return { root:wRoot, tip:tipPivot };
       };
@@ -777,7 +750,7 @@
        2. OSTRICH — Sculpted Plumed Runner + S-Curved Neck + 2-Joint Bird Legs
        ======================================================================= */
     if (spec.id === 'ostrich'){
-      const mPlume = mkToon(THREE, '#1a202c', texToonGrad);
+      const mPlume = mkCoat(THREE, '#232a38');
       const mSkin  = mkToon(THREE, '#e7a99a', texToonGrad);
       const mBeak  = mkToon(THREE, '#f59e0b', texToonGrad);
 
@@ -847,7 +820,7 @@
     if (spec.id === 'rabbit' || spec.id === 'kangaroo'){
       const isKanga = (spec.id === 'kangaroo');
       const sc = isKanga ? 1.0 : 0.76;
-      const mMain  = mkToon(THREE, spec.color, texToonGrad);
+      const mMain  = mkCoat(THREE, spec.color);
       const mBelly = mkToon(THREE, spec.belly, texToonGrad);
       const mAcc   = mkToon(THREE, spec.accent, texToonGrad);
 
@@ -930,9 +903,8 @@
        ======================================================================= */
     const isSlim = (spec.id === 'greyhound' || spec.id === 'cheetah' || spec.id === 'blackbuck');
     const isHoofed = (spec.id === 'elk' || spec.id === 'blackbuck');
-    const texCoat = getCoatTexture(THREE, spec.id);
-    const mCoat   = mkToon(THREE, '#ffffff', texToonGrad, { map:texCoat });
-    const mMain   = mkToon(THREE, spec.color, texToonGrad);
+    const mCoat   = mkCoat(THREE, spec.color);
+    const mMain   = mkCoat(THREE, spec.color);
     const mBelly  = mkToon(THREE, spec.belly, texToonGrad);
     const mAccent = mkToon(THREE, spec.accent, texToonGrad);
 
@@ -992,7 +964,7 @@
     const cranium = makeSphere(THREE, hR, 12, mMain, true);
     cranium.scale.set(0.96, 0.90, 1.15);
     cranium.position.set(0, hY, hZ);
-    const snoutLen = (spec.id === 'greyhound' || isHoofed) ? 0.28 : 0.18;
+    const snoutLen = (spec.id === 'greyhound' || isHoofed) ? 0.28 : 0.06;
     const snout = makeSphere(THREE, hR * 0.68, 10, (spec.id === 'blackbuck') ? mMain : mBelly, true);
     snout.scale.set(0.82, 0.68, 1.0 + snoutLen * 2.2);
     snout.position.set(0, hY - hR * 0.24, hZ - hR * 0.92);
@@ -1017,7 +989,7 @@
       ep.position.set(s * hR * 0.76, hY + hR * 0.78, hZ + 0.02);
       ep.rotation.z = -s * (isHoofed ? 0.58 : 0.25);
       const ear = makeSphere(THREE, isHoofed ? 0.085 : 0.068, 8, (spec.id === 'tiger' || spec.id === 'blackbuck') ? mAccent : mMain, true);
-      ear.scale.set(0.52, isHoofed ? 1.55 : 1.15, 0.75);
+      ear.scale.set(isHoofed ? 0.62 : 1.0, isHoofed ? 1.55 : 1.10, isHoofed ? 0.60 : 0.55);
       ear.position.y = 0.04;
       ep.add(ear);
       headPivot.add(ep);
@@ -1427,7 +1399,7 @@
     }
 
     if (mObj.auraRing){
-      const showAura = (!!r.me && (rpm >= 95 || feverActive)) || isDuelTarget;
+      const showAura = !!((r.me && (rpm >= 95 || feverActive)) || isDuelTarget);
       mObj.auraRing.visible = showAura;
       if (showAura){
         const pulse = 1 + Math.sin(nowS * 15) * 0.14;
@@ -1483,29 +1455,12 @@
       [2.10, 0.0], [1.75, 0.9], [1.52, 2.4], [1.46, 4.4], [1.32, 6.2], [0.92, 7.0], [0.10, 7.2]
     ];
     const trunkVecs = tProf.map(p => new THREE.Vector2(p[0], p[1]));
-    const trunk = new THREE.Mesh(new THREE.LatheGeometry(trunkVecs, 12), mBark);
+    const trunk = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(trunkVecs).getPoints(24).map(p => p.set(Math.max(0.01, p.x), p.y)), 26), mBark);
     addOutline(THREE, trunk, 1.03, 1.01, 1.03);
     g.add(trunk);
 
-    // Gnarled curved Baobab crown branches + organic foliage clouds
-    const brSpecs = [
-      [[0.4,6.4,0], [1.8,7.6,0.3], [3.2,8.4,0.5]],
-      [[-0.4,6.4,0], [-1.7,7.5,-0.4], [-3.0,8.2,-0.6]],
-      [[0,6.5,0.4], [0.2,7.8,1.7], [0.5,8.6,2.8]],
-      [[0,6.5,-0.4], [-0.3,7.7,-1.6], [-0.5,8.5,-2.6]]
-    ];
-    brSpecs.forEach((pts, i) => {
-      g.add(makeCurvedTube(THREE, pts, 0.34, 8, 7, mBark, true));
-      const tip = pts[pts.length - 1];
-      const puff = makeSphere(THREE, 1.75 + (i % 2) * 0.35, 10, i % 2 === 0 ? mLeaf1 : mLeaf2, true);
-      puff.scale.set(1.30, 0.56, 1.25);
-      puff.position.set(tip[0], tip[1] + 0.55, tip[2]);
-      g.add(puff);
-    });
-    const crown = makeSphere(THREE, 2.25, 11, mLeaf2, true);
-    crown.scale.set(1.38, 0.54, 1.32);
-    crown.position.set(0, 9.2, 0);
-    g.add(crown);
+    // v21: L-system limbs and crown on the bottle trunk
+    g.add(window.FUNRIDE_TREES.make('baobab', { height:10.8, tint:withMonkey ? '#86a83a' : '#6f9a34', bark:'#8b6246', seed:withMonkey ? 6 : 9, width:1.0 }));
 
     if (withMonkey){
       const lowBr = makeCurvedTube(THREE, [[1.0,5.3,0], [2.4,5.5,0.1], [3.6,5.2,0.2]], 0.18, 7, 6, mBark, true);
@@ -1527,18 +1482,7 @@
     const mLeaf1 = mkToon(THREE, '#569c34', texToonGrad);
     const mLeaf2 = mkToon(THREE, '#8bc442', texToonGrad);
 
-    g.add(makeCurvedTube(THREE, [[0,0,0], [0.18,2.2,0.05], [-0.10,4.6,-0.05]], 0.34, 8, 8, mBark, true));
-    for (const s of [-1, 1]){
-      g.add(makeCurvedTube(THREE, [[-0.08,4.2,0], [s*1.2,5.3,s*0.3], [s*2.4,6.1,s*0.4]], 0.16, 7, 6, mBark, true));
-    }
-    // Iconic multi-tier flat-topped African Acacia umbrella canopy
-    const c1 = makeSphere(THREE, 3.6, 12, mLeaf1, true);
-    c1.scale.set(1.18, 0.22, 1.08);
-    c1.position.set(0, 6.3, 0);
-    const c2 = makeSphere(THREE, 2.8, 11, mLeaf2, true);
-    c2.scale.set(1.15, 0.20, 1.05);
-    c2.position.set(0.7, 6.85, -0.35);
-    g.add(c1, c2);
+    g.add(window.FUNRIDE_TREES.make('acacia', { height:7.6, tint:withMonkey ? '#93b53c' : '#7aa236', bark:'#6b472e', seed:withMonkey ? 5 : 12, width:0.95 }));
 
     if (withMonkey){
       const monkey = createMonkey3D(THREE, texToonGrad);
@@ -1554,8 +1498,7 @@
 
   function createGiraffeSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const texG    = getCoatTexture(THREE, 'giraffe');
-    const mCoat   = mkToon(THREE, '#ffffff', texToonGrad, { map:texG });
+    const mCoat   = mkCoat(THREE, '#e8bd72');
     const mGold   = mkToon(THREE, '#f2c66d', texToonGrad);
     const mCream  = mkToon(THREE, '#fbf0cf', texToonGrad);
     const mBelly  = mkToon(THREE, '#f6e2b2', texToonGrad);
@@ -1777,15 +1720,14 @@
     const g = new THREE.Group();
     const mMound = mkToon(THREE, '#c86a34', texToonGrad);
     const mRock2 = mkToon(THREE, '#a85224', texToonGrad);
-    const texM   = getCoatTexture(THREE, 'meerkat');
-    const mBody  = mkToon(THREE, '#ffffff', texToonGrad, { map:texM });
+    const mBody  = mkCoat(THREE, '#c98f58');
     const mFur   = mkToon(THREE, '#d9a46c', texToonGrad);
     const mBelly = mkToon(THREE, '#fef3c7', texToonGrad);
     const mMask  = mkToon(THREE, '#261d16', texToonGrad);
 
     // Sculpted organic red savanna termite mound!
     const mProf = [[1.40,0], [1.18,0.36], [0.85,0.68], [0.64,0.82], [0.05,0.88]];
-    const mound = new THREE.Mesh(new THREE.LatheGeometry(mProf.map(p => new THREE.Vector2(p[0], p[1])), 12), mMound);
+    const mound = new THREE.Mesh(new THREE.LatheGeometry(mProf.map(p => new THREE.Vector2(p[0], p[1])), 28), mMound);
     addOutline(THREE, mound, 1.03, 1.02, 1.03);
     const sideBump = makeSphere(THREE, 0.62, 9, mRock2, true);
     sideBump.scale.set(1.2, 0.65, 1.0);
@@ -1845,8 +1787,7 @@
 
   function createElephantSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const texE   = getCoatTexture(THREE, 'elephant');
-    const mSkin  = mkToon(THREE, '#ffffff', texToonGrad, { map:texE });
+    const mSkin  = mkCoat(THREE, '#8a90a0');
     const mGray  = mkToon(THREE, '#7b8492', texToonGrad);
     const mEarIn = mkToon(THREE, '#a89296', texToonGrad);
     const mIvory = mkToon(THREE, '#fff9e6', texToonGrad);
@@ -1995,8 +1936,7 @@
 
   function createZebraSpectator3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const texZ   = getCoatTexture(THREE, 'zebra');
-    const mCoat  = mkToon(THREE, '#ffffff', texToonGrad, { map:texZ });
+    const mCoat  = mkCoat(THREE, '#f0ece2');
     const mBlack = mkToon(THREE, '#18181b', texToonGrad);
 
     // Athletic sculpted equine body wrapped in wavy zebra stripes!
@@ -2130,6 +2070,23 @@
     }
   }
 
+  /* v21: each species is sculpted once into a single skinned body, then shared */
+  const PATTERN_OF = { cheetah:'cheetah', tiger:'tiger', falcon:'feather', ostrich:'feather' };
+  function createAnimalMesh3D(animalId, THREE, texToonGrad, texShadow){
+    const spec = getAnimalById(animalId);
+    return window.FUNRIDE_ACTOR.instance('animal_' + spec.id, () => {
+      const parts = sculptAnimal(spec.id, THREE, texToonGrad, texShadow);
+      if (parts.dustPuffs){ parts.dustPuffs.forEach(p => p.parent.remove(p)); parts.dustPuffs = null; }
+      if (parts.baseY) parts.bodyGroup.position.y = parts.baseY;
+      const small = spec.id === 'rabbit';
+      window.FUNRIDE_ACTOR.fuse(parts.root, parts, {
+        pattern: PATTERN_OF[spec.id] || 'fur', h: small ? 0.018 : 0.023, k: small ? 0.06 : 0.085, sigma: 0.04, minR: 0.036, sss: 0.42
+      });
+      return window.FUNRIDE_BATCH.compact(parts.root);
+    });
+  }
+  const fused = (fn, o) => (THREE, g, x) => { const m = fn(THREE, g, x); window.FUNRIDE_ACTOR.fuse(m, null, o); return m; };
+
   window.FUNRIDE_ANIMALS = {
     ANIMAL_ROSTER,
     ANIMAL_MAP,
@@ -2139,11 +2096,11 @@
     animateAnimal3D,
     createBaobabTree3D,
     createAcaciaTree3D,
-    createGiraffeSpectator3D,
-    createMeerkatGroup3D,
-    createElephantSpectator3D,
-    createRhinoSpectator3D,
-    createZebraSpectator3D,
+    createGiraffeSpectator3D: fused(createGiraffeSpectator3D, { pattern:'giraffe', h:0.060, k:0.16, sigma:0.10, minR:0.04, aoScale:1.8 }),
+    createMeerkatGroup3D: fused(createMeerkatGroup3D, { pattern:'fur', h:0.036, k:0.09, sigma:0.04, minR:0.03, rigid:(m, r) => r > 0.38 }),
+    createElephantSpectator3D: fused(createElephantSpectator3D, { pattern:'hide', h:0.065, k:0.30, sigma:0.14, minR:0.05, aoScale:2.4 }),
+    createRhinoSpectator3D: fused(createRhinoSpectator3D, { pattern:'hide', h:0.05, k:0.20, sigma:0.10, minR:0.05, aoScale:2.0 }),
+    createZebraSpectator3D: fused(createZebraSpectator3D, { pattern:'zebra', h:0.044, k:0.12, sigma:0.06, minR:0.04, aoScale:1.4 }),
     createSavannaRock3D,
     animateSavannaProps
   };
