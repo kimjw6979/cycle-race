@@ -95,6 +95,42 @@
       }
     }
 
+    function swimSplash(){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      // Low-frequency water entry plunge thump
+      const o = AC.createOscillator(), og = AC.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(165, now);
+      o.frequency.exponentialRampToValueAtTime(42, now + 0.28);
+      og.gain.setValueAtTime(0.24, now);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      o.connect(og).connect(AC.destination);
+      o.start(now); o.stop(now + 0.32);
+
+      // Filtered white-noise big water splash burst
+      const sr = AC.sampleRate;
+      const len = Math.floor(sr * 0.78);
+      const buf = AC.createBuffer(1, len, sr);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++){
+        const env = Math.pow(1 - i / len, 1.35);
+        ch[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = AC.createBufferSource();
+      src.buffer = buf;
+      const flt = AC.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(1350, now);
+      flt.frequency.exponentialRampToValueAtTime(460, now + 0.72);
+      flt.Q.value = 0.75;
+      const ng = AC.createGain();
+      ng.gain.setValueAtTime(0.30, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.76);
+      src.connect(flt).connect(ng).connect(AC.destination);
+      src.start(now);
+    }
+
     function turnBuoyChime(){
       if (muted || !ensure()) return;
       beep(587.33, 0.14, 0.14, 'triangle');
@@ -235,7 +271,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep, animalCall,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, turnBuoyChime
     };
   })();
 

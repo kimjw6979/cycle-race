@@ -400,27 +400,8 @@
   }
 
   function mkToon(THREE, color, texToonGrad, extra){
-    const pbr = (typeof window !== 'undefined' && window.FUNRIDE_PBR) ? window.FUNRIDE_PBR : null;
-    const ex = extra || {};
-    const opts = {
-      color,
-      roughness: ex.roughness !== undefined ? ex.roughness : 0.72,
-      metalness: ex.metalness !== undefined ? ex.metalness : 0.04,
-      envMap: pbr ? pbr.envMapOutdoor : null,
-      envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.52
-    };
-    if (ex.map) opts.map = ex.map;
-    if (ex.side !== undefined) opts.side = ex.side;
-    if (ex.transparent) opts.transparent = true;
-    if (ex.opacity !== undefined) opts.opacity = ex.opacity;
-    if (ex.bumpMap){
-      opts.bumpMap = ex.bumpMap;
-      opts.bumpScale = ex.bumpScale !== undefined ? ex.bumpScale : 0.06;
-    } else if (pbr && pbr.texPbrPlushBump && !ex.noBump){
-      opts.bumpMap = pbr.texPbrPlushBump;
-      opts.bumpScale = 0.045;
-    }
-    return new THREE.MeshStandardMaterial(opts);
+    const opts = Object.assign({ color, gradientMap: texToonGrad || null }, extra || {});
+    return new THREE.MeshToonMaterial(opts);
   }
 
   function addOutline(THREE, mesh, sx, sy, sz){
@@ -1029,14 +1010,20 @@
       }
     }
 
-    // Sculpted Curved Ears
+    // Sculpted Curved Ears (with dynamic bounce pivots!)
+    const quadEars = [];
     for (const s of [-1, 1]){
+      const ep = new THREE.Group();
+      ep.position.set(s * hR * 0.76, hY + hR * 0.78, hZ + 0.02);
+      ep.rotation.z = -s * (isHoofed ? 0.58 : 0.25);
       const ear = makeSphere(THREE, isHoofed ? 0.085 : 0.068, 8, (spec.id === 'tiger' || spec.id === 'blackbuck') ? mAccent : mMain, true);
       ear.scale.set(0.52, isHoofed ? 1.55 : 1.15, 0.75);
-      ear.position.set(s * hR * 0.76, hY + hR * 0.82, hZ + 0.02);
-      ear.rotation.z = -s * (isHoofed ? 0.58 : 0.25);
-      headPivot.add(ear);
+      ear.position.y = 0.04;
+      ep.add(ear);
+      headPivot.add(ep);
+      quadEars.push({ piv:ep, baseZ:-s * (isHoofed ? 0.58 : 0.25), side:s });
     }
+    parts.quadEars = quadEars;
 
     // Species Crown Masterpieces: Lush Lion Mane / Sweeping Elk Antlers / Helical Blackbuck Horns!
     if (spec.id === 'lion'){
@@ -1141,50 +1128,74 @@
   function animateAnimal3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive){
     const rpm = r.rpm || 0;
     const spd = r.v || 0;
-    const moving = Math.min(1, spd / 3.8);
-    const rawSprint = Math.min(1, Math.max(0, (rpm - 55) / 48) + (feverActive ? 0.35 : 0));
-    mObj.sprintSmooth = (mObj.sprintSmooth || 0) + (rawSprint - (mObj.sprintSmooth || 0)) * Math.min(1, dt * 6);
+    const targetMove = Math.min(1, spd / 3.2);
+    if (mObj.moveSmooth === undefined) mObj.moveSmooth = targetMove;
+    mObj.moveSmooth += (targetMove - mObj.moveSmooth) * Math.min(1, dt * 7.5);
+    const moving = mObj.moveSmooth;
+
+    const rawSprint = Math.min(1, Math.max(0, (rpm - 55) / 45) + (feverActive ? 0.35 : 0));
+    mObj.sprintSmooth = (mObj.sprintSmooth || 0) + (rawSprint - (mObj.sprintSmooth || 0)) * Math.min(1, dt * 5.5);
     const sp = mObj.sprintSmooth * moving;
     const ph = r.phase || 0;
     const loco = mObj.locomotion;
+    const idleBreath = Math.sin(nowS * 2.6 + (mObj._idleSeed || (mObj._idleSeed = Math.random() * 6.28)));
 
-    const leanT = Math.max(-0.42, Math.min(0.42, -curveVal * (0.68 + sp * 0.38)));
-    mObj.bodyGroup.rotation.z += (leanT - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 8.5);
+    const leanT = Math.max(-0.44, Math.min(0.44, -curveVal * (0.72 + sp * 0.42)));
+    mObj.bodyGroup.rotation.z += (leanT - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 7.5);
     mObj.bodyGroup.scale.set(1, 1, 1);
 
     if (loco === 'fly'){
+      // Organic Raptor Figure-8 Wingbeat + Natural Flap-Then-Glide Rhythm!
       const isStoop = (grade <= -1.6 && spd > 8.5) || (spd > 13.5 && rpm < 60);
-      const wPh = ph * (1.22 + sp * 0.22);
-      const flapWave = Math.sin(wPh);
-      const flapAmp = isStoop ? 0.07 : (0.66 + sp * 0.38);
-      const flapAngle = isStoop ? (-0.28 + flapWave * 0.05) : (0.10 + flapWave * flapAmp);
-      const tipLag = isStoop ? -0.38 : (Math.sin(wPh - 0.88) * (0.58 + sp * 0.24));
+      const wPh = ph * (1.08 + sp * 0.24);
+      // Natural bird rhythm: 3-4 energetic wingbeats followed by a brief soaring glide!
+      const glideCycle = Math.sin(nowS * 1.15 + (mObj._idleSeed || 0));
+      const glideMix = isStoop ? 1.0 : Math.max(0, Math.min(0.82, (glideCycle - 0.48) * 1.85)) * (1 - sp * 0.55);
+
+      // Asymmetric power downstroke vs tucked recovery upstroke
+      const rawFlap = Math.sin(wPh) - 0.22 * Math.sin(2 * wPh);
+      const flapAmp = (0.64 + sp * 0.36) * (1 - glideMix * 0.86);
+      const flapAngle = isStoop ? (-0.30 + Math.sin(wPh) * 0.04) : (0.12 + rawFlap * flapAmp);
+      // Wingtip lags smoothly and folds softly on upstroke to slice through air!
+      const upstrokeFold = Math.max(0, Math.cos(wPh)) * (0.68 + sp * 0.22) * (1 - glideMix * 0.82);
+      const tipAngle = isStoop ? -0.40 : (Math.sin(wPh - 1.05) * (0.56 + sp * 0.22) * (1 - glideMix * 0.85) - upstrokeFold * 0.35);
 
       mObj.wingL.rotation.z = -flapAngle;
       mObj.wingR.rotation.z =  flapAngle;
-      const sweepY = isStoop ? 0.58 : (0.08 + sp * 0.22 + Math.cos(wPh) * 0.18 * moving);
-      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 8);
-      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 8);
+      // Figure-8 forward/back sweep during each wing stroke!
+      const sweepY = isStoop ? 0.60 : (0.10 + sp * 0.20 + Math.cos(wPh - 0.35) * 0.24 * moving * (1 - glideMix * 0.75));
+      mObj.wingL.rotation.y += ( sweepY - mObj.wingL.rotation.y) * Math.min(1, dt * 9);
+      mObj.wingR.rotation.y += (-sweepY - mObj.wingR.rotation.y) * Math.min(1, dt * 9);
+      // Subtle wing pitch twist (pronation on downstroke, supination on upstroke)
+      const wingTwist = Math.cos(wPh) * 0.22 * (1 - glideMix);
+      mObj.wingL.rotation.x = wingTwist;
+      mObj.wingR.rotation.x = wingTwist;
+
       if (mObj.wingTipL && mObj.wingTipR){
-        mObj.wingTipL.rotation.z = -tipLag;
-        mObj.wingTipR.rotation.z =  tipLag;
+        mObj.wingTipL.rotation.z = -tipAngle;
+        mObj.wingTipR.rotation.z =  tipAngle;
       }
+
       const bobY = isStoop
-        ? (-0.30 + Math.sin(nowS * 5) * 0.04)
-        : (-flapWave * (0.20 + sp * 0.12) * moving + Math.sin(nowS * 2.8) * 0.07);
+        ? (-0.32 + Math.sin(nowS * 4.5) * 0.05)
+        : (-rawFlap * (0.22 + sp * 0.12) * moving * (1 - glideMix * 0.75) + Math.sin(nowS * 2.1) * 0.11);
       mObj.bodyGroup.position.y = (mObj.baseY || 2.08) + bobY;
-      mObj.bodyGroup.rotation.x = isStoop ? -0.30 : (flapWave * (0.09 + sp * 0.05) * moving - sp * 0.08);
-      if (mObj.headPivot) mObj.headPivot.rotation.x = isStoop ? 0.24 : (-mObj.bodyGroup.rotation.x * 0.6);
+      mObj.bodyGroup.rotation.x = isStoop ? -0.32 : (rawFlap * (0.09 + sp * 0.04) * moving * (1 - glideMix * 0.7) - sp * 0.07);
+      if (mObj.headPivot){
+        mObj.headPivot.rotation.x = isStoop ? 0.26 : (-mObj.bodyGroup.rotation.x * 0.72);
+        mObj.headPivot.rotation.y = Math.sin(nowS * 1.6 + (mObj._idleSeed || 0)) * 0.12 * (1 - sp * 0.5);
+      }
       if (mObj.tailPivot){
-        mObj.tailPivot.rotation.x = isStoop ? 0.18 : (-flapWave * 0.18 * moving);
-        mObj.tailPivot.scale.x = isStoop ? 0.66 : (1.05 + sp * 0.14);
+        mObj.tailPivot.rotation.x = isStoop ? 0.18 : (-rawFlap * 0.18 * moving + Math.sin(nowS * 2.2) * 0.06);
+        mObj.tailPivot.rotation.z = leanT * 0.45;
+        mObj.tailPivot.scale.x = isStoop ? 0.64 : (1.06 + glideMix * 0.18 + sp * 0.12);
       }
       if (mObj.shadow){
-        const altScale = Math.max(0.58, 1.0 - bobY * 0.28);
+        const altScale = Math.max(0.55, 1.0 - bobY * 0.28);
         mObj.shadow.scale.set(altScale, altScale, 1);
       }
       if (mObj.airTrails){
-        const trAlpha = Math.min(0.62, Math.max(0, (spd - 5.0) / 14) * (isStoop ? 1.25 : 0.85));
+        const trAlpha = Math.min(0.62, Math.max(0, (spd - 4.8) / 14) * (isStoop ? 1.25 : 0.85));
         mObj.airTrails.forEach((tr, ti) => {
           tr.visible = trAlpha > 0.05;
           if (tr.visible){
@@ -1197,131 +1208,221 @@
         });
       }
     } else if (loco === 'biped'){
-      const pL = ph * 1.28;
+      // High-Knee Ostrich Stride + Ankle Flex + Hip Roll + Classic Bird Head-Bob Stabilization!
+      const pL = ph * 1.22;
       const pR = pL + Math.PI;
       const strideMult = 1.0 + sp * 0.34;
-      const driveLeg = (leg, p) => {
+      const driveBirdLeg = (leg, p) => {
         const s = Math.sin(p), c = Math.cos(p);
-        leg.hip.rotation.x  = (0.20 + s * 0.86 * strideMult) * moving;
-        leg.knee.rotation.x = (-0.24 - Math.max(0, c) * (0.98 + sp * 0.30)) * moving;
+        const swingLift = Math.max(0, c);
+        leg.hip.rotation.x  = (0.16 + (s + 0.18 * Math.sin(2 * p)) * 0.82 * strideMult) * moving;
+        leg.knee.rotation.x = (-0.18 - Math.pow(swingLift, 0.85) * (1.05 + sp * 0.30)) * moving;
+        if (leg.foot){
+          leg.foot.rotation.x = (swingLift * 0.75 - Math.max(0, -c) * 0.42) * moving;
+        }
       };
-      driveLeg(mObj.legL, pL);
-      driveLeg(mObj.legR, pR);
-      const lift = Math.abs(Math.sin(pL));
-      mObj.bodyGroup.position.y = lift * (0.22 + sp * 0.14) * moving;
-      mObj.bodyGroup.rotation.x = (-0.12 - sp * 0.14 + Math.cos(pL * 2) * 0.07) * moving;
-      mObj.bodyGroup.rotation.y = Math.sin(pL) * 0.08 * moving;
-      if (mObj.neckPivot) mObj.neckPivot.rotation.x = (0.14 * sp + Math.sin(pL * 2) * (0.18 + sp * 0.10)) * moving;
+      driveBirdLeg(mObj.legL, pL);
+      driveBirdLeg(mObj.legR, pR);
+
+      const stepLift = Math.pow(Math.abs(Math.sin(pL)), 1.25);
+      mObj.bodyGroup.position.y = stepLift * (0.24 + sp * 0.14) * moving + (1 - moving) * idleBreath * 0.02;
+      mObj.bodyGroup.rotation.x = (-0.10 - sp * 0.14 + Math.cos(pL * 2) * 0.08) * moving;
+      mObj.bodyGroup.rotation.y = Math.sin(pL) * 0.11 * moving;
+      mObj.bodyGroup.rotation.z += Math.sin(pL) * 0.075 * moving;
+      const sq = 1 + (stepLift * 0.05 - (1 - stepLift) * 0.04) * moving;
+      mObj.bodyGroup.scale.set(1 / Math.sqrt(sq), sq, 1);
+
+      if (mObj.neckPivot){
+        // Iconic forward-back counter-bobbing neck stabilization!
+        mObj.neckPivot.rotation.x = (0.16 * sp + Math.sin(pL * 2 - 0.55) * (0.22 + sp * 0.11)) * moving + (1 - moving) * idleBreath * 0.05;
+        mObj.neckPivot.rotation.z = -Math.sin(pL) * 0.09 * moving;
+      }
       if (mObj.wingL && mObj.wingR){
-        const fl = 0.28 + (lift * (0.45 + sp * 0.32)) * moving;
-        mObj.wingL.rotation.z = -fl;
-        mObj.wingR.rotation.z =  fl;
-        mObj.wingL.rotation.y =  0.22 * sp;
-        mObj.wingR.rotation.y = -0.22 * sp;
+        const wL = 0.24 + Math.max(0, Math.sin(pL - 0.4)) * (0.52 + sp * 0.32) * moving;
+        const wR = 0.24 + Math.max(0, Math.sin(pR - 0.4)) * (0.52 + sp * 0.32) * moving;
+        mObj.wingL.rotation.z = -wL;
+        mObj.wingR.rotation.z =  wR;
+        mObj.wingL.rotation.y =  (0.18 + sp * 0.20) * moving;
+        mObj.wingR.rotation.y = -(0.18 + sp * 0.20) * moving;
       }
     } else if (loco === 'hop'){
-      const hPh = ph * 0.98;
-      const hopSin = Math.sin(hPh);
-      const lift = Math.max(0, hopSin);
-      const crouch = Math.max(0, -hopSin);
-      const hopHeight = (mObj.animalId === 'kangaroo' ? (0.76 + sp * 0.34) : (0.50 + sp * 0.24)) * moving;
-      mObj.bodyGroup.position.y = lift * hopHeight;
-      mObj.bodyGroup.rotation.x = (Math.cos(hPh) * (0.30 + sp * 0.14)) * moving;
-      const sy = 1 + (lift * 0.11 - crouch * 0.11) * moving;
-      const sz = 1 + (lift * 0.08 - crouch * 0.06) * moving;
+      // True 4-Phase Elastic Parabolic Bounding Hop (Crouch -> Launch Extension -> Apex Tuck -> Cushion Landing!)
+      const hPh = ph * 0.94;
+      const cyc = (((hPh / (Math.PI * 2)) % 1) + 1) % 1;
+      // Ground contact crouch (0..0.28), Explosive airborne parabolic arc (0.28..1.0)
+      let lift = 0, crouch = 0, launchSlope = 0;
+      if (cyc < 0.28){
+        const u = cyc / 0.28;
+        crouch = Math.sin(u * Math.PI);
+        launchSlope = (u - 0.5) * 1.4;
+      } else {
+        const u = (cyc - 0.28) / 0.72;
+        lift = Math.sin(u * Math.PI);
+        launchSlope = Math.cos(u * Math.PI);
+      }
+
+      const hopHeight = (mObj.animalId === 'kangaroo' ? (0.88 + sp * 0.36) : (0.56 + sp * 0.24)) * moving;
+      mObj.bodyGroup.position.y = (lift * hopHeight - crouch * 0.08 * moving) + (1 - moving) * Math.max(0, idleBreath) * 0.015;
+      mObj.bodyGroup.rotation.x = (launchSlope * (0.34 + sp * 0.14) - crouch * 0.16) * moving;
+
+      // Expressive Squash & Stretch during crouch & takeoff!
+      const sy = 1 + (lift * 0.13 - crouch * 0.14) * moving;
+      const sz = 1 + (lift * 0.11 - crouch * 0.07) * moving;
       mObj.bodyGroup.scale.set(1 / Math.sqrt(sy), sy, sz);
 
-      const hipExt = (0.38 - lift * (0.95 + sp * 0.22) + Math.cos(hPh) * 0.52) * moving;
-      const kneeFold = (-0.78 + (1 - lift) * 0.62) * moving;
-      mObj.legRL.hip.rotation.x = hipExt;
-      mObj.legRR.hip.rotation.x = hipExt;
-      mObj.legRL.knee.rotation.x = kneeFold;
-      mObj.legRR.knee.rotation.x = kneeFold;
-      mObj.legFL.hip.rotation.x = -0.50 - lift * 0.44 * moving;
-      mObj.legFR.hip.rotation.x = -0.50 - lift * 0.44 * moving;
-      mObj.legFL.knee.rotation.x = 0.62;
-      mObj.legFR.knee.rotation.x = 0.62;
-      if (mObj.earL && mObj.earR){
-        const earFlop = -0.24 - (lift * 0.48 + sp * 0.24) * moving;
-        mObj.earL.rotation.x = earFlop;
-        mObj.earR.rotation.x = earFlop;
+      // Articulated 3-joint spring hind legs (Hip + Knee + Foot toe-off extension!)
+      const hipAng  = (0.28 + crouch * 0.58 - lift * (0.88 + sp * 0.20) + launchSlope * 0.34) * moving;
+      const kneeAng = (-0.52 - crouch * 0.68 + lift * 0.44) * moving;
+      const footAng = (-0.25 + launchSlope * 0.62 - crouch * 0.30) * moving;
+      mObj.legRL.hip.rotation.x = hipAng;
+      mObj.legRR.hip.rotation.x = hipAng;
+      mObj.legRL.knee.rotation.x = kneeAng;
+      mObj.legRR.knee.rotation.x = kneeAng;
+      if (mObj.legRL.foot && mObj.legRR.foot){
+        mObj.legRL.foot.rotation.x = footAng;
+        mObj.legRR.foot.rotation.x = footAng;
       }
-      if (mObj.tailPivot) mObj.tailPivot.rotation.x = (-lift * 0.42 + crouch * 0.18) * moving;
+
+      // Forepaws tuck cleanly at chest during flight, reach slightly before landing
+      const fpHip = (-0.42 - lift * 0.52 + crouch * 0.35) * moving;
+      mObj.legFL.hip.rotation.x = fpHip;
+      mObj.legFR.hip.rotation.x = fpHip;
+      mObj.legFL.knee.rotation.x = 0.68;
+      mObj.legFR.knee.rotation.x = 0.68;
+
+      if (mObj.headPivot){
+        mObj.headPivot.rotation.x = (-mObj.bodyGroup.rotation.x * 0.55) + (1 - moving) * idleBreath * 0.05;
+      }
+      if (mObj.earL && mObj.earR){
+        // Phase-delayed elastic ear flop!
+        const earLag = Math.sin(hPh - 0.72);
+        const earFlop = -0.22 - (lift * 0.42 + sp * 0.26 - earLag * 0.20) * moving + (1 - moving) * idleBreath * 0.06;
+        mObj.earL.rotation.x = earFlop;
+        mObj.earR.rotation.x = earFlop * 0.96;
+      }
+      if (mObj.tailPivot){
+        // Kangaroo tail swings powerfully as a dynamic pitch counterbalance!
+        mObj.tailPivot.rotation.x = (-launchSlope * 0.48 + crouch * 0.24) * moving + (1 - moving) * idleBreath * 0.06;
+        mObj.tailPivot.rotation.y = -curveVal * 0.65;
+      }
       if (mObj.shadow){
-        const shS = Math.max(0.55, 1.0 - lift * 0.38);
+        const shS = Math.max(0.50, 1.0 - lift * 0.42);
         mObj.shadow.scale.set(shS, shS, 1);
       }
     } else {
-      const gPh = ph * (1.18 + sp * 0.14);
-      const strideMult = 1.0 + sp * 0.34;
+      // QUADRUPED BIOMECHANICAL ROTARY GALLOP (3-Joint Legs + Paw/Hoof Flick + Spine Wave + Shoulder/Hip Roll + Head Gyro!)
+      const gPh = ph * (1.16 + sp * 0.16);
+      const strideMult = 1.0 + sp * 0.36;
       const isCatHound = (mObj.animalId === 'cheetah' || mObj.animalId === 'greyhound' || mObj.animalId === 'lion' || mObj.animalId === 'tiger');
-      const flexAmp = (isCatHound ? 0.22 : 0.13) + sp * (isCatHound ? 0.18 : 0.10);
+      const flexAmp = (isCatHound ? 0.26 : 0.15) + sp * (isCatHound ? 0.20 : 0.11);
 
-      const spineWave = Math.sin(gPh);
+      // Asymmetric rotary gallop wave (snappy reach forward + powerful grounded push-off!)
+      const gallopWave = (p) => Math.sin(p) + 0.22 * Math.sin(2 * p - 0.55);
+
+      const spineWave = Math.sin(gPh - 0.15);
       const spineFlex = spineWave * flexAmp * moving;
       if (mObj.frontSpine && mObj.rearSpine){
-        mObj.frontSpine.rotation.x =  spineFlex * 0.95 - sp * 0.06;
-        mObj.rearSpine.rotation.x  = -spineFlex * 1.15;
-        const stretch = spineWave * (0.045 + sp * 0.035) * moving;
+        mObj.frontSpine.rotation.x =  spineFlex * 1.02 - sp * 0.08 + (1 - moving) * idleBreath * 0.018;
+        mObj.rearSpine.rotation.x  = -spineFlex * 1.24;
+        // Subtle anatomical shoulder & pelvis counter-roll and yaw twist during lead-leg strike!
+        const rollTw = Math.cos(gPh) * (isCatHound ? 0.085 : 0.055) * moving;
+        const yawTw  = Math.sin(gPh + 0.4) * (isCatHound ? 0.065 : 0.04) * moving;
+        mObj.frontSpine.rotation.z =  rollTw;
+        mObj.rearSpine.rotation.z  = -rollTw * 0.85;
+        mObj.frontSpine.rotation.y =  yawTw;
+        mObj.rearSpine.rotation.y  = -yawTw * 0.85;
+
+        // Elastic spine extension (gathered coil -> full airborne suspension stretch!)
+        const stretch = spineWave * (0.062 + sp * 0.042) * moving;
         const baseZ = mObj.spineBaseZ || 0.04;
         mObj.frontSpine.position.z = baseZ - stretch;
         mObj.rearSpine.position.z  = baseZ + stretch;
+        const sScaleZ = 1 + spineWave * (isCatHound ? 0.065 : 0.035) * moving;
+        mObj.frontSpine.scale.set(1, 1 + (1 - sScaleZ) * 0.4, sScaleZ);
+        mObj.rearSpine.scale.set(1, 1 + (1 - sScaleZ) * 0.4, sScaleZ);
       }
 
+      // 3-Joint Front Leg (Shoulder + Elbow fold during swing + Wrist/Paw flick!)
       const driveFront = (leg, p) => {
-        const s = Math.sin(p), c = Math.cos(p);
-        leg.hip.rotation.x  = (s * 0.84 * strideMult) * moving;
-        leg.knee.rotation.x = (0.14 + Math.max(0, c) * (0.98 + sp * 0.28)) * moving;
+        const w = gallopWave(p);
+        const swingPhase = Math.max(0, Math.cos(p - 0.25));
+        const pushPhase  = Math.max(0, -Math.cos(p - 0.25));
+        leg.hip.rotation.x  = (w * 0.82 * strideMult) * moving;
+        leg.knee.rotation.x = (0.10 + Math.pow(swingPhase, 0.82) * (1.12 + sp * 0.30) - pushPhase * 0.14) * moving;
+        if (leg.foot){
+          leg.foot.rotation.x = (swingPhase * 0.68 - pushPhase * 0.46) * moving;
+        }
       };
+      // 3-Joint Hind Leg (Hip thrust + Hock bend + Ankle/Hoof snap!)
       const driveRear = (leg, p) => {
-        const s = Math.sin(p), c = Math.cos(p);
-        leg.hip.rotation.x  = (s * 0.88 * strideMult) * moving;
-        leg.knee.rotation.x = (-0.20 - Math.max(0, -c) * (0.86 + sp * 0.26)) * moving;
+        const w = gallopWave(p);
+        const foldPhase = Math.max(0, -Math.cos(p + 0.15));
+        const kickPhase = Math.max(0,  Math.cos(p + 0.15));
+        leg.hip.rotation.x  = (w * 0.88 * strideMult) * moving;
+        leg.knee.rotation.x = (-0.18 - Math.pow(foldPhase, 0.85) * (0.98 + sp * 0.28) + kickPhase * 0.16) * moving;
+        if (leg.foot){
+          leg.foot.rotation.x = (-foldPhase * 0.62 + kickPhase * 0.54) * moving;
+        }
       };
-      driveFront(mObj.legFL, gPh);
-      driveFront(mObj.legFR, gPh + 0.46);
-      driveRear(mObj.legRL, gPh + Math.PI * 0.94);
-      driveRear(mObj.legRR, gPh + Math.PI * 0.94 + 0.46);
 
-      const airLift = Math.pow(Math.max(0, Math.abs(Math.sin(gPh))), 1.3) * (0.20 + sp * 0.18) * moving;
-      mObj.bodyGroup.position.y = airLift;
-      mObj.bodyGroup.rotation.x = Math.cos(gPh) * (0.12 + sp * 0.06) * moving;
+      // True Rotary Gallop Lead-Lag Phase Offsets (FL -> FR -> RR -> RL!)
+      const leadLag = isCatHound ? 0.52 : 0.62;
+      driveFront(mObj.legFL, gPh);
+      driveFront(mObj.legFR, gPh + leadLag);
+      driveRear(mObj.legRR,  gPh + Math.PI * 0.92);
+      driveRear(mObj.legRL,  gPh + Math.PI * 0.92 + leadLag);
+
+      // Suspended Gallop Flight Arc (smooth double-beat bounce!)
+      const airLift = Math.pow(Math.max(0, Math.sin(gPh - 0.35)), 1.35) * (0.26 + sp * 0.20) * moving;
+      mObj.bodyGroup.position.y = airLift + (1 - moving) * idleBreath * 0.015;
+      mObj.bodyGroup.rotation.x = (Math.cos(gPh - 0.15) * (0.14 + sp * 0.07)) * moving;
+
+      // Head Gyro-Stabilization + Sprint Neck Extension + Natural Ear Bounce!
       if (mObj.headPivot){
-        mObj.headPivot.rotation.x = (-spineFlex * 0.85 - Math.cos(gPh) * 0.10 - sp * 0.18) * moving;
+        const headCounter = (-spineFlex * 0.92 - Math.cos(gPh - 0.15) * 0.11 - sp * 0.18) * moving;
+        mObj.headPivot.rotation.x = headCounter + (1 - moving) * idleBreath * 0.04;
+        mObj.headPivot.rotation.y = (1 - moving) * Math.sin(nowS * 1.1 + (mObj._idleSeed || 0)) * 0.16 - curveVal * 0.35;
+      }
+      if (mObj.quadEars){
+        const earBounce = Math.sin(gPh * 2 - 0.6) * (0.14 + sp * 0.12) * moving;
+        for (const e of mObj.quadEars){
+          e.piv.rotation.z = e.baseZ - e.side * earBounce;
+          e.piv.rotation.x = -sp * 0.22 - Math.max(0, Math.sin(gPh - 0.5)) * 0.14 * moving;
+        }
       }
       if (mObj.tailPivot){
-        mObj.tailPivot.rotation.x = (0.10 + Math.sin(gPh) * (0.28 + sp * 0.14)) * moving;
-        mObj.tailPivot.rotation.y = (Math.cos(gPh * 0.5) * 0.34 - curveVal * 0.9) * moving;
+        mObj.tailPivot.rotation.x = (0.12 + Math.sin(gPh - 0.65) * (0.38 + sp * 0.18)) * moving + (1 - moving) * idleBreath * 0.08;
+        mObj.tailPivot.rotation.y = (Math.cos(gPh * 0.5) * 0.42 - curveVal * 1.05) * moving + (1 - moving) * Math.sin(nowS * 1.8) * 0.14;
       }
       if (mObj.shadow){
-        const shS = Math.max(0.68, 1.0 - airLift * 0.55);
+        const shS = Math.max(0.64, 1.0 - airLift * 0.58);
         mObj.shadow.scale.set(shS, shS, 1);
       }
       if (mObj.airTrails){
-        const trAlpha = Math.min(0.46, Math.max(0, (rpm - 82) / 36) + (feverActive ? 0.32 : 0));
+        const trAlpha = Math.min(0.48, Math.max(0, (rpm - 80) / 36) + (feverActive ? 0.32 : 0));
         mObj.airTrails.forEach(tr => {
           tr.visible = trAlpha > 0.05;
           if (tr.visible){
             tr.material.opacity = trAlpha * (0.75 + Math.sin(nowS * 24) * 0.25);
-            tr.scale.z = 0.7 + sp * 0.9;
+            tr.scale.z = 0.72 + sp * 0.92;
           }
         });
       }
     }
 
     if (mObj.dustPuffs){
-      const dustIntensity = Math.min(1, Math.max(0, (spd - 2.5) / 10.5));
-      const cycleRate = 1.6 + sp * 2.2;
+      const dustIntensity = Math.min(1, Math.max(0, (spd - 2.2) / 10.0));
+      const cycleRate = 1.65 + sp * 2.3;
       for (let i = 0; i < mObj.dustPuffs.length; i++){
         const p = mObj.dustPuffs[i];
         if (dustIntensity < 0.06){ p.visible = false; continue; }
         const life = ((nowS * cycleRate) + p.userData.phaseOff) % 1;
         p.visible = true;
-        const spread = p.userData.side * (0.22 + life * 0.42);
-        p.position.set(spread, 0.08 + life * (0.48 + sp * 0.30), 0.38 + life * (1.65 + sp * 1.15));
-        const sc = (0.45 + life * (1.25 + sp * 0.75)) * (0.65 + dustIntensity * 0.55);
+        const spread = p.userData.side * (0.22 + life * 0.44);
+        p.position.set(spread, 0.08 + life * (0.50 + sp * 0.30), 0.38 + life * (1.70 + sp * 1.15));
+        const sc = (0.45 + life * (1.28 + sp * 0.75)) * (0.65 + dustIntensity * 0.55);
         p.scale.set(sc, sc * 0.78, sc * 1.15);
-        p.material.opacity = Math.sin(life * Math.PI) * 0.52 * dustIntensity;
+        p.material.opacity = Math.sin(life * Math.PI) * 0.54 * dustIntensity;
       }
     }
 

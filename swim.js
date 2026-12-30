@@ -472,22 +472,228 @@
     auraRing.userData.noShadow = true;
     root.add(auraRing);
 
+    // 1F. Dramatic Dive-Entry Water Splash Plume & Expanding Foam Ring!
+    const diveSplashRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 1.05, 24),
+      new THREE.MeshBasicMaterial({ color:'#e0f7ff', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
+    );
+    diveSplashRing.rotation.x = -Math.PI / 2;
+    diveSplashRing.position.set(0, 0.08, 0);
+    diveSplashRing.visible = false;
+    diveSplashRing.userData.noShadow = true;
+    root.add(diveSplashRing);
+
+    const plumeGeo = new THREE.SphereGeometry(0.11, 7, 6);
+    const diveSplashDrops = [];
+    for (let i = 0; i < 14; i++){
+      const ang = (i / 14) * Math.PI * 2 + (i % 3) * 0.14;
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? '#ffffff' : '#bae6fd',
+        transparent:true, opacity:0, depthWrite:false
+      });
+      const dm = new THREE.Mesh(plumeGeo, mat);
+      dm.visible = false;
+      dm.userData = { noShadow:true, ang, radSpd: 0.75 + (i % 4) * 0.32, peakH: 1.35 + (i % 3) * 0.55 };
+      root.add(dm);
+      diveSplashDrops.push(dm);
+    }
+
     return {
       root, swimmerRig, bodyRollGroup, headPivot, armL, armR, legL, legR,
       wakePlane, handSplashes, wakePuffs, auraRing,
+      diveSplashRing, diveSplashDrops,
       isSwimmer: true, strokePhase: Math.random() * Math.PI * 2,
-      sprintSmooth: 0
+      runPhase: Math.random() * Math.PI * 2,
+      sprintSmooth: 0, didSplash: false, splashT: 0
     };
   }
 
-  function animateSwimmer3D(mObj, r, dt, curveVal, nowS, isDuelTarget, feverActive, THREE){
+  const START_DECK_Y   = 1.25;
+  const DIVE_TAKEOFF_D = 10.0;
+  const DIVE_ENTRY_D   = 18.0;
+  const SWIM_SURFACE_D = 25.0;
+
+  function poseArmLocalIK(THREE, arm, tx, ty, tz, px, py, pz){
+    const side = arm.side;
+    const sx = side * 0.205, sy = 0.025, sz = -0.33;
+    const ik = solve2BoneIK(sx, sy, sz, tx, ty, tz, 0.34, 0.34, px, py, pz);
+    alignLimb(THREE, arm.upper, sx, sy, sz, ik.ex, ik.ey, ik.ez);
+    arm.elbow.position.set(ik.ex, ik.ey, ik.ez);
+    alignLimb(THREE, arm.forearm, ik.ex, ik.ey, ik.ez, ik.hx, ik.hy, ik.hz);
+    arm.hand.position.set(ik.hx, ik.hy, ik.hz);
+    arm.hand.quaternion.copy(arm.forearm.quaternion);
+  }
+
+  function animateSwimmer3D(mObj, r, dt, curveVal, nowS, isDuelTarget, feverActive, THREE, swimStage){
     const rpm = r.rpm || 0;
     const spd = r.v || 0;
-    const moving = Math.min(1, spd / 2.6);
+    const moving = Math.min(1, spd / 2.2);
     const rawSprint = Math.min(1, Math.max(0, (rpm - 60) / 45) + (feverActive ? 0.35 : 0));
     mObj.sprintSmooth = (mObj.sprintSmooth || 0) + (rawSprint - (mObj.sprintSmooth || 0)) * Math.min(1, dt * 6);
     const sp = mObj.sprintSmooth * moving;
+    const stage = swimStage || 'swim';
 
+    // Reset splash state cleanly on new race start
+    if (r.d < 4.0){
+      mObj.didSplash = false;
+      mObj.splashT = 0;
+    }
+
+    // Update dive entry splash plume burst animation (independent of stage!)
+    if (mObj.splashT > 0 && mObj.splashT < 1.15){
+      mObj.splashT += dt;
+      const u = Math.min(1, mObj.splashT / 1.05);
+      if (mObj.diveSplashRing){
+        mObj.diveSplashRing.visible = u < 0.98;
+        const rs = 0.7 + u * 3.8;
+        mObj.diveSplashRing.scale.set(rs, rs, 1);
+        mObj.diveSplashRing.position.y = Math.max(0.06, -mObj.root.position.y + 0.08);
+        mObj.diveSplashRing.material.opacity = (1 - u) * 0.85;
+      }
+      if (mObj.diveSplashDrops){
+        for (const dm of mObj.diveSplashDrops){
+          dm.visible = u < 0.98;
+          const rad = 0.35 + u * dm.userData.radSpd * 2.4;
+          const arcY = Math.sin(u * Math.PI) * dm.userData.peakH;
+          dm.position.set(Math.cos(dm.userData.ang) * rad, Math.max(0, -mObj.root.position.y) + arcY, Math.sin(dm.userData.ang) * rad);
+          const sc = (0.75 + u * 1.15) * (1 - u * 0.45);
+          dm.scale.set(sc, sc * 1.25, sc);
+          dm.material.opacity = (1 - u) * 0.92;
+        }
+      }
+    } else {
+      if (mObj.diveSplashRing) mObj.diveSplashRing.visible = false;
+      if (mObj.diveSplashDrops){ for (const dm of mObj.diveSplashDrops) dm.visible = false; }
+    }
+
+    // -----------------------------------------------------------------------
+    // PHASE 1: LAND START PIER — READY CROUCH & EXPLOSIVE BEACH/DECK SPRINT!
+    // -----------------------------------------------------------------------
+    if (stage === 'land'){
+      const runRate = moving > 0.05 ? (6.8 + (rpm / 85) * 4.5 + sp * 2.2) : 0;
+      mObj.runPhase = (mObj.runPhase || 0) + runRate * dt;
+      const rPh = mObj.runPhase;
+      const takeoffPrep = Math.max(0, Math.min(1, (r.d - (DIVE_TAKEOFF_D - 1.6)) / 1.6));
+
+      mObj.swimmerRig.rotation.y = Math.max(-0.22, Math.min(0.22, -curveVal * 0.35));
+      if (moving < 0.06){
+        // Athletic forward-crouched dive-start ready stance on wooden start pier!
+        const breath = Math.sin(nowS * 2.6 + (mObj.strokePhase || 0)) * 0.025;
+        mObj.bodyRollGroup.rotation.set(Math.PI * 0.34 + breath, 0, 0);
+        mObj.bodyRollGroup.position.y = 1.08 + breath * 0.4;
+        mObj.headPivot.rotation.set(0.32, 0, 0);
+        // Ready-stance knees slightly bent, arms poised back/down
+        mObj.legL.hip.rotation.x = 0.56;  mObj.legL.knee.rotation.x = -0.62; mObj.legL.ankle.rotation.x = 0.12;
+        mObj.legR.hip.rotation.x = 0.24;  mObj.legR.knee.rotation.x = -0.42; mObj.legR.ankle.rotation.x = 0.16;
+        poseArmLocalIK(THREE, mObj.armL, -0.26, 0.26, 0.08, -0.6, 0.8, 0.4);
+        poseArmLocalIK(THREE, mObj.armR,  0.26, 0.26, 0.08,  0.6, 0.8, 0.4);
+      } else {
+        // Energetic upright sprint down the wooden start deck toward the ocean!
+        const bounce = Math.abs(Math.sin(rPh)) * 0.14 * (1 - takeoffPrep * 0.65);
+        const leanFwd = Math.PI * (0.40 - takeoffPrep * 0.12);
+        mObj.bodyRollGroup.rotation.set(leanFwd, Math.sin(rPh) * 0.10, Math.sin(rPh) * 0.06);
+        mObj.bodyRollGroup.position.y = 1.22 + bounce - takeoffPrep * 0.14;
+        mObj.headPivot.rotation.set(0.20 + takeoffPrep * 0.18, 0, 0);
+
+        const driveRunLeg = (leg, lp) => {
+          const s = Math.sin(lp), c = Math.cos(lp);
+          leg.hip.rotation.x = 0.28 + s * 0.72 * (1 - takeoffPrep * 0.35);
+          leg.knee.rotation.x = -(0.16 + Math.max(0, -c) * 1.15 + takeoffPrep * 0.35);
+          leg.ankle.rotation.x = c * 0.28;
+        };
+        driveRunLeg(mObj.legL, rPh);
+        driveRunLeg(mObj.legR, rPh + Math.PI);
+
+        // Cross-swinging running arms (pumping smoothly in opposite phase to legs, then swinging back for dive!)
+        const driveRunArm = (arm, ap) => {
+          const sw = Math.sin(ap);
+          const side = arm.side;
+          const tx = side * (0.28 - takeoffPrep * 0.04);
+          const ty = (-0.28 * sw) * (1 - takeoffPrep) + (0.28 * takeoffPrep);
+          const tz = (0.04 + 0.14 * Math.cos(ap)) * (1 - takeoffPrep) + (0.06 * takeoffPrep);
+          poseArmLocalIK(THREE, arm, tx, ty, tz, side * 0.45, 0.85, 0.35);
+        };
+        driveRunArm(mObj.armL, rPh + Math.PI);
+        driveRunArm(mObj.armR, rPh);
+      }
+
+      if (mObj.wakePlane) mObj.wakePlane.visible = false;
+      for (const p of mObj.wakePuffs) p.visible = false;
+      for (const sM of mObj.handSplashes) sM.visible = false;
+      if (mObj.auraRing) mObj.auraRing.visible = false;
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // PHASE 2: AIRBORNE PARABOLIC SWAN DIVE INTO THE OCEAN!
+    // -----------------------------------------------------------------------
+    if (stage === 'dive_air'){
+      const u = Math.max(0, Math.min(1, (r.d - DIVE_TAKEOFF_D) / (DIVE_ENTRY_D - DIVE_TAKEOFF_D)));
+      // Smooth takeoff (+38°) -> horizontal arch -> crisp headfirst entry (-42°)!
+      const divePitch = 0.66 * (1 - u) * (1 - u) - 0.74 * u * u;
+      mObj.bodyRollGroup.rotation.set(divePitch, 0, 0);
+      mObj.bodyRollGroup.position.y = 0.52 * (1 - u) * (1 - u);
+      mObj.swimmerRig.rotation.y = Math.max(-0.22, Math.min(0.22, -curveVal * 0.30));
+
+      // Head tucked tightly between outstretched streamlined arms!
+      mObj.headPivot.rotation.set(-0.18, 0, 0);
+
+      // Arms sweep swiftly overhead into a razor-sharp streamline spear!
+      const reachU = Math.min(1, u * 2.2);
+      const ax = 0.24 * (1 - reachU) + 0.065 * reachU;
+      const ay = 0.16 * (1 - reachU) + 0.02 * reachU;
+      const az = -0.36 * (1 - reachU) - 0.96 * reachU;
+      poseArmLocalIK(THREE, mObj.armL, -ax, ay, az, -0.5, 0.75, 0.2);
+      poseArmLocalIK(THREE, mObj.armR,  ax, ay, az,  0.5, 0.75, 0.2);
+
+      // Legs straight, unified, slight graceful arch & pointed toes!
+      const archLeg = -0.10 * Math.sin(u * Math.PI);
+      mObj.legL.hip.rotation.x = archLeg;   mObj.legL.knee.rotation.x = -0.05; mObj.legL.ankle.rotation.x = 0.34;
+      mObj.legR.hip.rotation.x = archLeg;   mObj.legR.knee.rotation.x = -0.05; mObj.legR.ankle.rotation.x = 0.34;
+
+      if (mObj.wakePlane) mObj.wakePlane.visible = false;
+      for (const p of mObj.wakePuffs) p.visible = false;
+      for (const sM of mObj.handSplashes) sM.visible = false;
+      if (mObj.auraRing) mObj.auraRing.visible = false;
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // PHASE 3: UNDERWATER STREAMLINE DOLPHIN-KICK GLIDE & RESURFACE!
+    // -----------------------------------------------------------------------
+    if (stage === 'dive_glide'){
+      const u = Math.max(0, Math.min(1, (r.d - DIVE_ENTRY_D) / (SWIM_SURFACE_D - DIVE_ENTRY_D)));
+      const dPh = nowS * 11.5 + (mObj.strokePhase || 0);
+      // Curve smoothly from downward entry (-32°) -> level underwater glide -> upward breakout (+18°)!
+      const glidePitch = u < 0.35
+        ? (-0.56 * (1 - u / 0.35))
+        : (Math.sin(((u - 0.35) / 0.65) * Math.PI) * 0.28);
+      mObj.bodyRollGroup.rotation.set(glidePitch + Math.sin(dPh) * 0.08, 0, 0);
+      mObj.bodyRollGroup.position.y = 0.02;
+      mObj.headPivot.rotation.set(-0.14, 0, 0);
+
+      // Streamline arms forward until near surface breakout
+      poseArmLocalIK(THREE, mObj.armL, -0.075, 0.01, -0.96, -0.6, 0.7, 0.2);
+      poseArmLocalIK(THREE, mObj.armR,  0.075, 0.01, -0.96,  0.6, 0.7, 0.2);
+
+      // Synchronized underwater dolphin wave kick!
+      const dHip  = Math.sin(dPh) * 0.34;
+      const dKnee = -(0.08 + (0.5 + 0.5 * Math.sin(dPh - 0.85)) * 0.42);
+      const dAnk  = Math.sin(dPh - 1.55) * 0.32;
+      mObj.legL.hip.rotation.x = dHip; mObj.legL.knee.rotation.x = dKnee; mObj.legL.ankle.rotation.x = dAnk;
+      mObj.legR.hip.rotation.x = dHip; mObj.legR.knee.rotation.x = dKnee; mObj.legR.ankle.rotation.x = dAnk;
+
+      if (mObj.wakePlane){
+        mObj.wakePlane.visible = true;
+        mObj.wakePlane.material.opacity = 0.45 * u;
+      }
+      for (const sM of mObj.handSplashes) sM.visible = false;
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // PHASE 4: FULL OPEN-WATER FREESTYLE CRAWL SWIM!
+    // -----------------------------------------------------------------------
     const strokeRate = moving > 0.05 ? (3.3 + (rpm / 90) * 3.0 + sp * 0.95) : 0.65;
     mObj.strokePhase = (mObj.strokePhase || 0) + strokeRate * dt;
     const ph = mObj.strokePhase;
@@ -616,7 +822,7 @@
   let godRayGroup = null, godRayMat = null;
   let oceanCloudGroup = null;
   let turnaroundGroup = null;
-  let beachGroup = null;
+  let beachGroup = null, startBeachGroup = null, camYSmooth = null;
   let kayakPool = [], yachtPool = [], dolphinPool = [], gullPool = [];
   let _builtHighQ = null;
   let _instDummy = null;
@@ -783,6 +989,110 @@
     beacon.position.set(-11.5, 5.3, -3.5);
     g.add(giantBuoy, beacon);
     g.userData.beacon = beacon;
+    return g;
+  }
+
+  function createStartBeachPier3D(THREE, texToonGrad){
+    const g = new THREE.Group();
+    const mSand  = mkToon(THREE, '#e8c480', texToonGrad, { roughness:0.88, metalness:0.02 });
+    const mWet   = mkToon(THREE, '#c09c5e', texToonGrad, { roughness:0.32, metalness:0.06 });
+    const mWood  = mkToon(THREE, '#b97b42', texToonGrad, { roughness:0.74, metalness:0.04 });
+    const mWoodD = mkToon(THREE, '#7c4a21', texToonGrad, { roughness:0.80, metalness:0.03 });
+    const mBlue  = mkToon(THREE, '#0284c7', texToonGrad);
+    const mYel   = mkToon(THREE, '#facc15', texToonGrad);
+    const mRed   = mkToon(THREE, '#ef4444', texToonGrad);
+    const mWhite = mkToon(THREE, '#f8fafc', texToonGrad);
+    const mTrunk = mkToon(THREE, '#7c4d25', texToonGrad);
+    const mLeaf  = mkToon(THREE, '#2a8c3c', texToonGrad);
+
+    // 1. Broad Golden Beach Shoreline behind the start deck (z = +5..+47m behind start line)
+    const sand = new THREE.Mesh(new THREE.BoxGeometry(180, 2.5, 42), mSand);
+    sand.position.set(0, 0.25, 26);
+    const wetSlope = new THREE.Mesh(new THREE.BoxGeometry(180, 0.7, 14), mWet);
+    wetSlope.rotation.x = -0.09;
+    wetSlope.position.set(0, -0.05, 3.5);
+    g.add(sand, wetSlope);
+
+    // 2. Sturdy Ironman Wooden Start & Diving Pier extending out over the surf (d = -8m..+10m -> z = +8m..-10m, top y = 1.25m!)
+    const pierW = 19.0, pierLen = 18.0;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(pierW, 0.34, pierLen), mWood);
+    deck.position.set(0, START_DECK_Y - 0.17, -1.0);
+    addOutline(THREE, deck, 1.008, 1.08, 1.008);
+    g.add(deck);
+
+    // Plank seam slats + Yellow side caution rails + Red/White Dive Takeoff Line at z = -9.6m!
+    for (let pz = 7.2; pz >= -9.2; pz -= 1.25){
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(pierW - 0.6, 0.04, 0.12), mWoodD);
+      slat.position.set(0, START_DECK_Y + 0.01, pz);
+      g.add(slat);
+    }
+    for (const s of [-1, 1]){
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, pierLen), mYel);
+      curb.position.set(s * (pierW * 0.5 - 0.22), START_DECK_Y + 0.09, -1.0);
+      g.add(curb);
+    }
+    // Start Line at z = 0 & Dive Takeoff Stripe at z = -9.55m
+    const startLine = new THREE.Mesh(new THREE.BoxGeometry(pierW - 1.2, 0.03, 0.48), mWhite);
+    startLine.position.set(0, START_DECK_Y + 0.015, 0);
+    const diveEdge = new THREE.Mesh(new THREE.BoxGeometry(pierW - 1.0, 0.04, 0.82), mRed);
+    diveEdge.position.set(0, START_DECK_Y + 0.02, -9.55);
+    const diveEdgeW = new THREE.Mesh(new THREE.BoxGeometry(pierW - 1.2, 0.045, 0.22), mWhite);
+    diveEdgeW.position.set(0, START_DECK_Y + 0.024, -9.55);
+    g.add(startLine, diveEdge, diveEdgeW);
+
+    // Heavy Timber Support Pilings anchored into the seabed below the pier
+    for (const px of [-8.8, -4.4, 0, 4.4, 8.8]){
+      for (const pz of [6.5, 1.0, -4.5, -9.4]){
+        const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 3.6, 8), mWoodD);
+        pile.position.set(px, START_DECK_Y - 1.85, pz);
+        g.add(pile);
+      }
+    }
+
+    // 3. Grand IRONMAN SWIM START Arch Gate right over the start deck (z = -1.2m)!
+    for (const s of [-1, 1]){
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.92, 6.8, 10), mBlue);
+      col.position.set(s * 8.6, START_DECK_Y + 3.4, -1.2);
+      addOutline(THREE, col, 1.05, 1.02, 1.05);
+      // Tall flutter flags at pier dive edge (z = -9.4m)
+      const fPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.8, 6), mWhite);
+      fPole.position.set(s * 9.0, START_DECK_Y + 1.9, -9.4);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 0.95), s < 0 ? mRed : mYel);
+      flag.position.set(s * 9.0, START_DECK_Y + 3.0, -8.9);
+      g.add(col, fPole, flag);
+    }
+    const sTex = makeBannerTex(THREE, 'SWIM START · DIVE!', 'IRONMAN OPEN WATER 20KM · RUN & DIVE', '#0369a1', '#0ea5e9', '#fde047');
+    const sMat = new THREE.MeshBasicMaterial({ map: sTex });
+    const sBan = new THREE.Mesh(new THREE.BoxGeometry(18.6, 2.35, 1.1), [mBlue, mBlue, mBlue, mBlue, sMat, sMat]);
+    sBan.position.set(0, START_DECK_Y + 7.2, -1.2);
+    addOutline(THREE, sBan, 1.015, 1.04, 1.06);
+    g.add(sBan);
+
+    // 4. Tropical Palm Trees & Beach Umbrellas flanking the Start Beach!
+    const umbCols = ['#ef4444', '#facc15', '#0284c7', '#ec4899', '#22c55e'];
+    for (let i = -5; i <= 5; i++){
+      if (Math.abs(i) <= 1) continue;
+      const px = i * 11.8;
+      const pz = 14 + Math.abs(i % 2) * 5;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 8.6, 7), mTrunk);
+      tr.position.set(px, 5.2, pz);
+      tr.rotation.z = (i % 2 === 0 ? 0.14 : -0.14);
+      g.add(tr);
+      for (let f = 0; f < 5; f++){
+        const ang = (f / 5) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.SphereGeometry(2.2, 7, 5), mLeaf);
+        frond.scale.set(1.2, 0.20, 0.48);
+        frond.position.set(px + Math.cos(ang) * 1.9, 9.2, pz + Math.sin(ang) * 1.9);
+        frond.rotation.y = -ang;
+        frond.rotation.z = -0.25;
+        g.add(frond);
+      }
+      const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), mYel);
+      uPole.position.set(px + 3.0, 2.5, pz - 4.0);
+      const uTop = new THREE.Mesh(new THREE.ConeGeometry(2.1, 0.85, 8), mkToon(THREE, umbCols[Math.abs(i) % umbCols.length], texToonGrad));
+      uTop.position.set(px + 3.0, 3.9, pz - 4.0);
+      g.add(uPole, uTop);
+    }
     return g;
   }
 
@@ -1059,6 +1369,10 @@
     beachGroup.visible = false;
     oceanGroup.add(beachGroup);
 
+    startBeachGroup = createStartBeachPier3D(THREE, texToonGrad);
+    startBeachGroup.visible = false;
+    oceanGroup.add(startBeachGroup);
+
     kayakPool = Array.from({ length: 4 }, () => { const m = createLifeguardKayak3D(THREE, texToonGrad); m.visible = false; oceanGroup.add(m); return m; });
     const sailCols = ['#f1f5f9', '#fde047', '#38bdf8', '#fb7185'];
     yachtPool = Array.from({ length: 6 }, (_, i) => { const m = createSailboat3D(THREE, texToonGrad, sailCols[i % sailCols.length]); m.visible = false; oceanGroup.add(m); return m; });
@@ -1139,7 +1453,7 @@
     const halfPairs = BUOY_COUNT / 2;
     for (let i = 0; i < halfPairs; i++){
       const dBuoy = (baseStep + i) * buoySpacing;
-      const valid = dBuoy >= 18 && dBuoy <= (course.len - 18) && Math.abs(dBuoy - 10000) > 18;
+      const valid = dBuoy >= 28 && dBuoy <= (course.len - 18) && Math.abs(dBuoy - 10000) > 18;
       const sp = sampleSpinePosition(Math.max(me.d - 22, Math.min(me.d + 440, dBuoy)));
       const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
       for (let sideIdx = 0; sideIdx < 2; sideIdx++){
@@ -1184,19 +1498,37 @@
     }
 
     const nearFinishBeach = (course.len - me.d) < 430;
-    const nearStartBeach  = me.d < 360;
     if (nearFinishBeach){
       const sp = sampleSpinePosition(course.len);
       beachGroup.visible = true;
       beachGroup.position.set(sp.x, 0, sp.z);
       beachGroup.rotation.set(0, -sp.yaw, 0);
-    } else if (nearStartBeach){
-      const sp = sampleSpinePosition(Math.max(me.d - 22, 0));
-      beachGroup.visible = true;
-      beachGroup.position.set(sp.x, 0, sp.z + 24);
-      beachGroup.rotation.set(0, -sp.yaw + Math.PI, 0);
     } else {
       beachGroup.visible = false;
+    }
+
+    // Dedicated Start Beach & Wooden Diving Pier fixed accurately at d = 0!
+    if (startBeachGroup){
+      if (me.d < 360){
+        startBeachGroup.visible = true;
+        if (me.d <= 22){
+          const sp0 = sampleSpinePosition(0);
+          startBeachGroup.position.set(sp0.x, 0, sp0.z);
+          startBeachGroup.rotation.set(0, -sp0.yaw, 0);
+        } else {
+          const backD = me.d - 22;
+          const spB = sampleSpinePosition(backD);
+          const extraBack = backD;
+          startBeachGroup.position.set(
+            spB.x - Math.sin(spB.yaw) * extraBack,
+            0,
+            spB.z + Math.cos(spB.yaw) * extraBack
+          );
+          startBeachGroup.rotation.set(0, -spB.yaw, 0);
+        }
+      } else {
+        startBeachGroup.visible = false;
+      }
     }
 
     const placePoolStable = (pool, stepM, latFn, phaseOff, animFn) => {
@@ -1261,6 +1593,7 @@
       }
     }
 
+    let meHeightY = 0;
     S.riders.forEach((r, idx) => {
       const mObj = riderMeshes[idx];
       if (!mObj) return;
@@ -1274,14 +1607,37 @@
       const sx = sp.x + cosY * r.lane;
       const sz = sp.z - sinY * r.lane;
       const wy = waveHeightAt(sx, sz - me.d, nowS, swellAmp);
-      mObj.root.position.set(sx, wy, sz);
+
+      // Determine Ironman Beach/Pier Start -> Parabolic Dive -> Splash Glide -> Freestyle Swim Stage!
+      let swimStage = 'swim';
+      let posY = wy;
+      if (r.d < DIVE_TAKEOFF_D){
+        swimStage = 'land';
+        posY = START_DECK_Y;
+      } else if (r.d < DIVE_ENTRY_D){
+        swimStage = 'dive_air';
+        const u = (r.d - DIVE_TAKEOFF_D) / (DIVE_ENTRY_D - DIVE_TAKEOFF_D);
+        posY = START_DECK_Y * (1 - u) + (wy - 0.18) * u + Math.sin(u * Math.PI) * 1.48;
+      } else if (r.d < SWIM_SURFACE_D){
+        swimStage = 'dive_glide';
+        const u = (r.d - DIVE_ENTRY_D) / (SWIM_SURFACE_D - DIVE_ENTRY_D);
+        posY = wy - Math.sin(u * Math.PI) * 0.62;
+        if (!mObj.didSplash){
+          mObj.didSplash = true;
+          mObj.splashT = 0.001;
+          if (r.me && typeof ctx.onDiveSplash === 'function') ctx.onDiveSplash();
+        }
+      }
+
+      if (r.me) meHeightY = posY;
+      mObj.root.position.set(sx, posY, sz);
       mObj.root.rotation.order = 'YXZ';
       mObj.root.rotation.set(0, -sp.yaw, 0);
       if (mObj.isSwimmer){
         const duel = S && S.arcade && S.arcade.duel;
         const isDuelTarget = !r.me && duel && S.riders[duel.rivalIdx] === r;
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
-        animateSwimmer3D(mObj, r, dt, curCurve, nowS, isDuelTarget, feverActive, THREE);
+        animateSwimmer3D(mObj, r, dt, curCurve, nowS, isDuelTarget, feverActive, THREE, swimStage);
       }
     });
 
@@ -1293,16 +1649,24 @@
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 28);
     const meWaveY = waveHeightAt(pSp.x, pSp.z - me.d, nowS, swellAmp) * 0.28;
+    const isStartSeq = me.d < SWIM_SURFACE_D + 4;
+    const targetCamOffY = me.d < DIVE_TAKEOFF_D
+      ? (START_DECK_Y + 1.45)
+      : (me.d < DIVE_ENTRY_D ? (meHeightY + 0.85) : (me.d < SWIM_SURFACE_D ? Math.max(0.25, meHeightY + 0.35) : 0));
+    if (camYSmooth === null || me.d < 0.2) camYSmooth = targetCamOffY;
+    camYSmooth += (targetCamOffY - camYSmooth) * Math.min(1, dt * 5.2);
 
     if (camModeIdx === 0){
-      camera.position.set(pSp.x, 1.85 + meWaveY, pSp.z + 3.65);
-      camera.lookAt(lookSp.x, -0.50, lookSp.z);
+      const extraZ = isStartSeq ? 1.15 : 0;
+      camera.position.set(pSp.x, 1.85 + meWaveY + camYSmooth, pSp.z + 3.65 + extraZ);
+      camera.lookAt(lookSp.x, -0.50 + camYSmooth * 0.45, lookSp.z);
     } else if (camModeIdx === 1){
-      camera.position.set(pSp.x + 1.45, 1.24 + meWaveY, pSp.z + 2.30);
-      camera.lookAt(pSp.x - 0.12, 0.06, pSp.z - 2.4);
+      camera.position.set(pSp.x + 1.45, 1.24 + meWaveY + camYSmooth, pSp.z + 2.30);
+      camera.lookAt(pSp.x - 0.12, 0.06 + camYSmooth * 0.72, pSp.z - 2.4);
     } else {
-      camera.position.set(pSp.x, 0.58 + meWaveY * 1.2, pSp.z - 0.65);
-      camera.lookAt(lookSp.x, 0.42, lookSp.z);
+      const fpvY = me.d < DIVE_TAKEOFF_D ? (START_DECK_Y + 1.48) : (me.d < DIVE_ENTRY_D ? (meHeightY + 0.55) : (0.58 + meWaveY * 1.2));
+      camera.position.set(pSp.x, fpvY, pSp.z - 0.65);
+      camera.lookAt(lookSp.x, Math.max(-0.2, fpvY - 0.45), lookSp.z);
     }
     camera.up.set(0, 1, 0);
 
