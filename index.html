@@ -8,10 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./courses.js?v=11"></script>
-<script src="./effects.js?v=11"></script>
-<script src="./animals.js?v=11"></script>
-<script src="./swim.js?v=11"></script>
+<script src="./courses.js?v=14"></script>
+<script src="./effects.js?v=14"></script>
+<script src="./animals.js?v=14"></script>
+<script src="./swim.js?v=14"></script>
+<script src="./studio.js?v=14"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2073,6 +2074,203 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 .gpx-msg.ok{color:var(--good);font-weight:700}
 .gpx-msg.err{color:#fca5a5;font-weight:700}
 
+/* Studio Background & Props PNG/ZIP Loader Panel */
+.studio-toggle-btn{
+  background:linear-gradient(135deg,rgba(124,58,237,.24),rgba(14,165,233,.22));
+  color:#e0f2fe;
+  border:1px dashed rgba(125,211,252,.62);
+  border-radius:10px;
+  padding:8px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+.studio-toggle-btn:hover{background:linear-gradient(135deg,rgba(124,58,237,.36),rgba(14,165,233,.34))}
+.studio-panel{
+  background:linear-gradient(165deg,rgba(18,27,52,.96),rgba(12,18,36,.98));
+  border:1px solid rgba(125,211,252,.42);
+  border-radius:13px;
+  padding:14px;
+  display:grid;
+  gap:12px;
+}
+.studio-head-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.studio-head-row strong{font-size:13.5px;color:#7dd3fc}
+.studio-zip-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:rgba(37,99,235,.14);
+  border:1px dashed rgba(56,189,248,.5);
+  border-radius:10px;
+  padding:10px 12px;
+}
+.studio-zip-bar span{font-size:12px;color:#cbd5e1;line-height:1.45}
+.studio-file-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(135deg,#2563eb,#0284c7);
+  color:#fff;
+  border:1px solid #38bdf8;
+  border-radius:9px;
+  padding:7px 12px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.studio-file-btn:hover{filter:brightness(1.08)}
+.studio-file-btn.sec{
+  background:var(--panel2);
+  border-color:rgba(125,211,252,.45);
+  color:#e0f2fe;
+}
+.studio-slots{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:8px;
+}
+.studio-slot{
+  background:rgba(10,16,32,.78);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px;
+  display:grid;
+  gap:6px;
+}
+.studio-slot.filled{border-color:rgba(74,222,128,.55)}
+.studio-slot-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+.studio-slot-thumb{
+  height:56px;
+  border-radius:7px;
+  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/12px 12px;
+  border:1px solid rgba(148,210,255,.16);
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  font-size:11px;
+  color:#64748b;
+}
+.studio-slot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.studio-slot-actions{display:flex;gap:5px}
+.studio-mini-btn{
+  flex:1;
+  background:var(--panel2);
+  color:#e0f2fe;
+  border:1px solid rgba(125,211,252,.32);
+  border-radius:7px;
+  padding:4px 7px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  text-align:center;
+}
+.studio-mini-btn:hover{border-color:var(--blue-hi);color:#fff}
+.studio-mini-btn.del{
+  flex:0 0 auto;
+  background:rgba(239,68,68,.15);
+  border-color:rgba(248,113,113,.45);
+  color:#fca5a5;
+}
+.studio-props-box{
+  background:rgba(10,16,32,.72);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  display:grid;
+  gap:8px;
+}
+.studio-props-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
+  gap:6px;
+}
+.studio-prop-thumb{
+  position:relative;
+  height:62px;
+  border-radius:8px;
+  background:repeating-conic-gradient(#172038 0% 25%,#1e2946 0% 50%) 50%/10px 10px;
+  border:1px solid rgba(125,211,252,.28);
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  padding:4px;
+}
+.studio-prop-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.studio-prop-thumb button{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:0;
+  background:rgba(15,23,42,.86);
+  color:#fca5a5;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.studio-packs-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.studio-pack-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(30,48,78,.68);
+  border:1px solid rgba(125,211,252,.38);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11.5px;
+  color:#e0f2fe;
+}
+.studio-pack-chip button{
+  background:transparent;
+  border:0;
+  color:#fca5a5;
+  font-weight:700;
+  cursor:pointer;
+  padding:0 2px;
+}
+.studio-hint{
+  font-size:11.5px;
+  color:var(--mute);
+  line-height:1.5;
+}
+.studio-hint code{
+  background:rgba(15,23,42,.8);
+  color:#7dd3fc;
+  padding:1px 5px;
+  border-radius:5px;
+  font-size:11px;
+}
+
 .ble-setup-box{
   display:flex;
   align-items:center;
@@ -2795,6 +2993,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           <button type="button" class="pill-btn on" id="duelStartBtn">⚔️ 1:1 추월 도전 (D)</button>
           <button type="button" class="pill-btn" id="fsBtn">⛶ 전체화면</button>
           <button type="button" class="pill-btn on" id="gfxBtn">✨ 고화질</button>
+          <button type="button" class="pill-btn on" id="studioToggleBtn">🎨 스튜디오 에셋 ON</button>
           <button type="button" class="pill-btn on" id="autoResBtn">🔄 자동 저항 ON</button>
           <button type="button" class="pill-btn on" id="rpmLockBtn">🔒 다이얼 존 강제 ON</button>
           <button type="button" class="pill-btn on" id="voiceBtn">🎙️ 보이스 코치 ON</button>
@@ -2960,6 +3159,70 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
         </div>
         <div class="gpx-msg" id="gpxMsg">GPX 고도를 5점 이동평균으로 보정하고 커브와 거리(km)별 중간·피니시 SPRINT 및 업힐 KOM 구간을 자동 생성해 저장합니다.</div>
+      </div>
+
+      <div class="gpx-toggle-row">
+        <button type="button" class="studio-toggle-btn" id="toggleStudioBtn">🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)</button>
+        <span class="gpx-count" id="studioCountText">적용된 스튜디오 팩 0개</span>
+      </div>
+
+      <div class="studio-panel" id="studioPanel" hidden>
+        <div class="studio-head-row">
+          <strong>🎨 Image-Extender 스튜디오 배경(Parallax) · 소품(Props) 로더</strong>
+          <label class="field" style="display:flex;align-items:center;gap:6px;flex-direction:row">
+            <span>적용 범위</span>
+            <select id="studioScope" style="width:auto;padding:5px 8px;font-size:12.5px">
+              <option value="course">현재 선택 코스 전용</option>
+              <option value="env">같은 테마 전체</option>
+              <option value="global">전 코스 공통</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="studio-zip-bar">
+          <span><b>원클릭 ZIP 가져오기</b> — Parallax Studio(<code>parallax.json</code> + 레이어 PNG) 또는 Props Studio(<code>manifest.json</code> + 투명 PNG)에서 내보낸 ZIP을 바로 올리세요.</span>
+          <label class="studio-file-btn">📦 스튜디오 ZIP 불러오기
+            <input type="file" id="studioZipFile" accept=".zip,application/zip" hidden>
+          </label>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#bae6fd;margin-bottom:6px">🌄 360° 다층 패럴랙스 배경 PNG (Sky · Far · Mid · Near)</div>
+          <div class="studio-slots" id="studioLayerSlots"></div>
+        </div>
+
+        <div class="studio-props-box">
+          <div class="studio-head-row">
+            <span style="font-size:12px;font-weight:700;color:#bae6fd">🌳 도로변 투명 소품 PNG (<span id="studioPropCnt">0</span>개)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <label class="studio-file-btn sec">+ 소품 PNG 추가 (다중 선택)
+                <input type="file" id="studioPropsFiles" accept="image/png,image/webp" multiple hidden>
+              </label>
+              <button type="button" class="studio-mini-btn del" id="studioClearPropsBtn">소품 비우기</button>
+            </div>
+          </div>
+          <div class="studio-props-grid" id="studioPropsGrid"></div>
+        </div>
+
+        <div class="fields">
+          <label class="field">소품 크기 배율 (<span id="studioScaleVal">1.0</span>x)
+            <input type="range" id="studioPropScale" min="0.5" max="2.4" step="0.1" value="1.0">
+          </label>
+          <label class="field">소품 배치 밀도
+            <select id="studioPropDensity">
+              <option value="sparse">여유롭게 (32m 간격)</option>
+              <option value="normal" selected>보통 (21m 간격)</option>
+              <option value="dense">빽빽하게 (14m 간격)</option>
+            </select>
+          </label>
+          <label class="field">배경 높이 보정 (<span id="studioBgYVal">0</span>m)
+            <input type="range" id="studioBgY" min="-30" max="40" step="2" value="0">
+          </label>
+        </div>
+
+        <div class="gpx-msg" id="studioMsg">브라우저 IndexedDB에 자동 저장되어 새로고침해도 유지됩니다.</div>
+        <div class="studio-packs-list" id="studioPacksList"></div>
+        <div class="studio-hint">💡 <b>전 코스 자동 적용</b>: 포함된 <code>generate_studio_assets.py</code>를 PC에서 실행하면 22개 테마 배경·소품과 <code>assets/studio/index.json</code>이 자동 생성되어, 개별 업로드 없이 전 코스 및 멀티-테마 투어에 즉시 적용됩니다.</div>
       </div>
     </fieldset>
 
@@ -4289,7 +4552,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
-  let texGiantRoad = null, texGiantFloor = null, texGiantSoda = null;
+  let texGiantRoad = null, texGiantRoadBump = null, texGiantRoadRough = null;
+  let texGiantFloor = null, texGiantFloorBump = null, texGiantFloorRough = null;
+  let texGiantWood = null, texGiantWoodBump = null, texGiantPlushBump = null;
+  let texGiantFabricBump = null, texGiantPages = null, texGiantPagesBump = null;
+  let texGiantPlasticBump = null, texGiantSoda = null, giantEnvMap = null;
+  let giantFloorDrop = 0;
   let texSecretGardenRoad = null, texSecretGardenGround = null, texCalmRoad = null, texCalmGrass = null, texCalmWater = null, texSpaceRoad = null, texSpaceVoid = null, texDesertRoad = null, texDesertSand = null, texSkyBridgeRoad = null, texCloudSea = null, texVeniceRoad = null, texVeniceWater = null, texVeniceTerrace = null, texSwissRoad = null, texSwissLake = null, texSwissMeadow = null, texSwissRailway = null, texDessertRoad = null, texDessertGround = null;
   let finishMarkers = [];
   let cityTowerMesh = null;
@@ -5534,6 +5802,196 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillStyle = '#fef08a';
       g.fillText('SUPER SIZE  355mL', w * 0.5, h * 0.84);
     }, 1, 1);
+
+    // 30.9 Procedural PBR Suite for Giant's Room (Wood Bump/Roughness, Plush Fur Bump, Book Linen & Pages, ABS Plastic, Bedroom EnvMap!)
+    // Warm Sunlit Bedroom 6-Face Procedural CubeTexture for Physically-Based Reflections on Glossy LEGO, Ceramic, Gold Foil & Aluminum!
+    {
+      const makeEnvFace = (topC, midC, botC, hasWindow=false) => {
+        const fc = document.createElement('canvas');
+        fc.width = 64; fc.height = 64;
+        const fg = fc.getContext('2d');
+        const gr = fg.createLinearGradient(0, 0, 0, 64);
+        gr.addColorStop(0.0, topC);
+        gr.addColorStop(0.55, midC);
+        gr.addColorStop(1.0, botC);
+        fg.fillStyle = gr;
+        fg.fillRect(0, 0, 64, 64);
+        if (hasWindow){
+          fg.fillStyle = '#fffef2';
+          fg.fillRect(14, 10, 36, 26);
+          fg.fillStyle = '#bae6fd';
+          fg.fillRect(18, 14, 28, 18);
+        }
+        return fc;
+      };
+      giantEnvMap = new THREE.CubeTexture([
+        makeEnvFace('#f5e6cc', '#e2d8c8', '#a67444', true),  // +X sunlit window wall
+        makeEnvFace('#f5e6cc', '#e2d8c8', '#a67444', true),  // -X sunlit window wall
+        makeEnvFace('#fffdf2', '#fef6d8', '#f5e4c3', false), // +Y warm glowing ceiling
+        makeEnvFace('#b87f4b', '#9c6638', '#784822', false), // -Y honey oak wood floor bounce
+        makeEnvFace('#f5e6cc', '#dce8e0', '#a67444', false), // +Z bedroom wallpaper
+        makeEnvFace('#f5e6cc', '#dce8e0', '#a67444', true)   // -Z front window glow
+      ]);
+      giantEnvMap.needsUpdate = true;
+    }
+
+    // Wooden Ruler Road PBR Bump Map (wood grain fibers + recessed engraved ruler tick marks!)
+    texGiantRoadBump = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#888888';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 160; i++){
+        const gx = tileHash(i, 1, 3119) * w;
+        const gw = 2 + tileHash(i, 2, 3119) * 8;
+        g.fillStyle = i % 2 === 0 ? 'rgba(215,215,215,.22)' : 'rgba(55,55,55,.22)';
+        g.fillRect(gx, 0, gw, h);
+      }
+      // Recessed engraved graduation grooves along ruler edges
+      g.fillStyle = '#242424';
+      const ticks = 20, stepY = h / ticks;
+      for (let i = 0; i < ticks; i++){
+        const y = i * stepY;
+        const isMajor = (i % 5 === 0), isMid = (i % 5 === 2);
+        const len = isMajor ? 56 : (isMid ? 38 : 24);
+        const thk = isMajor ? 5 : 2.5;
+        g.fillRect(10, y, len, thk);
+        g.fillRect(w - 10 - len, y, len, thk);
+      }
+      // Slightly raised masking tape strip down center
+      g.fillStyle = '#b4b4b4';
+      g.fillRect(w * 0.5 - 10, 0, 20, h);
+    });
+
+    // Wooden Ruler Road PBR Roughness Map (satin varnished wood vs matte engraved ticks & paper tape!)
+    texGiantRoadRough = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#868686'; // satin ~0.52 roughness
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 100; i++){
+        const gx = tileHash(i, 3, 3119) * w;
+        g.fillStyle = i % 2 === 0 ? 'rgba(170,170,170,.24)' : 'rgba(90,90,90,.24)';
+        g.fillRect(gx, 0, 6, h);
+      }
+      g.fillStyle = '#ececec'; // matte engraved ruler ticks & masking tape
+      g.fillRect(w * 0.5 - 10, 0, 20, h);
+      const ticks = 20, stepY = h / ticks;
+      for (let i = 0; i < ticks; i++){
+        const y = i * stepY;
+        const len = (i % 5 === 0) ? 56 : ((i % 5 === 2) ? 38 : 24);
+        g.fillRect(10, y, len, 4);
+        g.fillRect(w - 10 - len, y, len, 4);
+      }
+    });
+
+    // Giant Oak Floor / Desktop PBR Bump & Roughness Maps (deep plank grooves + polished oak sheen!)
+    texGiantFloorBump = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#909090';
+      g.fillRect(0, 0, w, h);
+      const planks = 4, pw = w / planks;
+      for (let c = 0; c < planks; c++){
+        for (let s = 0; s < 36; s++){
+          const gx = c * pw + 4 + tileHash(c, s, 3169) * (pw - 10);
+          g.fillStyle = s % 2 === 0 ? 'rgba(210,210,210,.20)' : 'rgba(65,65,65,.20)';
+          g.fillRect(gx, 0, 3 + (s % 4) * 2, h);
+        }
+        g.fillStyle = '#181818';
+        g.fillRect(c * pw, 0, 5, h);
+        const jy = ((c * 165) + 90) % h;
+        g.fillRect(c * pw, jy, pw, 5);
+      }
+    }, 3, 2);
+
+    texGiantFloorRough = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#7e7e7e'; // warm satin-polished oak
+      g.fillRect(0, 0, w, h);
+      const planks = 4, pw = w / planks;
+      for (let c = 0; c < planks; c++){
+        g.fillStyle = c % 2 === 0 ? 'rgba(110,110,110,.32)' : 'rgba(148,148,148,.28)';
+        g.fillRect(c * pw + 5, 0, pw - 5, h);
+        g.fillStyle = '#f2f2f2'; // matte deep seam
+        g.fillRect(c * pw, 0, 5, h);
+      }
+    }, 3, 2);
+
+    // Solid Walnut/Oak Desk Wood PBR Albedo + Bump (for Giant Desk Legs, Desktop Slab, Ramp Supports!)
+    texGiantWood = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#b47842';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 95; i++){
+        const gx = tileHash(i, 1, 3181) * w;
+        const gw = 2 + tileHash(i, 2, 3181) * 9;
+        g.fillStyle = i % 3 === 0 ? 'rgba(92,50,18,.18)' : (i % 3 === 1 ? 'rgba(255,226,178,.16)' : 'rgba(136,78,32,.14)');
+        g.fillRect(gx, 0, gw, h);
+      }
+    }, 2, 2);
+
+    texGiantWoodBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 120; i++){
+        const gx = tileHash(i, 1, 3181) * w;
+        g.fillStyle = i % 2 === 0 ? 'rgba(220,220,220,.26)' : 'rgba(40,40,40,.26)';
+        g.fillRect(gx, 0, 3, h);
+      }
+    }, 2, 2);
+
+    // Soft Teddy Bear Plush Fleece Micro-Bump PBR Map
+    texGiantPlushBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1800; i++){
+        const x = tileHash(i, 1, 3191) * w;
+        const y = tileHash(i, 2, 3191) * h;
+        const r = 1.5 + tileHash(i, 3, 3191) * 3.8;
+        g.fillStyle = i % 2 === 0 ? 'rgba(235,235,235,.38)' : 'rgba(35,35,35,.38)';
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+    }, 4, 4);
+
+    // Linen Hardcover Book Cloth Woven Bump PBR Map
+    texGiantFabricBump = makeCanvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 4){
+        g.fillStyle = y % 8 === 0 ? 'rgba(220,220,220,.30)' : 'rgba(50,50,50,.28)';
+        g.fillRect(0, y, w, 2);
+      }
+      for (let x = 0; x < w; x += 4){
+        g.fillStyle = x % 8 === 0 ? 'rgba(220,220,220,.26)' : 'rgba(50,50,50,.24)';
+        g.fillRect(x, 0, 2, h);
+      }
+    }, 6, 6);
+
+    // Layered Book Paper-Sheet Edges Albedo + Bump PBR Map
+    texGiantPages = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#faf0d7';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 4){
+        const shade = tileHash(y, 1, 3203);
+        g.fillStyle = shade > 0.5 ? 'rgba(180,152,108,.36)' : 'rgba(255,253,245,.45)';
+        g.fillRect(0, y, w, 2);
+      }
+    }, 1, 2);
+
+    texGiantPagesBump = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 4){
+        g.fillStyle = y % 8 === 0 ? '#d8d8d8' : '#3a3a3a';
+        g.fillRect(0, y, w, 2);
+      }
+    }, 1, 2);
+
+    // Injection-Molded Glossy ABS Plastic Subtle Micro-Grain Bump Map (for LEGO!)
+    texGiantPlasticBump = makeCanvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 420; i++){
+        const x = tileHash(i, 1, 3217) * w;
+        const y = tileHash(i, 2, 3217) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(155,155,155,.16)' : 'rgba(105,105,105,.16)';
+        g.fillRect(x, y, 2, 2);
+      }
+    }, 3, 3);
+
 
     // 31. Secret Garden Wooden Floorboard Deck Road (Warm Weathered Cedar Planks + Plank Seams + Brass Nails + Soft Mossy Edges!)
     texSecretGardenRoad = makeCanvasTex(512, 512, (g, w, h) => {
@@ -7676,7 +8134,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSavanna   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaRoad, side:THREE.DoubleSide });
       matRoadUndersea  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texUnderseaRoad, side:THREE.DoubleSide });
       matRoadNightHwy  = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightHwyRoad, side:THREE.DoubleSide });
-      matRoadGiant     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantRoad, side:THREE.DoubleSide });
+      matRoadGiant     = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texGiantRoad, bumpMap:texGiantRoadBump, bumpScale:0.08, roughnessMap:texGiantRoadRough, roughness:0.62, metalness:0.04, envMap:giantEnvMap, envMapIntensity:0.55, side:THREE.DoubleSide });
       matRoadSecretGarden  = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenRoad, side:THREE.DoubleSide });
       matRoadCalm      = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmRoad, side:THREE.DoubleSide });
       matRoadSpace     = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSpaceRoad, side:THREE.DoubleSide });
@@ -7709,7 +8167,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundSavanna     = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSavannaGrass, side:THREE.DoubleSide });
       matGroundSeabed      = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texSeabed, side:THREE.DoubleSide });
       matGroundNightHwy    = new THREE.MeshBasicMaterial({ color:'#ffffff', map:texNightGround, side:THREE.DoubleSide });
-      matGroundGiant       = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texGiantFloor, side:THREE.DoubleSide });
+      matGroundGiant       = new THREE.MeshStandardMaterial({ color:'#ffffff', map:texGiantFloor, bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52, side:THREE.DoubleSide });
       matGroundSecretGarden    = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texSecretGardenGround, side:THREE.DoubleSide });
       matGroundCalmGrass   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmGrass, side:THREE.DoubleSide });
       matGroundCalmWater   = new THREE.MeshLambertMaterial({ color:'#ffffff', map:texCalmWater, side:THREE.DoubleSide });
@@ -12055,33 +12513,47 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // =========================================================================
-  // GIANT'S ROOM MINIATURE WORLD (거인의 방 소인국) 3D COLOSSAL PROPS
+  // GIANT'S ROOM MINIATURE WORLD (거인의 방 소인국) 3D PBR COLOSSAL PROPS
   // =========================================================================
-  // 1. Giant Crossed Sharpened Pencils A-Frame Archway (24m tall pencils spanning over the ruler track!)
+  function makeGiantPBR(color, opts={}){
+    return new THREE.MeshStandardMaterial({
+      color,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.55,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
+      map: opts.map || null,
+      bumpMap: opts.bumpMap || null,
+      bumpScale: opts.bumpScale !== undefined ? opts.bumpScale : 0.05,
+      roughnessMap: opts.roughnessMap || null,
+      envMap: giantEnvMap || null,
+      envMapIntensity: opts.envMapIntensity !== undefined ? opts.envMapIntensity : 0.72,
+      emissive: opts.emissive || '#000000',
+      emissiveIntensity: opts.emissiveIntensity || 0
+    });
+  }
+
+  // 1. Giant Crossed Sharpened Pencils A-Frame Archway (PBR Painted Cedar, Metallic Crimped Ferrule, Matte Rubber Eraser!)
   function createGiantPencilArch3D(){
     const g = new THREE.Group();
-    const woodMat   = makeToonMat('#f3cfa0');
-    const leadMat   = makeToonMat('#1e293b');
-    const silverMat = makeToonMat('#cbd5e1');
-    const eraserMat = makeToonMat('#fb7185');
+    const woodMat   = makeGiantPBR('#f3cfa0', { map:texGiantWood, bumpMap:texGiantWoodBump, bumpScale:0.06, roughness:0.78 });
+    const leadMat   = makeGiantPBR('#1f2937', { roughness:0.32, metalness:0.25 });
+    const silverMat = makeGiantPBR('#d4dce6', { roughness:0.22, metalness:0.86, envMapIntensity:1.05 });
+    const eraserMat = makeGiantPBR('#fb7185', { roughness:0.92, metalness:0.0, bumpMap:texGiantPlushBump, bumpScale:0.03 });
 
     const makeGiantPencil = (hexColor) => {
       const pg = new THREE.Group();
-      const bodyMat = makeToonMat(hexColor);
-      // Pink rubber eraser & crimped silver ferrule at bottom base
-      const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.8, 10), eraserMat);
-      eraser.position.y = 0.9;
+      const bodyMat = makeGiantPBR(hexColor, { roughness:0.34, metalness:0.04, bumpMap:texGiantWoodBump, bumpScale:0.03, envMapIntensity:0.80 });
+      // Extended lower eraser base so it stays planted even when bedroom floor drops on uphill ramps!
+      const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 6.8, 12), eraserMat);
+      eraser.position.y = -1.6;
       pg.add(eraser);
-      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.5, 10), silverMat);
+      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.73, 0.73, 1.5, 12), silverMat);
       ferrule.position.y = 2.55;
-      addInkOutline(ferrule, '#334155', 0.55);
+      addInkOutline(ferrule, '#334155', 0.45);
       pg.add(ferrule);
-      // Giant hexagonal painted wooden pencil shaft (16m long!)
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.70, 16.5, 6), bodyMat);
       shaft.position.y = 11.55;
-      addInkOutline(shaft, '#1e293b', 0.60);
+      addInkOutline(shaft, '#1e293b', 0.45);
       pg.add(shaft);
-      // Sharpened raw wood cone + graphite tip!
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.70, 3.0, 6), woodMat);
       cone.position.y = 21.3;
       pg.add(cone);
@@ -12091,96 +12563,101 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return pg;
     };
 
-    const pL = makeGiantPencil('#facc15'); // Classic Yellow Pencil leaning from Left
-    pL.position.set(-7.6, -0.3, 0);
+    const pL = makeGiantPencil('#facc15');
+    pL.position.set(-7.8, -0.3, 0);
     pL.rotation.z = -0.52;
     g.add(pL);
 
-    const pR = makeGiantPencil('#38bdf8'); // Vivid Sky-Blue Pencil leaning from Right
-    pR.position.set(7.6, -0.3, 0);
+    const pR = makeGiantPencil('#38bdf8');
+    pR.position.set(7.8, -0.3, 0);
     pR.rotation.z = 0.52;
     g.add(pR);
 
     return g;
   }
 
-  // 2. Towering Skyscraper of Giant Stacked Hardcover Books (18~26m tall with cream pages & hanging ribbon bookmark!)
+  // 2. Towering Skyscraper of Giant Stacked Hardcover Books (PBR Linen Cloth Covers + Layered Paper Pages + Metallic Gold Foil!)
   function createGiantBookStack3D(variant=0){
     const g = new THREE.Group();
-    const pageMat = makeToonMat('#fffbeb');
-    const goldMat = makeToonMat('#facc15');
+    const pageMat = makeGiantPBR('#fffbeb', { map:texGiantPages, bumpMap:texGiantPagesBump, bumpScale:0.10, roughness:0.88, metalness:0.0 });
+    const goldMat = makeGiantPBR('#facc15', { roughness:0.24, metalness:0.86, envMapIntensity:1.10 });
+    const ribbonMat = makeGiantPBR('#dc2626', { roughness:0.36, metalness:0.05 });
     const palettes = [
-      ['#dc2626', '#1d4ed8', '#15803d', '#d97706'],
-      ['#7c3aed', '#0284c7', '#e11d48', '#0d9488'],
-      ['#ea580c', '#1e40af', '#ca8a04', '#be185d']
+      ['#b91c1c', '#1d4ed8', '#15803d', '#b45309', '#4338ca'],
+      ['#6d28d9', '#0369a1', '#be123c', '#0f766e', '#ca8a04'],
+      ['#c2410c', '#1e3a8a', '#166534', '#9d174d', '#0e7490'],
+      ['#991b1b', '#047857', '#1d4ed8', '#d97706', '#7e22ce']
     ];
     const cols = palettes[variant % palettes.length];
     let curY = 0;
-    const count = 4 + (variant % 2);
+    const count = 4 + (variant % 3); // 4~6 tall stacked hardcovers!
     for (let i = 0; i < count; i++){
-      const bw = 12.0 - i * 0.6 + ((i % 2) * 0.9);
-      const bd = 15.5 - i * 0.5;
-      const bh = 3.8 + (i % 2) * 0.9;
-      const rotY = ((i * 0.28 + variant * 0.4) % 0.65) - 0.30;
+      const bw = 11.4 - i * 0.45 + ((i % 2) * 0.7);
+      const bd = 14.6 - i * 0.45;
+      const bh = 3.6 + (i % 2) * 0.85;
+      const rotY = ((i * 0.24 + variant * 0.35) % 0.52) - 0.26;
       const bg = new THREE.Group();
-      bg.position.set(Math.sin(i * 1.4) * 0.9, curY + bh * 0.5, Math.cos(i * 1.1) * 0.7);
+      bg.position.set(Math.sin(i * 1.4 + variant) * 0.75, curY + bh * 0.5, Math.cos(i * 1.1) * 0.55);
       bg.rotation.y = rotY;
 
-      const coverMat = makeToonMat(cols[i % cols.length]);
-      // Top & bottom hardcover boards
-      const botCov = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.35, bd), coverMat);
+      const coverMat = makeGiantPBR(cols[i % cols.length], { bumpMap:texGiantFabricBump, bumpScale:0.09, roughness:0.82, metalness:0.03 });
+      const botCov = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.36, bd), coverMat);
       botCov.position.y = -bh * 0.5 + 0.18;
-      const topCov = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.35, bd), coverMat);
+      const topCov = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.36, bd), coverMat);
       topCov.position.y = bh * 0.5 - 0.18;
-      // Book spine
-      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.55, bh, bd), coverMat);
-      spine.position.x = -bw * 0.5 + 0.25;
-      addInkOutline(spine, '#111827', 0.65);
-      // Gold decorative bands on spine
-      for (const sz of [-bd * 0.30, bd * 0.30]){
-        const gBand = new THREE.Mesh(new THREE.BoxGeometry(0.62, bh * 0.85, 0.55), goldMat);
-        gBand.position.set(-bw * 0.5 + 0.25, 0, sz);
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.58, bh, bd), coverMat);
+      spine.position.x = -bw * 0.5 + 0.26;
+      addInkOutline(spine, '#111827', 0.42);
+      for (const sz of [-bd * 0.32, 0, bd * 0.32]){
+        const gBand = new THREE.Mesh(new THREE.BoxGeometry(0.64, bh * (sz === 0 ? 0.32 : 0.86), sz === 0 ? 1.8 : 0.52), goldMat);
+        gBand.position.set(-bw * 0.5 + 0.26, 0, sz);
         bg.add(gBand);
       }
-      // Thick cream paper page block recessed slightly inside covers
-      const pages = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.8, bh - 0.65, bd - 0.6), pageMat);
-      pages.position.x = 0.2;
-      addInkOutline(pages, '#a16207', 0.35);
-
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.85, bh - 0.66, bd - 0.62), pageMat);
+      pages.position.x = 0.22;
       bg.add(botCov, topCov, spine, pages);
       g.add(bg);
       curY += bh;
     }
-    // Giant red satin bookmark ribbon hanging over the top book!
-    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.5, 0.12), makeToonMat('#ef4444'));
-    ribbon.position.set(-4.6, curY - 3.6, 5.2);
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(1.05, 7.2, 0.12), ribbonMat);
+    ribbon.position.set(-4.3, curY - 3.4, 4.9);
     ribbon.rotation.z = 0.10;
     g.add(ribbon);
     return g;
   }
 
-  // 3. Colossal Stacked Interlocking Toy Bricks (LEGO-style Towers with Giant Top Studs!)
+  // 3. Colossal Glossy ABS Plastic LEGO Brick Towers (PBR Injection-Molded Sheen + Stepped & Stacked Variations!)
   function createGiantLego3D(variant=0){
     const g = new THREE.Group();
-    const cols = ['#ef4444', '#facc15', '#2563eb', '#22c55e', '#f97316'];
-    const tiers = 3 + (variant % 2);
+    const cols = ['#e11d48', '#facc15', '#2563eb', '#16a34a', '#f97316', '#06b6d4'];
+    const tiers = 3 + (variant % 3); // 3~5 tiers!
     let y = 0;
+    const isStepped = (variant % 3 === 2);
     for (let t = 0; t < tiers; t++){
-      const bw = 7.4, bd = 13.6, bh = 4.4;
-      const bMat = makeToonMat(cols[(variant + t) % cols.length]);
+      const bw = isStepped ? (7.8 - t * 0.7) : 7.0;
+      const bd = isStepped ? (13.2 - t * 1.6) : 12.6;
+      const bh = 4.1;
+      const bMat = makeGiantPBR(cols[(variant + t) % cols.length], {
+        roughness: 0.20,
+        metalness: 0.04,
+        bumpMap: texGiantPlasticBump,
+        bumpScale: 0.015,
+        envMapIntensity: 0.96
+      });
       const brick = new THREE.Group();
-      brick.position.set(t % 2 === 0 ? 0 : 1.1, y + bh * 0.5, 0);
-      brick.rotation.y = t % 2 === 0 ? 0 : 0.18;
+      brick.position.set(t % 2 === 0 ? 0 : 0.85, y + bh * 0.5, 0);
+      brick.rotation.y = (t % 2 === 0 ? 0 : 0.16) * (variant % 2 === 0 ? 1 : -1);
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bMat);
-      addInkOutline(body, '#0f172a', 0.65);
+      addInkOutline(body, '#0f172a', 0.42);
       brick.add(body);
-      // Classic 2x4 Giant Cylindrical Toy Brick Studs on top!
-      for (const sx of [-1.8, 1.8]){
-        for (const sz of [-4.6, -1.55, 1.55, 4.6]){
-          const stud = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 0.92, 12), bMat);
-          stud.position.set(sx, bh * 0.5 + 0.45, sz);
-          addInkOutline(stud, '#0f172a', 0.45);
+      const studCols = bw > 5.8 ? [-1.65, 1.65] : [0];
+      const studRows = bd > 10.5 ? [-4.3, -1.45, 1.45, 4.3] : [-2.6, 0, 2.6];
+      for (const sx of studCols){
+        for (const sz of studRows){
+          const stud = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.04, 0.88, 12), bMat);
+          stud.position.set(sx, bh * 0.5 + 0.44, sz);
+          addInkOutline(stud, '#0f172a', 0.30);
           brick.add(stud);
         }
       }
@@ -12190,35 +12667,63 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 4. Giant 15m Glazed Ceramic Coffee Mug with Huge Curved C-Handle & Rising Espresso Steam!
+  // 3.5 Compact Roadside Scattered Glossy LEGO Brick Clusters (Dense Toy Foreground Right Next to the Ruler Track!)
+  function createGiantLegoCluster3D(variant=0){
+    const g = new THREE.Group();
+    const cols = ['#ef4444', '#facc15', '#2563eb', '#22c55e', '#f97316', '#a855f7'];
+    const makeBrick = (bw, bh, bd, col, x, y, z, ry) => {
+      const m = makeGiantPBR(col, { roughness:0.18, metalness:0.05, bumpMap:texGiantPlasticBump, bumpScale:0.012, envMapIntensity:1.0 });
+      const bg = new THREE.Group();
+      bg.position.set(x, y + bh * 0.5, z);
+      bg.rotation.y = ry;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), m);
+      addInkOutline(box, '#0f172a', 0.38);
+      bg.add(box);
+      const nx = Math.max(1, Math.round(bw / 1.8));
+      const nz = Math.max(1, Math.round(bd / 1.8));
+      for (let ix = 0; ix < nx; ix++){
+        for (let iz = 0; iz < nz; iz++){
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 0.48, 10), m);
+          st.position.set((ix - (nx - 1) * 0.5) * 1.65, bh * 0.5 + 0.24, (iz - (nz - 1) * 0.5) * 1.65);
+          bg.add(st);
+        }
+      }
+      g.add(bg);
+    };
+    const c0 = cols[variant % cols.length];
+    const c1 = cols[(variant + 2) % cols.length];
+    const c2 = cols[(variant + 4) % cols.length];
+    makeBrick(3.6, 2.2, 5.4, c0, 0, 0, 0, 0.18 * (variant % 2 ? 1 : -1));
+    makeBrick(3.4, 2.2, 3.4, c1, 0.3, 2.2, -0.5, -0.22);
+    makeBrick(2.0, 1.8, 3.6, c2, -1.9, 0, 2.2, 0.62);
+    return g;
+  }
+
+  // 4. Giant 15m Glazed Ceramic Coffee Mug (Glossy Porcelain PBR + Dark Roast Coffee + Rising Steam!)
   function createGiantMug3D(variant=0){
     const g = new THREE.Group();
     const mugCols = ['#fffbeb', '#7dd3fc', '#fda4af'];
     const rimCols = ['#f59e0b', '#0284c7', '#e11d48'];
-    const mMat = makeToonMat(mugCols[variant % mugCols.length]);
-    const rMat = makeToonMat(rimCols[variant % rimCols.length]);
-    const coffeeMat = makeToonMat('#3b1f0e');
-    const steamMat  = new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:0.32, side:THREE.DoubleSide, depthWrite:false });
+    const mMat = makeGiantPBR(mugCols[variant % mugCols.length], { roughness:0.14, metalness:0.04, envMapIntensity:1.0 });
+    const rMat = makeGiantPBR(rimCols[variant % rimCols.length], { roughness:0.18, metalness:0.06, envMapIntensity:0.95 });
+    const coffeeMat = makeGiantPBR('#2b1509', { roughness:0.12, metalness:0.06, envMapIntensity:1.1 });
+    const steamMat  = new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:0.30, side:THREE.DoubleSide, depthWrite:false });
 
-    // Giant cylindrical ceramic body (14m tall, 11m diameter!)
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.2, 14.2, 18), mMat);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.1, 14.2, 20), mMat);
     cup.position.y = 7.1;
-    addInkOutline(cup, '#1e293b', 0.50);
+    addInkOutline(cup, '#1e293b', 0.35);
     g.add(cup);
-    // Decorative colorful accent band & lip rim
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(5.68, 5.64, 2.2, 18), rMat);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(5.58, 5.54, 2.2, 20), rMat);
     band.position.y = 8.4;
     g.add(band);
-    const coffee = new THREE.Mesh(new THREE.CircleGeometry(5.1, 16), coffeeMat);
+    const coffee = new THREE.Mesh(new THREE.CircleGeometry(5.0, 18), coffeeMat);
     coffee.rotation.x = -Math.PI / 2;
     coffee.position.y = 14.25;
     g.add(coffee);
-    // Huge curved ceramic mug handle
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(4.0, 0.92, 10, 18, Math.PI * 1.15), mMat);
-    handle.position.set(5.3, 7.6, 0);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(3.9, 0.90, 10, 18, Math.PI * 1.15), mMat);
+    handle.position.set(5.2, 7.6, 0);
     handle.rotation.z = -Math.PI * 0.58;
     g.add(handle);
-    // Translucent rising coffee steam curls floating high above the giant mug!
     for (const [sx, sy, sz] of [[-1.6, 17.5, 0.8], [1.4, 20.5, -0.6], [0, 23.5, 0.3]]){
       const puff = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), steamMat);
       puff.scale.set(0.85, 1.45, 0.85);
@@ -12228,12 +12733,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 5. Colossal 13m Tilted 3x3 Rubik's Cube Monument!
+  // 5. Colossal 12m Glossy ABS Rubik's Cube Monument (PBR Plastic Core & Vinyl Stickers!)
   function createGiantCube3D(){
     const g = new THREE.Group();
-    const blkMat = makeToonMat('#0f172a');
+    const blkMat = makeGiantPBR('#111827', { roughness:0.28, metalness:0.06, envMapIntensity:0.85 });
     const faceCols = ['#ef4444', '#2563eb', '#facc15', '#22c55e', '#f97316', '#ffffff'];
-    const size = 12.0;
+    const faceMats = faceCols.map(c => makeGiantPBR(c, { roughness:0.22, metalness:0.04, envMapIntensity:0.95 }));
+    const size = 11.6;
     const cube = new THREE.Group();
     cube.position.y = size * 0.5;
     cube.rotation.y = 0.42;
@@ -12247,8 +12753,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const addFaceTiles = (axis, dir, seed) => {
       for (let a = 0; a < 3; a++){
         for (let b = 0; b < 3; b++){
-          const cIdx = (a * 3 + b * 2 + seed) % faceCols.length;
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(tile, tile), makeToonMat(faceCols[cIdx]));
+          const cIdx = (a * 3 + b * 2 + seed) % faceMats.length;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(tile, tile), faceMats[cIdx]);
           const d = size * 0.5 + 0.06;
           if (axis === 'z'){ m.position.set(offsets[a], offsets[b], dir * d); if (dir < 0) m.rotation.y = Math.PI; }
           else if (axis === 'x'){ m.position.set(dir * d, offsets[b], offsets[a]); m.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
@@ -12266,19 +12772,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 6. Massive 17m Shiny Soda Can Monument!
+  // 6. Massive 17m Brushed Aluminum Soda Can Monument (Metallic PBR!)
   function createGiantSodaCan3D(){
     const g = new THREE.Group();
-    const canMat = makeToonMat('#ffffff', { map:texGiantSoda });
-    const aluMat = makeToonMat('#cbd5e1');
-    const darkMat = makeToonMat('#334155');
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 15.2, 20), [canMat, aluMat, aluMat]);
+    const canMat  = makeGiantPBR('#ffffff', { map:texGiantSoda, roughness:0.26, metalness:0.62, envMapIntensity:1.10 });
+    const aluMat  = makeGiantPBR('#dde4ee', { roughness:0.22, metalness:0.86, envMapIntensity:1.15 });
+    const darkMat = makeGiantPBR('#334155', { roughness:0.35, metalness:0.75 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 15.2, 22), [canMat, aluMat, aluMat]);
     body.position.y = 7.6;
     g.add(body);
-    const bevelTop = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.6, 1.3, 20), aluMat);
+    const bevelTop = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 4.5, 1.3, 22), aluMat);
     bevelTop.position.y = 15.85;
     g.add(bevelTop);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.22, 8, 22), aluMat);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.22, 8, 22), aluMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 16.5;
     g.add(rim);
@@ -12288,21 +12794,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 7. Oversized 6.5m Board-Game Dice right next to the Ruler Track!
+  // 7. Oversized 5.6m Glossy Acrylic Board-Game Dice (PBR Resin Sheen!)
   function createGiantDice3D(variant=0){
     const g = new THREE.Group();
     const isRed = (variant % 2 === 1);
-    const bodyMat = makeToonMat(isRed ? '#dc2626' : '#fffdf5');
-    const pipMat  = makeToonMat(isRed ? '#ffffff' : '#111827');
-    const s = 5.6;
+    const bodyMat = makeGiantPBR(isRed ? '#dc2626' : '#fffdf5', { roughness:0.18, metalness:0.05, envMapIntensity:1.0 });
+    const pipMat  = makeGiantPBR(isRed ? '#ffffff' : '#111827', { roughness:0.30, metalness:0.05 });
+    const s = 5.4;
     const dGroup = new THREE.Group();
     dGroup.position.y = s * 0.5;
     dGroup.rotation.y = variant * 0.55 + 0.25;
     const cube = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), bodyMat);
-    addInkOutline(cube, '#1e293b', 0.65);
+    addInkOutline(cube, '#1e293b', 0.45);
     dGroup.add(cube);
 
-    const pipGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.14, 10);
+    const pipGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.14, 10);
     const addPips = (coords, face) => {
       for (const [u, v] of coords){
         const p = new THREE.Mesh(pipGeo, pipMat);
@@ -12314,7 +12820,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         dGroup.add(p);
       }
     };
-    const k = 1.45;
+    const k = 1.40;
     addPips([[-k,-k],[k,-k],[0,0],[-k,k],[k,k]], 'top');
     addPips([[-k,-k],[k,-k],[-k,0],[k,0],[-k,k],[k,k]], 'front');
     addPips([[-k,-k],[0,0],[k,k]], 'right');
@@ -12323,102 +12829,94 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // 8. Colossal Giant's Wooden Desk / Table Arch (Ride directly underneath a 22m-high giant wooden tabletop!)
-  // Colossal 21m Sitting Plush Teddy Bear for Giant's Room Miniature World!
+  // 8. Colossal 21m Sitting Plush Teddy Bear (Soft Fuzzy Fleece PBR Bump + Satin Bow + Glossy Glass Button Eyes!)
   function createGiantTeddyBear3D(){
     const g = new THREE.Group();
-    const mFur    = makeToonMat('#b87036');
-    const mFurDk  = makeToonMat('#8c5022');
-    const mCream  = makeToonMat('#f6dab4');
-    const mBow    = makeToonMat('#dc2626');
-    const mDark   = makeToonMat('#18181b');
+    const mFur    = makeGiantPBR('#b87036', { bumpMap:texGiantPlushBump, bumpScale:0.16, roughness:0.94, metalness:0.0, envMapIntensity:0.25 });
+    const mFurDk  = makeGiantPBR('#7c441c', { bumpMap:texGiantPlushBump, bumpScale:0.12, roughness:0.92, metalness:0.0, envMapIntensity:0.22 });
+    const mCream  = makeGiantPBR('#f6dab4', { bumpMap:texGiantPlushBump, bumpScale:0.12, roughness:0.92, metalness:0.0, envMapIntensity:0.28 });
+    const mBow    = makeGiantPBR('#dc2626', { roughness:0.32, metalness:0.06, envMapIntensity:0.85 });
+    const mEye    = makeGiantPBR('#111116', { roughness:0.06, metalness:0.18, envMapIntensity:1.30 });
     const mWhite  = new THREE.MeshBasicMaterial({ color:'#ffffff' });
 
-    const torso = new THREE.Mesh(new THREE.SphereGeometry(5.2, 16, 14), mFur);
-    torso.scale.set(1.06, 1.18, 0.94);
-    torso.position.set(0, 5.8, 0);
-    addToonOutline(torso, 1.03, 1.03, 1.03);
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(5.0, 16, 14), mFur);
+    torso.scale.set(1.04, 1.16, 0.92);
+    torso.position.set(0, 5.6, 0);
     g.add(torso);
 
-    const tummy = new THREE.Mesh(new THREE.SphereGeometry(3.7, 14, 12), mCream);
-    tummy.scale.set(0.96, 1.08, 0.45);
-    tummy.position.set(0, 5.4, 3.65);
+    const tummy = new THREE.Mesh(new THREE.SphereGeometry(3.55, 14, 12), mCream);
+    tummy.scale.set(0.95, 1.06, 0.44);
+    tummy.position.set(0, 5.2, 3.50);
     g.add(tummy);
 
     for (const s of [-1, 1]){
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 6.8, 12), mFur);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.98, 6.4, 12), mFur);
       leg.rotation.x = Math.PI * 0.5;
-      leg.rotation.z = -s * 0.34;
-      leg.position.set(s * 3.8, 2.1, 4.4);
-      addToonOutline(leg, 1.04, 1.02, 1.04);
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(2.35, 12, 10), mFur);
-      foot.scale.set(0.95, 1.24, 0.62);
-      foot.position.set(s * 5.0, 2.45, 7.6);
-      foot.rotation.y = s * 0.25;
-      addToonOutline(foot, 1.04, 1.04, 1.04);
-      const pad = new THREE.Mesh(new THREE.SphereGeometry(1.48, 10, 8), mCream);
-      pad.scale.set(0.90, 1.18, 0.35);
-      pad.position.set(s * 5.3, 2.35, 8.65);
-      pad.rotation.y = s * 0.25;
+      leg.rotation.z = -s * 0.32;
+      leg.position.set(s * 3.6, 2.0, 4.1);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(2.25, 12, 10), mFur);
+      foot.scale.set(0.94, 1.22, 0.60);
+      foot.position.set(s * 4.7, 2.35, 7.1);
+      foot.rotation.y = s * 0.24;
+      const pad = new THREE.Mesh(new THREE.SphereGeometry(1.42, 10, 8), mCream);
+      pad.scale.set(0.88, 1.16, 0.34);
+      pad.position.set(s * 4.95, 2.28, 8.1);
+      pad.rotation.y = s * 0.24;
       g.add(leg, foot, pad);
     }
 
     for (const s of [-1, 1]){
-      const arm = new THREE.Mesh(new THREE.SphereGeometry(2.15, 12, 10), mFur);
-      arm.scale.set(0.86, 1.75, 0.88);
-      arm.position.set(s * 5.3, 7.4, 1.2);
-      arm.rotation.z = s * 0.46;
-      arm.rotation.x = -0.35;
-      addToonOutline(arm, 1.04, 1.03, 1.04);
+      const arm = new THREE.Mesh(new THREE.SphereGeometry(2.05, 12, 10), mFur);
+      arm.scale.set(0.84, 1.72, 0.86);
+      arm.position.set(s * 5.05, 7.2, 1.15);
+      arm.rotation.z = s * 0.44;
+      arm.rotation.x = -0.34;
       g.add(arm);
     }
 
-    const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), mBow);
-    bowKnot.position.set(0, 11.2, 3.8);
+    const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.92, 10, 8), mBow);
+    bowKnot.position.set(0, 10.9, 3.65);
     g.add(bowKnot);
     for (const s of [-1, 1]){
-      const bowWing = new THREE.Mesh(new THREE.ConeGeometry(1.55, 2.8, 8), mBow);
+      const bowWing = new THREE.Mesh(new THREE.ConeGeometry(1.50, 2.7, 8), mBow);
       bowWing.rotation.z = s * Math.PI * 0.5;
       bowWing.scale.set(1, 1, 0.48);
-      bowWing.position.set(s * 1.65, 11.2, 3.85);
-      addInkOutline(bowWing, '#450a0a', 0.65);
+      bowWing.position.set(s * 1.60, 10.9, 3.70);
       g.add(bowWing);
     }
 
     const headPiv = new THREE.Group();
-    headPiv.position.set(0, 12.2, 0.4);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(4.55, 16, 14), mFur);
-    head.scale.set(1.08, 0.98, 1.00);
-    head.position.set(0, 3.4, 0);
-    addToonOutline(head, 1.03, 1.03, 1.03);
+    headPiv.position.set(0, 11.8, 0.35);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(4.4, 16, 14), mFur);
+    head.scale.set(1.06, 0.98, 1.00);
+    head.position.set(0, 3.3, 0);
     headPiv.add(head);
 
     for (const s of [-1, 1]){
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(1.75, 12, 10), mFur);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(1.68, 12, 10), mFur);
       ear.scale.set(1.0, 1.0, 0.56);
-      ear.position.set(s * 3.85, 6.85, -0.2);
-      addToonOutline(ear, 1.05, 1.05, 1.06);
-      const earIn = new THREE.Mesh(new THREE.SphereGeometry(1.08, 10, 8), mCream);
+      ear.position.set(s * 3.7, 6.6, -0.2);
+      const earIn = new THREE.Mesh(new THREE.SphereGeometry(1.02, 10, 8), mCream);
       earIn.scale.set(1.0, 1.0, 0.42);
-      earIn.position.set(s * 3.85, 6.85, 0.52);
+      earIn.position.set(s * 3.7, 6.6, 0.50);
       headPiv.add(ear, earIn);
     }
 
-    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.05, 12, 10), mCream);
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(1.98, 12, 10), mCream);
     muzzle.scale.set(1.12, 0.85, 0.78);
-    muzzle.position.set(0, 2.35, 3.85);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.86, 10, 8), mDark);
+    muzzle.position.set(0, 2.25, 3.70);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.84, 10, 8), mEye);
     nose.scale.set(1.25, 0.82, 0.75);
-    nose.position.set(0, 2.95, 5.15);
-    const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.85, 0.14), mFurDk);
-    stitch.position.set(0, 2.15, 5.25);
+    nose.position.set(0, 2.85, 4.95);
+    const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.14), mFurDk);
+    stitch.position.set(0, 2.08, 5.05);
     headPiv.add(muzzle, nose, stitch);
 
     for (const s of [-1, 1]){
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.68, 10, 8), mDark);
-      eye.position.set(s * 1.85, 4.15, 3.95);
-      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), mWhite);
-      glint.position.set(s * 1.65, 4.40, 4.48);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.66, 10, 8), mEye);
+      eye.position.set(s * 1.78, 4.0, 3.80);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mWhite);
+      glint.position.set(s * 1.58, 4.24, 4.32);
       headPiv.add(eye, glint);
     }
     g.add(headPiv);
@@ -12428,47 +12926,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Colossal 26m Retro-Mecha Toy Robot STRADDLING the Giant's Room Ruler Track!
+  // 9. Colossal 26m Retro-Mecha Toy Robot STRADDLING the Giant's Room Ruler Track (Brushed Metallic Die-Cast PBR!)
   function createGiantRobotArch3D(){
     const g = new THREE.Group();
-    const mBlue   = makeToonMat('#2563eb');
-    const mRed    = makeToonMat('#dc2626');
-    const mGold   = makeToonMat('#facc15');
-    const mSilver = makeToonMat('#cbd5e1');
-    const mDark   = makeToonMat('#1e293b');
+    const mBlue   = makeGiantPBR('#2563eb', { roughness:0.28, metalness:0.52, envMapIntensity:1.05 });
+    const mRed    = makeGiantPBR('#dc2626', { roughness:0.26, metalness:0.48, envMapIntensity:1.05 });
+    const mGold   = makeGiantPBR('#facc15', { roughness:0.22, metalness:0.84, envMapIntensity:1.15 });
+    const mSilver = makeGiantPBR('#d1dae6', { roughness:0.24, metalness:0.82, envMapIntensity:1.15 });
+    const mDark   = makeGiantPBR('#1e293b', { roughness:0.42, metalness:0.55 });
     const mCyan   = new THREE.MeshBasicMaterial({ color:'#22d3ee' });
     const mVisor  = new THREE.MeshBasicMaterial({ color:'#fde047' });
 
     for (const s of [-1, 1]){
+      // Deep sole extension down to -5.5m so feet stay planted even on uphill ramp drops
+      const soleExt = new THREE.Mesh(new THREE.BoxGeometry(3.3, 5.5, 5.0), mDark);
+      soleExt.position.set(s * 6.6, -2.75, 0.6);
       const boot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 5.2), mRed);
-      boot.position.set(s * 6.4, 1.1, 0.6);
-      addInkOutline(boot, '#0f172a', 0.72);
+      boot.position.set(s * 6.6, 1.1, 0.6);
+      addInkOutline(boot, '#0f172a', 0.50);
       const shin = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.6, 2.8), mSilver);
-      shin.position.set(s * 6.2, 4.9, 0);
-      addInkOutline(shin, '#0f172a', 0.65);
+      shin.position.set(s * 6.4, 4.9, 0);
+      addInkOutline(shin, '#0f172a', 0.45);
       const knee = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.6, 3.2), mGold);
-      knee.position.set(s * 6.0, 8.1, 0.3);
-      addInkOutline(knee, '#0f172a', 0.65);
+      knee.position.set(s * 6.2, 8.1, 0.3);
       const thigh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 4.8, 2.6), mBlue);
-      thigh.position.set(s * 5.2, 10.6, 0);
+      thigh.position.set(s * 5.3, 10.6, 0);
       thigh.rotation.z = s * 0.24;
-      addInkOutline(thigh, '#0f172a', 0.65);
-      g.add(boot, shin, knee, thigh);
+      g.add(soleExt, boot, shin, knee, thigh);
     }
 
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(10.6, 2.2, 4.2), mDark);
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(10.8, 2.2, 4.2), mDark);
     pelvis.position.set(0, 12.8, 0);
     const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 4.5), mGold);
     beltBuckle.position.set(0, 12.8, 0);
-    addInkOutline(pelvis, '#0f172a', 0.70);
     g.add(pelvis, beltBuckle);
 
     const chest = new THREE.Mesh(new THREE.BoxGeometry(11.4, 6.8, 5.0), mBlue);
     chest.position.set(0, 17.2, 0);
-    addInkOutline(chest, '#0f172a', 0.72);
+    addInkOutline(chest, '#0f172a', 0.50);
     const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.4, 5.4), mRed);
     chestPlate.position.set(0, 17.6, 0);
-    addInkOutline(chestPlate, '#0f172a', 0.65);
     const coreRing = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 5.7, 14), mSilver);
     coreRing.rotation.x = Math.PI * 0.5;
     coreRing.position.set(0, 17.6, 0);
@@ -12478,40 +12975,36 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     g.add(chest, chestPlate, coreRing, coreGlow);
 
     for (const s of [-1, 1]){
-      const sh = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.2, 3.6), mRed);
-      sh.position.set(s * 7.4, 19.4, 0);
-      addInkOutline(sh, '#0f172a', 0.68);
-      const uArm = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 4.8, 10), mSilver);
-      uArm.position.set(s * 7.9, 15.8, 0);
-      const fArm = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.4, 2.5), mBlue);
-      fArm.position.set(s * 8.1, 12.2, 1.2);
-      fArm.rotation.x = -0.45;
-      addInkOutline(fArm, '#0f172a', 0.65);
-      const fist = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 2.0), mGold);
-      fist.position.set(s * 8.1, 10.1, 2.4);
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 3.8), mRed);
+      sh.position.set(s * 7.2, 19.4, 0);
+      const uArm = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 5.0, 10), mSilver);
+      uArm.position.set(s * 7.6, 15.6, 0.2);
+      uArm.rotation.z = s * 0.14;
+      const fArm = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.8, 2.5), mBlue);
+      fArm.position.set(s * 8.1, 11.4, 1.0);
+      fArm.rotation.x = -0.32;
+      const fist = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.9, 2.3), mGold);
+      fist.position.set(s * 8.1, 8.6, 1.8);
       g.add(sh, uArm, fArm, fist);
     }
 
     const headPiv = new THREE.Group();
-    headPiv.position.set(0, 21.0, 0);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.2, 10), mDark);
-    neck.position.y = 0.4;
-    const headBox = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.8, 4.4), mSilver);
-    headBox.position.y = 2.6;
-    addInkOutline(headBox, '#0f172a', 0.72);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.05, 4.65), mVisor);
-    visor.position.y = 2.9;
-    const crest = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 4.7), mRed);
-    crest.position.y = 4.9;
-    headPiv.add(neck, headBox, visor, crest);
+    headPiv.position.set(0, 20.8, 0);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 1.2, 10), mDark);
+    neck.position.y = 0.5;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.8, 4.2), mSilver);
+    head.position.y = 2.6;
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 4.5), mRed);
+    crest.position.set(0, 4.7, 0);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.05, 4.45), mVisor);
+    visor.position.set(0, 2.9, 0);
     for (const s of [-1, 1]){
-      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 2.4, 6), mGold);
-      ant.position.set(s * 2.55, 4.2, 0);
-      ant.rotation.z = -s * 0.25;
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 6), mRed);
-      tip.position.set(s * 2.85, 5.4, 0);
-      headPiv.add(ant, tip);
+      const vFin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.52, 0.45), mGold);
+      vFin.position.set(s * 1.45, 4.45, 2.25);
+      vFin.rotation.z = s * 0.42;
+      headPiv.add(vFin);
     }
+    headPiv.add(neck, head, crest, visor);
     g.add(headPiv);
     g.userData.robotHeadPivot = headPiv;
     g.userData.coreGlow = coreGlow;
@@ -12519,70 +13012,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Colossal 20m Trackside Retro Toy Robot Waving at Passing Miniature Cyclists!
+  // 10. Colossal 21m Friendly Retro-Mecha Robot Standing Alongside the Track (Die-Cast Metallic PBR!)
   function createGiantRobotSide3D(){
     const g = new THREE.Group();
-    const mTeal   = makeToonMat('#0284c7');
-    const mRed    = makeToonMat('#ef4444');
-    const mYel    = makeToonMat('#facc15');
-    const mSilv   = makeToonMat('#e2e8f0');
-    const mDark   = makeToonMat('#1e293b');
-    const mGlow   = new THREE.MeshBasicMaterial({ color:'#4ade80' });
+    const mTeal   = makeGiantPBR('#0ea5e9', { roughness:0.28, metalness:0.50, envMapIntensity:1.05 });
+    const mOrange = makeGiantPBR('#f97316', { roughness:0.28, metalness:0.46, envMapIntensity:1.0 });
+    const mGold   = makeGiantPBR('#facc15', { roughness:0.22, metalness:0.84, envMapIntensity:1.15 });
+    const mSilver = makeGiantPBR('#d4dce6', { roughness:0.24, metalness:0.82, envMapIntensity:1.15 });
+    const mDark   = makeGiantPBR('#1e293b', { roughness:0.44, metalness:0.52 });
+    const mGlow   = new THREE.MeshBasicMaterial({ color:'#38bdf8' });
 
     for (const s of [-1, 1]){
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 3.6), mRed);
-      foot.position.set(s * 2.1, 0.7, 0.5);
-      addInkOutline(foot, '#0f172a', 0.68);
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(1.9, 6.2, 2.0), mSilv);
-      leg.position.set(s * 2.1, 4.4, 0);
-      addInkOutline(leg, '#0f172a', 0.65);
-      g.add(foot, leg);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 4.2), mOrange);
+      foot.position.set(s * 2.1, 0.9, 0.5);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(2.1, 6.2, 2.3), mSilver);
+      leg.position.set(s * 2.1, 4.9, 0);
+      const knee = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.2, 2.6), mGold);
+      knee.position.set(s * 2.1, 5.2, 0.2);
+      g.add(foot, leg, knee);
     }
-    const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.4, 4.0), mTeal);
-    body.position.set(0, 10.6, 0);
-    addInkOutline(body, '#0f172a', 0.72);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.25), mDark);
-    panel.position.set(0, 10.8, 0);
-    const btnCols = ['#ef4444', '#facc15', '#22d3ee'];
-    btnCols.forEach((c, i) => {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshBasicMaterial({ color:c }));
-      b.position.set((i - 1) * 1.4, 10.8, 2.22);
-      g.add(b);
-    });
-    g.add(body, panel);
+    const hip = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.6, 3.2), mDark);
+    hip.position.set(0, 8.6, 0);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 5.8, 3.8), mTeal);
+    body.position.set(0, 12.2, 0);
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.2, 4.1), mOrange);
+    chest.position.set(0, 12.6, 0);
+    const reactor = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 4.3, 12), mGlow);
+    reactor.rotation.x = Math.PI * 0.5;
+    reactor.position.set(0, 12.6, 0);
+    g.add(hip, body, chest, reactor);
 
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.2, 1.6), mSilv);
-    armL.position.set(-4.6, 10.6, 0);
-    armL.rotation.z = -0.18;
-    addInkOutline(armL, '#0f172a', 0.65);
-    g.add(armL);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(1.8, 5.6, 1.9), mSilver);
+    armL.position.set(-4.6, 11.4, 0.3);
+    armL.rotation.z = 0.20;
+    const fistL = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.6, 2.0), mGold);
+    fistL.position.set(-5.1, 8.2, 0.5);
+    g.add(armL, fistL);
 
     const wavePiv = new THREE.Group();
-    wavePiv.position.set(4.5, 13.0, 0);
-    const wArm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.4, 1.6), mSilv);
-    wArm.position.set(0.4, 2.2, 0);
-    addInkOutline(wArm, '#0f172a', 0.65);
-    const wClaw = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 1.4), mYel);
-    wClaw.position.set(0.4, 5.3, 0);
-    addInkOutline(wClaw, '#0f172a', 0.65);
-    wavePiv.add(wArm, wClaw);
+    wavePiv.position.set(4.4, 14.2, 0);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(1.8, 5.4, 1.9), mSilver);
+    armR.position.set(0, 2.4, 0);
+    const fistR = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.7, 2.1), mOrange);
+    fistR.position.set(0, 5.4, 0);
+    wavePiv.add(armR, fistR);
+    wavePiv.rotation.z = -0.35;
     g.add(wavePiv);
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.4, 3.6), mRed);
-    head.position.set(0, 15.8, 0);
-    addInkOutline(head, '#0f172a', 0.72);
-    for (const s of [-1, 1]){
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), mGlow);
-      eye.position.set(s * 1.15, 16.0, 1.85);
-      g.add(eye);
-    }
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 3.72), mYel);
-    mouth.position.set(0, 14.8, 0);
-    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 2.2, 6), mSilv);
-    ant.position.set(0, 18.6, 0);
-    const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), mYel);
-    antTip.position.set(0, 19.9, 0);
-    g.add(head, mouth, ant, antTip);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.2, 3.4), mSilver);
+    head.position.set(0, 16.9, 0);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.95, 3.65), mGlow);
+    visor.position.set(0, 17.1, 0);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 2.0, 6), mGold);
+    ant.position.set(0, 19.3, 0);
+    const antBall = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), mOrange);
+    antBall.position.set(0, 20.4, 0);
+    g.add(head, visor, ant, antBall);
 
     g.userData.robotWaveArm = wavePiv;
     g.userData.phase = Math.random() * Math.PI * 2;
@@ -12590,51 +13075,146 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // British Silverstone Aviation Hangar for UK F1 GP!
-  function createF1UkHangar3D(){
+  // 11. Colossal Giant's Wooden Study Desk Archway (Oak PBR + Drawer Cabinet + Overhanging Desktop + Brass Handles!)
+  function createGiantDeskArch3D(){
     const g = new THREE.Group();
-    const mSteel = makeToonMat('#475569');
-    const mRoof  = makeToonMat('#cbd5e1');
-    const mBlue  = makeToonMat('#1d4ed8');
-    const mRed   = makeToonMat('#dc2626');
-    const archGeo = new THREE.CylinderGeometry(9.5, 9.5, 24, 16, 1, false, 0, Math.PI);
-    archGeo.rotateZ(Math.PI / 2);
-    archGeo.rotateY(Math.PI / 2);
-    const shell = new THREE.Mesh(archGeo, mRoof);
-    shell.scale.set(1.0, 0.72, 1.0);
-    shell.position.y = 0.2;
-    addInkOutline(shell, '#0f172a', 0.50);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, 18.5), mSteel);
-    door.position.set(-9.3, 3.1, 0);
-    const stripeB = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 20.0), mBlue);
-    stripeB.position.set(-9.35, 5.2, 0);
-    const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 20.0), mRed);
-    stripeR.position.set(-9.35, 6.1, 0);
-    g.add(shell, door, stripeB, stripeR);
-    g.userData.mirrorOnLeft = true;
+    const woodMat  = makeGiantPBR('#9c6234', { map:texGiantWood, bumpMap:texGiantWoodBump, bumpScale:0.10, roughness:0.52, envMapIntensity:0.65 });
+    const topMat   = makeGiantPBR('#bc7f46', { map:texGiantWood, bumpMap:texGiantWoodBump, bumpScale:0.08, roughness:0.44, envMapIntensity:0.75 });
+    const darkMat  = makeGiantPBR('#5c3618', { map:texGiantWood, bumpMap:texGiantWoodBump, bumpScale:0.08, roughness:0.62 });
+    const brassMat = makeGiantPBR('#f59e0b', { roughness:0.24, metalness:0.86, envMapIntensity:1.10 });
+
+    // Massive square oak desk legs planted clear of road at x = ±15.2m (extending deep to -6m for uphill ramp drops!)
+    for (const sx of [-15.2, 15.2]){
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(2.8, 26.0, 2.8), woodMat);
+      leg.position.set(sx, 7.0, 0);
+      addInkOutline(leg, '#3b200d', 0.45);
+      g.add(leg);
+      // Brass corner reinforcement bracket
+      const brk = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.4, 3.1), brassMat);
+      brk.position.set(sx, 18.2, 0);
+      g.add(brk);
+    }
+    // Right-side under-desk 3-drawer wooden pedestal cabinet (gives unmistakable real study desk silhouette!)
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(7.2, 15.0, 9.6), darkMat);
+    cab.position.set(20.2, 11.2, 0);
+    g.add(cab);
+    for (let d = 0; d < 3; d++){
+      const dy = 6.2 + d * 4.5;
+      const front = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.7, 9.9), woodMat);
+      front.position.set(20.2, dy, 0);
+      const knobL = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.2, 8), brassMat);
+      knobL.rotation.z = Math.PI / 2;
+      knobL.position.set(16.4, dy, 0);
+      g.add(front, knobL);
+    }
+    // Giant wooden apron crossbar & massive overhanging beveled desktop slab at y = +20.2m!
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(33.5, 2.0, 2.4), darkMat);
+    apron.position.set(0, 18.6, 0);
+    g.add(apron);
+    const tabletop = new THREE.Mesh(new THREE.BoxGeometry(46.0, 2.2, 16.0), topMat);
+    tabletop.position.set(2.0, 20.4, 0);
+    addInkOutline(tabletop, '#3b200d', 0.45);
+    g.add(tabletop);
+    // Giant open textbook & pencil cup resting ON TOP of the overhanging desk slab!
+    const topBook = new THREE.Mesh(new THREE.BoxGeometry(9.0, 1.6, 11.5), makeGiantPBR('#1d4ed8', { bumpMap:texGiantFabricBump, bumpScale:0.08, roughness:0.80 }));
+    topBook.position.set(-9.5, 22.3, 0);
+    topBook.rotation.y = 0.25;
+    g.add(topBook);
     return g;
   }
 
-  function createGiantDeskArch3D(){
+  // 12. Uphill / Downhill Giant Desk Ramp Support Piers (책상으로 올라가는 경사로 받침: 쌓은 책·레고 교각 + 책상 다리 난간!)
+  function createGiantRampSupport3D(variant=0){
     const g = new THREE.Group();
-    const woodMat = makeToonMat('#9c6234');
-    const topMat  = makeToonMat('#b87942');
-    const darkMat = makeToonMat('#5c3618');
-    // Massive square wooden desk legs planted far clear of the track at x = ±14.8m
-    for (const sx of [-14.8, 14.8]){
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(2.6, 19.5, 2.6), woodMat);
-      leg.position.set(sx, 9.75, 0);
-      addInkOutline(leg, '#3b200d', 0.65);
-      g.add(leg);
+    const woodMat  = makeGiantPBR('#a86c3a', { map:texGiantWood, bumpMap:texGiantWoodBump, bumpScale:0.08, roughness:0.52 });
+    const brassMat = makeGiantPBR('#eab308', { roughness:0.24, metalness:0.85, envMapIntensity:1.10 });
+    const pageMat  = makeGiantPBR('#fffbeb', { map:texGiantPages, bumpMap:texGiantPagesBump, bumpScale:0.09, roughness:0.88 });
+    const bookCols = ['#dc2626', '#2563eb', '#15803d', '#d97706', '#7c3aed'];
+    const legoCols = ['#ef4444', '#facc15', '#2563eb', '#22c55e'];
+
+    // Left & Right ruler-ramp structural piers sitting right outside the ruler track edges (x = ±5.9m)
+    // and extending down -7.5m into the lowered bedroom floor so the track visibly climbs UP onto the giant desk!
+    for (const side of [-1, 1]){
+      const isLegoPier = ((variant + (side > 0 ? 1 : 0)) % 2 === 0);
+      if (isLegoPier){
+        // Stacked glossy LEGO brick support pillar propping up the rising ruler bridge!
+        for (let k = 0; k < 4; k++){
+          const cMat = makeGiantPBR(legoCols[(variant + k) % legoCols.length], { roughness:0.20, metalness:0.04, envMapIntensity:0.95 });
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 4.4), cMat);
+          blk.position.set(side * 6.0, -0.95 - k * 2.0, 0);
+          g.add(blk);
+          if (k === 0){
+            for (const sz of [-1.2, 1.2]){
+              const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.36, 10), cMat);
+              stud.position.set(side * 6.0, 0.22, sz);
+              g.add(stud);
+            }
+          }
+        }
+      } else {
+        // Stacked thick textbooks propping up the rising wooden ruler ramp!
+        for (let k = 0; k < 4; k++){
+          const cMat = makeGiantPBR(bookCols[(variant + k) % bookCols.length], { bumpMap:texGiantFabricBump, bumpScale:0.08, roughness:0.82 });
+          const bk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.9, 5.2), cMat);
+          bk.position.set(side * 6.3, -0.95 - k * 1.95, 0);
+          bk.rotation.y = (k % 2 === 0 ? 0.08 : -0.08);
+          const pg = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.45, 4.8), pageMat);
+          pg.position.set(side * 6.3 + side * 0.16, -0.95 - k * 1.95, 0);
+          g.add(bk, pg);
+        }
+      }
+      // Sleek wooden ramp guardrail post + colored pencil side rail guiding riders up onto the desk!
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.4, 8), woodMat);
+      post.position.set(side * 5.45, 0.9, 0);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), brassMat);
+      cap.position.set(side * 5.45, 2.15, 0);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 15.8), woodMat);
+      rail.position.set(side * 5.45, 1.45, 0);
+      g.add(post, cap, rail);
     }
-    // Giant wooden apron crossbar & massive overhanging tabletop slab overhead at y = +19.5m!
-    const apron = new THREE.Mesh(new THREE.BoxGeometry(31.5, 1.8, 2.2), darkMat);
-    apron.position.set(0, 18.2, 0);
-    g.add(apron);
-    const tabletop = new THREE.Mesh(new THREE.BoxGeometry(38.0, 1.9, 14.0), topMat);
-    tabletop.position.set(0, 19.9, 0);
-    addInkOutline(tabletop, '#3b200d', 0.65);
-    g.add(tabletop);
+    // Underside solid wooden ramp beam tying left & right piers beneath the ruler deck
+    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.85, 1.4), woodMat);
+    crossBeam.position.set(0, -0.62, 0);
+    g.add(crossBeam);
+    return g;
+  }
+
+  // 13. Colossal 26m Articulated Study Desk Lamp (Glowing Warm Shade High Above the Elevated Study Desk!)
+  function createGiantDeskLamp3D(variant=0){
+    const g = new THREE.Group();
+    const lampCols = ['#dc2626', '#16a34a', '#2563eb'];
+    const paintMat = makeGiantPBR(lampCols[variant % lampCols.length], { roughness:0.24, metalness:0.55, envMapIntensity:1.05 });
+    const chromeMat = makeGiantPBR('#e2e8f0', { roughness:0.18, metalness:0.88, envMapIntensity:1.20 });
+    const bulbMat = new THREE.MeshBasicMaterial({ color:'#fffbeb' });
+    const glowMat = new THREE.MeshBasicMaterial({ color:'#fef08a', transparent:true, opacity:0.14, side:THREE.DoubleSide, depthWrite:false });
+
+    // Weighted circular metal lamp base
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.2, 1.4, 18), paintMat);
+    base.position.y = 0.7;
+    g.add(base);
+    // Lower articulated twin chrome struts leaning slightly back
+    const lowerArm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 13.0, 10), chromeMat);
+    lowerArm.position.set(0, 6.8, -2.0);
+    lowerArm.rotation.x = -0.30;
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), paintMat);
+    joint.position.set(0, 12.8, -3.9);
+    // Upper arm reaching forward toward the ruler track
+    const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 12.5, 10), chromeMat);
+    upperArm.position.set(0, 17.6, 0.4);
+    upperArm.rotation.x = 0.68;
+    // Iconic domed metal lamp shade facing toward the road (+Z)
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(3.6, 4.4, 18, 1, true), paintMat);
+    shade.position.set(0, 20.6, 5.2);
+    shade.rotation.x = 0.35;
+    const shadeCap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 8), paintMat);
+    shadeCap.position.set(0, 22.8, 4.5);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 8), bulbMat);
+    bulb.position.set(0, 19.6, 5.6);
+    const lightCone = new THREE.Mesh(new THREE.ConeGeometry(8.2, 18.0, 16, 1, true), glowMat);
+    lightCone.position.set(0, 11.4, 8.6);
+    lightCone.rotation.x = 0.32;
+    g.add(lowerArm, joint, upperArm, shade, shadeCap, bulb, lightCone);
+    g.userData.faceRoadPosZ = true;
     return g;
   }
 
@@ -14411,17 +14991,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       tollGate:        makePool(() => createTollGate3D(), 3, false),
       nightCar:        Array.from({ length: 14 }, (_, idx) => { const m = createNightCar3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       nightCityBlock:  Array.from({ length: 24 }, (_, idx) => { const m = createNightCityBlock3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      giantPencilArch: makePool(() => createGiantPencilArch3D(), 6, false),
-      giantDeskArch:   makePool(() => createGiantDeskArch3D(), 4, false),
-      giantTeddy:      makePool(() => createGiantTeddyBear3D(), 6, false),
-      giantRobotArch:  makePool(() => createGiantRobotArch3D(), 4, false),
-      giantRobotSide:  makePool(() => createGiantRobotSide3D(), 5, false),
-      giantBooks:      Array.from({ length: 16 }, (_, idx) => { const m = createGiantBookStack3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      giantLego:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantLego3D(idx % 4); m.visible = false; scene.add(m); return m; }),
-      giantMug:        Array.from({ length: 10 }, (_, idx) => { const m = createGiantMug3D(idx % 3); m.visible = false; scene.add(m); return m; }),
-      giantCube:       makePool(() => createGiantCube3D(), 8, false),
-      giantSoda:       makePool(() => createGiantSodaCan3D(), 8, false),
-      giantDice:       Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
+      giantPencilArch:  makePool(() => createGiantPencilArch3D(), 6, false),
+      giantDeskArch:    makePool(() => createGiantDeskArch3D(), 6, false),
+      giantRampSupport: Array.from({ length: 24 }, (_, idx) => { const m = createGiantRampSupport3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      giantDeskLamp:    Array.from({ length: 6 },  (_, idx) => { const m = createGiantDeskLamp3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      giantTeddy:       makePool(() => createGiantTeddyBear3D(), 6, false),
+      giantRobotArch:   makePool(() => createGiantRobotArch3D(), 4, false),
+      giantRobotSide:   makePool(() => createGiantRobotSide3D(), 5, false),
+      giantBooks:       Array.from({ length: 34 }, (_, idx) => { const m = createGiantBookStack3D(idx % 4); m.visible = false; scene.add(m); return m; }),
+      giantLego:        Array.from({ length: 36 }, (_, idx) => { const m = createGiantLego3D(idx % 6); m.visible = false; scene.add(m); return m; }),
+      giantLegoCluster: Array.from({ length: 28 }, (_, idx) => { const m = createGiantLegoCluster3D(idx % 6); m.visible = false; scene.add(m); return m; }),
+      giantMug:         Array.from({ length: 10 }, (_, idx) => { const m = createGiantMug3D(idx % 3); m.visible = false; scene.add(m); return m; }),
+      giantCube:        makePool(() => createGiantCube3D(), 8, false),
+      giantSoda:        makePool(() => createGiantSodaCan3D(), 8, false),
+      giantDice:        Array.from({ length: 16 }, (_, idx) => { const m = createGiantDice3D(idx % 2); m.visible = false; scene.add(m); return m; }),
       sgPorchBeam:     makePool(() => createGardenPorchBeam3D(), 12, false),
       sgVineArch:      makePool(() => createGardenVineArch3D(), 8, false),
       sgMushroom:      Array.from({ length: 22 }, (_, idx) => { const m = createGardenMushroom3D(idx % 4); m.visible = false; scene.add(m); return m; }),
@@ -14786,19 +15369,25 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.35; gLOutY = -3.8;
       gRInY = -0.35; gROutY = 2.5;
     } else if (env === 'giant_room'){
-      // Giant's Room Miniature World: Warm Sunlit Cozy Indoor Bedroom + Wooden Ruler Track + Sunbeam Dust Motes!
+      // Giant's Room Miniature World: Warm PBR Sunlit Bedroom + Dynamic Desk-Climb Ramp Elevation!
       skySpec = ['#fdf4e3', '#f5e4c3', '#e8d4b0', '#d6bc92', true, 'giant_interior', 'giant_room'];
-      scene.fog.color.set('#ebd9ba'); scene.fog.density = 0.00082;
-      sunLight.color.set('#ffefc8');
-      sunLight.intensity = 1.02;
-      hemiLight.intensity = 0.72;
+      scene.fog.color.set('#ebd9ba'); scene.fog.density = 0.00078;
+      sunLight.color.set('#fff2d0');
+      sunLight.intensity = 1.18;
+      hemiLight.intensity = 0.84;
+      if (rimLight) rimLight.intensity = 0.30;
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#9c6234');
-      curbRMesh.material.color.set('#9c6234');
-      gLInY = -0.18; gLOutY = -0.18;
-      gRInY = -0.18; gROutY = -0.18;
+      curbLMesh.material.color.set('#8c5428');
+      curbRMesh.material.color.set('#8c5428');
+      // On uphill/downhill ramps (climbing onto or descending off the Giant's Desk), drop bedroom floor smoothly below the rising ruler bridge!
+      const curG = segAt(course, Math.min(course.len, me.d)).g || 0;
+      const targetDrop = Math.abs(curG) >= 1.1 ? Math.min(4.4, (Math.abs(curG) - 0.8) * 1.15) : 0;
+      giantFloorDrop += (targetDrop - giantFloorDrop) * Math.min(1, (dt || 0.016) * 2.2);
+      const gY = -0.18 - giantFloorDrop;
+      gLInY = gY; gLOutY = gY;
+      gRInY = gY; gROutY = gY;
     } else if (env === 'secret_garden'){
       // Secret Garden Under Wooden Floorboards: Warm Sunlit Morning Garden Sky + Honey Timber Curbs!
       skySpec = ['#72b6d6', '#bde2ec', '#f6f0dc', '#8cb88a', true, 'secret_garden_horizon', 'secret_garden'];
@@ -15047,6 +15636,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (isIndoorTrack){
       if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
+      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
         if (m) m.visible = false;
@@ -15186,6 +15776,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
     if (course.isOceanSwim && window.FUNRIDE_SWIM){
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
+      if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.hideStudioWorld();
       if (sunLight) sunLight.castShadow = false;
       roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
       seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
@@ -15806,31 +16397,106 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.hwyGantry,      135, 0, false, false, 30);
       }
     } else if (env === 'giant_room'){
-      if (sub === 0){
-        placeAlong(propPools.giantTeddy,      72, s => (s % 2 === 0 ? -15.8 : 15.8), false, false, 18);
-        placeAlong(propPools.giantRobotArch, 136, 0, false, false, 56);
-        placeAlong(propPools.giantPencilArch, 92, 0, false, false, 102);
-        placeAlong(propPools.giantBooks,      52, s => (s % 2 === 0 ? 18.2 : -18.2), false, false, 6);
-        placeAlong(propPools.giantDice,       38, s => (s % 2 === 0 ? -8.8 : 8.8), false, false, 10);
-      } else if (sub === 1){
-        placeAlong(propPools.giantRobotArch, 118, 0, false, false, 24);
-        placeAlong(propPools.giantRobotSide,  84, s => (s % 2 === 0 ? -14.2 : 14.2), false, false, 48);
-        placeAlong(propPools.giantTeddy,      96, s => (s % 2 === 0 ? 16.5 : -16.5), false, false, 14);
-        placeAlong(propPools.giantBooks,      42, s => (s % 2 === 0 ? 16.5 : -16.5), false, false, 6);
-        placeAlong(propPools.giantLego,       34, s => (s % 2 === 0 ? -12.5 : 12.5), false, false, 18);
-      } else if (sub === 2){
-        placeAlong(propPools.giantTeddy,      66, s => (s % 2 === 0 ? 15.5 : -15.5), false, false, 12);
-        placeAlong(propPools.giantRobotSide,  88, s => (s % 2 === 0 ? -14.5 : 14.5), false, false, 44);
-        placeAlong(propPools.giantMug,        54, s => (s % 2 === 0 ? 14.8 : -14.8), false, false, 26);
-        placeAlong(propPools.giantSoda,       54, s => (s % 2 === 0 ? -13.2 : 13.2), false, false, 38);
-        placeAlong(propPools.giantPencilArch, 110, 0, false, false, 52);
+      // Zero-Overlap 2D Spatial Exclusion Registry so Plush Teddy Bears NEVER clip into Books, LEGO, Desk Legs or Robots!
+      const giantOcc = [];
+      const giantClear = (dPos, xPos, rd, rx) => {
+        for (let k = 0; k < giantOcc.length; k++){
+          const o = giantOcc[k];
+          if (Math.abs(dPos - o.d) < (rd + o.rd) && Math.abs(xPos - o.x) < (rx + o.rx)) return false;
+        }
+        return true;
+      };
+      const placeGiantSafe = (pool, spacing, sideFn, rd, rx, phaseShift=0, filterFn=null, matchSlope=true, extraOccFn=null) => {
+        const effSpace = Math.max(12, Math.round(spacing * densityMult));
+        const startSlot = Math.max(0, Math.floor((spineBaseD - phaseShift) / effSpace));
+        const nPool = pool.length;
+        if (!nPool) return;
+        let used = 0;
+        for (let s = startSlot; used < nPool; s++){
+          const dPos = s * effSpace + phaseShift;
+          if (dPos > maxVisibleD) break;
+          if (dPos < spineBaseD + 4) continue;
+          if (filterFn && !filterFn(dPos, s)) continue;
+          const side = typeof sideFn === 'function' ? sideFn(s, dPos) : sideFn;
+          if (rd > 0 && rx > 0 && !giantClear(dPos, side, rd, rx)) continue;
+          const sp = sampleSpinePosition(dPos);
+          const cosY = Math.cos(sp.yaw), sinY = Math.sin(sp.yaw);
+          const m = pool[((s % nPool) + nPool) % nPool];
+          used++;
+          m.visible = true;
+          const yExtra = matchSlope ? slopeYAt(side) : 0;
+          m.position.set(sp.x + cosY * side, sp.y + yExtra, sp.z - sinY * side);
+          let rotOff = ((m.userData.mirrorOnLeft && side < 0) || (m.userData.mirrorOnRight && side > 0)) ? Math.PI : 0;
+          if (m.userData.faceRoad) rotOff = (side < 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
+          else if (m.userData.faceRoadPosZ) rotOff = (side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          m.rotation.set(0, -sp.yaw + rotOff, 0);
+          if (extraOccFn){
+            extraOccFn(dPos, side);
+          } else if (rd > 0 && rx > 0){
+            giantOcc.push({ d: dPos, x: side, rd, rx });
+          }
+        }
+      };
+
+      const gradeAtGiantD = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0);
+      const isRampSlot = dPos => Math.abs(gradeAtGiantD(dPos)) >= 1.1;
+
+      // 1. Uphill/Downhill Desk-Climb Ramp Supports (Stacked Textbook & LEGO Bridge Piers + Guardrails on climbs!)
+      placeGiantSafe(propPools.giantRampSupport, 16, 0, 0, 0, 0, dPos => isRampSlot(dPos), false, (dPos) => {
+        giantOcc.push({ d: dPos, x: -6.2, rd: 4.0, rx: 2.2 });
+        giantOcc.push({ d: dPos, x:  6.2, rd: 4.0, rx: 2.2 });
+      });
+
+      // 2. Overhead Architectural Arches (Giant Wooden Desk Arch on climbs + Retro Robot Arch + Pencil A-Frame!)
+      placeGiantSafe(propPools.giantDeskArch, 88, 0, 0, 0, 12, dPos => (isRampSlot(dPos) || sub === 1 || sub === 2), false, (dPos) => {
+        giantOcc.push({ d: dPos, x: -15.2, rd: 6.5, rx: 4.2 });
+        giantOcc.push({ d: dPos, x:  18.5, rd: 9.0, rx: 7.5 });
+      });
+      placeGiantSafe(propPools.giantRobotArch, 148, 0, 0, 0, 56, dPos => !isRampSlot(dPos), false, (dPos) => {
+        giantOcc.push({ d: dPos, x: -6.6, rd: 5.5, rx: 3.4 });
+        giantOcc.push({ d: dPos, x:  6.6, rd: 5.5, rx: 3.4 });
+      });
+      placeGiantSafe(propPools.giantPencilArch, 108, 0, 0, 0, 96, null, false, (dPos) => {
+        giantOcc.push({ d: dPos, x: -7.8, rd: 3.6, rx: 2.2 });
+        giantOcc.push({ d: dPos, x:  7.8, rd: 3.6, rx: 2.2 });
+      });
+
+      // 3. Hero Plush Teddy Bears (Spacious Reserved Showcase Alcoves — ZERO overlap with Books or LEGO!)
+      placeGiantSafe(propPools.giantTeddy, 96, s => (s % 2 === 0 ? -17.6 : 17.6), 11.2, 8.6, 22, null, true);
+
+      // 4. Giant Study Desk Lamps (Towering over uphill desk climbs & desktop sections!)
+      placeGiantSafe(propPools.giantDeskLamp, 92, s => (s % 2 === 0 ? 15.8 : -15.8), 7.8, 6.2, 46, dPos => (isRampSlot(dPos) || sub >= 1), true);
+
+      // 5. Secondary Landmarks (Robot Side, Ceramic Mug, Soda Can, Rubik's Cube — strictly collision-checked!)
+      placeGiantSafe(propPools.giantRobotSide, 96, s => (s % 2 === 0 ? 16.4 : -16.4), 8.2, 6.2, 70, null, true);
+      if (sub === 2){
+        placeGiantSafe(propPools.giantMug,  64, s => (s % 2 === 0 ? -14.8 : 14.8), 7.2, 6.4, 34, null, true);
+        placeGiantSafe(propPools.giantSoda, 64, s => (s % 2 === 0 ?  14.2 : -14.2), 6.2, 5.6, 52, null, true);
+      } else if (sub === 3){
+        placeGiantSafe(propPools.giantCube, 64, s => (s % 2 === 0 ? -15.6 : 15.6), 7.8, 7.2, 36, null, true);
+        placeGiantSafe(propPools.giantMug,  86, s => (s % 2 === 0 ?  15.2 : -15.2), 7.2, 6.4, 18, null, true);
       } else {
-        placeAlong(propPools.giantRobotArch, 120, 0, false, false, 30);
-        placeAlong(propPools.giantTeddy,      78, s => (s % 2 === 0 ? -15.5 : 15.5), false, false, 14);
-        placeAlong(propPools.giantRobotSide,  86, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 52);
-        placeAlong(propPools.giantCube,       56, s => (s % 2 === 0 ? -14.8 : 14.8), false, false, 20);
-        placeAlong(propPools.giantDice,       32, s => (s % 2 === 0 ? 8.6 : -8.6), false, false, 8);
+        placeGiantSafe(propPools.giantMug,  96, s => (s % 2 === 0 ?  15.4 : -15.4), 7.2, 6.4, 58, null, true);
+        placeGiantSafe(propPools.giantCube, 96, s => (s % 2 === 0 ? -15.6 : 15.6), 7.8, 7.2, 82, null, true);
       }
+
+      // 6. DENSE Hardcover Book Skyscrapers packing BOTH sides cleanly around every Teddy Bear & Landmark!
+      placeGiantSafe(propPools.giantBooks, 17, s => {
+        const sideSign = (s % 2 === 0 ? 1 : -1);
+        const tier = (Math.floor(s / 2) % 3);
+        return sideSign * (tier === 0 ? 18.2 : (tier === 1 ? 26.8 : 20.4));
+      }, 8.2, 6.8, 4, null, true);
+
+      // 7. DENSE Glossy LEGO Brick Towers forming a vivid colorful canyon on BOTH sides!
+      placeGiantSafe(propPools.giantLego, 14, s => {
+        const sideSign = (s % 2 === 0 ? -1 : 1);
+        const laneOff = (Math.floor(s / 2) % 2 === 0) ? 11.4 : 13.6;
+        return sideSign * laneOff;
+      }, 6.8, 4.4, 9, null, true);
+
+      // 8. Roadside Foreground Scattered Glossy LEGO Brick Piles & Board-Game Dice right beside the wooden ruler!
+      placeGiantSafe(propPools.giantLegoCluster, 18, s => (s % 2 === 0 ? -8.4 : 8.4), 3.8, 2.4, 5, dPos => !isRampSlot(dPos), true);
+      placeGiantSafe(propPools.giantDice,        34, s => (s % 2 === 0 ?  8.6 : -8.6), 3.6, 3.4, 15, dPos => !isRampSlot(dPos), true);
       const gNow = performance.now() * 0.001;
       for (const m of propPools.giantTeddy){
         if (m.visible && m.userData.bearHeadPivot){
@@ -16361,6 +17027,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         waterLeft, waterRight, flatSide,
         gLInY, gLOutY, gRInY, gROutY,
         ROAD_HALF_W, CURB_W, TERRAIN_W,
+        sampleSpinePosition
+      });
+    }
+
+    if (window.FUNRIDE_STUDIO){
+      window.FUNRIDE_STUDIO.updateStudioWorld3D({
+        THREE, scene, renderer, camera, horizonRing,
+        highQuality, env, phase: lastRenderPhase, dt, meD: me.d, meV: me.v || 0,
+        curCurve, course, waterLeft, waterRight, flatSide,
+        gLInY, gLOutY, gRInY, gROutY, ROAD_HALF_W, CURB_W, TERRAIN_W,
         sampleSpinePosition
       });
     }
@@ -17305,6 +17981,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     showPB();
     newRace(c);
     closeCourseModal();
+    if ($('studioPanel') && !$('studioPanel').hidden) renderStudioLoaderUI();
   }
 
   function renderCourseChoices(selectedId){
@@ -17439,6 +18116,279 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
     reader.readAsText(file);
   });
+
+  /* =========================================================================
+     STUDIO BACKGROUND & PROPS PNG/ZIP LOADER UI CONTROLLER
+     ========================================================================= */
+  const STUDIO_ROLE_LABELS = {
+    sky:  'Sky (하늘)',
+    far:  'Far (원경)',
+    mid:  'Mid (중경)',
+    near: 'Near (근경)'
+  };
+
+  function currentStudioScopeKey(){
+    const mode = $('studioScope')?.value || 'course';
+    const cid = $('fCourse')?.value || 'venice_canal70';
+    const cObj = COURSES[cid];
+    if (mode === 'global') return 'global';
+    if (mode === 'env') return `env:${(cObj && cObj.env) || 'mountain'}`;
+    return `course:${cid}`;
+  }
+
+  function formatStudioScopeLabel(scopeKey){
+    if (scopeKey === 'global') return '🌐 전 코스 공통';
+    if (scopeKey.startsWith('env:')){
+      const ek = scopeKey.slice(4);
+      return `🎨 테마: ${(ENV_META[ek] && ENV_META[ek].label) || ek}`;
+    }
+    if (scopeKey.startsWith('course:')){
+      const ck = scopeKey.slice(7);
+      return `🗺️ 코스: ${(COURSES[ck] && COURSES[ck].name) || ck}`;
+    }
+    return scopeKey;
+  }
+
+  function renderStudioLoaderUI(){
+    if (!window.FUNRIDE_STUDIO) return;
+    const ST = window.FUNRIDE_STUDIO;
+    const allPacks = ST.listPacks();
+    const staticKeys = ST.listStaticKeys ? ST.listStaticKeys() : [];
+    const cntEl = $('studioCountText');
+    if (cntEl){
+      if (staticKeys.length && allPacks.length){
+        cntEl.textContent = `자동 적용 테마 ${staticKeys.length}종 · 수동 ${allPacks.length}개`;
+      } else if (staticKeys.length){
+        cntEl.textContent = `✅ 자동 적용 테마 ${staticKeys.length}종 (index.json)`;
+      } else {
+        cntEl.textContent = allPacks.length ? `수동 스튜디오 팩 ${allPacks.length}개` : '자동 0종 · 수동 0개';
+      }
+    }
+
+    const scopeKey = currentStudioScopeKey();
+    const pack = ST.getPack(scopeKey);
+
+    const slotsEl = $('studioLayerSlots');
+    if (slotsEl){
+      slotsEl.textContent = '';
+      for (const role of ST.LAYER_ROLES){
+        const layer = pack && pack.layers ? pack.layers[role] : null;
+        const card = document.createElement('div');
+        card.className = 'studio-slot' + (layer ? ' filled' : '');
+
+        const top = document.createElement('div');
+        top.className = 'studio-slot-top';
+        const lbl = document.createElement('span');
+        lbl.textContent = STUDIO_ROLE_LABELS[role] || role;
+        const dim = document.createElement('span');
+        dim.style.cssText = 'font-size:10px;color:#94a3b8;font-weight:500';
+        dim.textContent = layer && layer.width ? `${layer.width}×${layer.height}` : '미등록';
+        top.append(lbl, dim);
+
+        const thumb = document.createElement('div');
+        thumb.className = 'studio-slot-thumb';
+        if (layer && layer.dataUrl){
+          const im = document.createElement('img');
+          im.src = layer.dataUrl;
+          im.alt = layer.name || role;
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = 'PNG 없음';
+        }
+
+        const acts = document.createElement('div');
+        acts.className = 'studio-slot-actions';
+        const upLbl = document.createElement('label');
+        upLbl.className = 'studio-mini-btn';
+        upLbl.textContent = layer ? '교체' : '+ PNG';
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/png,image/webp,image/jpeg';
+        inp.hidden = true;
+        inp.onchange = async () => {
+          const f = inp.files?.[0];
+          if (!f) return;
+          const msg = $('studioMsg');
+          try {
+            if (msg){ msg.className = 'gpx-msg'; msg.textContent = `${STUDIO_ROLE_LABELS[role]} 로딩 중...`; }
+            await ST.importLayerPng(currentStudioScopeKey(), role, f);
+            if (msg){ msg.className = 'gpx-msg ok'; msg.textContent = `✅ ${STUDIO_ROLE_LABELS[role]} 배경 PNG 적용 완료!`; }
+            renderStudioLoaderUI();
+          } catch(err){
+            if (msg){ msg.className = 'gpx-msg err'; msg.textContent = `⚠️ ${err.message || '업로드 실패'}`; }
+          }
+          inp.value = '';
+        };
+        upLbl.appendChild(inp);
+        acts.appendChild(upLbl);
+
+        if (layer){
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'studio-mini-btn del';
+          delBtn.textContent = '✕';
+          delBtn.title = '이 레이어 제거';
+          delBtn.onclick = async () => {
+            await ST.removeLayerPng(currentStudioScopeKey(), role);
+            renderStudioLoaderUI();
+          };
+          acts.appendChild(delBtn);
+        }
+
+        card.append(top, thumb, acts);
+        slotsEl.appendChild(card);
+      }
+    }
+
+    const props = (pack && pack.props) || [];
+    if ($('studioPropCnt')) $('studioPropCnt').textContent = String(props.length);
+    const pGrid = $('studioPropsGrid');
+    if (pGrid){
+      pGrid.textContent = '';
+      if (!props.length){
+        const empty = document.createElement('div');
+        empty.style.cssText = 'grid-column:1/-1;font-size:11.5px;color:#64748b;padding:8px 2px';
+        empty.textContent = '등록된 소품 PNG가 없습니다. Props Studio ZIP 또는 투명 배경 PNG 여러 장을 올려보세요.';
+        pGrid.appendChild(empty);
+      } else {
+        for (const p of props){
+          const box = document.createElement('div');
+          box.className = 'studio-prop-thumb';
+          box.title = p.name || 'prop';
+          const im = document.createElement('img');
+          im.src = p.dataUrl;
+          im.alt = p.name || 'prop';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.onclick = async () => {
+            await ST.removePropPng(currentStudioScopeKey(), p.id);
+            renderStudioLoaderUI();
+          };
+          box.append(im, rm);
+          pGrid.appendChild(box);
+        }
+      }
+    }
+
+    const opts = (pack && pack.opts) || { propScale: 1.0, propDensity: 'normal', bgYOffset: 0 };
+    if ($('studioPropScale')) $('studioPropScale').value = String(opts.propScale || 1.0);
+    if ($('studioScaleVal')) $('studioScaleVal').textContent = Number(opts.propScale || 1.0).toFixed(1);
+    if ($('studioPropDensity')) $('studioPropDensity').value = opts.propDensity || 'normal';
+    if ($('studioBgY')) $('studioBgY').value = String(opts.bgYOffset || 0);
+    if ($('studioBgYVal')) $('studioBgYVal').textContent = String(opts.bgYOffset || 0);
+
+    const listEl = $('studioPacksList');
+    if (listEl){
+      listEl.textContent = '';
+      for (const sk of staticKeys){
+        const spk = ST.getStaticPack ? ST.getStaticPack(sk) : null;
+        if (!spk) continue;
+        const lCnt = ST.LAYER_ROLES.filter(r => !!(spk.layers && spk.layers[r])).length;
+        const pCnt = (spk.props || []).length;
+        const chip = document.createElement('span');
+        chip.className = 'studio-pack-chip';
+        chip.style.borderColor = 'rgba(74,222,128,.55)';
+        chip.textContent = `⚡ 자동: ${(ENV_META[sk] && ENV_META[sk].label) || (COURSES[sk] && COURSES[sk].name) || sk} (배경 ${lCnt} · 소품 ${pCnt})`;
+        listEl.appendChild(chip);
+      }
+      for (const pk of allPacks){
+        const lCnt = ST.LAYER_ROLES.filter(r => !!(pk.layers && pk.layers[r])).length;
+        const pCnt = (pk.props || []).length;
+        const chip = document.createElement('span');
+        chip.className = 'studio-pack-chip';
+        const txt = document.createElement('span');
+        txt.textContent = `${formatStudioScopeLabel(pk.scopeKey)} (배경 ${lCnt} · 소품 ${pCnt})`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '✕';
+        del.title = '이 팩 삭제';
+        del.onclick = async () => {
+          await ST.deletePack(pk.scopeKey);
+          renderStudioLoaderUI();
+        };
+        chip.append(txt, del);
+        listEl.appendChild(chip);
+      }
+    }
+  }
+
+  $('toggleStudioBtn').onclick = () => {
+    const p = $('studioPanel');
+    p.hidden = !p.hidden;
+    $('toggleStudioBtn').textContent = p.hidden
+      ? '🎨 스튜디오 배경·소품 불러오기 (PNG/ZIP)'
+      : '− 스튜디오 로더 패널 접기';
+    if (!p.hidden) renderStudioLoaderUI();
+  };
+
+  $('studioScope').addEventListener('change', () => renderStudioLoaderUI());
+
+  $('studioZipFile').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f || !window.FUNRIDE_STUDIO) return;
+    const msg = $('studioMsg');
+    try {
+      msg.className = 'gpx-msg';
+      msg.textContent = '📦 ZIP 압축 해제 및 3D 에셋 변환 중...';
+      const res = await window.FUNRIDE_STUDIO.importZipFile(currentStudioScopeKey(), f);
+      msg.className = 'gpx-msg ok';
+      msg.textContent = `✅ ZIP 불러오기 완료! (배경 레이어 ${res.addedLayers}개 · 소품 PNG ${res.addedProps}개 적용)`;
+      renderStudioLoaderUI();
+    } catch(err){
+      msg.className = 'gpx-msg err';
+      msg.textContent = `⚠️ ${err.message || 'ZIP 불러오기 실패'}`;
+    }
+    e.target.value = '';
+  });
+
+  $('studioPropsFiles').addEventListener('change', async (e) => {
+    const files = e.target.files;
+    if (!files || !files.length || !window.FUNRIDE_STUDIO) return;
+    const msg = $('studioMsg');
+    try {
+      msg.className = 'gpx-msg';
+      msg.textContent = `🌳 소품 PNG ${files.length}개 등록 중...`;
+      const res = await window.FUNRIDE_STUDIO.importPropPngs(currentStudioScopeKey(), files);
+      msg.className = 'gpx-msg ok';
+      msg.textContent = `✅ 소품 PNG ${res.added}개 추가 완료! (총 ${res.pack.props.length}개)`;
+      renderStudioLoaderUI();
+    } catch(err){
+      msg.className = 'gpx-msg err';
+      msg.textContent = `⚠️ ${err.message || '소품 추가 실패'}`;
+    }
+    e.target.value = '';
+  });
+
+  $('studioClearPropsBtn').onclick = async () => {
+    if (!window.FUNRIDE_STUDIO) return;
+    await window.FUNRIDE_STUDIO.clearProps(currentStudioScopeKey());
+    renderStudioLoaderUI();
+  };
+
+  $('studioPropScale').addEventListener('input', async (e) => {
+    const v = Number(e.target.value) || 1.0;
+    $('studioScaleVal').textContent = v.toFixed(1);
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propScale: v });
+  });
+  $('studioPropDensity').addEventListener('change', async (e) => {
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { propDensity: e.target.value });
+  });
+  $('studioBgY').addEventListener('input', async (e) => {
+    const v = Number(e.target.value) || 0;
+    $('studioBgYVal').textContent = String(v);
+    if (window.FUNRIDE_STUDIO) await window.FUNRIDE_STUDIO.updatePackOpts(currentStudioScopeKey(), { bgYOffset: v });
+  });
+
+  $('studioToggleBtn').onclick = () => {
+    if (!window.FUNRIDE_STUDIO) return;
+    const on = window.FUNRIDE_STUDIO.setEnabled(!window.FUNRIDE_STUDIO.isEnabled());
+    $('studioToggleBtn').textContent = on ? '🎨 스튜디오 에셋 ON' : '🎨 스튜디오 에셋 OFF';
+    $('studioToggleBtn').classList.toggle('on', on);
+    $('utilMenu').hidden = true;
+    toast(on ? '🎨 스튜디오 배경·소품 표시 ON' : '🎨 기본 3D 배경으로 전환 (스튜디오 에셋 OFF)', 1.9);
+  };
+
 
   function readCfg(){
     const max = +$('fMax').value;
@@ -20089,6 +21039,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     try { initThree(); } catch(e){ console.error('initThree error:', e); }
     try { resizeAll(); } catch(e){ console.error('resizeAll error:', e); }
     try { initSetup(); } catch(e){ console.error('initSetup error:', e); }
+    if (window.FUNRIDE_STUDIO) window.FUNRIDE_STUDIO.initStorage().then(() => { try { renderStudioLoaderUI(); } catch(e){} });
     try { newRace(cfg); } catch(e){ console.error('newRace error:', e); }
     requestAnimationFrame(frame);
   });

@@ -271,10 +271,10 @@
       { name:'아틀란티스 심해 중앙 기지' }
     ],
     giant_room: [
-      { name:'나무 자·거대 곰돌이 & 연필 아치길' },
-      { name:'초대형 로봇 게이트·책탑·레고 캐년' },
-      { name:'거대 곰돌이·커피 머그잔·콜라캔 광장' },
-      { name:'메카 로봇·루빅스 큐브·주사위 피니시' }
+      { name:'나무 자 · 빼곡한 책탑 & 레고 캐년' },
+      { name:'거인의 책상으로 올라가는 경사로 · 책탑' },
+      { name:'거인의 원목 책상 · 스탠드·머그컵 대로' },
+      { name:'메카 로봇 · 레고 요새 · 주사위 피니시' }
     ],
     secret_garden: [
       { name:'마루 밑 들보 햇살 길', phase:'day' },
@@ -882,7 +882,7 @@
     giant_room75: {
       name:'거인의 방 미니어처 75km', env:'giant_room', group:'special',
       longBadge:'🧸 소인국 75km', badgeClass:'giant',
-      desc:'거대한 나무 자(Ruler) 트랙 · 21m 곰돌이 인형 · 다리 사이로 통과하는 26m 초대형 로봇 · 연필 아치·책탑·레고·머그컵 75km 소인국 대모험',
+      desc:'PBR 질감의 거대한 나무 자(Ruler) 트랙 · 오르막 책상 경사로 · 빼곡한 레고·책탑 캐년 · 21m 곰돌이 인형 & 26m 메카 로봇 75km 소인국 대모험',
       segments:[
         { name:'나무 자 직선 1차 SPRINT',  kind:'sprint', start:12000, end:13000 },
         { name:'거인의 책탑 업힐 KOM',     kind:'kom',    start:21000, end:24500 },
