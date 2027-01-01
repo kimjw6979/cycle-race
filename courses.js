@@ -14,7 +14,6 @@
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
     savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
-    horse_derby:   { label:'렛츠런 × 몽골 30km', tagClass:'horsederby' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
     ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
@@ -188,12 +187,6 @@
       { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
       { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
     ],
-    horse_derby: [
-      { name:'🏟️ 1구간 · 과천 렛츠런파크 출발 → 몽골 초원 진입', phase:'day' },
-      { name:'🐎 2구간 · 몽골 대초원 게르 마을 & 야생마·양 떼', phase:'day' },
-      { name:'🏔️ 3구간 · 몽골 황금 고원 더트 & 오보 언덕 (KOM)', phase:'day' },
-      { name:'🌅 4구간 · 대초원 노을 → 렛츠런파크 결승 관람석', phase:'sunset' }
-    ],
     dino_flume: [
       { name:'🦕 1구간 · 공룡 정글 강가 (브라키오 & 스테고)', phase:'day' },
       { name:'🌋 2구간 · 화산 협곡 & 익룡 급류 슬라이드',    phase:'day' },
@@ -335,81 +328,6 @@
   };
 
   const BUILTIN_COURSES = {
-    /* ===== EVENT GAME: ROYAL GRAND DERBY HORSE RACING & STEEPLECHASE (30KM ONE-WAY) ===== */
-    horse_derby30: {
-      name:'🏇 이벤트 · 렛츠런파크 × 몽골 대초원 경마 (30km)', env:'horse_derby', group:'event',
-      isHorseDerby:true,
-      gateDist:14,
-      longBadge:'🏇 렛츠런 × 몽골 30km', badgeClass:'horsederby',
-      desc:'과천 렛츠런파크 대형 관람석과 게이트에서 출발해 끝없는 몽골 대초원(하얀 게르 마을·오색 오보·야생마와 양 떼)을 26km 대질주한 뒤, 마지막 2km 렛츠런파크 결승 관람석으로 골인하는 3D 클레이 서러브레드 8두 장애물 레이스!',
-      obstacles:[
-        { d:900,   kind:'hedge', name:'렛츠런파크 오프닝 생울타리' },
-        { d:2400,  kind:'hedge', name:'몽골 초원 입구 헤지 점프' },
-        { d:4200,  kind:'wall',  name:'초원 돌담 허들' },
-        { d:5800,  kind:'water', name:'초원 맑은 개울 워터 점프' },
-        { d:7400,  kind:'log',   name:'게르 마을 통나무 허들' },
-        { d:8900,  kind:'hedge', name:'대초원 생울타리 점프' },
-        { d:10400, kind:'wall',  name:'오보 돌무더기 허들' },
-        { d:11900, kind:'log',   name:'목장 통나무 장애물' },
-        { d:13400, kind:'water', name:'초원 강가 워터 점프' },
-        { d:14700, kind:'hedge', name:'에메랄드 스텝 헤지 점프' },
-        { d:16100, kind:'log',   name:'황금 고원 더트 통나무' },
-        { d:17500, kind:'wall',  name:'알타이 고개 석조 허들' },
-        { d:18900, kind:'water', name:'고원 오아시스 워터 점프' },
-        { d:20400, kind:'hedge', name:'정상 능선 빅 헤지' },
-        { d:21800, kind:'water', name:'다운힐 계곡 워터 점프' },
-        { d:23200, kind:'wall',  name:'석양 초원 돌담 허들' },
-        { d:24600, kind:'hedge', name:'황금 노을 생울타리 점프' },
-        { d:26000, kind:'log',   name:'게르 마을 파이널 로그 점프' },
-        { d:27200, kind:'water', name:'초원 최종 워터 점프' },
-        { d:27900, kind:'hedge', name:'렛츠런파크 입성 최종 허들' }
-      ],
-      segments:[
-        { name:'몽골 대초원 초입 SPRINT',       kind:'sprint', start:3200,  end:4200 },
-        { name:'게르 마을 대초원 SPRINT',       kind:'sprint', start:10800, end:11800 },
-        { name:'몽골 황금 고원 KOM',            kind:'kom',    start:16800, end:19600 },
-        { name:'석양 초원 질주 SPRINT',         kind:'sprint', start:24000, end:25000 },
-        { name:'렛츠런파크 결승 2km SPRINT',    kind:'sprint', start:28000, end:30000 }
-      ],
-      tdfMarks:[
-        { d:120,   text:'🎺 철컥! 과천 렛츠런파크 게이트 오픈! 8두의 클레이 서러브레드가 힘차게 출발합니다!' },
-        { d:2000,  text:'🌿 렛츠런파크 관람석을 벗어나 끝없이 펼쳐진 몽골 대초원으로 질주합니다!' },
-        { d:15000, text:'🏔️ 15km 반환점 · 몽골 황금 고원 더트 진입! 오보 언덕 KOM 승부처가 시작됩니다!' },
-        { d:19600, text:'⛰️ 몽골 황금 고원 KOM 정복! 설산을 바라보며 시원한 초원 내리막 질주!' },
-        { d:22600, text:'🌅 붉게 물든 몽골 석양 초원! 저 멀리 결승 경기장이 보이기 시작합니다!' },
-        { d:28000, text:'🏟️ 과천 렛츠런파크 결승 관람석 입성! 관중 함성 속 마지막 2km 전력 스퍼트!' }
-      ],
-      segs:[
-        // Zone 0 (0..7.5km): Royal Racecourse Turf Opening
-        [1500,  0.0,  0.02], // 0.0~1.5km Gate Open Straight
-        [1700,  0.4, -0.08], // 1.5~3.2km Sweeping Turf Bend
-        [1000,  0.0,  0.02], // 3.2~4.2km Royal Turf SPRINT
-        [1800,  0.8,  0.09], // 4.2~6.0km Outer Track Sweeper
-        [1500,  1.2, -0.07], // 6.0~7.5km Exit to Countryside
-
-        // Zone 1 (7.5..15.0km): English Countryside Cross-Country
-        [1800,  1.8,  0.10], // 7.5~9.3km Rolling Green Hills
-        [1500, -1.4, -0.09], // 9.3~10.8km Meadow Dip
-        [1000,  0.2,  0.03], // 10.8~11.8km Cross-Country SPRINT
-        [1700,  2.2, -0.11], // 11.8~13.5km Stone Wall Ridge
-        [1500, -1.8,  0.08], // 13.5~15.0km Valley Descent to Dirt Track
-
-        // Zone 2 (15.0..22.5km): Dirt Hills & Water Jump Valley (KOM!)
-        [1800,  1.6, -0.09], // 15.0~16.8km Dirt Track Entry
-        [1400,  5.2,  0.12], // 16.8~18.2km Dirt Hill KOM Climb 1
-        [1400,  6.8, -0.14], // 18.2~19.6km Dirt Hill KOM Summit!
-        [1500, -4.6,  0.10], // 19.6~21.1km Fast Dirt Downhill
-        [1400, -2.4, -0.08], // 21.1~22.5km Valley Water Jump Approach
-
-        // Zone 3 (22.5..30.0km): Golden Sunset Grandstand Return & Final 2km Sprint!
-        [1500,  0.6,  0.07], // 22.5~24.0km Sunset Stadium Entry
-        [1000,  0.0, -0.03], // 24.0~25.0km Sunset Stand SPRINT
-        [1500,  1.4,  0.08], // 25.0~26.5km Final Turf Turn
-        [1500, -1.2, -0.05], // 26.5~28.0km Last Obstacles Straight
-        [2000,  0.0,  0.00]  // 28.0~30.0km Grand Derby 2km Final Straight!
-      ]
-    },
-
     /* ===== EVENT GAME: JURASSIC DINO FLUME RIDE & PEDAL DUCK BOAT RACE (26KM ONE-WAY) ===== */
     dino_flume26: {
       name:'🦆 이벤트 · 쥬라기 공룡 후룸라이드 (오리배 26km)', env:'dino_flume', group:'event',
@@ -1046,7 +964,7 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 그랜드 더비 경마 30km · 공룡 후룸라이드 26km · 바다 수영 · 애니멀 런', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 공룡 후룸라이드 26km · 바다 수영 20km · 애니멀 런 60km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
