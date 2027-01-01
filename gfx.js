@@ -102,6 +102,45 @@
     return dataTex(N, (u, v) => { const x = Math.round(u * N), y = Math.round(v * N), dx = (at(x - 1, y) - at(x + 1, y)) * 2.2, dy = (at(x, y - 1) - at(x, y + 1)) * 2.2, l = Math.hypot(dx, dy, 1); return [dx / l * 0.5 + 0.5, dy / l * 0.5 + 0.5, 1 / l * 0.5 + 0.5, at(x, y)]; });
   })();
 
+  // Tactile 3D Polymer Clay map: soft hand-kneaded dimples + sculpted thumbprint ridges + matte clay micro-grain
+  const clayTex = (function(){
+    const N = 256, h = new Float32Array(N * N);
+    const prints = [
+      [0.24, 0.28, 0.19, 0.12,  0.40],
+      [0.72, 0.22, 0.17, 0.11, -0.70],
+      [0.48, 0.56, 0.21, 0.13,  1.10],
+      [0.18, 0.78, 0.18, 0.11, -0.30],
+      [0.80, 0.76, 0.20, 0.12,  0.80]
+    ];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+      const u = x / N, v = y / N;
+      const dimple = fbm(u, v, 6, 3, 211);
+      const fine   = fbm(u, v, 24, 2, 307);
+      let fp = 0;
+      for (const [cx, cy, rx, ry, ang] of prints){
+        let dx = u - cx; if (dx > 0.5) dx -= 1; if (dx < -0.5) dx += 1;
+        let dy = v - cy; if (dy > 0.5) dy -= 1; if (dy < -0.5) dy += 1;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const lx = (dx * ca - dy * sa) / rx, ly = (dx * sa + dy * ca) / ry;
+        const d = Math.hypot(lx, ly);
+        if (d < 1.0){
+          const mask = Math.pow(1 - d * d, 1.6);
+          const ridge = Math.sin(d * 26.0 + (dimple - 0.5) * 3.8) * 0.5 + 0.5;
+          fp += (ridge - 0.5) * mask * 0.34;
+        }
+      }
+      h[y * N + x] = Math.max(0, Math.min(1, dimple * 0.62 + fine * 0.24 + 0.07 + fp));
+    }
+    const at = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
+    return dataTex(N, (u, v) => {
+      const x = Math.round(u * N), y = Math.round(v * N);
+      const dx = (at(x - 1, y) - at(x + 1, y)) * 1.4;
+      const dy = (at(x, y - 1) - at(x, y + 1)) * 1.4;
+      const hv = at(x, y);
+      return [dx * 0.5 + 0.5, dy * 0.5 + 0.5, hv, Math.min(1, 0.72 + hv * 0.45)];
+    });
+  })();
+
   /* ---------------------------------------------------------------------
      3. Shared uniforms + bump → normal map conversion
      --------------------------------------------------------------------- */
@@ -115,6 +154,7 @@
     uTime:     { value: 0 },
     uWind:     { value: 1 },
     uNoise:    { value: noiseTex },
+    uClay:     { value: clayTex },
     uScroll:   { value: new THREE.Vector3() }
   };
 
@@ -206,7 +246,11 @@
       vec3 lfC = material.diffuseColor;
       reflectedLight.directDiffuse += directLight.color * lfC * ( lfD * lfD * 0.95 + lfB * saturate( 0.75 - lfNL * 0.4 ) * vec3( 1.05, 1.0, 0.45 ) * 0.62 );
     #else
-      reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );
+      float clNL = dot( geometry.normal, directLight.direction );
+      float clWrap = saturate( ( clNL + 0.24 ) / 1.24 );
+      float clBack = pow( saturate( dot( geometry.viewDir, - normalize( directLight.direction + geometry.normal * 0.45 ) ) ), 3.0 );
+      vec3 clIrr = ( clWrap + clBack * 0.14 * vec3( 1.08, 0.88, 0.72 ) ) * directLight.color * PI;
+      reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * clIrr * BRDF_Diffuse_Lambert( material.diffuseColor );
     #endif`);
 
   const NOISE_GLSL = `
@@ -217,10 +261,12 @@
     for (const k in U) if (!(k in shader.uniforms)) shader.uniforms[k] = U[k];
     const isStd = !!this.isMeshStandardMaterial;
     if (isStd){
+      this.extensions = Object.assign({}, this.extensions, { derivatives: true });
       const D = this.defines || {};
       shader.vertexShader = shader.vertexShader
         .replace('#define STANDARD', `#define STANDARD
           uniform float uTime; uniform float uWind;
+          varying vec3 vClayP;
           #ifdef GFX_PBR
             attribute vec4 aPBR; varying vec4 vPBR;
           #endif
@@ -232,6 +278,15 @@
             attribute float aSway;
           #endif`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
+          #ifdef GFX_PAT
+            vClayP = position * 2.4;
+          #else
+            #ifdef USE_INSTANCING
+              vClayP = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz * 0.42;
+            #else
+              vClayP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz * 0.42;
+            #endif
+          #endif
           #ifdef GFX_PBR
             vPBR = aPBR;
           #endif
@@ -254,11 +309,20 @@
       shader.fragmentShader = shader.fragmentShader
         .replace('#define STANDARD', `#define STANDARD
           uniform vec3 uRimCol; uniform float uUnlit; uniform float uTime; uniform vec3 uScroll;
+          uniform sampler2D uClay;
+          varying vec3 vClayP;
           #ifndef USE_FOG
             uniform vec3 uSunDirV;
           #endif
           ${NOISE_GLSL}
           float gSss = 0.0;
+          vec3 clayBump( vec3 P, vec3 N, float h ){
+            vec3 sx = dFdx( P ), sy = dFdy( P ), r1 = cross( sy, N ), r2 = cross( N, sx );
+            float det = dot( sx, r1 );
+            if ( abs( det ) < 1e-7 ) return N;
+            vec3 g = sign( det ) * ( dFdx( h ) * r1 + dFdy( h ) * r2 );
+            return normalize( abs( det ) * N - g );
+          }
           #ifdef GFX_PBR
             varying vec4 vPBR;
           #endif
@@ -293,7 +357,12 @@
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           #ifdef GFX_PBR
             roughnessFactor = vPBR.x;
-          #endif`)
+          #endif
+          float gClayMask = smoothstep( 0.20, 0.38, roughnessFactor ) * ( 1.0 - metalnessFactor * 0.85 );
+          vec4 gClayS = texture2D( uClay, vClayP.xy * 0.45 + vClayP.z * 0.17 ) * 0.55
+                      + texture2D( uClay, vClayP.zy * 0.52 - vClayP.x * 0.19 ) * 0.45;
+          roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.45 + 0.40, 0.58, 0.84 ), gClayMask * 0.86 );
+          diffuseColor.rgb *= mix( 1.0, 0.93 + 0.13 * gClayS.b, gClayMask );`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
           #ifdef GFX_PBR
             metalnessFactor = vPBR.y; gSss = vPBR.z;
@@ -312,7 +381,11 @@
           #endif`)
         .replace('#include <normal_fragment_maps>', `${D.GFX_NUV ? SC.normal_fragment_maps.replace(/vUv/g, '( vUv * GFX_NUV )') : '#include <normal_fragment_maps>'}
           #ifdef GFX_PAT
-            normal = gfxBump( - vViewPosition, normal, gPatH * smoothstep( 16.0, 5.0, vViewPosition.z ) );
+            normal = gfxBump( - vViewPosition, normal, ( gPatH + ( gClayS.b - 0.5 ) * 0.009 * gClayMask ) * smoothstep( 22.0, 4.0, vViewPosition.z ) );
+          #else
+            #ifndef GFX_LEAF
+              normal = clayBump( - vViewPosition, normal, ( gClayS.b - 0.5 ) * 0.017 * gClayMask * smoothstep( 30.0, 3.5, vViewPosition.z ) );
+            #endif
           #endif`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           float rimF = pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.4 );
@@ -327,7 +400,7 @@
     }
   };
   // Materials that share the same source share one GPU program; patterns need their own key.
-  MP.customProgramCacheKey = function(){ return 'gfx21' + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
+  MP.customProgramCacheKey = function(){ return 'gfx24clay' + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
 
   const PATTERNS = {};   // filled by actor.js
   const NO_KIT = { value: Array.from({ length: 14 }, () => new THREE.Color(1, 1, 1)) };
@@ -579,7 +652,10 @@
     }
     void main(){
       vec3 c = texture2D( t, vUv ).rgb;
-      c += texture2D( tBloom, vUv ).rgb * uBloom * 0.16;
+      vec3 bSoft = texture2D( tBloom, vUv ).rgb;
+      float tiltBand = smoothstep( 0.80, 0.99, vUv.y ) * 0.24 + smoothstep( 0.14, 0.0, vUv.y ) * 0.18;
+      c = mix( c, bSoft, tiltBand * 0.55 );
+      c += bSoft * uBloom * 0.16;
       vec2 v = texture2D( tVol, vUv ).rg;
       c += uRayCol * ( v.x * 1.25 + v.y * 0.42 ) * uRays;
       c = neutral( c * uExp * uGain );

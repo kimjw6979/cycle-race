@@ -256,11 +256,11 @@
   const furBase = body => `
     if ( vPat.x > -5.0 ){
       float coat = saturate( vPat.x ), belly = smoothstep( -0.25, -0.85, vBindN.y ) , ao = vPat.w;
-      float fn = n3( vBind * vec3( 5.0, 5.0, 2.2 ) ), ff = n3( vBind * vec3( 7.0, 6.0, 2.0 ) );
+      float fn = n3( vBind * vec3( 3.2, 3.2, 1.8 ) ), ff = n3( vBind * vec3( 6.0, 5.5, 2.4 ) );
       vec3 c = diffuseColor.rgb;
       ${body}
-      c *= 0.86 + 0.20 * fn + 0.13 * ( ff - 0.5 );
-      diffuseColor.rgb = c; gPatH = ff * 0.0045 + fn * 0.006; roughnessFactor = 0.82;
+      c *= ( 0.90 + 0.14 * fn + 0.06 * ( ff - 0.5 ) ) * ( 0.58 + 0.42 * ao );
+      diffuseColor.rgb = c; gPatH = ff * 0.0028 + fn * 0.0045; roughnessFactor = 0.72; gSss = max( gSss, 0.44 );
     }`;
   P.fur = furBase('c = mix( c, c * 1.35 + vec3( 0.10, 0.08, 0.05 ), belly * 0.55 * coat );');
   P.cheetah = furBase(`c = mix( c, vec3( 0.90, 0.80, 0.60 ), belly * 0.8 );

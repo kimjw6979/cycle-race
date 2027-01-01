@@ -866,27 +866,40 @@
       g.add(leg);
     }
 
-    // Sweeping Long Curved Neck + Crested Brachiosaurus Head!
+    // Multi-bone Articulated Long Neck (neckPivot -> neckMid -> headPivot) + 2-segment Tail!
     const neckPivot = new THREE.Group();
     neckPivot.position.set(0, 5.2, -2.2);
-    const neck = makeCurvedTube(THREE, [[0,0,0], [0,2.8,-1.3], [0,5.6,-2.1], [0,8.2,-2.7]], 0.72, 14, 9, mBody, true);
+    neckPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,2.1,-0.95], [0,4.2,-1.65]], 0.78, 8, 9, mBody, true));
+
+    const neckMid = new THREE.Group();
+    neckMid.position.set(0, 4.2, -1.65);
+    neckMid.add(makeCurvedTube(THREE, [[0,0,0], [0,2.0,-0.60], [0,4.0,-1.05]], 0.62, 8, 9, mBody, true));
+    neckPivot.add(neckMid);
+
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 4.0, -1.05);
     const head = makeSphere(THREE, 0.78, 10, mBody, true);
     head.scale.set(0.85, 0.85, 1.48);
-    head.position.set(0, 8.4, -3.2);
+    head.position.set(0, 0.2, -0.5);
     const crest = makeSphere(THREE, 0.44, 8, mSpot, true);
     crest.scale.set(0.65, 1.15, 0.95);
-    crest.position.set(0, 9.0, -2.95);
-    addCuteEyes(THREE, neckPivot, 0.54, 8.6, -3.55, 0.16);
-    neckPivot.add(neck, head, crest);
+    crest.position.set(0, 0.8, -0.25);
+    addCuteEyes(THREE, headPivot, 0.54, 0.4, -0.85, 0.16);
+    headPivot.add(head, crest);
+    neckMid.add(headPivot);
     g.add(neckPivot);
 
     const tailPivot = new THREE.Group();
     tailPivot.position.set(0, 3.6, 2.8);
-    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.6,2.2], [0,-1.0,4.8], [0,-0.4,6.6]], 0.52, 10, 7, mBody, true));
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.5,1.8], [0,-0.8,3.4]], 0.56, 7, 7, mBody, true));
+    const tailTip = new THREE.Group();
+    tailTip.position.set(0, -0.8, 3.4);
+    tailTip.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.1,1.6], [0,0.4,3.2]], 0.36, 7, 7, mBody, true));
+    tailPivot.add(tailTip);
     g.add(tailPivot);
 
     g.scale.setScalar(1.26);
-    g.userData = { neckPivot, tailPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { neckPivot, neckMid, headPivot, tailPivot, tailTip, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
@@ -923,29 +936,36 @@
       }
     }
 
-    // Small low-slung head
+    // Articulated Stegosaurus head bone
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 1.95, -2.05);
     const head = makeSphere(THREE, 0.48, 10, mBody, true);
     head.scale.set(0.82, 0.78, 1.45);
-    head.position.set(0, 1.85, -2.65);
-    addCuteEyes(THREE, g, 0.34, 1.95, -2.85, 0.11);
-    g.add(head);
+    head.position.set(0, -0.10, -0.60);
+    addCuteEyes(THREE, headPivot, 0.34, 0.0, -0.80, 0.11);
+    headPivot.add(head);
+    g.add(headPivot);
 
-    // Swishing spiked tail (Thagomizer)
+    // 2-Segment Articulated Swishing Spiked Tail (tailPivot -> tailTip)
     const tailPivot = new THREE.Group();
     tailPivot.position.set(0, 2.2, 2.0);
-    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.25,1.5], [0,-0.10,2.8]], 0.36, 8, 7, mBody, true));
-    for (const tz of [2.1, 2.65]){
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.18,0.8], [0,-0.24,1.5]], 0.40, 6, 7, mBody, true));
+    const tailTip = new THREE.Group();
+    tailTip.position.set(0, -0.24, 1.5);
+    tailTip.add(makeCurvedTube(THREE, [[0,0,0], [0,0.06,0.7], [0,0.14,1.35]], 0.28, 6, 7, mBody, true));
+    for (const tz of [0.65, 1.18]){
       for (const s of [-1, 1]){
         const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.85, 6), mSpike);
-        sp.position.set(s * 0.42, 0.18, tz);
+        sp.position.set(s * 0.40, 0.32, tz);
         sp.rotation.z = -s * 1.05;
-        tailPivot.add(sp);
+        tailTip.add(sp);
       }
     }
+    tailPivot.add(tailTip);
     g.add(tailPivot);
 
     g.scale.setScalar(1.25);
-    g.userData = { tailPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { headPivot, tailPivot, tailTip, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
@@ -968,7 +988,10 @@
         g.add(leg);
       }
     }
-    g.add(makeCurvedTube(THREE, [[0,1.7,2.0], [0,1.3,3.2], [0,1.0,4.2]], 0.34, 8, 7, mBody, true));
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(0, 1.7, 2.0);
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.4,1.2], [0,-0.7,2.2]], 0.34, 8, 7, mBody, true));
+    g.add(tailPivot);
 
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 2.05, -1.65);
@@ -990,7 +1013,7 @@
     g.add(headPivot);
 
     g.scale.setScalar(1.25);
-    g.userData = { headPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { headPivot, tailPivot, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
@@ -1055,7 +1078,7 @@
     beacon.position.set(-1.7, 3.5, 0.6);
     g.add(beacon);
 
-    const raptors = [];
+    const raptors = [], rapHeads = [], rapTails = [], rapLegsL = [], rapLegsR = [];
     for (const [rx, rz, sc] of [[-0.65, -0.4, 1.0], [0.85, -0.65, 0.88]]){
       const rap = new THREE.Group();
       rap.position.set(rx, 0, rz);
@@ -1064,24 +1087,35 @@
       body.scale.set(0.72, 0.85, 1.68);
       body.position.set(0, 1.25, 0);
       body.rotation.x = -0.18;
-      const neck = makeCurvedTube(THREE, [[0,1.32,-0.65], [0,1.72,-0.98], [0,1.95,-1.28]], 0.22, 8, 7, mRap, true);
+      const headPiv = new THREE.Group();
+      headPiv.position.set(0, 1.32, -0.65);
+      const neck = makeCurvedTube(THREE, [[0,0,0], [0,0.40,-0.33], [0,0.63,-0.63]], 0.22, 8, 7, mRap, true);
       const head = makeSphere(THREE, 0.34, 9, mRap, true);
       head.scale.set(0.76, 0.78, 1.55);
-      head.position.set(0, 1.98, -1.55);
-      addCuteEyes(THREE, rap, 0.22, 2.08, -1.62, 0.08, '#f59e0b');
-      const tail = makeCurvedTube(THREE, [[0,1.25,0.75], [0,1.32,1.95], [0,1.42,3.15]], 0.16, 8, 6, mStr, true);
-      for (const s of [-1, 1]){
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 1.15, 7), mRap);
-        leg.position.set(s * 0.34, 0.58, 0.12);
-        rap.add(leg);
-      }
-      rap.add(body, neck, head, tail);
+      head.position.set(0, 0.66, -0.90);
+      addCuteEyes(THREE, headPiv, 0.22, 0.76, -0.97, 0.08, '#f59e0b');
+      headPiv.add(neck, head);
+
+      const tailPiv = new THREE.Group();
+      tailPiv.position.set(0, 1.25, 0.75);
+      tailPiv.add(makeCurvedTube(THREE, [[0,0,0], [0,0.07,1.20], [0,0.17,2.40]], 0.16, 8, 6, mStr, true));
+
+      const mkRLeg = (s) => {
+        const lp = new THREE.Group();
+        lp.position.set(s * 0.34, 1.08, 0.12);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 1.08, 7), mRap);
+        leg.position.set(0, -0.54, 0);
+        lp.add(leg);
+        return lp;
+      };
+      const legL = mkRLeg(-1), legR = mkRLeg(1);
+      rap.add(body, headPiv, tailPiv, legL, legR);
       g.add(rap);
-      raptors.push(rap);
+      raptors.push(rap); rapHeads.push(headPiv); rapTails.push(tailPiv); rapLegsL.push(legL); rapLegsR.push(legR);
     }
 
     g.scale.setScalar(1.28);
-    g.userData = { raptors, beacon, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { raptors, rapHeads, rapTails, rapLegsL, rapLegsR, beacon, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
@@ -1252,24 +1286,42 @@
         if (!m.visible) continue;
         const ph = m.userData.phase || 0;
         if (m.userData.neckPivot){
-          m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.1 + ph) * 0.12;
-          m.userData.neckPivot.rotation.y = Math.sin(nowS * 0.75 + ph) * 0.22;
+          m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.1 + ph) * 0.11;
+          m.userData.neckPivot.rotation.y = Math.sin(nowS * 0.75 + ph) * 0.18;
+        }
+        if (m.userData.neckMid){
+          m.userData.neckMid.rotation.x = Math.sin(nowS * 1.1 + ph - 0.65) * 0.10;
+          m.userData.neckMid.rotation.y = Math.sin(nowS * 0.75 + ph - 0.65) * 0.14;
+        }
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = -Math.sin(nowS * 1.1 + ph - 1.1) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.3 + ph) * 0.16;
         }
         if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 1.5 + ph) * 0.22;
+        if (m.userData.tailTip)   m.userData.tailTip.rotation.y   = Math.sin(nowS * 1.5 + ph - 0.9) * 0.28;
       }
     }
     if (propPools.dinoStego){
       for (const m of propPools.dinoStego){
-        if (!m.visible || !m.userData.tailPivot) continue;
-        m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.4 + (m.userData.phase || 0)) * 0.34;
+        if (!m.visible) continue;
+        const ph = m.userData.phase || 0;
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = Math.sin(nowS * 1.5 + ph) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.1 + ph) * 0.18;
+        }
+        if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.4 + ph) * 0.28;
+        if (m.userData.tailTip)   m.userData.tailTip.rotation.y   = Math.sin(nowS * 2.4 + ph - 0.85) * 0.36;
       }
     }
     if (propPools.dinoTricera){
       for (const m of propPools.dinoTricera){
-        if (!m.visible || !m.userData.headPivot) continue;
+        if (!m.visible) continue;
         const ph = m.userData.phase || 0;
-        m.userData.headPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.14;
-        m.userData.headPivot.rotation.y = Math.sin(nowS * 1.0 + ph) * 0.18;
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.0 + ph) * 0.20;
+        }
+        if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.1 + ph) * 0.24;
       }
     }
     if (propPools.dinoPtera){
@@ -1290,8 +1342,22 @@
         if (m.userData.beacon) m.userData.beacon.material.color.set(flash ? '#ef4444' : '#7f1d1d');
         if (m.userData.raptors){
           m.userData.raptors.forEach((rp, idx) => {
-            rp.position.y = Math.abs(Math.sin(nowS * 4.2 + ph + idx * 1.4)) * 0.24;
-            rp.rotation.y = Math.sin(nowS * 2.2 + ph + idx) * 0.26;
+            const rpPh = nowS * 4.6 + ph + idx * 1.4;
+            rp.position.y = Math.abs(Math.sin(rpPh)) * 0.20;
+            rp.rotation.y = Math.sin(nowS * 2.0 + ph + idx) * 0.24;
+            if (m.userData.rapHeads && m.userData.rapHeads[idx]){
+              m.userData.rapHeads[idx].rotation.x = Math.sin(rpPh - 0.5) * 0.18;
+              m.userData.rapHeads[idx].rotation.y = Math.sin(nowS * 3.2 + ph + idx) * 0.26;
+            }
+            if (m.userData.rapTails && m.userData.rapTails[idx]){
+              m.userData.rapTails[idx].rotation.y = Math.sin(rpPh - 0.9) * 0.34;
+            }
+            if (m.userData.rapLegsL && m.userData.rapLegsL[idx]){
+              m.userData.rapLegsL[idx].rotation.x =  Math.sin(rpPh) * 0.48;
+            }
+            if (m.userData.rapLegsR && m.userData.rapLegsR[idx]){
+              m.userData.rapLegsR[idx].rotation.x = -Math.sin(rpPh) * 0.48;
+            }
           });
         }
       }

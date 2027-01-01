@@ -315,7 +315,7 @@
         for (let q = 0; q < 2; q++){
           const idx = r * 2 + q, left = q === 0, h1 = hash1(slot * 13.7 + q * 91.3 + f.k * 7.7), h2 = hash1(slot * 29.1 + q * 53.7 + f.k * 3.1), h3 = hash1(slot * 47.3 + q * 17.9);
           let ok = d >= 0 && d <= course.len + 20 && !(left && waterLeft) && !(!left && waterRight && !farBank);
-          const lat = (left ? -1 : 1) * ((!left && farBank ? 42 : (env === 'dino_flume' ? 24 : 20)) + h1 * (TERRAIN_W * 0.72));
+          const lat = (left ? -1 : 1) * ((!left && farBank ? 42 : (env === 'horse_derby' ? 50 : (env === 'dino_flume' ? 24 : 20))) + h1 * (TERRAIN_W * 0.72));
           ok = ok && place(d + (h3 - 0.5) * step * 0.8, lat, _p);
           if (!ok){ f.crown.setMatrixAt(idx, ZERO); f.trunk.setMatrixAt(idx, ZERO); continue; }
           const H = f.H * (0.72 + h2 * 0.75), sy = H / f.top, sx = H * f.S / f.r; _p.y -= 0.25;

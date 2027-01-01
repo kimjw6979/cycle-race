@@ -14,7 +14,7 @@
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
     savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
-    horse_derby:   { label:'그랜드 더비 30km', tagClass:'horsederby' },
+    horse_derby:   { label:'렛츠런 × 몽골 30km', tagClass:'horsederby' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
     ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
@@ -189,10 +189,10 @@
       { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
     ],
     horse_derby: [
-      { name:'🏟️ 1구간 · 로열 경마장 게이트 오픈 (잔디 마장)', phase:'day' },
-      { name:'🌿 2구간 · 영국 전원 크로스컨트리 (생울타리 & 통나무)', phase:'day' },
-      { name:'🏜️ 3구간 · 더트 언덕 & 계곡 워터 점프 (KOM 승부처)', phase:'day' },
-      { name:'🌅 4구간 · 황금 석양 그랜드 스탠드 피니시 직선', phase:'sunset' }
+      { name:'🏟️ 1구간 · 과천 렛츠런파크 출발 → 몽골 초원 진입', phase:'day' },
+      { name:'🐎 2구간 · 몽골 대초원 게르 마을 & 야생마·양 떼', phase:'day' },
+      { name:'🏔️ 3구간 · 몽골 황금 고원 더트 & 오보 언덕 (KOM)', phase:'day' },
+      { name:'🌅 4구간 · 대초원 노을 → 렛츠런파크 결승 관람석', phase:'sunset' }
     ],
     dino_flume: [
       { name:'🦕 1구간 · 공룡 정글 강가 (브라키오 & 스테고)', phase:'day' },
@@ -337,47 +337,47 @@
   const BUILTIN_COURSES = {
     /* ===== EVENT GAME: ROYAL GRAND DERBY HORSE RACING & STEEPLECHASE (30KM ONE-WAY) ===== */
     horse_derby30: {
-      name:'🏇 이벤트 · 그랜드 더비 경마 & 장애물 (30km)', env:'horse_derby', group:'event',
+      name:'🏇 이벤트 · 렛츠런파크 × 몽골 대초원 경마 (30km)', env:'horse_derby', group:'event',
       isHorseDerby:true,
       gateDist:14,
-      longBadge:'🏇 그랜드 더비 30km', badgeClass:'horsederby',
-      desc:'정통 경주마 6종 + 귀여운 미니 포니 · 스타 유니콘! 게이트 오픈과 함께 잔디 마장·영국 전원 크로스컨트리·더트 언덕을 누비며 20개 생울타리·통나무·석조·워터 점프 장애물을 페달 가속으로 뛰어넘는 30km 대질주!',
+      longBadge:'🏇 렛츠런 × 몽골 30km', badgeClass:'horsederby',
+      desc:'과천 렛츠런파크 대형 관람석과 게이트에서 출발해 끝없는 몽골 대초원(하얀 게르 마을·오색 오보·야생마와 양 떼)을 26km 대질주한 뒤, 마지막 2km 렛츠런파크 결승 관람석으로 골인하는 3D 클레이 서러브레드 8두 장애물 레이스!',
       obstacles:[
-        { d:900,   kind:'hedge', name:'워밍업 생울타리 허들' },
-        { d:2400,  kind:'hedge', name:'로열 잔디 헤지 점프' },
-        { d:4200,  kind:'wall',  name:'로열 화단 석조 허들' },
-        { d:5800,  kind:'water', name:'로열 스타디움 워터 점프' },
-        { d:7400,  kind:'log',   name:'전원 입구 통나무 펜스' },
-        { d:8900,  kind:'hedge', name:'초원 생울타리 점프' },
-        { d:10400, kind:'wall',  name:'영국 돌담 허들' },
-        { d:11900, kind:'log',   name:'참나무 통나무 장애물' },
-        { d:13400, kind:'water', name:'계곡 워터 점프' },
-        { d:14700, kind:'hedge', name:'전원 크로스컨트리 헤지' },
-        { d:16100, kind:'log',   name:'더트 초입 통나무 점프' },
-        { d:17500, kind:'wall',  name:'더트 고개 석조 허들' },
-        { d:18900, kind:'water', name:'더트 오아시스 워터 점프' },
+        { d:900,   kind:'hedge', name:'렛츠런파크 오프닝 생울타리' },
+        { d:2400,  kind:'hedge', name:'몽골 초원 입구 헤지 점프' },
+        { d:4200,  kind:'wall',  name:'초원 돌담 허들' },
+        { d:5800,  kind:'water', name:'초원 맑은 개울 워터 점프' },
+        { d:7400,  kind:'log',   name:'게르 마을 통나무 허들' },
+        { d:8900,  kind:'hedge', name:'대초원 생울타리 점프' },
+        { d:10400, kind:'wall',  name:'오보 돌무더기 허들' },
+        { d:11900, kind:'log',   name:'목장 통나무 장애물' },
+        { d:13400, kind:'water', name:'초원 강가 워터 점프' },
+        { d:14700, kind:'hedge', name:'에메랄드 스텝 헤지 점프' },
+        { d:16100, kind:'log',   name:'황금 고원 더트 통나무' },
+        { d:17500, kind:'wall',  name:'알타이 고개 석조 허들' },
+        { d:18900, kind:'water', name:'고원 오아시스 워터 점프' },
         { d:20400, kind:'hedge', name:'정상 능선 빅 헤지' },
         { d:21800, kind:'water', name:'다운힐 계곡 워터 점프' },
-        { d:23200, kind:'wall',  name:'그랜드 스탠드 복귀 석조 허들' },
+        { d:23200, kind:'wall',  name:'석양 초원 돌담 허들' },
         { d:24600, kind:'hedge', name:'황금 노을 생울타리 점프' },
-        { d:26000, kind:'log',   name:'파이널 우드 로그 점프' },
-        { d:27200, kind:'water', name:'라스트 빅 워터 점프' },
-        { d:27900, kind:'hedge', name:'최종 관문 챔피언 헤지' }
+        { d:26000, kind:'log',   name:'게르 마을 파이널 로그 점프' },
+        { d:27200, kind:'water', name:'초원 최종 워터 점프' },
+        { d:27900, kind:'hedge', name:'렛츠런파크 입성 최종 허들' }
       ],
       segments:[
-        { name:'로열 잔디 직선 SPRINT',       kind:'sprint', start:3200,  end:4200 },
-        { name:'전원 크로스컨트리 SPRINT',    kind:'sprint', start:10800, end:11800 },
-        { name:'더트 언덕 메인 KOM',          kind:'kom',    start:16800, end:19600 },
-        { name:'석양 스탠드 복귀 SPRINT',     kind:'sprint', start:24000, end:25000 },
-        { name:'그랜드 더비 라스트 2km SPRINT', kind:'sprint', start:28000, end:30000 }
+        { name:'몽골 대초원 초입 SPRINT',       kind:'sprint', start:3200,  end:4200 },
+        { name:'게르 마을 대초원 SPRINT',       kind:'sprint', start:10800, end:11800 },
+        { name:'몽골 황금 고원 KOM',            kind:'kom',    start:16800, end:19600 },
+        { name:'석양 초원 질주 SPRINT',         kind:'sprint', start:24000, end:25000 },
+        { name:'렛츠런파크 결승 2km SPRINT',    kind:'sprint', start:28000, end:30000 }
       ],
       tdfMarks:[
-        { d:120,   text:'🎺 철컥! 게이트 오픈! 30km 로열 그랜드 더비 경마가 힘차게 출발합니다!' },
-        { d:6000,  text:'🌿 로열 경마장을 벗어나 영국 전원 크로스컨트리 초원으로 진입합니다!' },
-        { d:15000, text:'🏜️ 15km 반환점 · 더트(모래) 마장 진입! 업힐과 워터 점프 승부처가 시작됩니다!' },
-        { d:19600, text:'⛰️ 더트 언덕 메인 KOM 정복! 이제 시원한 내리막을 타고 경기장으로 복귀!' },
-        { d:22600, text:'🌅 황금 석양 그랜드 스탠드 복귀! 관중들의 함성이 울려 퍼집니다!' },
-        { d:28000, text:'🔥 최종 장애물 돌파 완료! 마지막 2km 라스트 직선 전력 스퍼트!' }
+        { d:120,   text:'🎺 철컥! 과천 렛츠런파크 게이트 오픈! 8두의 클레이 서러브레드가 힘차게 출발합니다!' },
+        { d:2000,  text:'🌿 렛츠런파크 관람석을 벗어나 끝없이 펼쳐진 몽골 대초원으로 질주합니다!' },
+        { d:15000, text:'🏔️ 15km 반환점 · 몽골 황금 고원 더트 진입! 오보 언덕 KOM 승부처가 시작됩니다!' },
+        { d:19600, text:'⛰️ 몽골 황금 고원 KOM 정복! 설산을 바라보며 시원한 초원 내리막 질주!' },
+        { d:22600, text:'🌅 붉게 물든 몽골 석양 초원! 저 멀리 결승 경기장이 보이기 시작합니다!' },
+        { d:28000, text:'🏟️ 과천 렛츠런파크 결승 관람석 입성! 관중 함성 속 마지막 2km 전력 스퍼트!' }
       ],
       segs:[
         // Zone 0 (0..7.5km): Royal Racecourse Turf Opening

@@ -8,19 +8,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=23"></script>
-<script src="./batch.js?v=23"></script>
-<script src="./trees.js?v=23"></script>
-<script src="./water.js?v=23"></script>
-<script src="./particles.js?v=23"></script>
-<script src="./actor.js?v=23"></script>
-<script src="./human.js?v=23"></script>
-<script src="./courses.js?v=23"></script>
-<script src="./effects.js?v=23"></script>
-<script src="./animals.js?v=23"></script>
-<script src="./swim.js?v=23"></script>
-<script src="./dino_flume.js?v=23"></script>
-<script src="./horse_derby.js?v=23"></script>
+<script src="./gfx.js?v=24"></script>
+<script src="./batch.js?v=24"></script>
+<script src="./trees.js?v=24"></script>
+<script src="./water.js?v=24"></script>
+<script src="./particles.js?v=24"></script>
+<script src="./actor.js?v=24"></script>
+<script src="./human.js?v=24"></script>
+<script src="./courses.js?v=24"></script>
+<script src="./effects.js?v=24"></script>
+<script src="./animals.js?v=24"></script>
+<script src="./swim.js?v=24"></script>
+<script src="./dino_flume.js?v=24"></script>
+<script src="./horse_derby.js?v=24"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2896,7 +2896,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏇 NEW <b>[그랜드 더비 경마 &amp; 장애물 30km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종과 멀티-테마 투어까지 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏇 NEW <b>[클레이 3D · 렛츠런파크 × 몽골 대초원 경마 30km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종과 멀티-테마 투어까지 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -2911,7 +2911,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- Event Game: Royal Grand Derby Horse Racing & Steeplechase 8-Mount Selector -->
     <fieldset id="horseFieldset" hidden>
-      <legend>🏇 그랜드 더비 · 내 경주마 8종 선택 (정통 서러브레드 6종 + 미니 포니 · 스타 유니콘 · 30km 장애물!)</legend>
+      <legend>🏇 렛츠런파크 × 몽골 대초원 · 1~8번 클레이 서러브레드 경주마 선택 (30km 장애물!)</legend>
       <div class="animal-grid" id="horseChoices"></div>
     </fieldset>
 
@@ -2962,7 +2962,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
-              <option value="horse_derby">🏇 로열 그랜드 더비 경마장 (잔디 마장·전원 초원·더트 언덕)</option>
+              <option value="horse_derby">🏇 과천 렛츠런파크 × 몽골 대초원 (관람석·게르 마을·오보·더트 고원)</option>
               <option value="dino_flume">🦆 쥬라기 공룡 후룸라이드 수로 (에메랄드 급류·공룡 정글·티라노 낙하)</option>
               <option value="venice_canal">🚤 이탈리아 베네치아 운하 (대리석 운하길·석조 아치 다리·곤돌라·베네치아 저택)</option>
               <option value="swiss_alps">🏔️ 스위스 알프스 · 빙하 열차 (만년설·에메랄드 호수·빨간 산악열차·석조 고가교·샬레)</option>
@@ -7055,35 +7055,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isDerbyHor = style === 'derby_countryside';
 
     if (isDerbyHor){
-      // Soft misty blue-green English Downs & rolling pastoral hills!
-      g.fillStyle = '#5c8c78';
+      // Distant majestic snow-capped Altai Mountains framing the boundless Mongolian Steppe!
+      const pts = [];
+      g.fillStyle = '#6c92b0';
       g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 160; i++){
-        const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.28 + Math.sin(a * 4 + 0.3) * 0.12 + Math.cos(a * 9) * 0.05;
-        g.lineTo(u * W, H * 0.84 - hn * H * 0.38);
+      for (let i = 0; i <= 180; i++){
+        const u = i / 180, a = u * Math.PI * 2;
+        const hn = 0.28 + Math.sin(a * 4 + 0.3) * 0.16 + Math.cos(a * 9 - 0.5) * 0.09 + Math.sin(a * 15) * 0.04;
+        const px = u * W, py = H * 0.84 - hn * H * 0.48;
+        pts.push([px, py, hn]);
+        g.lineTo(px, py);
       }
       g.lineTo(W, H); g.closePath(); g.fill();
 
-      // Closer lush emerald pasture hills
-      g.fillStyle = '#387e3c';
+      g.fillStyle = 'rgba(248,252,255,.86)';
+      g.beginPath();
+      for (let i = 0; i < pts.length - 1; i++){
+        const [x1, y1, h1] = pts[i], [x2, y2, h2] = pts[i + 1];
+        if (h1 > 0.36 || h2 > 0.36){
+          const drop = Math.max(12, (Math.max(h1, h2) - 0.33) * 75);
+          g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2, y2 + drop); g.lineTo(x1, y1 + drop);
+        }
+      }
+      g.fill();
+
+      g.fillStyle = '#5c9642';
       g.beginPath(); g.moveTo(0, H);
       for (let i = 0; i <= 160; i++){
         const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.18 + Math.sin(a * 6 + 1.2) * 0.08 + Math.cos(a * 13) * 0.04;
-        g.lineTo(u * W, H * 0.86 - hn * H * 0.28);
+        const hn = 0.18 + Math.sin(a * 5 + 1.1) * 0.07 + Math.cos(a * 11) * 0.03;
+        g.lineTo(u * W, H * 0.86 - hn * H * 0.26);
       }
       g.lineTo(W, H); g.closePath(); g.fill();
 
-      // Distant Royal Racecourse Grandstands & Festive Pennant Flags!
-      for (const gx of [W * 0.22, W * 0.72]){
-        g.fillStyle = '#f5f0e6'; g.fillRect(gx - 85, H * 0.68, 170, H * 0.18);
-        g.fillStyle = '#1e3a5f';
-        g.beginPath(); g.moveTo(gx - 96, H * 0.68); g.lineTo(gx, H * 0.56); g.lineTo(gx + 96, H * 0.68); g.closePath(); g.fill();
-        g.fillStyle = '#15803d'; g.fillRect(gx - 85, H * 0.68, 170, 9);
-        for (const fx of [gx - 60, gx, gx + 60]){
-          g.fillStyle = '#facc15'; g.fillRect(fx - 1, H * 0.50, 3, 28);
-          g.fillStyle = fx === gx ? '#dc2626' : '#facc15'; g.fillRect(fx + 2, H * 0.50, 18, 9);
+      for (const gx of [W * 0.16, W * 0.42, W * 0.68, W * 0.88]){
+        for (const ox of [-22, 0, 26]){
+          const x = gx + ox, y = H * 0.805;
+          g.fillStyle = '#f6f2e8';
+          g.fillRect(x - 9, y - 6, 18, 7);
+          g.beginPath(); g.moveTo(x - 10, y - 6); g.lineTo(x, y - 13); g.lineTo(x + 10, y - 6); g.closePath(); g.fill();
+          g.fillStyle = '#d95328'; g.fillRect(x - 2, y - 5, 4, 6);
         }
       }
       const fade = g.createLinearGradient(0, H * 0.82, 0, H);
@@ -14753,11 +14764,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       derbyArch:       makePool(() => window.FUNRIDE_DERBY.createDerbyArch3D(THREE), 4, false),
       derbyStand:      makePool(() => window.FUNRIDE_DERBY.createDerbyGrandstand3D(THREE, texCrowd), 16, false),
       derbyTote:       makePool(() => window.FUNRIDE_DERBY.createDerbyToteBoard3D(THREE), 6, false),
-      derbyFlag:       makePool(() => window.FUNRIDE_DERBY.createDerbyFlagBanner3D(THREE), 28, false),
       derbyRail:       makePool(() => window.FUNRIDE_DERBY.createDerbyRail3D(THREE), 44, false),
-      derbyCottage:    makePool(() => window.FUNRIDE_DERBY.createDerbyCottage3D(THREE), 14, false),
-      derbyWindmill:   makePool(() => window.FUNRIDE_DERBY.createDerbyWindmill3D(THREE), 6, false),
-      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make(v % 3 === 2 ? 'cherry' : 'broad', { height:7.8 + v * 0.7, tint:v % 3 === 2 ? '#ffb8d4' : (v % 2 === 0 ? '#2f7a34' : '#4a9238'), bark:'#5c3d24', seed:131 + v * 29, width:1.15 }), 36, 4),
+      derbySteppePost: makePool(() => window.FUNRIDE_DERBY.createSteppeTrailPost3D(THREE), 26, false),
+      derbyGer:        makePool(() => window.FUNRIDE_DERBY.createMongolianGer3D(THREE), 14, false),
+      derbyOvoo:       makePool(() => window.FUNRIDE_DERBY.createMongolianOvoo3D(THREE), 14, false),
+      derbyHerd:       makePool(() => window.FUNRIDE_DERBY.createSteppeHerd3D(THREE), 14, false),
+      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make('broad', { height:6.6 + v * 0.6, tint:v % 2 === 0 ? '#4e8c38' : '#769e3a', bark:'#6b4a2e', seed:131 + v * 29, width:1.10 }), 18, 4),
       derbyObsHedge:   makePool(() => window.FUNRIDE_DERBY.createObstacleHedge3D(THREE), 4, false),
       derbyObsLog:     makePool(() => window.FUNRIDE_DERBY.createObstacleLog3D(THREE), 4, false),
       derbyObsWall:    makePool(() => window.FUNRIDE_DERBY.createObstacleWall3D(THREE), 4, false),
@@ -16622,7 +16634,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 6);
       }
     } else if (env === 'horse_derby'){
-      // 1. Metal Starting Gate at d = course.gateDist (Doors fly open on GO!)
+      // 1. LetsRun Park Starting Gate at d = course.gateDist (Doors fly open on GO!)
       const gd = course.gateDist || 14;
       if (gd >= spineBaseD && gd <= maxVisibleD && propPools.derbyGate && propPools.derbyGate[0]){
         const gm = propPools.derbyGate[0];
@@ -16632,8 +16644,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         gm.rotation.set(0, -sp.yaw, 0);
       }
 
-      // 2. Royal Ceremonial Floral Overhead Archways at Zone Transitions (75m, 6km, 15km, 22.6km)!
-      const archPositions = [75, 6000, 15000, 22600];
+      // 2. Boundary Archways marking Exit to Mongolian Steppe (2km) & Return to LetsRun Park (28km)!
+      const stadiumEnd = Math.min(2000, course.len * 0.20);
+      const finishZoneStart = Math.max(stadiumEnd + 400, course.len - 2000);
+      const archPositions = [stadiumEnd, finishZoneStart];
       let aUsed = 0;
       for (const ad of archPositions){
         if (ad >= spineBaseD && ad <= maxVisibleD && propPools.derbyArch && propPools.derbyArch[aUsed]){
@@ -16645,7 +16659,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
 
-      // 3. Place All 20 Steeplechase Obstacles (Hedge / Log / Flower Stone Wall / Water Jump) directly across track!
+      // 3. Place All 20 Steeplechase Obstacles directly across track!
       if (Array.isArray(course.obstacles)){
         const usedMap = { hedge:0, log:0, wall:0, water:0 };
         const poolMap = {
@@ -16670,26 +16684,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
 
-      // 4. SEAMLESS Continuous Paired White Racecourse Rails & Boxwood Hedge on BOTH Sides every 12m!
-      placeAlong(propPools.derbyRail, 12, 0, false, false, 0);
+      // 4. GWACHEON LETSRUN PARK STADIUM (START 0~2km & FINISH 28~30km ONLY!)
+      const isStadiumSlot = dPos => (dPos <= stadiumEnd || dPos >= finishZoneStart);
+      const isSteppeSlot  = dPos => (dPos > stadiumEnd && dPos < finishZoneStart);
 
-      // 5. Rich Zone-Specific Royal Racecourse Grandstands, Tote Boards, Pennants, Cottages, Windmills & L-System Trees!
-      if (sub === 0 || sub === 3){
-        placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -13.6 : 13.6), false, true, 16);
-        placeAlong(propPools.derbyTote,  96, s => (s % 2 === 0 ?  13.2 : -13.2), false, true, 48);
-        placeAlong(propPools.derbyFlag,  20, s => (s % 2 === 0 ?  -6.8 :   6.8), false, false, 6);
-        placeAlong(propPools.derbyTree,  16, s => (s % 2 === 0 ? -24.5 :  24.5), false, true, 4);
-      } else if (sub === 1){
-        placeAlong(propPools.derbyCottage,  54, s => (s % 2 === 0 ? -15.8 : 15.8), false, true, 18);
-        placeAlong(propPools.derbyWindmill, 110, s => (s % 2 === 0 ?  21.0 : -21.0), false, true, 52);
-        placeAlong(propPools.derbyFlag,     32, s => (s % 2 === 0 ?  -6.8 :  6.8), false, false, 10);
-        placeAlong(propPools.derbyTree,     12, s => (s % 2 === 0 ? -10.8 : 10.8) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 3);
-      } else {
-        placeAlong(propPools.derbyCottage,  68, s => (s % 2 === 0 ? -17.0 : 17.0), false, true, 24);
-        placeAlong(propPools.derbyWindmill, 120, s => (s % 2 === 0 ? -22.0 : 22.0), false, true, 60);
-        placeAlong(propPools.derbyFlag,     28, s => (s % 2 === 0 ?  -6.8 :  6.8), false, false, 8);
-        placeAlong(propPools.derbyTree,     14, s => (s % 2 === 0 ? -12.4 : 12.4) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 5);
-      }
+      placeAlong(propPools.derbyRail,  12, 0, false, false, 0, isStadiumSlot);
+      placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -13.8 : 13.8), false, true, 16, isStadiumSlot);
+      placeAlong(propPools.derbyTote,  110, s => (s % 2 === 0 ?  13.2 : -13.2), false, true, 54, isStadiumSlot);
+
+      // 5. BOUNDLESS MONGOLIAN STEPPE (MIDDLE 2km ~ 28km — NO GRANDSTANDS! GERS, OVOO FLAGS & HERDS!)
+      placeAlong(propPools.derbySteppePost, 22, 0, false, false, 0, isSteppeSlot);
+      placeAlong(propPools.derbyGer,        72, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 24, isSteppeSlot);
+      placeAlong(propPools.derbyOvoo,       56, s => (s % 2 === 0 ?  10.8 : -10.8), false, true, 12, isSteppeSlot);
+      placeAlong(propPools.derbyHerd,       64, s => (s % 2 === 0 ? -14.2 : 14.2), false, true, 36, isSteppeSlot);
+      placeAlong(propPools.derbyTree,       52, s => (s % 2 === 0 ? -36.0 : 36.0), false, true, 18, isSteppeSlot);
 
       if (window.FUNRIDE_DERBY){
         const gateOpenAmt = (S && S.state === 'race') ? Math.min(1, S.t * 3.8) : 0;
