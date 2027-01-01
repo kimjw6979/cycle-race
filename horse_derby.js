@@ -256,9 +256,8 @@
       c = mix( c, uKit[ 2 ], vband * 0.88 );
       c = mix( uKit[ 4 ], c, EDGE( 0.08, T, fw ) );
       c = mix( c, uKit[ 1 ], EDGE( 0.94, T, fw ) );
-      float sk = max( EDGE( 1.045, T, fw ), smoothstep( 4.0, 6.0, vPat.z ) ); c = mix( c, skin, sk );
-      float t = vPat.z, ft = min( fwidth( t ), 0.08 ) + 0.004;
-      float am = smoothstep( -0.0015, 0.0015, vPat.x ), lm = smoothstep( -0.0015, 0.0015, vPat.y ) * ( 1.0 - am );
+      vec3 hqd = ( vBind - ${v(J.head.c)} ) / ${(s * (J.headScale || 1)).toFixed(5)}; float hrd = length( hqd ); float sk = max( EDGE( 1.020, T, fw ), 1.0 - smoothstep( -0.002, 0.002, hrd - 0.1235 ) ); c = mix( c, skin, sk );
+      ${window.FUNRIDE_HUMAN.limbGLSL(J, s)}
       vec3 ac = mix( uKit[ 3 ], uKit[ 1 ], EDGE( 0.52, t, ft ) * ( 1.0 - EDGE( 0.88, t, ft ) ) );
       float gl = EDGE( 1.84, t, ft ); ac = mix( ac, uKit[ 9 ], gl );
       vec3 lc = uKit[ 4 ];
@@ -271,7 +270,7 @@
       float isLeather = max( boot * lm, gl * am );
       vec3 fp = vBind / S; float fold = n3( fp * vec3( 1.5, 2.8, 1.8 ) );
       gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.006 * S; gToonK = 1.0 - 0.80 * isSkin;
-      diffuseColor.rgb = c * ( 0.48 + 0.52 * ao ) * mix( 0.93 + 0.12 * fold, 1.0, isSkin );
+      diffuseColor.rgb = c * ( 0.84 + 0.16 * smoothstep( 0.32, 0.40, ao ) );
       gSss = mix( 0.10, 0.88, isSkin ) * ( 0.65 + 0.35 * vPBR.z );
       float isBreeches = ( 1.0 - boot ) * lm;
       float silkR = mix( 0.34, 0.68, isBreeches );

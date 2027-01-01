@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Sculpted Cartoon 3D Animals & Savanna Wildlife (animals.js v8 — Dynamic 2-Segment Spine Animals + Dust & Wind Trails + High-Detail Giraffe)
+   FUN-RIDE 3D (펀라) — Next-Gen Photorealistic Wildlife & Savanna (animals.js v25-NGR)
    - LatheGeometry anatomical torsos & heads (zero blocky boxes!)
    - True 2-joint articulated legs (hip + knee/hock bend + paw/hoof)
    - CatmullRomCurve3 TubeGeometry tails, curved antlers, spiral horns, trunks & tusks
@@ -11,13 +11,13 @@
   const ANIMAL_ROSTER = [
     {
       id:'cheetah', name:'치타', icon:'🐆', locomotion:'quad',
-      color:'#f3b544', accent:'#1c140e', belly:'#fff3cf',
+      color:'#d6a048', accent:'#1a130d', belly:'#ede0bc',
       trait:'평지 스퍼트 +6%', sub:'최고속 평지 가속 · 4족 탄성 갤럽',
       style:'sprinter'
     },
     {
       id:'falcon', name:'송골매', icon:'🦅', locomotion:'fly',
-      color:'#46566e', accent:'#fde68a', belly:'#f8fafc',
+      color:'#445264', accent:'#d9be6a', belly:'#eceef0',
       trait:'내리막 활공 +6%', sub:'공중 비행 · 날개 파닥파닥 & 급강하',
       style:'attacker'
     },
@@ -29,13 +29,13 @@
     },
     {
       id:'rabbit', name:'토끼', icon:'🐇', locomotion:'hop',
-      color:'#f7f4ee', accent:'#f9a8d4', belly:'#ffffff',
+      color:'#e8e3d9', accent:'#d89cb4', belly:'#f2efe8',
       trait:'민첩 · 피버 +25%', sub:'빠른 가속 & 피버 충전 · 깡충 도약',
       style:'sprinter'
     },
     {
       id:'elk', name:'엘크', icon:'🦌', locomotion:'quad',
-      color:'#9b6038', accent:'#4a2a18', belly:'#e4cca8',
+      color:'#855434', accent:'#3e2416', belly:'#d4be9a',
       trait:'업힐 클라이밍 +6%', sub:'오르막 저항 감소 최강 · 대형 가지뿔',
       style:'climber'
     },
@@ -47,25 +47,25 @@
     },
     {
       id:'lion', name:'사자', icon:'🦁', locomotion:'quad',
-      color:'#e0a13e', accent:'#7a4212', belly:'#fae2a8',
+      color:'#c89242', accent:'#633814', belly:'#e6cfa0',
       trait:'추월·피니시 +6%', sub:'후반 승부 & 1:1 추월 파워 · 풍성한 갈기',
       style:'attacker'
     },
     {
       id:'tiger', name:'호랑이', icon:'🐯', locomotion:'quad',
-      color:'#f2741c', accent:'#141210', belly:'#fff4e6',
+      color:'#d16824', accent:'#161310', belly:'#f0e5d6',
       trait:'올라운더 +4.5%', sub:'업힐·평지 균형 파워 · 호피 줄무늬',
       style:'attacker'
     },
     {
       id:'kangaroo', name:'캥거루', icon:'🦘', locomotion:'hop',
-      color:'#c7763c', accent:'#6e3618', belly:'#fbe5c4',
+      color:'#ad6738', accent:'#5e3118', belly:'#e6d2b4',
       trait:'다운힐 탄력 +5.5%', sub:'구릉·내리막 도약 가속 · 강한 뒷다리',
       style:'steady'
     },
     {
       id:'greyhound', name:'그레이하운드', icon:'🐕', locomotion:'quad',
-      color:'#96a3b3', accent:'#334155', belly:'#e8eef5',
+      color:'#828e9c', accent:'#2d3846', belly:'#dde3ea',
       trait:'드래프팅·고속 +6%', sub:'슬림 고속 유지 & 슬립스트림 강화',
       style:'steady'
     }
@@ -400,11 +400,11 @@
   }
 
   function mkToon(THREE, color, texToonGrad, extra){
-    return new THREE.MeshStandardMaterial(Object.assign({ color, roughness:0.74, metalness:0 }, extra || {}));
+    return new THREE.MeshStandardMaterial(Object.assign({ color, roughness:0.56, metalness:0.01 }, extra || {}));
   }
   // Fur / hide that carries the species' markings (painted per pixel in actor.js)
   function mkCoat(THREE, color){
-    const m = mkToon(THREE, color);
+    const m = mkToon(THREE, color, null, { roughness:0.48 });
     m.userData.pat = 1;
     return m;
   }
@@ -575,7 +575,7 @@
 
   // Sculpted 2-Joint Articulated Anatomical Leg (Hip Pivot -> Muscular Thigh -> Knee Pivot -> Tapered Shin -> Paw/Hoof!)
   function makeJointedLeg(THREE, opts){
-    const { x, y, z, upperLen, lowerLen, topR, midR, botR, matUpper, matLower, pawMat, isHoof, isBird } = opts;
+    const { x, y, z, upperLen, lowerLen, matUpper, matLower, pawMat, isHoof, isBird } = opts, topR = opts.topR * 1.14, midR = opts.midR * 1.24, botR = opts.botR * 1.14;   // plump toy limbs
     const hip = new THREE.Group();
     hip.position.set(x, y, z);
 
@@ -690,6 +690,7 @@
       const beak = makeCurvedTube(THREE, [[0, 0.0, -0.17], [0, -0.01, -0.27], [0, -0.09, -0.32]], 0.038, 8, 7, mDarkW, true);
       addCuteEyes(THREE, headPivot, 0.115, 0.025, -0.10, 0.040, '#f59e0b');
       headPivot.add(head, cheek, cap, cere, beak);
+      headPivot.scale.setScalar(1.42); headPivot.position.y += 0.03;
       bodyGroup.add(headPivot);
       parts.headPivot = headPivot;
 
@@ -802,7 +803,8 @@
       beak.rotation.x = -Math.PI * 0.5;
       beak.scale.set(1.25, 1, 0.55);
       beak.position.set(0, 0.91, -0.38);
-      addCuteEyes(THREE, neckPivot, 0.095, 0.97, -0.26, 0.044);
+      addCuteEyes(THREE, neckPivot, 0.118, 1.02, -0.285, 0.056);
+      head.scale.multiplyScalar(1.42); head.position.y += 0.03; beak.scale.multiplyScalar(1.38); beak.position.z -= 0.05;
       neckPivot.add(neckTube, head, beak);
       bodyGroup.add(neckPivot);
       parts.neckPivot = neckPivot;
@@ -869,6 +871,7 @@
       parts.earL = mkSculptEar(-1);
       parts.earR = mkSculptEar(1);
       headPivot.add(parts.earL, parts.earR);
+      headPivot.scale.setScalar(1.46); headPivot.position.y += 0.10 * sc;
       bodyGroup.add(headPivot);
       parts.headPivot = headPivot;
 
@@ -1046,6 +1049,7 @@
         headPivot.add(makeCurvedTube(THREE, hPts, 0.022, 18, 6, mHorn, true));
       }
     }
+    headPivot.scale.setScalar(isHoofed ? 1.24 : 1.40);   // storybook proportion
     frontSpine.add(headPivot);
     parts.headPivot = headPivot;
 
@@ -1167,7 +1171,7 @@
         mObj.shadow.scale.set(altScale, altScale, 1);
       }
       if (mObj.airTrails){
-        const trAlpha = Math.min(0.62, Math.max(0, (spd - 4.8) / 14) * (isStoop ? 1.25 : 0.85));
+        const trAlpha = Math.min(0.32, Math.max(0, (spd - 5.5) / 16) * (isStoop ? 1.15 : 0.70));
         mObj.airTrails.forEach((tr, ti) => {
           tr.visible = trAlpha > 0.05;
           if (tr.visible){
@@ -1286,7 +1290,7 @@
       const gPh = ph * (1.16 + sp * 0.16);
       const strideMult = 1.0 + sp * 0.36;
       const isCatHound = (mObj.animalId === 'cheetah' || mObj.animalId === 'greyhound' || mObj.animalId === 'lion' || mObj.animalId === 'tiger');
-      const flexAmp = (isCatHound ? 0.26 : 0.15) + sp * (isCatHound ? 0.20 : 0.11);
+      const flexAmp = (isCatHound ? 0.17 : 0.12) + sp * (isCatHound ? 0.12 : 0.08);   // calmer spine suits the bigger head
 
       // Asymmetric rotary gallop wave (snappy reach forward + powerful grounded push-off!)
       const gallopWave = (p) => Math.sin(p) + 0.22 * Math.sin(2 * p - 0.55);
@@ -1371,7 +1375,7 @@
         mObj.shadow.scale.set(shS, shS, 1);
       }
       if (mObj.airTrails){
-        const trAlpha = Math.min(0.48, Math.max(0, (rpm - 80) / 36) + (feverActive ? 0.32 : 0));
+        const trAlpha = Math.min(0.26, Math.max(0, (rpm - 84) / 40) + (feverActive ? 0.22 : 0));
         mObj.airTrails.forEach(tr => {
           tr.visible = trAlpha > 0.05;
           if (tr.visible){
@@ -1446,7 +1450,7 @@
 
   function createBaobabTree3D(THREE, texToonGrad, withMonkey){
     const g = new THREE.Group();
-    const mBark  = mkToon(THREE, '#8b6246', texToonGrad);
+    const mBark  = (window.FUNRIDE_TREES && window.FUNRIDE_TREES.barkMaterial) ? window.FUNRIDE_TREES.barkMaterial('#785842') : mkToon(THREE, '#785842', texToonGrad, { roughness:0.88 });
     const mLeaf1 = mkToon(THREE, '#4a9034', texToonGrad);
     const mLeaf2 = mkToon(THREE, '#72b63e', texToonGrad);
 
@@ -1455,15 +1459,19 @@
       [2.10, 0.0], [1.75, 0.9], [1.52, 2.4], [1.46, 4.4], [1.32, 6.2], [0.92, 7.0], [0.10, 7.2]
     ];
     const trunkVecs = tProf.map(p => new THREE.Vector2(p[0], p[1]));
-    const trunk = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(trunkVecs).getPoints(24).map(p => p.set(Math.max(0.01, p.x), p.y)), 26), mBark);
+    const tGeo = new THREE.LatheGeometry(new THREE.SplineCurve(trunkVecs).getPoints(24).map(p => p.set(Math.max(0.01, p.x), p.y)), 26);
+    const tCnt = tGeo.attributes.position.count, tCol = new Float32Array(tCnt * 3);
+    for (let i = 0; i < tCnt; i++){ const y = tGeo.attributes.position.getY(i), s = 0.68 + 0.32 * Math.min(1, y / 6.5); tCol[i*3] = tCol[i*3+1] = tCol[i*3+2] = s; }
+    tGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+    const trunk = new THREE.Mesh(tGeo, mBark);
     addOutline(THREE, trunk, 1.03, 1.01, 1.03);
     g.add(trunk);
 
     // v21: L-system limbs and crown on the bottle trunk
-    g.add(window.FUNRIDE_TREES.make('baobab', { height:10.8, tint:withMonkey ? '#86a83a' : '#6f9a34', bark:'#8b6246', seed:withMonkey ? 6 : 9, width:1.0 }));
+    g.add(window.FUNRIDE_TREES.make('baobab', { height:10.8, tint:withMonkey ? '#687d34' : '#586e2e', bark:'#785842', seed:withMonkey ? 6 : 9, width:1.0 }));
 
     if (withMonkey){
-      const lowBr = makeCurvedTube(THREE, [[1.0,5.3,0], [2.4,5.5,0.1], [3.6,5.2,0.2]], 0.18, 7, 6, mBark, true);
+      const lowBr = makeCurvedTube(THREE, [[1.0,5.3,0], [2.4,5.5,0.1], [3.6,5.2,0.2]], 0.18, 7, 6, mkToon(THREE, '#785842', texToonGrad, { roughness:0.88 }), false);
       g.add(lowBr);
       const monkey = createMonkey3D(THREE, texToonGrad);
       monkey.position.set(3.2, 5.2, 0.2);
@@ -1482,7 +1490,7 @@
     const mLeaf1 = mkToon(THREE, '#569c34', texToonGrad);
     const mLeaf2 = mkToon(THREE, '#8bc442', texToonGrad);
 
-    g.add(window.FUNRIDE_TREES.make('acacia', { height:7.6, tint:withMonkey ? '#93b53c' : '#7aa236', bark:'#6b472e', seed:withMonkey ? 5 : 12, width:0.95 }));
+    g.add(window.FUNRIDE_TREES.make('acacia', { height:7.6, tint:withMonkey ? '#6f8236' : '#5d702e', bark:'#5c422c', seed:withMonkey ? 5 : 12, width:0.95 }));
 
     if (withMonkey){
       const monkey = createMonkey3D(THREE, texToonGrad);
@@ -1987,16 +1995,16 @@
 
   function createSavannaRock3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mRock1 = mkToon(THREE, '#c46a38', texToonGrad);
-    const mRock2 = mkToon(THREE, '#a64d26', texToonGrad);
+    const GFX = window.FUNRIDE_GFX;
+    const mRock1 = mkToon(THREE, '#9c6342', texToonGrad, { roughness:0.88, normalMap: GFX ? GFX.grainNormalTex : null, normalScale: new THREE.Vector2(1.4, 1.4) });
+    const mRock2 = mkToon(THREE, '#7c4c32', texToonGrad, { roughness:0.90, normalMap: GFX ? GFX.grainNormalTex : null, normalScale: new THREE.Vector2(1.4, 1.4) });
     const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), mRock1);
-    r1.scale.set(1.35, 0.72, 1.15);
-    r1.position.set(0, 1.0, 0);
-    addOutline(THREE, r1, 1.03, 1.03, 1.03);
-    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 1), mRock2);
-    r2.position.set(1.6, 0.65, 0.8);
-    addOutline(THREE, r2, 1.04, 1.04, 1.04);
-    g.add(r1, r2);
+    r1.scale.set(1.42, 0.68, 1.18); r1.position.set(0, 0.95, 0); r1.rotation.y = 0.4;
+    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.40, 1), mRock2);
+    r2.scale.set(1.15, 0.78, 1.05); r2.position.set(1.6, 0.62, 0.8);
+    const r3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), mRock2);
+    r3.scale.set(1.25, 0.55, 1.10); r3.position.set(-1.5, 0.42, -0.7);
+    g.add(r1, r2, r3);
     return g;
   }
 
@@ -2074,7 +2082,7 @@
   const PATTERN_OF = { cheetah:'cheetah', tiger:'tiger', falcon:'feather', ostrich:'feather' };
   function createAnimalMesh3D(animalId, THREE, texToonGrad, texShadow){
     const spec = getAnimalById(animalId);
-    return window.FUNRIDE_ACTOR.instance('animal_' + spec.id, () => {
+    return window.FUNRIDE_ACTOR.instance('animal_ngr_' + spec.id, () => {
       const parts = sculptAnimal(spec.id, THREE, texToonGrad, texShadow);
       if (parts.dustPuffs){ parts.dustPuffs.forEach(p => p.parent.remove(p)); parts.dustPuffs = null; }
       if (parts.baseY) parts.bodyGroup.position.y = parts.baseY;

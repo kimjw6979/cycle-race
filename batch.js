@@ -124,7 +124,7 @@
     root.updateMatrixWorld(true);
     const dyn = gatherDynamic(root), groups = new Map(), drop = [];
     root.traverse(o => {
-      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o === root || dyn.has(o) || !o.visible || !o.material || Array.isArray(o.material)) return;
+      if (!o.isMesh || o.isInk || o.isSkinnedMesh || o.isInstancedMesh || o === root || dyn.has(o) || !o.visible || !o.material || Array.isArray(o.material)) return;
       if (!o.geometry || !o.geometry.attributes.position) return;
       let anchor = o.parent, hidden = false;
       for (let q = o.parent; q && q !== root; q = q.parent) if (!q.visible) hidden = true;
@@ -152,6 +152,8 @@
       if (!solid) mesh.userData.noShadow = true;
       if (mesh.material.userData.leafKind) mesh.customDepthMaterial = window.FUNRIDE_TREES.depthMaterial(mesh.material.userData.leafKind);
       g.anchor.add(mesh);
+      if (solid && g.cl.paint && mesh.material.side === THREE.FrontSide) GFX.addInk(mesh, 'prop');
+      else if (solid && mesh.material.userData.leafKind === 'blob') GFX.addInk(mesh, 'leaf');
     });
     const empties = [];
     root.traverse(o => { if (o !== root && !dyn.has(o) && !o.isMesh && !o.isLine && !o.isLight && !o.isSprite && !o.isBone && !o.children.length) empties.push(o); });
@@ -182,8 +184,10 @@
     };
     map.forEach((c, o) => {
       c.userData = remap(o.userData, 0);
-      if (o.isSkinnedMesh) c.skeleton = new THREE.Skeleton(o.skeleton.bones.map(b => map.get(b)), o.skeleton.boneInverses);
+      if (o.isInk){ c.inkOf = map.get(o.inkOf); GFX.regInk(c); }
+      else if (o.isSkinnedMesh) c.skeleton = new THREE.Skeleton(o.skeleton.bones.map(b => map.get(b)), o.skeleton.boneInverses);
     });
+    map.forEach((c, o) => { if (o.isInk && o.isSkinnedMesh) c.skeleton = map.get(o.inkOf).skeleton; });
     for (const k of ['phase', 'bobPhase']) if (typeof root.userData[k] === 'number') root.userData[k] = Math.random() * 6.28;
     return root;
   }

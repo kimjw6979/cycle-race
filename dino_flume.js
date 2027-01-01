@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Jurassic Dino Flume Ride & Pedal Duck Boat Engine (dino_flume.js v1)
+   FUN-RIDE 3D (펀라) — Next-Gen Photorealistic Jurassic Flume Ride (dino_flume.js v25-NGR)
    - 6 Cute Duck & Animal Open-Top Pedal Boats (Yellow Duck, White Swan, Pink Flamingo,
      Aqua Dolphin, Baby Dino, Golden King Duck) with Spinning Rear Paddle Wheel!
    - Seated Cartoon Sports Cyclist Character Inside Cockpit with 2-Bone Analytical IK
@@ -76,6 +76,7 @@
       envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.32
     };
     if (ex.map) opts.map = ex.map;
+    if (ex.normalMap){ opts.normalMap = ex.normalMap; opts.normalScale = ex.normalScale || new THREE.Vector2(1.0, 1.0); }
     if (ex.side !== undefined) opts.side = ex.side;
     if (ex.transparent) opts.transparent = true;
     if (ex.opacity !== undefined) opts.opacity = ex.opacity;
@@ -115,6 +116,52 @@
     window.FUNRIDE_ACTOR.addEyes(parent, xOff, yOff, zOff, r, irisHex);
   }
 
+  let _flumeTimberMaps = null, _flumeBasaltMaps = null;
+  function getFlumeTimberMaps(THREE){
+    if (_flumeTimberMaps) return _flumeTimberMaps;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), GFX = window.FUNRIDE_GFX;
+    const im = g.createImageData(S, S), d = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+      const u = x / S, v = y / S;
+      const g1 = GFX ? GFX.fbm(u * 1.4, v * 0.25, 10, 4, 29) : 0.5;
+      const g2 = GFX ? GFX.fbm(u * 4.0, v * 0.5, 16, 2, 73) : 0.5;
+      const k = 0.45 + g1 * 0.45 + g2 * 0.20;
+      const i = (y * S + x) * 4;
+      d[i] = Math.min(255, Math.round(118 * k));
+      d[i + 1] = Math.min(255, Math.round(86 * k));
+      d[i + 2] = Math.min(255, Math.round(58 * k));
+      d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 4); map.anisotropy = 8;
+    const norm = GFX && GFX.bumpToNormal ? GFX.bumpToNormal(map) : null;
+    _flumeTimberMaps = { map, norm };
+    return _flumeTimberMaps;
+  }
+  function getFlumeBasaltMaps(THREE){
+    if (_flumeBasaltMaps) return _flumeBasaltMaps;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), GFX = window.FUNRIDE_GFX;
+    const im = g.createImageData(S, S), d = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+      const u = x / S, v = y / S;
+      const rock = GFX ? GFX.fbm(u, v, 8, 4, 151) : 0.5;
+      const crag = GFX ? Math.abs(GFX.fbm(u, v, 14, 3, 211) * 2 - 1) : 0.5;
+      const moss = rock > 0.58 ? (rock - 0.58) * 1.4 : 0;
+      const k = 0.42 + rock * 0.40 + crag * 0.25;
+      const i = (y * S + x) * 4;
+      d[i] = Math.min(255, Math.round((92 - moss * 34) * k));
+      d[i + 1] = Math.min(255, Math.round((88 + moss * 26) * k));
+      d[i + 2] = Math.min(255, Math.round((82 - moss * 36) * k));
+      d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(3, 3); map.anisotropy = 8;
+    const norm = GFX && GFX.bumpToNormal ? GFX.bumpToNormal(map) : null;
+    _flumeBasaltMaps = { map, norm };
+    return _flumeBasaltMaps;
+  }
   let _texWake = null, _texFoam = null;
   function ensureFxTextures(THREE){
     if (!_texFoam){
@@ -236,15 +283,15 @@
     const boatGroup = new THREE.Group();
     root.add(boatGroup);
 
-    const mHull   = mkToon(THREE, kit.hull   || '#ffd426', texToonGrad);
-    const mTrim   = mkToon(THREE, kit.trim   || '#ff6b2b', texToonGrad);
-    const mWing   = mkToon(THREE, kit.wing   || '#fffdf7', texToonGrad);
-    const mSeat   = mkToon(THREE, kit.seat   || '#0284c7', texToonGrad);
-    const mWheel  = mkToon(THREE, kit.wheel  || '#ef4444', texToonGrad);
-    const mDark   = mkToon(THREE, '#1e293b', texToonGrad);
-    const mMetal  = mkToon(THREE, '#cbd5e1', texToonGrad);
-    const mGold   = mkToon(THREE, '#fde047', texToonGrad);
-    const mWhite  = mkToon(THREE, '#ffffff', texToonGrad);
+    const mHull   = mkToon(THREE, kit.hull   || '#e8be24', texToonGrad, { roughness:0.20, metalness:0.06 });
+    const mTrim   = mkToon(THREE, kit.trim   || '#d95826', texToonGrad, { roughness:0.26, metalness:0.04 });
+    const mWing   = mkToon(THREE, kit.wing   || '#f4f2ec', texToonGrad, { roughness:0.24, metalness:0.04 });
+    const mSeat   = mkToon(THREE, kit.seat   || '#145a8a', texToonGrad, { roughness:0.44, metalness:0.02 });
+    const mWheel  = mkToon(THREE, kit.wheel  || '#c9342c', texToonGrad, { roughness:0.28, metalness:0.08 });
+    const mDark   = mkToon(THREE, '#1b222e', texToonGrad, { roughness:0.48, metalness:0.12 });
+    const mMetal  = mkToon(THREE, '#cfd6de', texToonGrad, { roughness:0.18, metalness:0.90 });
+    const mGold   = mkToon(THREE, '#d9b438', texToonGrad, { roughness:0.22, metalness:0.82 });
+    const mWhite  = mkToon(THREE, '#f2f4f6', texToonGrad, { roughness:0.24, metalness:0.04 });
 
     // 1A. Open-Top Sculpted Rounded Boat Hull (Low-Profile Gunwales so Rider is 100% Visible!)
     const hullFloor = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.56, 0.24, 16), mHull);
@@ -588,8 +635,8 @@
 
     // Giant Water-Slide Splashdown Ring & Plume Burst
     const splashRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.75, 1.55, 24),
-      new THREE.MeshBasicMaterial({ color:'#e0f7ff', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
+      new THREE.PlaneGeometry(3.2, 3.2),
+      new THREE.MeshBasicMaterial({ map:_texFoam, color:'#eefaff', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
     );
     splashRing.rotation.x = -Math.PI / 2;
     splashRing.position.set(0, 0.08, 0);
@@ -806,8 +853,9 @@
   // 2A. Iconic Timber Jurassic Dino River Park Entrance Arch w/ Flaming Torches!
   function createDinoParkGate3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mWood = mkToon(THREE, '#6b3f20', texToonGrad);
-    const mStone = mkToon(THREE, '#64748b', texToonGrad);
+    const tm = getFlumeTimberMaps(THREE), bm = getFlumeBasaltMaps(THREE);
+    const mWood = mkToon(THREE, '#8c694a', texToonGrad, { map:tm.map, normalMap:tm.norm, roughness:0.80 });
+    const mStone = mkToon(THREE, '#7c7870', texToonGrad, { map:bm.map, normalMap:bm.norm, roughness:0.88 });
     const mFlame = new THREE.MeshBasicMaterial({ color:'#fb923c' });
     const mCore  = new THREE.MeshBasicMaterial({ color:'#fef08a' });
     const flames = [];
@@ -845,9 +893,9 @@
   // 2B. Towering Brachiosaurus (14m Long-Necked Herbivore Swaying Over Riverbank!)
   function createBrachiosaurus3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#4d9a54', texToonGrad, { pat:1 });
-    const mBelly = mkToon(THREE, '#b8df8c', texToonGrad);
-    const mSpot = mkToon(THREE, '#2d6836', texToonGrad);
+    const mBody = mkToon(THREE, '#5c6654', texToonGrad, { pat:1, roughness:0.54 });
+    const mBelly = mkToon(THREE, '#8f927a', texToonGrad, { roughness:0.62 });
+    const mSpot = mkToon(THREE, '#3f473a', texToonGrad, { roughness:0.56 });
 
     const torso = makeSphere(THREE, 2.35, 12, mBody, true);
     torso.scale.set(0.88, 1.02, 1.55);
@@ -866,36 +914,49 @@
       g.add(leg);
     }
 
-    // Sweeping Long Curved Neck + Crested Brachiosaurus Head!
+    // Multi-bone Articulated Long Neck (neckPivot -> neckMid -> headPivot) + 2-segment Tail!
     const neckPivot = new THREE.Group();
     neckPivot.position.set(0, 5.2, -2.2);
-    const neck = makeCurvedTube(THREE, [[0,0,0], [0,2.8,-1.3], [0,5.6,-2.1], [0,8.2,-2.7]], 0.72, 14, 9, mBody, true);
+    neckPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,2.1,-0.95], [0,4.2,-1.65]], 0.78, 8, 9, mBody, true));
+
+    const neckMid = new THREE.Group();
+    neckMid.position.set(0, 4.2, -1.65);
+    neckMid.add(makeCurvedTube(THREE, [[0,0,0], [0,2.0,-0.60], [0,4.0,-1.05]], 0.62, 8, 9, mBody, true));
+    neckPivot.add(neckMid);
+
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 4.0, -1.05);
     const head = makeSphere(THREE, 0.78, 10, mBody, true);
     head.scale.set(0.85, 0.85, 1.48);
-    head.position.set(0, 8.4, -3.2);
+    head.position.set(0, 0.2, -0.5);
     const crest = makeSphere(THREE, 0.44, 8, mSpot, true);
     crest.scale.set(0.65, 1.15, 0.95);
-    crest.position.set(0, 9.0, -2.95);
-    addCuteEyes(THREE, neckPivot, 0.54, 8.6, -3.55, 0.16);
-    neckPivot.add(neck, head, crest);
+    crest.position.set(0, 0.8, -0.25);
+    addCuteEyes(THREE, headPivot, 0.54, 0.4, -0.85, 0.16);
+    headPivot.add(head, crest);
+    neckMid.add(headPivot);
     g.add(neckPivot);
 
     const tailPivot = new THREE.Group();
     tailPivot.position.set(0, 3.6, 2.8);
-    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.6,2.2], [0,-1.0,4.8], [0,-0.4,6.6]], 0.52, 10, 7, mBody, true));
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.5,1.8], [0,-0.8,3.4]], 0.56, 7, 7, mBody, true));
+    const tailTip = new THREE.Group();
+    tailTip.position.set(0, -0.8, 3.4);
+    tailTip.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.1,1.6], [0,0.4,3.2]], 0.36, 7, 7, mBody, true));
+    tailPivot.add(tailTip);
     g.add(tailPivot);
 
     g.scale.setScalar(1.26);
-    g.userData = { neckPivot, tailPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { neckPivot, neckMid, headPivot, tailPivot, tailTip, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
   // 2C. Armored Stegosaurus w/ Vivid Terracotta Dorsal Plates & Spiked Tail!
   function createStegosaurus3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody  = mkToon(THREE, '#5a9440', texToonGrad, { pat:1 });
-    const mPlate = mkToon(THREE, '#ea580c', texToonGrad);
-    const mSpike = mkToon(THREE, '#fef3c7', texToonGrad);
+    const mBody  = mkToon(THREE, '#535f46', texToonGrad, { pat:1, roughness:0.58 });
+    const mPlate = mkToon(THREE, '#8c5432', texToonGrad, { roughness:0.50 });
+    const mSpike = mkToon(THREE, '#d6ccb2', texToonGrad, { roughness:0.36 });
 
     const body = makeSphere(THREE, 1.55, 12, mBody, true);
     body.scale.set(0.84, 1.12, 1.58);
@@ -923,38 +984,45 @@
       }
     }
 
-    // Small low-slung head
+    // Articulated Stegosaurus head bone
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 1.95, -2.05);
     const head = makeSphere(THREE, 0.48, 10, mBody, true);
     head.scale.set(0.82, 0.78, 1.45);
-    head.position.set(0, 1.85, -2.65);
-    addCuteEyes(THREE, g, 0.34, 1.95, -2.85, 0.11);
-    g.add(head);
+    head.position.set(0, -0.10, -0.60);
+    addCuteEyes(THREE, headPivot, 0.34, 0.0, -0.80, 0.11);
+    headPivot.add(head);
+    g.add(headPivot);
 
-    // Swishing spiked tail (Thagomizer)
+    // 2-Segment Articulated Swishing Spiked Tail (tailPivot -> tailTip)
     const tailPivot = new THREE.Group();
     tailPivot.position.set(0, 2.2, 2.0);
-    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.25,1.5], [0,-0.10,2.8]], 0.36, 8, 7, mBody, true));
-    for (const tz of [2.1, 2.65]){
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.18,0.8], [0,-0.24,1.5]], 0.40, 6, 7, mBody, true));
+    const tailTip = new THREE.Group();
+    tailTip.position.set(0, -0.24, 1.5);
+    tailTip.add(makeCurvedTube(THREE, [[0,0,0], [0,0.06,0.7], [0,0.14,1.35]], 0.28, 6, 7, mBody, true));
+    for (const tz of [0.65, 1.18]){
       for (const s of [-1, 1]){
         const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.85, 6), mSpike);
-        sp.position.set(s * 0.42, 0.18, tz);
+        sp.position.set(s * 0.40, 0.32, tz);
         sp.rotation.z = -s * 1.05;
-        tailPivot.add(sp);
+        tailTip.add(sp);
       }
     }
+    tailPivot.add(tailTip);
     g.add(tailPivot);
 
     g.scale.setScalar(1.25);
-    g.userData = { tailPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { headPivot, tailPivot, tailTip, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
   // 2D. Triceratops w/ Grand Ornamental Frill & Three Curved Horns!
   function createTriceratops3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#b56c3b', texToonGrad, { pat:1 });
-    const mFrill = mkToon(THREE, '#d97706', texToonGrad);
-    const mHorn = mkToon(THREE, '#fffbeb', texToonGrad);
+    const mBody = mkToon(THREE, '#6b5748', texToonGrad, { pat:1, roughness:0.60 });
+    const mFrill = mkToon(THREE, '#7c5338', texToonGrad, { roughness:0.56 });
+    const mHorn = mkToon(THREE, '#dfd6be', texToonGrad, { roughness:0.34 });
 
     const body = makeSphere(THREE, 1.55, 12, mBody, true);
     body.scale.set(0.95, 0.96, 1.45);
@@ -968,7 +1036,10 @@
         g.add(leg);
       }
     }
-    g.add(makeCurvedTube(THREE, [[0,1.7,2.0], [0,1.3,3.2], [0,1.0,4.2]], 0.34, 8, 7, mBody, true));
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(0, 1.7, 2.0);
+    tailPivot.add(makeCurvedTube(THREE, [[0,0,0], [0,-0.4,1.2], [0,-0.7,2.2]], 0.34, 8, 7, mBody, true));
+    g.add(tailPivot);
 
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 2.05, -1.65);
@@ -990,16 +1061,16 @@
     g.add(headPivot);
 
     g.scale.setScalar(1.25);
-    g.userData = { headPivot, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { headPivot, tailPivot, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
   // 2E. Flapping Pteranodon Gliding High Across the Gorge!
   function createPteranodon3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBody = mkToon(THREE, '#c25934', texToonGrad, { pat:1 });
-    const mWing = mkToon(THREE, '#ea8c4a', texToonGrad, { side:THREE.DoubleSide });
-    const mBeak = mkToon(THREE, '#fbbf24', texToonGrad);
+    const mBody = mkToon(THREE, '#5e4134', texToonGrad, { pat:1, roughness:0.56 });
+    const mWing = mkToon(THREE, '#7a523e', texToonGrad, { side:THREE.DoubleSide, roughness:0.58 });
+    const mBeak = mkToon(THREE, '#b58d46', texToonGrad, { roughness:0.38 });
 
     const torso = makeSphere(THREE, 0.55, 10, mBody, true);
     torso.scale.set(0.75, 0.72, 1.65);
@@ -1035,9 +1106,9 @@
   // 2F. Velociraptor Pack + Broken Restricted-Zone Warning Fence!
   function createRaptorPack3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mRap  = mkToon(THREE, '#4a6b3e', texToonGrad, { pat:1 });
-    const mStr  = mkToon(THREE, '#263820', texToonGrad);
-    const mPost = mkToon(THREE, '#475569', texToonGrad);
+    const mRap  = mkToon(THREE, '#4a573e', texToonGrad, { pat:1, roughness:0.48 });
+    const mStr  = mkToon(THREE, '#2a3324', texToonGrad, { roughness:0.52 });
+    const mPost = mkToon(THREE, '#545f6e', texToonGrad, { roughness:0.40, metalness:0.74 });
     const mWarn = mkToon(THREE, '#facc15', texToonGrad);
     const mRed  = new THREE.MeshBasicMaterial({ color:'#ef4444' });
 
@@ -1055,7 +1126,7 @@
     beacon.position.set(-1.7, 3.5, 0.6);
     g.add(beacon);
 
-    const raptors = [];
+    const raptors = [], rapHeads = [], rapTails = [], rapLegsL = [], rapLegsR = [];
     for (const [rx, rz, sc] of [[-0.65, -0.4, 1.0], [0.85, -0.65, 0.88]]){
       const rap = new THREE.Group();
       rap.position.set(rx, 0, rz);
@@ -1064,67 +1135,80 @@
       body.scale.set(0.72, 0.85, 1.68);
       body.position.set(0, 1.25, 0);
       body.rotation.x = -0.18;
-      const neck = makeCurvedTube(THREE, [[0,1.32,-0.65], [0,1.72,-0.98], [0,1.95,-1.28]], 0.22, 8, 7, mRap, true);
+      const headPiv = new THREE.Group();
+      headPiv.position.set(0, 1.32, -0.65);
+      const neck = makeCurvedTube(THREE, [[0,0,0], [0,0.40,-0.33], [0,0.63,-0.63]], 0.22, 8, 7, mRap, true);
       const head = makeSphere(THREE, 0.34, 9, mRap, true);
       head.scale.set(0.76, 0.78, 1.55);
-      head.position.set(0, 1.98, -1.55);
-      addCuteEyes(THREE, rap, 0.22, 2.08, -1.62, 0.08, '#f59e0b');
-      const tail = makeCurvedTube(THREE, [[0,1.25,0.75], [0,1.32,1.95], [0,1.42,3.15]], 0.16, 8, 6, mStr, true);
-      for (const s of [-1, 1]){
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 1.15, 7), mRap);
-        leg.position.set(s * 0.34, 0.58, 0.12);
-        rap.add(leg);
-      }
-      rap.add(body, neck, head, tail);
+      head.position.set(0, 0.66, -0.90);
+      addCuteEyes(THREE, headPiv, 0.22, 0.76, -0.97, 0.08, '#f59e0b');
+      headPiv.add(neck, head);
+
+      const tailPiv = new THREE.Group();
+      tailPiv.position.set(0, 1.25, 0.75);
+      tailPiv.add(makeCurvedTube(THREE, [[0,0,0], [0,0.07,1.20], [0,0.17,2.40]], 0.16, 8, 6, mStr, true));
+
+      const mkRLeg = (s) => {
+        const lp = new THREE.Group();
+        lp.position.set(s * 0.34, 1.08, 0.12);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 1.08, 7), mRap);
+        leg.position.set(0, -0.54, 0);
+        lp.add(leg);
+        return lp;
+      };
+      const legL = mkRLeg(-1), legR = mkRLeg(1);
+      rap.add(body, headPiv, tailPiv, legL, legR);
       g.add(rap);
-      raptors.push(rap);
+      raptors.push(rap); rapHeads.push(headPiv); rapTails.push(tailPiv); rapLegsL.push(legL); rapLegsR.push(legR);
     }
 
     g.scale.setScalar(1.28);
-    g.userData = { raptors, beacon, phase: Math.random() * 6.28, faceRoad: true };
+    g.userData = { raptors, rapHeads, rapTails, rapLegsL, rapLegsR, beacon, phase: Math.random() * 6.28, faceRoad: true };
     return g;
   }
 
   // 2G. Prehistoric Giant Jungle Palm / Fern Tree & Volcanic Lava Rock
   function createJungleFernTree3D(THREE, texToonGrad){
-    const g = new THREE.Group();
-    const mTrunk = mkToon(THREE, '#6b4226', texToonGrad);
-    const mLeaf1 = mkToon(THREE, '#2e8b3c', texToonGrad);
-    const mLeaf2 = mkToon(THREE, '#58b43e', texToonGrad);
-    const h = 6.5 + Math.random() * 3.5;
-    g.add(makeCurvedTube(THREE, [[0,0,0], [0.4, h*0.5, 0.1], [-0.2, h, 0]], 0.36, 8, 7, mTrunk, true));
-    for (let i = 0; i < 7; i++){
-      const ang = (i / 7) * Math.PI * 2;
-      const frond = makeSphere(THREE, 2.2, 8, i % 2 === 0 ? mLeaf1 : mLeaf2, true);
-      frond.scale.set(1.25, 0.18, 0.46);
-      frond.position.set(-0.2 + Math.cos(ang) * 2.1, h + 0.1, Math.sin(ang) * 2.1);
-      frond.rotation.y = -ang;
-      frond.rotation.z = -0.32;
-      g.add(frond);
+    const h = 6.2 + Math.random() * 4.2;
+    if (window.FUNRIDE_TREES && window.FUNRIDE_TREES.palm){
+      const seed = 100 + Math.floor(Math.random() * 14);
+      const tints = ['#245926', '#336b2c', '#1e4c24', '#3f7630'];
+      const p = window.FUNRIDE_TREES.palm({
+        height: h, radius: 0.30, lean: (Math.random() - 0.5) * 1.8,
+        fronds: 17, frond: 3.7, leaflet: 0.96, droop: 0.68,
+        tint: tints[seed % tints.length], bark: '#5a4430', seed
+      });
+      p.rotation.y = Math.random() * 6.283;
+      return p;
     }
+    const g = new THREE.Group();
+    const mTrunk = mkToon(THREE, '#5a4430', texToonGrad);
+    g.add(makeCurvedTube(THREE, [[0,0,0], [0.4, h*0.5, 0.1], [-0.2, h, 0]], 0.34, 8, 7, mTrunk, false));
     return g;
   }
 
   function createVolcanoRock3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mBasalt = mkToon(THREE, '#3b353c', texToonGrad);
-    const mLava   = new THREE.MeshBasicMaterial({ color:'#f97316' });
-    const r1 = new THREE.Mesh(new THREE.ConeGeometry(4.2, 11.5, 7), mBasalt);
-    r1.position.set(0, 5.5, 0);
-    addOutline(THREE, r1, 1.03, 1.01, 1.03);
-    const vein = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.42, 9.2, 6), mLava);
-    vein.position.set(1.2, 4.4, 1.1);
-    vein.rotation.z = -0.22;
-    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), mBasalt);
-    r2.position.set(-2.5, 1.8, 1.2);
-    g.add(r1, vein, r2);
+    const bm = getFlumeBasaltMaps(THREE);
+    const mBasalt = mkToon(THREE, '#5c5854', texToonGrad, { map:bm.map, normalMap:bm.norm, normalScale:new THREE.Vector2(1.4, 1.4), roughness:0.88 });
+    const mMoss   = mkToon(THREE, '#3d5232', texToonGrad, { map:bm.map, normalMap:bm.norm, roughness:0.90 });
+    const mLava   = new THREE.MeshStandardMaterial({ color:'#ff5a14', emissive:'#ff4800', emissiveIntensity:3.4, roughness:0.4 });
+    const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.4, 1), mBasalt);
+    r1.scale.set(1.05, 2.35, 0.92); r1.position.set(0, 5.0, 0); r1.rotation.y = 0.5;
+    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.8, 1), mBasalt);
+    r2.scale.set(1.25, 1.15, 1.10); r2.position.set(-2.6, 2.0, 1.1);
+    const r3 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4, 1), mMoss);
+    r3.scale.set(1.30, 0.85, 1.15); r3.position.set(2.4, 1.5, -0.8);
+    const vein = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.36, 8.6, 6), mLava);
+    vein.position.set(1.1, 4.2, 1.0); vein.rotation.z = -0.22;
+    g.add(r1, r2, r3, vein);
     return g;
   }
 
   // 2H. Restricted Lab Dark Steel Conveyor Lift-Hill Arch (placed automatically on steep climbs >= 4.2%!)
   function createFlumeLiftArch3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mSteel  = mkToon(THREE, '#263042', texToonGrad);
+    const mSteel  = mkToon(THREE, '#2b3440', texToonGrad, { roughness:0.42, metalness:0.72 });
     const mHazard = mkToon(THREE, '#facc15', texToonGrad);
     const mRed    = new THREE.MeshBasicMaterial({ color:'#ef4444' });
     const beacons = [];
@@ -1153,13 +1237,13 @@
   // 2I. MONUMENTAL T-REX AMBUSH GANTRY AT EVERY WATER-SLIDE DROP CREST!
   function createTRexAmbushGate3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mSteel = mkToon(THREE, '#1e293b', texToonGrad);
-    const mWarn  = mkToon(THREE, '#facc15', texToonGrad);
-    const mRed   = new THREE.MeshBasicMaterial({ color:'#ef4444' });
-    const mRex   = mkToon(THREE, '#6b4c32', texToonGrad, { pat:1 });
-    const mBelly = mkToon(THREE, '#b99364', texToonGrad);
-    const mEye   = new THREE.MeshBasicMaterial({ color:'#facc15' });
-    const mTooth = new THREE.MeshBasicMaterial({ color:'#ffffff' });
+    const mSteel = mkToon(THREE, '#262f3b', texToonGrad, { roughness:0.44, metalness:0.72 });
+    const mWarn  = mkToon(THREE, '#d9a816', texToonGrad, { roughness:0.48, metalness:0.15 });
+    const mRed   = new THREE.MeshStandardMaterial({ color:'#ef4444', emissive:'#ff2020', emissiveIntensity:3.0, roughness:0.25 });
+    const mRex   = mkToon(THREE, '#594a3a', texToonGrad, { pat:1, roughness:0.44 });
+    const mBelly = mkToon(THREE, '#8f7d63', texToonGrad, { roughness:0.52 });
+    const mEye   = new THREE.MeshStandardMaterial({ color:'#f59e0b', emissive:'#f59e0b', emissiveIntensity:1.8, roughness:0.12 });
+    const mTooth = mkToon(THREE, '#e8e0cf', texToonGrad, { roughness:0.26 });
 
     // Heavy containment gantry framing the drop crest
     for (const s of [-1, 1]){
@@ -1252,24 +1336,42 @@
         if (!m.visible) continue;
         const ph = m.userData.phase || 0;
         if (m.userData.neckPivot){
-          m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.1 + ph) * 0.12;
-          m.userData.neckPivot.rotation.y = Math.sin(nowS * 0.75 + ph) * 0.22;
+          m.userData.neckPivot.rotation.x = Math.sin(nowS * 1.1 + ph) * 0.11;
+          m.userData.neckPivot.rotation.y = Math.sin(nowS * 0.75 + ph) * 0.18;
+        }
+        if (m.userData.neckMid){
+          m.userData.neckMid.rotation.x = Math.sin(nowS * 1.1 + ph - 0.65) * 0.10;
+          m.userData.neckMid.rotation.y = Math.sin(nowS * 0.75 + ph - 0.65) * 0.14;
+        }
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = -Math.sin(nowS * 1.1 + ph - 1.1) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.3 + ph) * 0.16;
         }
         if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 1.5 + ph) * 0.22;
+        if (m.userData.tailTip)   m.userData.tailTip.rotation.y   = Math.sin(nowS * 1.5 + ph - 0.9) * 0.28;
       }
     }
     if (propPools.dinoStego){
       for (const m of propPools.dinoStego){
-        if (!m.visible || !m.userData.tailPivot) continue;
-        m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.4 + (m.userData.phase || 0)) * 0.34;
+        if (!m.visible) continue;
+        const ph = m.userData.phase || 0;
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = Math.sin(nowS * 1.5 + ph) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.1 + ph) * 0.18;
+        }
+        if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.4 + ph) * 0.28;
+        if (m.userData.tailTip)   m.userData.tailTip.rotation.y   = Math.sin(nowS * 2.4 + ph - 0.85) * 0.36;
       }
     }
     if (propPools.dinoTricera){
       for (const m of propPools.dinoTricera){
-        if (!m.visible || !m.userData.headPivot) continue;
+        if (!m.visible) continue;
         const ph = m.userData.phase || 0;
-        m.userData.headPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.14;
-        m.userData.headPivot.rotation.y = Math.sin(nowS * 1.0 + ph) * 0.18;
+        if (m.userData.headPivot){
+          m.userData.headPivot.rotation.x = Math.sin(nowS * 1.6 + ph) * 0.14;
+          m.userData.headPivot.rotation.y = Math.sin(nowS * 1.0 + ph) * 0.20;
+        }
+        if (m.userData.tailPivot) m.userData.tailPivot.rotation.y = Math.sin(nowS * 2.1 + ph) * 0.24;
       }
     }
     if (propPools.dinoPtera){
@@ -1290,8 +1392,22 @@
         if (m.userData.beacon) m.userData.beacon.material.color.set(flash ? '#ef4444' : '#7f1d1d');
         if (m.userData.raptors){
           m.userData.raptors.forEach((rp, idx) => {
-            rp.position.y = Math.abs(Math.sin(nowS * 4.2 + ph + idx * 1.4)) * 0.24;
-            rp.rotation.y = Math.sin(nowS * 2.2 + ph + idx) * 0.26;
+            const rpPh = nowS * 4.6 + ph + idx * 1.4;
+            rp.position.y = Math.abs(Math.sin(rpPh)) * 0.20;
+            rp.rotation.y = Math.sin(nowS * 2.0 + ph + idx) * 0.24;
+            if (m.userData.rapHeads && m.userData.rapHeads[idx]){
+              m.userData.rapHeads[idx].rotation.x = Math.sin(rpPh - 0.5) * 0.18;
+              m.userData.rapHeads[idx].rotation.y = Math.sin(nowS * 3.2 + ph + idx) * 0.26;
+            }
+            if (m.userData.rapTails && m.userData.rapTails[idx]){
+              m.userData.rapTails[idx].rotation.y = Math.sin(rpPh - 0.9) * 0.34;
+            }
+            if (m.userData.rapLegsL && m.userData.rapLegsL[idx]){
+              m.userData.rapLegsL[idx].rotation.x =  Math.sin(rpPh) * 0.48;
+            }
+            if (m.userData.rapLegsR && m.userData.rapLegsR[idx]){
+              m.userData.rapLegsR[idx].rotation.x = -Math.sin(rpPh) * 0.48;
+            }
           });
         }
       }

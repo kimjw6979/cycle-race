@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — One-piece Skinned Characters (actor.js v21)
+   FUN-RIDE 3D (펀라) — Next-Gen Photorealistic Skinned Actors (actor.js v25-NGR)
    1. Shapes (spheres, cones, lathes, tubes) are read as signed distance fields
    2. Fields are blended smoothly and re-meshed (surface nets) into ONE body
    3. Every vertex gets bone weights from the joints that shaped it
@@ -157,7 +157,7 @@
       if (s !== val[c + sxy] < 0) quad(cellV[c - 1 - nx], cellV[c - nx], cellV[c], cellV[c - 1], !s);
     }
     const nv = P.length / 3, pos = new Float32Array(P), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), pbr = new Float32Array(nv * 4), pat = new Float32Array(nv * 4);
-    const si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4), e = h * 0.5;
+    const si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4), e = h * (o.soft || 0.5);
     const grad = (x, y, z, out) => {
       out[0] = field(x + e, y, z) - field(x - e, y, z); out[1] = field(x, y + e, z) - field(x, y - e, z); out[2] = field(x, y, z + e) - field(x, y, z - e);
       const l = Math.hypot(out[0], out[1], out[2]) || 1; out[0] /= l; out[1] /= l; out[2] /= l;
@@ -184,7 +184,7 @@
         if (w > 0.002){ cw += w; r += p.col[0] * w; gg += p.col[1] * w; b += p.col[2] * w; p0 += p.pbr[0] * w; p1 += p.pbr[1] * w; p2 += p.pbr[2] * w; p3 += p.pbr[3] * w; pm += (p.pat || 0) * w; }
         const e2 = Math.exp(-dd / (p.sigma || sig)); if (e2 > acc[p.bone]) acc[p.bone] = e2;
       }
-      col[v * 3] = r / cw * ao; col[v * 3 + 1] = gg / cw * ao; col[v * 3 + 2] = b / cw * ao;
+      col[v * 3] = r / cw; col[v * 3 + 1] = gg / cw; col[v * 3 + 2] = b / cw;
       pbr[v * 4] = p0 / cw; pbr[v * 4 + 1] = p1 / cw; pbr[v * 4 + 2] = p2 / cw * (0.55 + 0.75 * thin); pbr[v * 4 + 3] = p3 / cw;
       pat[v * 4] = pm / cw; pat[v * 4 + 1] = pm / cw < -5 ? -1 : 0; pat[v * 4 + 3] = ao;
       best4.length = 0;
@@ -240,6 +240,7 @@
      Actor material (fur, scales, cloth, skin are painted per pixel in bind space)
      --------------------------------------------------------------------- */
   const GL_COMMON = `
+    vec2 kseg( vec3 p, vec3 a, vec3 b ){ vec3 d = b - a; float r = dot( p - a, d ) / dot( d, d ); return vec2( length( p - a - d * clamp( r, 0.0, 1.0 ) ), r ); }
     vec3 h33( vec3 p ){ p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
     float n3( vec3 p ){ return gnoise( p.xy + p.z * 0.37 ) * 0.5 + gnoise( p.zy * 1.13 + p.x * 0.41 ) * 0.5; }
     vec2 cell3( vec3 x ){
@@ -253,33 +254,61 @@
   const P = GFX.PATTERNS;
   P.common = GL_COMMON;
   // Fur / hide markings. coat = where markings apply, belly = underside
-  const furBase = body => `
+  const furBase = (body, roughExpr, sssVal, bumpScale) => `
     if ( vPat.x > -5.0 ){
-      float coat = saturate( vPat.x ), belly = smoothstep( -0.25, -0.85, vBindN.y ) , ao = vPat.w;
-      float fn = n3( vBind * vec3( 5.0, 5.0, 2.2 ) ), ff = n3( vBind * vec3( 7.0, 6.0, 2.0 ) );
+      float coat = saturate( vPat.x ), belly = smoothstep( -0.25, -0.85, vBindN.y ), ao = vPat.w;
+      float fn = n3( vBind * vec3( 3.6, 3.6, 2.0 ) ), ff = n3( vBind * vec3( 9.5, 8.5, 4.0 ) );
       vec3 c = diffuseColor.rgb;
       ${body}
-      c *= 0.86 + 0.20 * fn + 0.13 * ( ff - 0.5 );
-      diffuseColor.rgb = c; gPatH = ff * 0.0045 + fn * 0.006; roughnessFactor = 0.82;
+      c *= 0.80 + 0.20 * smoothstep( 0.30, 0.42, ao );
+      diffuseColor.rgb = c;
+      gPatH = ( ff * 0.0014 + fn * 0.0040 ) * ${bumpScale || '1.0'}; gToonK = 0.45;
+      roughnessFactor = clamp( ${roughExpr || 'mix( 0.36, 0.54, fn )'}, 0.14, 0.90 );
+      gSss = max( gSss, ${sssVal || '0.24'} );
     }`;
-  P.fur = furBase('c = mix( c, c * 1.35 + vec3( 0.10, 0.08, 0.05 ), belly * 0.55 * coat );');
-  P.cheetah = furBase(`c = mix( c, vec3( 0.90, 0.80, 0.60 ), belly * 0.8 );
+  // Sleek thoroughbred / mammal coat sheen (responds to muscle curves & sunlight!)
+  P.fur = furBase(
+    'c = mix( c, c * 1.28 + vec3( 0.08, 0.06, 0.04 ), belly * 0.48 * coat );',
+    'mix( 0.34, 0.52, fn )', '0.26', '1.15'
+  );
+  P.cheetah = furBase(`c = mix( c, vec3( 0.86, 0.76, 0.56 ), belly * 0.78 );
       vec2 s = cell3( vBind * 12.5 ); float sp = smoothstep( 0.36, 0.28, s.x + ( fn - 0.5 ) * 0.10 ) * ( 1.0 - belly * 0.85 );
-      c = mix( c, vec3( 0.030, 0.018, 0.010 ) * ( 0.5 + ao ), sp * smoothstep( 0.05, 0.4, coat ) );`);
-  P.tiger = furBase(`c = mix( c, vec3( 0.92, 0.86, 0.74 ), belly * 0.9 );
+      c = mix( c, vec3( 0.025, 0.015, 0.009 ) * ( 0.5 + ao ), sp * smoothstep( 0.05, 0.4, coat ) );`,
+    'mix( 0.40, 0.56, fn )', '0.24', '1.1'
+  );
+  P.tiger = furBase(`c = mix( c, vec3( 0.88, 0.82, 0.70 ), belly * 0.86 );
       float ss = vBind.z * 24.0 + n3( vBind * 2.2 ) * 9.0 + abs( vBind.x ) * 6.0 * sign( vBind.z ); float th = 0.35 + 0.55 * n3( vBind * 3.7 + 4.0 );
       float st = smoothstep( th, th + 0.16, sin( ss ) ) * ( 1.0 - belly * 0.75 );
-      c = mix( c, vec3( 0.022, 0.014, 0.012 ), st * smoothstep( 0.05, 0.4, coat ) );`);
+      c = mix( c, vec3( 0.018, 0.012, 0.010 ), st * smoothstep( 0.05, 0.4, coat ) );`,
+    'mix( 0.42, 0.58, fn )', '0.24', '1.15'
+  );
   P.zebra = furBase(`float ss = vBind.z * 26.0 + n3( vBind * 1.7 ) * 7.0 + vBind.y * 8.0; float st = smoothstep( -0.10, 0.12, sin( ss ) );
-      c = mix( c, mix( vec3( 0.86, 0.84, 0.78 ), vec3( 0.020, 0.018, 0.020 ), st * ( 1.0 - belly * 0.6 ) ), smoothstep( 0.05, 0.4, coat ) );`);
+      c = mix( c, mix( vec3( 0.84, 0.82, 0.76 ), vec3( 0.018, 0.016, 0.018 ), st * ( 1.0 - belly * 0.6 ) ), smoothstep( 0.05, 0.4, coat ) );`,
+    'mix( 0.36, 0.50, fn )', '0.22', '1.05'
+  );
   P.giraffe = furBase(`vec2 s = cell3( vBind * vec3( 3.6, 3.1, 3.6 ) ); float e = s.y - s.x + ( fn - 0.5 ) * 0.10; float pt = smoothstep( 0.10, 0.17, e );
-      vec3 brown = mix( vec3( 0.34, 0.13, 0.035 ), vec3( 0.50, 0.22, 0.06 ), fn );
-      c = mix( c, mix( vec3( 0.86, 0.68, 0.38 ), brown, pt * ( 1.0 - belly * 0.7 ) ), smoothstep( 0.05, 0.4, coat ) );`);
-  P.hide = furBase(`c = mix( c, c * 1.28 + 0.02, belly * 0.4 ); float w = n3( vBind * vec3( 0.9, 1.9, 0.9 ) ); c *= 0.86 + 0.26 * smoothstep( 0.35, 0.6, w ); ff = w * 5.0;`);
-  P.scales = furBase(`vec2 s = cell3( vBind * 9.0 ); float back = smoothstep( 0.1, 0.9, vBindN.y ); float mot = smoothstep( 0.50, 0.62, n3( vBind * 1.3 + 2.0 ) );
-      c = mix( c, c * vec3( 0.52, 0.58, 0.55 ), max( back * 0.75, mot * 0.55 ) * coat ); c = mix( c, c * 1.30 + vec3( 0.13, 0.12, 0.06 ), belly * 0.75 * coat );
-      ff = smoothstep( 0.0, 0.32, s.y - s.x ); fn = 0.55;`);
-  P.feather = furBase(`float bar = smoothstep( 0.1, 0.5, sin( vBind.z * 62.0 + n3( vBind * 6.0 ) * 5.0 ) ) * belly; c = mix( c, c * 0.45, bar * 0.6 * coat ); vec2 s = cell3( vBind * vec3( 15.0, 15.0, 8.0 ) ); ff = s.x * 0.9;`);
+      vec3 brown = mix( vec3( 0.28, 0.11, 0.030 ), vec3( 0.44, 0.19, 0.05 ), fn );
+      c = mix( c, mix( vec3( 0.82, 0.66, 0.40 ), brown, pt * ( 1.0 - belly * 0.7 ) ), smoothstep( 0.05, 0.4, coat ) );`,
+    'mix( 0.42, 0.58, fn )', '0.22', '1.05'
+  );
+  // Deeply wrinkled dry elephant / rhino hide
+  P.hide = furBase(`c = mix( c, c * 1.18 + 0.015, belly * 0.35 ); float w = n3( vBind * vec3( 1.2, 2.4, 1.2 ) );
+      float cr = smoothstep( 0.32, 0.62, w ); c *= 0.78 + 0.34 * cr; ff = cr * 4.2;`,
+    'mix( 0.68, 0.86, 1.0 - cr )', '0.12', '2.1'
+  );
+  // Embossed reptile scales + glistening wet jungle skin on dinosaurs!
+  P.scales = furBase(`vec2 s = cell3( vBind * 11.5 ); float scEdge = smoothstep( 0.02, 0.28, s.y - s.x );
+      float back = smoothstep( 0.05, 0.85, vBindN.y ); float mot = smoothstep( 0.48, 0.64, n3( vBind * 1.6 + 2.0 ) );
+      c = mix( c, c * vec3( 0.46, 0.52, 0.46 ), max( back * 0.72, mot * 0.58 ) * coat );
+      c = mix( c, c * 1.25 + vec3( 0.10, 0.09, 0.05 ), belly * 0.68 * coat );
+      c *= 0.78 + 0.30 * scEdge;
+      ff = scEdge * 3.4; fn = 0.5 + ( scEdge - 0.5 ) * 0.4;`,
+    'mix( 0.44, 0.24, scEdge * 0.6 + back * 0.4 )', '0.18', '2.2'
+  );
+  P.feather = furBase(`float bar = smoothstep( 0.1, 0.5, sin( vBind.z * 62.0 + n3( vBind * 6.0 ) * 5.0 ) ) * belly;
+      c = mix( c, c * 0.42, bar * 0.62 * coat ); vec2 s = cell3( vBind * vec3( 15.0, 15.0, 8.0 ) ); ff = s.x * 1.2;`,
+    'mix( 0.38, 0.54, fn )', '0.20', '1.2'
+  );
   P.plain = `if ( vPat.x > -5.0 ){ gPatH = 0.0; }`;
 
   const matCache = {};
@@ -289,7 +318,7 @@
     if (!m){
       m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7, metalness: 0 });
       m.vertexColors = true; m.skinning = true;
-      m.defines = { STANDARD: '', GFX_PBR: '', GFX_SSS: '', GFX_PAT: pattern, GFX_RIM: '0.62' };
+      m.defines = { STANDARD: '', GFX_PBR: '', GFX_SSS: '', GFX_PAT: pattern, GFX_RIM: '0.24' };
       if (kit) m.userData.kit = { value: kit }; else matCache[key] = m;
     }
     return m;
@@ -397,6 +426,7 @@
     const inv = nodes.map(n => new THREE.Matrix4().multiplyMatrices(rootInv, n.matrixWorld).invert());
     mesh.bind(new THREE.Skeleton(nodes, inv), _I.clone());
     mesh.castShadow = true; mesh.receiveShadow = true;
+    GFX.addInk(mesh, 'skin');
     return mesh;
   }
   const EMPTY = new THREE.BufferGeometry();
@@ -405,7 +435,7 @@
   /* Free the per-rider GPU resources (shared geometry stays cached) */
   function release(root){
     root.traverse(o => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.isInk) return;
       if (o.isSkinnedMesh){ o.skeleton.dispose(); if (o.material.userData.kit) o.material.dispose(); }
       else if (o.material.transparent) o.material.dispose();
     });
@@ -426,7 +456,7 @@
     if (!protoCache[key]) protoCache[key] = build();
     const root = BATCH.cloneProp(protoCache[key]);
     root.traverse(o => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.isInk) return;
       if (o.isSkinnedMesh){ if (kit){ const pat = o.material.defines.GFX_PAT; o.material = actorMaterial(pat, kit); } }
       else if (o.material.transparent) o.material = o.material.clone();   // rings, trails and foam fade per rider
     });
@@ -434,15 +464,15 @@
     return rig;
   }
 
-  /* Big glossy film-style eyes: cornea, coloured iris, pupil and catch-light */
+  /* Big friendly toy-film eyes: white, coloured iris, pupil and two catch-lights */
   const eyeMat = {};
   function em(key, o, basic){ return eyeMat[key] || (eyeMat[key] = basic ? new THREE.MeshBasicMaterial(o) : new THREE.MeshStandardMaterial(o)); }
   function addEyes(parent, x, y, z, r, iris){
-    const R = r * 1.28, W = em('w', { color:'#f6f2ea', roughness:0.18, metalness:0 }), I = em('i' + iris, { color: iris, roughness:0.16, metalness:0 }), B = em('b', { color:'#08080a', roughness:0.10, metalness:0 }), G = em('g', { color:'#ffffff' }, true);
+    const R = r * 1.14, W = em('w', { color:'#f6f2ea', roughness:0.14, metalness:0 }), I = em('i' + iris, { color: iris, roughness:0.06, metalness:0.06 }), B = em('b', { color:'#060608', roughness:0.04, metalness:0.08 }), G = em('g', { color:'#ffffff' }, true);
     for (const s of [-1, 1]){
       const eye = new THREE.Group(); eye.position.set(s * x, y, z); eye.rotation.y = -s * 0.62; parent.add(eye);
       const add = (m, rad, dz, dx, dy, sx) => { const q = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), m); q.position.set(dx || 0, dy || 0, dz); if (sx) q.scale.set(sx, sx, 0.55); m.userData.soft = false; eye.add(q); };
-      add(W, R, 0); add(I, R * 0.74, -R * 0.62, 0, 0, 1); add(B, R * 0.50, -R * 0.80, 0, 0, 1); add(G, R * 0.17, -R * 1.02, -s * R * 0.22, R * 0.30);
+      add(W, R, 0); add(I, R * 0.68, -R * 0.66, 0, 0, 1); add(B, R * 0.45, -R * 0.84, 0, 0, 1); add(G, R * 0.17, -R * 1.02, -R * 0.20, R * 0.26); add(G, R * 0.085, -R * 1.02, R * 0.20, -R * 0.22);
     }
   }
 
