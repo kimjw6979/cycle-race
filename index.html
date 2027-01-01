@@ -8,18 +8,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=21"></script>
-<script src="./batch.js?v=21"></script>
-<script src="./trees.js?v=21"></script>
-<script src="./water.js?v=21"></script>
-<script src="./particles.js?v=21"></script>
-<script src="./actor.js?v=21"></script>
-<script src="./human.js?v=21"></script>
-<script src="./courses.js?v=21"></script>
-<script src="./effects.js?v=21"></script>
-<script src="./animals.js?v=21"></script>
-<script src="./swim.js?v=21"></script>
-<script src="./dino_flume.js?v=21"></script>
+<script src="./gfx.js?v=22"></script>
+<script src="./batch.js?v=22"></script>
+<script src="./trees.js?v=22"></script>
+<script src="./water.js?v=22"></script>
+<script src="./particles.js?v=22"></script>
+<script src="./actor.js?v=22"></script>
+<script src="./human.js?v=22"></script>
+<script src="./courses.js?v=22"></script>
+<script src="./effects.js?v=22"></script>
+<script src="./animals.js?v=22"></script>
+<script src="./swim.js?v=22"></script>
+<script src="./dino_flume.js?v=22"></script>
+<script src="./horse_derby.js?v=22"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -1224,6 +1225,12 @@ body{
   color:#fef3c7;
   border-color:rgba(251,191,36,.92);
   box-shadow:0 0 12px rgba(245,158,11,.36);
+}
+.tag.horsederby{
+  background:linear-gradient(135deg,rgba(21,128,61,.55),rgba(202,138,4,.48),rgba(185,28,28,.40));
+  color:#fef9c3;
+  border-color:rgba(250,204,21,.95);
+  box-shadow:0 0 14px rgba(234,179,8,.42);
 }
 .tag.dinoflume{
   background:linear-gradient(135deg,rgba(234,179,8,.46),rgba(22,163,74,.44),rgba(14,165,233,.40));
@@ -2889,7 +2896,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🦆 NEW <b>[쥬라기 공룡 후룸라이드 · 오리배 대결 26km]</b>, 🏊 철인 3종 오픈워터 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종, 경륜·벨로드롬과 멀티-테마 투어까지 지루할 틈 없이 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏇 NEW <b>[그랜드 더비 경마 &amp; 장애물 30km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종과 멀티-테마 투어까지 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -2900,6 +2907,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <fieldset id="skinFieldset">
       <legend>내 라이더 피부색 선택 (다양한 인종 · 피부 톤 · 다국적 랜덤 펠로톤)</legend>
       <div class="skin-grid" id="skinChoices"></div>
+    </fieldset>
+
+    <!-- Event Game: Royal Grand Derby Horse Racing & Steeplechase 8-Mount Selector -->
+    <fieldset id="horseFieldset" hidden>
+      <legend>🏇 그랜드 더비 · 내 경주마 8종 선택 (정통 서러브레드 6종 + 미니 포니 · 스타 유니콘 · 30km 장애물!)</legend>
+      <div class="animal-grid" id="horseChoices"></div>
     </fieldset>
 
     <!-- Event Game: Jurassic Dino Flume Ride Cute Duck / Animal Pedal Boat Selector -->
@@ -2922,7 +2935,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (이벤트 게임 3종 + 멀티-테마 투어 4종 + 테마 코스 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (이벤트 게임 4종 + 멀티-테마 투어 4종 + 테마 코스 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
           <input type="hidden" id="fCourse" value="venice_canal70">
@@ -2949,6 +2962,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
+              <option value="horse_derby">🏇 로열 그랜드 더비 경마장 (잔디 마장·전원 초원·더트 언덕)</option>
               <option value="dino_flume">🦆 쥬라기 공룡 후룸라이드 수로 (에메랄드 급류·공룡 정글·티라노 낙하)</option>
               <option value="venice_canal">🚤 이탈리아 베네치아 운하 (대리석 운하길·석조 아치 다리·곤돌라·베네치아 저택)</option>
               <option value="swiss_alps">🏔️ 스위스 알프스 · 빙하 열차 (만년설·에메랄드 호수·빨간 산악열차·석조 고가교·샬레)</option>
@@ -4285,6 +4299,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
   let matRoadFlume = null, matGroundFlume = null, texFlumeRoad = null, texFlumeJungle = null;
+  let matRoadDerby = null, matRoadDerbyDirt = null, matGroundDerby = null, texDerbyTurfRoad = null, texDerbyDirtRoad = null, texDerbyGround = null;
   let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadF1Spain = null, matRoadF1UK = null, matRoadF1Belgium = null, matRoadSavanna = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
   let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundF1SpainL = null, matGroundF1SpainR = null, matGroundF1UKL = null, matGroundF1UKR = null, matGroundF1BelgiumL = null, matGroundF1BelgiumR = null, matGroundSavanna = null;
@@ -6885,6 +6900,67 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
+
+    // 43. ROYAL GRAND DERBY RACECOURSE TURF, DIRT TRACK & ENGLISH COUNTRYSIDE MEADOW TEXTURES
+    texDerbyTurfRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      // Manicured mowed-stripe championship green racecourse turf with crisp white inner/outer lines!
+      g.fillStyle = '#3c8c34';
+      g.fillRect(0, 0, w, h);
+      const stripes = 8, sw = w / stripes;
+      for (let i = 0; i < stripes; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(92,168,58,.42)' : 'rgba(32,92,34,.28)';
+        g.fillRect(i * sw, 0, sw, h);
+      }
+      // Subtle hoof-tread wear along racing lanes
+      for (let i = 0; i < 60; i++){
+        const px = 42 + tileHash(i, 1, 6501) * (w - 84);
+        const py = tileHash(i, 2, 6501) * h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(138,108,64,.20)' : 'rgba(148,208,82,.18)';
+        g.fillRect(px, py, 8 + (i % 5) * 3, 28 + (i % 4) * 12);
+      }
+      // Crisp white racecourse rail border stripes
+      g.fillStyle = '#f8fafc';
+      g.fillRect(10, 0, 12, h);
+      g.fillRect(w - 22, 0, 12, h);
+    });
+
+    texDerbyDirtRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      // Groomed warm chestnut-sand Championship Dirt Racecourse!
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0.00, '#8a5d36');
+      gr.addColorStop(0.14, '#b8824c');
+      gr.addColorStop(0.50, '#c8925a');
+      gr.addColorStop(0.86, '#b8824c');
+      gr.addColorStop(1.00, '#8a5d36');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      // Harrowed dirt track rake grooves & hoof marks
+      for (let x = 28; x < w - 28; x += 18){
+        g.fillStyle = x % 36 === 0 ? 'rgba(255,232,190,.12)' : 'rgba(84,48,20,.14)';
+        g.fillRect(x, 0, 5, h);
+      }
+      for (let i = 0; i < 80; i++){
+        const px = 36 + tileHash(i, 1, 6521) * (w - 72), py = tileHash(i, 2, 6521) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(72,42,18,.22)' : 'rgba(244,212,162,.18)';
+        g.beginPath(); g.arc(px, py, 3 + (i % 4) * 1.5, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#f8fafc';
+      g.fillRect(10, 0, 10, h);
+      g.fillRect(w - 20, 0, 10, h);
+    });
+
+    texDerbyGround = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#488d38';
+      g.fillRect(0, 0, w, h);
+      const cols = ['rgba(104,174,64,.48)', 'rgba(34,92,38,.44)', 'rgba(138,192,76,.32)', 'rgba(92,138,48,.34)'];
+      for (let i = 0; i < 90; i++){
+        const px = tileHash(i, 1, 6547) * w, py = tileHash(i, 2, 6547) * h;
+        const r = 24 + tileHash(i, 3, 6547) * 52;
+        g.fillStyle = cols[i % cols.length];
+        g.beginPath(); g.ellipse(px, py, r * 1.35, r * 0.8, tileHash(i, 4, 6547) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 1);
+
     window.FUNRIDE_PBR = {
       envMapOutdoor, envMapNight, envMapArena,
       texPbrPlushBump: texGiantPlushBump,
@@ -6975,6 +7051,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isF1Stadium = (style === 'f1_stadium' || style === 'f1_spain' || style === 'f1_uk' || style === 'f1_belgium');
     const isSavannaHor = style === 'savanna_horizon';
     const isDinoJungle = style === 'dino_jungle';
+    const isDerbyHor = style === 'derby_countryside';
+
+    if (isDerbyHor){
+      // Soft misty blue-green English Downs & rolling pastoral hills!
+      g.fillStyle = '#5c8c78';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.28 + Math.sin(a * 4 + 0.3) * 0.12 + Math.cos(a * 9) * 0.05;
+        g.lineTo(u * W, H * 0.84 - hn * H * 0.38);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      // Closer lush emerald pasture hills
+      g.fillStyle = '#387e3c';
+      g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 160; i++){
+        const u = i / 160, a = u * Math.PI * 2;
+        const hn = 0.18 + Math.sin(a * 6 + 1.2) * 0.08 + Math.cos(a * 13) * 0.04;
+        g.lineTo(u * W, H * 0.86 - hn * H * 0.28);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      // Distant Royal Racecourse Grandstands & Festive Pennant Flags!
+      for (const gx of [W * 0.22, W * 0.72]){
+        g.fillStyle = '#f5f0e6'; g.fillRect(gx - 85, H * 0.68, 170, H * 0.18);
+        g.fillStyle = '#1e3a5f';
+        g.beginPath(); g.moveTo(gx - 96, H * 0.68); g.lineTo(gx, H * 0.56); g.lineTo(gx + 96, H * 0.68); g.closePath(); g.fill();
+        g.fillStyle = '#15803d'; g.fillRect(gx - 85, H * 0.68, 170, 9);
+        for (const fx of [gx - 60, gx, gx + 60]){
+          g.fillStyle = '#facc15'; g.fillRect(fx - 1, H * 0.50, 3, 28);
+          g.fillStyle = fx === gx ? '#dc2626' : '#facc15'; g.fillRect(fx + 2, H * 0.50, 18, 9);
+        }
+      }
+      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
+      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
+      horizonTex.needsUpdate = true;
+      return;
+    }
 
     if (isDinoJungle){
       g.fillStyle = '#33585c';
@@ -8292,6 +8408,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadSkyIsland     = mkSurfPBR(texSkyBridgeRoad,    { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.64, envMapIntensity:0.62 });
       matRoadVenice        = mkSurfPBR(texVeniceRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.09, roughnessMap:texPbrStoneRough, roughness:0.62, envMapIntensity:0.62 });
       matRoadSwiss         = mkSurfPBR(texSwissRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.62, envMapIntensity:0.58 });
+      matRoadDerby         = mkSurfPBR(texDerbyTurfRoad,    { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.32 });
+      matRoadDerbyDirt     = mkSurfPBR(texDerbyDirtRoad,    { bumpMap:texPbrSandBump,  bumpScale:0.10, roughness:0.88, envMapIntensity:0.30 });
       matRoadFlume         = mkSurfPBR(texFlumeRoad,        { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.32, metalness:0.08, envMapIntensity:0.34 });
       matRoadDessert       = mkSurfPBR(texDessertRoad,      { bumpMap:texPbrWaffleBump, bumpScale:0.12, roughness:0.52, envMapIntensity:0.62 });
 
@@ -8329,6 +8447,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { ground:true, bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
       matGroundSwissLake   = mkSurfPBR(texSwissLake,        { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
       matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
+      matGroundDerby       = mkSurfPBR(texDerbyGround,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.32 });
       matGroundFlume       = mkSurfPBR(texFlumeJungle,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.10, roughness:0.86, envMapIntensity:0.36 });
       matGroundDessert     = mkSurfPBR(texDessertGround,    { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
 
@@ -9002,7 +9121,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isAnimalMode = !!(S && S.course && S.course.isAnimalRun && window.FUNRIDE_ANIMALS);
     const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
     const isFlumeMode = !!(S && S.course && S.course.isDinoFlume && window.FUNRIDE_FLUME);
+    const isDerbyMode = !!(S && S.course && S.course.isHorseDerby && window.FUNRIDE_DERBY);
     riderMeshes = riders.map((r, rIdx) => {
+      if (isDerbyMode){
+        const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
+        const hId = r.horseId || window.FUNRIDE_DERBY.HORSE_ROSTER[rIdx % window.FUNRIDE_DERBY.HORSE_ROSTER.length].id;
+        const obj = window.FUNRIDE_DERBY.createHorseRider3D(hId, skinObj.hex, THREE, texToonGrad, texShadow);
+        scene.add(obj.root);
+        return obj;
+      }
       if (isFlumeMode){
         const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
         const bKit = r.me
@@ -14620,7 +14747,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       dinoFern:        makePool(() => window.FUNRIDE_FLUME.createJungleFernTree3D(THREE, texToonGrad), 40, false),
       dinoVolcano:     makePool(() => window.FUNRIDE_FLUME.createVolcanoRock3D(THREE, texToonGrad), 18, false),
       dinoLiftArch:    makePool(() => window.FUNRIDE_FLUME.createFlumeLiftArch3D(THREE, texToonGrad), 22, false),
-      dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false)
+      dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false),
+      derbyGate:       makePool(() => window.FUNRIDE_DERBY.createDerbyStartGate3D(THREE), 2, false),
+      derbyStand:      makePool(() => window.FUNRIDE_DERBY.createDerbyGrandstand3D(THREE), 14, false),
+      derbyRail:       makePool(() => window.FUNRIDE_DERBY.createDerbyRail3D(THREE), 44, false),
+      derbyCottage:    makePool(() => window.FUNRIDE_DERBY.createDerbyCottage3D(THREE), 14, false),
+      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make('broad', { height:7.2 + v * 0.7, tint:v % 2 === 0 ? '#388e3c' : '#559c3c', bark:'#5c3d24', seed:131 + v * 29, width:1.15 }), 32, 4),
+      derbyObsHedge:   makePool(() => window.FUNRIDE_DERBY.createObstacleHedge3D(THREE), 4, false),
+      derbyObsLog:     makePool(() => window.FUNRIDE_DERBY.createObstacleLog3D(THREE), 4, false),
+      derbyObsWall:    makePool(() => window.FUNRIDE_DERBY.createObstacleWall3D(THREE), 4, false),
+      derbyObsWater:   makePool(() => window.FUNRIDE_DERBY.createObstacleWater3D(THREE), 4, false)
     };
     ensurePools(['funraRing', 'holoSprint', 'holoKom', 'bridge', 'booth', 'lighthouseRed', 'lighthouseWhite', 'tunnel']);
   }
@@ -14687,11 +14823,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Swap dedicated immutable materials when env (or F1 circuit country!) changes
     const f1KeyNow = (course && course.f1Key) || 'uk';
-    const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : env;
+    const derbyDirtNow = (env === 'horse_derby' && sub === 2);
+    const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : (derbyDirtNow ? 'horse_derby_dirt' : env);
     if (lastRoadEnv !== roadEnvKey){
       lastRoadEnv = roadEnvKey;
       if (env === 'swiss_alps') ensurePools(['swTrain']);
       if (env === 'dino_flume') ensurePools(['dinoGate', 'dinoTRexGate']);
+      if (env === 'horse_derby') ensurePools(['derbyGate', 'derbyObsHedge', 'derbyObsLog', 'derbyObsWall', 'derbyObsWater']);
       const isCoastRoad = (env === 'coast');
       const f1RoadMat = f1KeyNow === 'spain' ? matRoadF1Spain : (f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1UK);
       const f1GrLMat  = f1KeyNow === 'spain' ? matGroundF1SpainL : (f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1UKL);
@@ -14704,7 +14842,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
         space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
         venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
-        taebaek: matRoadCanyon, coast: matRoadCoast, dino_flume: matRoadFlume
+        taebaek: matRoadCanyon, coast: matRoadCoast, dino_flume: matRoadFlume, horse_derby: (derbyDirtNow ? matRoadDerbyDirt : matRoadDerby)
       };
       const GROUND_L_MAP = {
         keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: f1GrLMat, savanna: matGroundSavanna,
@@ -14713,7 +14851,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
         space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
         venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
-        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater, dino_flume: matGroundFlume
+        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater, dino_flume: matGroundFlume, horse_derby: matGroundDerby
       };
       const GROUND_R_MAP = {
         f1_circuit: f1GrRMat, savanna: matGroundSavanna,
@@ -14722,7 +14860,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
         calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
         sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
-        dessert_bakery: matGroundDessert, city: matGroundSidewalk, dino_flume: matGroundFlume
+        dessert_bakery: matGroundDessert, city: matGroundSidewalk, dino_flume: matGroundFlume, horse_derby: matGroundDerby
       };
       roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
       groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
@@ -15112,6 +15250,74 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#b47434');
       gLInY = -0.06; gLOutY = 2.6;
       gRInY = -0.06; gROutY = 3.2;
+    } else if (env === 'horse_derby'){
+      skySpec = ['#1c7ed6', '#6bc2f2', '#e4f2e8', '#346c3a', true, 'derby_countryside', 'clear_valley'];
+      scene.fog.color.set('#d2ebd8'); scene.fog.density = 0.00078;
+      sunLight.color.set('#fff4d4'); sunLight.intensity = 1.00; hemiLight.intensity = 0.68;
+      groundLMesh.material.color.set('#ffffff');
+      groundRMesh.material.color.set('#ffffff');
+      curbLMesh.material.color.set('#f8fafc');
+      curbRMesh.material.color.set('#f8fafc');
+      gLInY = -0.05; gLOutY = 9.5;
+      gRInY = -0.05; gROutY = 10.5;
+    } else if (env === 'horse_derby'){
+      // 1. Metal Starting Gate at d = course.gateDist (Doors fly open when GO hits!)
+      const gd = course.gateDist || 14;
+      if (gd >= spineBaseD && gd <= maxVisibleD && propPools.derbyGate && propPools.derbyGate[0]){
+        const gm = propPools.derbyGate[0];
+        const sp = sampleSpinePosition(gd);
+        gm.visible = true;
+        gm.position.set(sp.x, sp.y, sp.z);
+        gm.rotation.set(0, -sp.yaw, 0);
+      }
+
+      // 2. Place Steeplechase Obstacles (Hedge / Log / Flower Stone Wall / Water Jump) directly across track!
+      if (Array.isArray(course.obstacles)){
+        const usedMap = { hedge:0, log:0, wall:0, water:0 };
+        const poolMap = {
+          hedge: propPools.derbyObsHedge,
+          log:   propPools.derbyObsLog,
+          wall:  propPools.derbyObsWall,
+          water: propPools.derbyObsWater
+        };
+        for (const ob of course.obstacles){
+          if (ob.d >= spineBaseD - 6 && ob.d <= maxVisibleD){
+            const pool = poolMap[ob.kind] || propPools.derbyObsHedge;
+            const idx = usedMap[ob.kind] || 0;
+            if (pool && pool[idx]){
+              usedMap[ob.kind] = idx + 1;
+              const om = pool[idx];
+              const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, ob.d)));
+              om.visible = true;
+              om.position.set(sp.x, sp.y, sp.z);
+              om.rotation.set(0, -sp.yaw, 0);
+            }
+          }
+        }
+      }
+
+      // 3. White Racecourse Track Rails lining both edges cleanly
+      placeAlong(propPools.derbyRail, 12, s => (s % 2 === 0 ? -5.35 : 5.35), false, false, 0);
+
+      // 4. Zone-specific Royal Grandstands, English Cottages & L-System Trees!
+      if (sub === 0 || sub === 3){
+        // Royal Racecourse Stadium Opening & Sunset Grandstand Finish!
+        placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -12.4 : 12.4), false, true, 14);
+        placeAlong(propPools.derbyTree,  24, s => (s % 2 === 0 ? -24.5 : 24.5), false, true, 6);
+      } else if (sub === 1){
+        // English Countryside Cross-Country!
+        placeAlong(propPools.derbyCottage, 58, s => (s % 2 === 0 ? -16.5 : 16.5), false, true, 20);
+        placeAlong(propPools.derbyTree,    15, s => (s % 2 === 0 ? -11.2 : 11.2) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 4);
+      } else {
+        // Dirt Hills & Valley Water Jump KOM!
+        placeAlong(propPools.derbyCottage, 74, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 28);
+        placeAlong(propPools.derbyTree,    18, s => (s % 2 === 0 ? -13.0 : 13.0) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -9.0 : 9.0)), false, true, 6);
+      }
+
+      if (window.FUNRIDE_DERBY){
+        const gateOpenAmt = (S && S.state === 'race') ? Math.min(1, S.t * 3.8) : 0;
+        window.FUNRIDE_DERBY.animateDerbyProps(propPools, gateOpenAmt);
+      }
     } else if (env === 'dino_flume'){
       const flumeG = segAt(course, Math.max(0, me.d)).g || 0;
       const inLift = flumeG >= 4.2;
@@ -15166,7 +15372,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
         undersea:'undersea_reef', night_highway:'night_express', f1_circuit:('f1_' + ((course && course.f1Key) || 'uk')), savanna:'savanna_horizon',
         city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
-        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban', dino_flume:'dino_jungle'
+        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban', dino_flume:'dino_jungle', horse_derby:'derby_countryside'
       };
       const horStyle = HOR_STYLE_MAP[env] || 'mountain';
       const isScenicTimeCourse = (env === 'hanriver' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
@@ -15582,7 +15788,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
     const hideDash = isIndoorTrack || canyonRoadEnv || env === 'f1_circuit' || env === 'savanna' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
-    dashMesh.visible = !hideDash && env !== 'dino_flume';
+    dashMesh.visible = !hideDash && env !== 'dino_flume' && env !== 'horse_derby';
     if (!hideDash){
       const dummy = new THREE.Object3D();
       const firstDash = Math.floor(spineBaseD / 10) * 10;
@@ -16704,7 +16910,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
       mObj.root.rotation.order = 'YXZ';
       mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
-      if (mObj.isDuckBoat && window.FUNRIDE_FLUME){
+      if (mObj.isHorse && window.FUNRIDE_DERBY){
+        const duel = S && S.arcade && S.arcade.duel;
+        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
+        const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
+        window.FUNRIDE_DERBY.animateHorse3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive);
+      } else if (mObj.isDuckBoat && window.FUNRIDE_FLUME){
         const duel = S && S.arcade && S.arcade.duel;
         const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
@@ -16770,19 +16981,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const hillDy = camHillSmooth;
 
     const isFlumeMode = !!(course && course.isDinoFlume);
+    const isDerbyMode = !!(course && course.isHorseDerby);
     const isFalconPlayer = !!(course.isAnimalRun && me.animalId === 'falcon');
-    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : 0);
+    const horseJumpLift = (isDerbyMode && me.jumpT > 0 && me.jumpT < 1) ? (Math.sin(me.jumpT * Math.PI) * (me.jumpPeak || 1.9) * 0.45) : 0;
+    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : (isDerbyMode ? (0.72 + horseJumpLift) : 0));
     const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
     const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35))), lookRefZ);
+      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.35 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.75 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35)))), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + (isFlumeMode ? 0.85 : 0.42), camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55))), lookRefZ);
+      camera.position.set(camRefX + (isFlumeMode || isDerbyMode ? 0.85 : 0.42), camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 3.15 : (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.85 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55)))), lookRefZ);
     } else {
-      camera.position.set(camRefX, camRefY + (isFlumeMode ? 1.28 : 1.48) + (isFalconPlayer ? 1.15 : 0) + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - (isFlumeMode ? 0.55 : 0.35));
-      camera.lookAt(lookRefX, camRefY + hillDy + (isFlumeMode ? 0.85 : 1.15) + (isFalconPlayer ? 0.69 : 0), lookRefZ);
+      camera.position.set(camRefX, camRefY + (isDerbyMode ? 2.05 + horseJumpLift : (isFlumeMode ? 1.28 : 1.48)) + (isFalconPlayer ? 1.15 : 0) + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - (isFlumeMode ? 0.55 : 0.35));
+      camera.lookAt(lookRefX, camRefY + hillDy + (isDerbyMode ? 1.65 : (isFlumeMode ? 0.85 : 1.15)) + (isFalconPlayer ? 0.69 : 0), lookRefZ);
     }
 
     // Keep camera horizon strictly level for zero-dizziness comfort
@@ -17393,6 +17606,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
+  function renderHorseChoices(selectedHorseId){
+    const wrap = $('horseChoices');
+    if (!wrap || !window.FUNRIDE_DERBY) return;
+    wrap.textContent = '';
+    const valid = window.FUNRIDE_DERBY.HORSE_MAP[selectedHorseId] ? selectedHorseId : 'royal_bay';
+    window.FUNRIDE_DERBY.HORSE_ROSTER.forEach(h => {
+      const lbl = document.createElement('label');
+      lbl.className = 'animal-card';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'horse'; inp.value = h.id;
+      if (h.id === valid) inp.checked = true;
+      inp.addEventListener('change', () => { cfg = readCfg(); newRace(cfg); });
+      const ic = document.createElement('span');
+      ic.className = 'animal-icon';
+      ic.style.borderColor = h.silk;
+      ic.style.background = `linear-gradient(135deg, ${h.coat}44, ${h.silk}33)`;
+      ic.textContent = h.icon;
+      const info = document.createElement('span');
+      info.className = 'animal-info';
+      const nm = document.createElement('span'); nm.className = 'animal-name'; nm.textContent = `${h.name} (${h.tactic})`;
+      const sb = document.createElement('span'); sb.className = 'animal-sub'; sb.textContent = h.sub;
+      info.append(nm, sb);
+      lbl.append(inp, ic, info);
+      wrap.appendChild(lbl);
+    });
+  }
+
   function renderBoatChoices(selectedBoatKit){
     const wrap = $('boatChoices');
     if (!wrap || !window.FUNRIDE_FLUME) return;
@@ -17457,11 +17697,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isAnimal = !!(c && c.isAnimalRun);
     const isSwim = !!(c && c.isOceanSwim);
     const isFlume = !!(c && c.isDinoFlume);
-    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim || isFlume;
+    const isDerby = !!(c && c.isHorseDerby);
+    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim || isFlume || isDerby;
     if ($('skinFieldset')) $('skinFieldset').hidden = isAnimal;
     if ($('animalFieldset')) $('animalFieldset').hidden = !isAnimal;
     if ($('swimFieldset')) $('swimFieldset').hidden = !isSwim;
     if ($('boatFieldset')) $('boatFieldset').hidden = !isFlume;
+    if ($('horseFieldset')) $('horseFieldset').hidden = !isDerby;
   }
 
   function renderSkinChoices(selectedSkin){
@@ -17773,6 +18015,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const aEl = document.querySelector('input[name=animal]:checked');
     const swEl = document.querySelector('input[name=swimKit]:checked');
     const bkEl = document.querySelector('input[name=boatKit]:checked');
+    const hrEl = document.querySelector('input[name=horse]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
@@ -17780,6 +18023,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       animal: (aEl && window.FUNRIDE_ANIMALS && window.FUNRIDE_ANIMALS.ANIMAL_MAP[aEl.value]) ? aEl.value : 'cheetah',
       swimKit: (swEl && window.FUNRIDE_SWIM && window.FUNRIDE_SWIM.SWIM_KITS[swEl.value]) ? swEl.value : 'neon_orange',
       boatKit: (bkEl && window.FUNRIDE_FLUME && window.FUNRIDE_FLUME.BOAT_KITS[bkEl.value]) ? bkEl.value : 'yellow_duck',
+      horse: (hrEl && window.FUNRIDE_DERBY && window.FUNRIDE_DERBY.HORSE_MAP[hrEl.value]) ? hrEl.value : 'royal_bay',
       course: (cVal && COURSES[cVal]) ? cVal : 'venice_canal70',
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
@@ -17815,6 +18059,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     renderAnimalChoices(saved?.animal || 'cheetah');
     renderSwimChoices(saved?.swimKit || 'neon_orange');
     renderBoatChoices(saved?.boatKit || 'yellow_duck');
+    renderHorseChoices(saved?.horse || 'royal_bay');
     renderCourseChoices(saved?.course || 'venice_canal70');
     if (saved){
       if (saved.name) $('fName').value = saved.name;
@@ -17865,9 +18110,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
     const isAnimalRun = !!course.isAnimalRun && !!window.FUNRIDE_ANIMALS;
+    const isHorseDerby = !!course.isHorseDerby && !!window.FUNRIDE_DERBY;
     const isOvalCourse = isKeirinCourse || course.env === 'velodrome';
     const playerAnimal = isAnimalRun ? window.FUNRIDE_ANIMALS.getAnimalById(c.animal) : null;
-    const targetPeloton = isAnimalRun ? 10 : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10));
+    const playerHorse = isHorseDerby ? window.FUNRIDE_DERBY.getHorseById(c.horse) : null;
+    const targetPeloton = isAnimalRun ? 10 : (isHorseDerby ? 8 : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10)));
+    const derbySkins = ['fair', 'ivory', 'tan', 'amber', 'brown', 'ebony', 'ivory'];
     const rivalPool = isAnimalRun
       ? window.FUNRIDE_ANIMALS.ANIMAL_ROSTER.filter(a => a.id !== playerAnimal.id).map((a, idx) => ({
           name: `${a.icon} ${a.name}`,
@@ -17877,9 +18125,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           accent: a.accent,
           lane: [-2.6, -1.7, -0.8, 0.8, 1.7, 2.6, -2.1, 1.2, 2.2][idx % 9]
         }))
-      : (isKeirinCourse
-          ? KEIRIN_RIVALS
-          : pickMultinationalRivals(Math.max(1, targetPeloton - 1)));
+      : (isHorseDerby
+          ? window.FUNRIDE_DERBY.HORSE_ROSTER.filter(h => h.id !== playerHorse.id).map((h, idx) => ({
+              name: `${h.icon} ${h.name}`,
+              horseId: h.id,
+              tactic: h.tactic,
+              style: h.style || 'steady',
+              color: h.silk,
+              accent: h.silk2,
+              skin: derbySkins[idx % derbySkins.length],
+              lane: [-3.1, -2.1, -1.1, 1.1, 2.1, 3.1, -1.6][idx % 7]
+            }))
+          : (isKeirinCourse
+              ? KEIRIN_RIVALS
+              : pickMultinationalRivals(Math.max(1, targetPeloton - 1))));
 
     // Raised & balanced ability slots (1.08 down to 0.88) shuffled every race so all 4 tiers feel genuinely competitive!
     const rCount = rivalPool.length;
@@ -17899,12 +18158,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const riders = [
       {
-        name: isAnimalRun ? `${playerAnimal.icon} ${c.name}(${playerAnimal.name})` : c.name,
+        name: isAnimalRun ? `${playerAnimal.icon} ${c.name}(${playerAnimal.name})` : (isHorseDerby ? `${playerHorse.icon} ${c.name}(${playerHorse.name})` : c.name),
         animalId: isAnimalRun ? playerAnimal.id : null,
+        horseId: isHorseDerby ? playerHorse.id : null,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
         swimKit: c.swimKit || 'neon_orange',
         boatKit: c.boatKit || 'yellow_duck',
-        color: isAnimalRun ? playerAnimal.color : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey)),
+        color: isAnimalRun ? playerAnimal.color : (isHorseDerby ? playerHorse.silk : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey))),
+        jumpT: 0, jumpDur: 0.72, jumpPeak: 1.9, jumpBoostT: 0, jumpSlowT: 0, obsIdx: 0,
         skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
@@ -17927,7 +18188,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         return {
           ...r, lane:clampedLane, baseLane:clampedLane, targetLane:clampedLane, laneT:3.0 + Math.random() * 5,
           me:false,
-          d:Math.min(course.len - 20, startD + startOffset),
+          d:isHorseDerby && startD === 0 ? Math.min(course.len - 20, 1.5 + (i % 2) * 0.8) : Math.min(course.len - 20, startD + startOffset),
+          jumpT: 0, jumpDur: 0.72, jumpPeak: 1.9, jumpBoostT: 0, jumpSlowT: 0, obsIdx: 0,
           v:0, phase:i * 0.9, fin:null,
           slot:effSlot,
           base:base * effSlot,
@@ -18883,6 +19145,27 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
         vt *= aBonus.spdMult;
       }
+      if (S.course.isHorseDerby && window.FUNRIDE_DERBY){
+        const hSpec = window.FUNRIDE_DERBY.getHorseById(r.horseId);
+        // Dirt hill bonus in Zone 2 (15~22.5km) & Jump Boost / Stumble speed effects!
+        if (r.d >= 15000 && r.d < 22500 && g > 0.5) vt *= (hSpec.dirtBonus || 1.0);
+        if (r.jumpBoostT > 0){ r.jumpBoostT = Math.max(0, r.jumpBoostT - dt); vt *= 1.11; }
+        if (r.jumpSlowT > 0){ r.jumpSlowT = Math.max(0, r.jumpSlowT - dt); vt *= 0.87; }
+        if (r.jumpT > 0 && r.jumpT < 1){
+          r.jumpT += dt / Math.max(0.45, r.jumpDur || 0.72);
+          if (r.jumpT >= 1){
+            r.jumpT = 0;
+            // Landing dust / water splash burst!
+            const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
+            const rIdx = S.riders.indexOf(r);
+            const rm = riderMeshes[rIdx];
+            if (FX && rm && rm.root && rm.root.visible){
+              if (r.jumpKind === 'water') FX.burst(rm.root, 110, 2.8, 0.95);
+              else FX.dust(rm.root, 0, 0.3, 18, r.d >= 15000 && r.d < 22500 ? '#c8925a' : '#7ea858', 1.25);
+            }
+          }
+        }
+      }
       if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.025;
       // Keirin Pacer slipstream bonus behind derny
       if (S.pacer && !S.pacer.pulledOff && S.pacer.d - r.d > 1.5 && S.pacer.d - r.d < 16){
@@ -18920,6 +19203,62 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
         r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.9);
       }
+      if (S.course && S.course.isHorseDerby && Array.isArray(S.course.obstacles)){
+        for (let oi = 0; oi < S.course.obstacles.length; oi++){
+          const ob = S.course.obstacles[oi];
+          if (r.me){
+            const wKey = 'obsWarn_' + oi;
+            if (prev < ob.d - 28 && r.d >= ob.d - 28 && !S.msgs.has(wKey)){
+              S.msgs.add(wKey);
+              const kIcon = ob.kind === 'water' ? '💧' : (ob.kind === 'wall' ? '🧱' : (ob.kind === 'log' ? '🪵' : '🌿'));
+              toast(`${kIcon} 전방 28m [${ob.name}]! 페달 리듬 유지로 완벽 도약!`, 2.0);
+            }
+          }
+          const takeoffD = ob.d - (ob.kind === 'water' ? 4.2 : 3.2);
+          if (prev < takeoffD && r.d >= takeoffD){
+            const hSpec = window.FUNRIDE_DERBY ? window.FUNRIDE_DERBY.getHorseById(r.horseId) : { jumpBonus: 1.0 };
+            r.jumpKind = ob.kind;
+            r.jumpDur = ob.kind === 'water' ? 0.86 : 0.70;
+            r.jumpT = 0.001;
+            if (r.me){
+              const isPerfect = (zoneState !== 'slip') && (rpm >= 80 || zoneState === 'ok' || zoneState === 'free');
+              const isStumble = (rpm < 42 || zoneState === 'slip');
+              if (isPerfect){
+                r.jumpPeak = (ob.kind === 'water' ? 2.25 : 2.10) * (hSpec.jumpBonus || 1.0);
+                r.jumpBoostT = 2.6;
+                if (S.arcade){
+                  S.arcade.combo = (S.arcade.combo || 0) + 1;
+                  S.arcade.sessionPts = (S.arcade.sessionPts || 0) + 120;
+                  S.arcade.fever = Math.min(100, (S.arcade.fever || 0) + 11);
+                }
+                if (SoundFX.horseJump) SoundFX.horseJump(true, ob.kind === 'water');
+                toast(`✨ PERFECT JUMP! [${ob.name}] 완벽 도약! 스피드 부스트 +120P`, 2.2);
+                const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
+                if (FX && riderMeshes[0] && riderMeshes[0].root){
+                  FX.sparks(riderMeshes[0].root, 0, 1.4, 0, 22, ['#fde047', '#4ade80', '#38bdf8']);
+                }
+              } else if (isStumble){
+                r.jumpPeak = 1.25;
+                r.jumpSlowT = 1.1;
+                if (SoundFX.beep) SoundFX.beep(240, 0.14, 0.10, 'sawtooth');
+                toast(`💥 살짝 걸림! [${ob.name}] 페달을 조금 더 힘차게 밟아주세요!`, 2.1);
+              } else {
+                r.jumpPeak = ob.kind === 'water' ? 1.95 : 1.78;
+                if (S.arcade){
+                  S.arcade.sessionPts = (S.arcade.sessionPts || 0) + 50;
+                  S.arcade.fever = Math.min(100, (S.arcade.fever || 0) + 5);
+                }
+                if (SoundFX.horseJump) SoundFX.horseJump(false, ob.kind === 'water');
+                toast(`💨 GOOD JUMP! [${ob.name}] 깔끔하게 통과 +50P`, 1.8);
+              }
+            } else {
+              // Rivals leap gracefully over every steeplechase obstacle too!
+              r.jumpPeak = (ob.kind === 'water' ? 2.05 : 1.88) * (0.94 + Math.random() * 0.14);
+              if (Math.random() < 0.45) r.jumpBoostT = 1.5;
+            }
+          }
+        }
+      }
       if (S.course && S.course.isDinoFlume && Array.isArray(S.course.splashPoints) && window.FUNRIDE_FLUME){
         for (const sd of S.course.splashPoints){
           if (prev < sd && r.d >= sd){
@@ -18939,6 +19278,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumV += me.v * dt;
     if (S.course && S.course.isOceanSwim && SoundFX.updateOcean) SoundFX.updateOcean(me.v * 3.6, rpm, true);
     else if (S.course && S.course.isDinoFlume && SoundFX.updateFlume) SoundFX.updateFlume(me.v * 3.6, rpm, true);
+    else if (S.course && S.course.isHorseDerby && SoundFX.updateHooves) SoundFX.updateHooves(me.v * 3.6, rpm, true, me.d >= 15000 && me.d < 22500);
     else SoundFX.updateWind(me.v * 3.6, true);
 
     // --- KEIRIN DERNY PACER & BELL LAP SIMULATION ---
@@ -20106,6 +20446,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const isSwimHud = !!(S.course && S.course.isOceanSwim);
     const isFlumeHud = !!(S.course && S.course.isDinoFlume);
+    const isDerbyHud = !!(S.course && S.course.isHorseDerby);
     const ge = $('hGrade');
     if (isSwimHud){
       ge.textContent = g > 0.3 ? `▲역류` : (g < -0.3 ? `▼순류` : '잔잔');
@@ -20113,13 +20454,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (isFlumeHud){
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
       if ($('hGradeLbl')) $('hGradeLbl').textContent = g >= 4.2 ? '🚨리프트' : (g <= -5.0 ? '🌊급강하' : '수로경사');
+    } else if (isDerbyHud){
+      ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
+      if ($('hGradeLbl')) $('hGradeLbl').textContent = (me.d >= 15000 && me.d < 22500) ? '🏜️더트마장' : '🌿잔디마장';
     } else {
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
       if ($('hGradeLbl')) $('hGradeLbl').textContent = '경사';
     }
     const gc = $('hGradeCell');
     if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
-    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
+    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : (isDerbyHud ? '🏇 마군 드래프팅 −30%' : '💨 드래프팅 −30%');
     $('draft').hidden = !S.draft;
     // Keirin Pacer Banner
     const pb = $('pacerBanner');
@@ -20276,11 +20620,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           if (S.course && S.course.isF1) SoundFX.f1LightBeep(cur <= 0);
           else if (S.course && S.course.isOceanSwim && cur <= 0 && SoundFX.swimHorn) SoundFX.swimHorn();
           else if (S.course && S.course.isDinoFlume && cur <= 0 && SoundFX.duckQuack) SoundFX.duckQuack();
+          else if (S.course && S.course.isHorseDerby && cur <= 0){ if (SoundFX.gateClang) SoundFX.gateClang(); if (SoundFX.derbyFanfare) SoundFX.derbyFanfare(); }
           else SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
           if (cur <= 0 && window.FUNRIDE_FX){
             if (S.course && S.course.isF1) window.FUNRIDE_FX.triggerCutIn('LIGHTS OUT & AWAY WE GO!', S.course.name, '#ef4444');
             else if (S.course && S.course.isOceanSwim) window.FUNRIDE_FX.triggerCutIn('IRONMAN BEACH DIVE START!', '스타트 데크 질주 후 바다로 다이빙 입수!', '#38bdf8');
             else if (S.course && S.course.isDinoFlume) window.FUNRIDE_FX.triggerCutIn('🦆 JURASSIC DINO FLUME 26KM!', '오리배로 공룡 정글 · 티라노 급강하 대결 출발!', '#facc15');
+            else if (S.course && S.course.isHorseDerby) window.FUNRIDE_FX.triggerCutIn('🏇 ROYAL GRAND DERBY 30KM!', '철컥! 게이트 오픈 · 20개 장애물 대질주 출발!', '#facc15');
             else if (S.course && S.course.isAnimalRun){
               SoundFX.animalCall(S.riders[0].animalId);
               window.FUNRIDE_FX.triggerCutIn('WILD SAVANNA RUN!', `${S.riders[0].name} 출발!`, '#facc15');

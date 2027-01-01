@@ -464,6 +464,7 @@
     swiss_alps:    { gain: [1.0, 1.01, 1.02] },
     dessert_bakery:{ sat: 1.10, gain: [1.05, 0.99, 1.0], bloom: 0.75, exp: 0.56 },
     rainbow_pop:   { sat: 1.12, bloom: 0.6, exp: 0.55 },
+    horse_derby:   { az: -52, el: 34, rays: 0.72, gain: [1.03, 1.02, 0.94], fog: 1.9, sat: 1.10 },
     dino_flume:    { az: -50, el: 36, rays: 1.2, gain: [1.02, 1.03, 0.92], fog: 2.7 },
     ocean_swim:    { az: -26, el: 24, key: 4.2, amb: 0.75, fog: 2.3, sunGlow: 0.9, rays: 0.5, gain: [1.0, 1.01, 1.02], bloom: 0.75 },
     coast:         { gain: [1.03, 1.01, 0.98] },

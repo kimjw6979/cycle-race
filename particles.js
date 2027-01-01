@@ -30,6 +30,7 @@
     if (env === 'undersea') return 'bubbles'; if (env === 'space_station') return 'stars';
     if (env === 'giant_room') return 'motes'; if (env === 'dessert_bakery') return 'sprinkle';
     if (env === 'desert_oasis') return phase === 'day' ? 'dust' : 'ember'; if (env === 'savanna') return phase === 'night' ? 'firefly' : 'dust';
+    if (env === 'horse_derby') return phase === 'night' ? 'firefly' : 'pollen';
     if (env === 'dino_flume') return grade >= 4.2 ? 'ember' : (phase === 'night' ? 'firefly' : 'pollen');
     if (phase === 'night' && ['secret_garden', 'calm_trail', 'countryside', 'hanriver', 'mountain', 'swiss_alps', 'coast'].includes(env)) return 'firefly';
     if (env === 'namsan' || env === 'city') return 'petals';
@@ -142,7 +143,7 @@
   };
 
   /* Tyre / foot effects chosen by the ground the riders are on */
-  const GROUND = { savanna: ['dust', '#e2b878'], desert_oasis: ['dust', '#ecca90'], snow: ['snow'], japan_autumn: ['leaf'], taebaek: null };
+  const GROUND = { savanna: ['dust', '#e2b878'], horse_derby: ['dust', '#b8945e'], desert_oasis: ['dust', '#ecca90'], snow: ['snow'], japan_autumn: ['leaf'], taebaek: null };
   let ringPrev = 0, donePrev = false;
   function riders(ctx, dt, weather){
     const S = ctx.state, list = ctx.riders; if (!S || !list || dt <= 0 || S.paused) return;
@@ -154,8 +155,8 @@
       const fever = r.me && S.arcade && S.arcade.feverT > 0;
       if (m.isSwimmer || m.isDuckBoat){ /* water handled by their own animation hooks */ }
       else if (g){
-        const back = m.isAnimal ? 0.35 : 0.72, sp = Math.min(1.6, r.v / 9), w = m.isAnimal ? 0.24 : 0.05;
-        if (m.isAnimal && m.locomotion === 'fly') {/* airborne */}
+        const back = (m.isAnimal || m.isHorse) ? 0.45 : 0.72, sp = Math.min(1.6, r.v / 9), w = (m.isAnimal || m.isHorse) ? 0.28 : 0.05;
+        if ((m.isAnimal && m.locomotion === 'fly') || (m.isHorse && r.jumpT > 0 && r.jumpT < 1)) {/* airborne */}
         else if (g[0] === 'dust') FX.dust(o, rs(w), back, n((m.isAnimal ? 26 : 13) * sp), g[1], m.isAnimal ? 1.25 : 0.9);
         else if (g[0] === 'snow') FX.kick(o, rs(w), back, n(24 * sp), 4, ['#ffffff', '#eaf4ff'], 0.03);
         else FX.kick(o, rs(w + 0.1), back, n(5 * sp), 1, ['#f2701c', '#e63a22', '#ffb52c'], 0.13);

@@ -131,6 +131,74 @@
       src.start(now);
     }
 
+    function derbyFanfare(){
+      if (muted || !ensure()) return;
+      // Classic Call-to-the-Post racecourse brass bugle motif!
+      const notes = [[392, 0, 0.11], [523.25, 110, 0.11], [659.25, 220, 0.11], [783.99, 330, 0.19], [659.25, 530, 0.11], [783.99, 650, 0.38]];
+      notes.forEach(([f, ms, d]) => setTimeout(() => beep(f, d, 0.13, 'sawtooth'), ms));
+    }
+
+    function gateClang(){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      // Metallic gate latch slam!
+      for (const [f0, f1, dur, vol] of [[420, 140, 0.16, 0.18], [980, 320, 0.10, 0.12]]){
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(f0, now);
+        o.frequency.exponentialRampToValueAtTime(f1, now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g).connect(AC.destination);
+        o.start(now); o.stop(now + dur + 0.01);
+      }
+    }
+
+    function horseJump(perfect, isWater){
+      if (muted || !ensure()) return;
+      const now = AC.currentTime;
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(perfect ? 440 : 320, now);
+      o.frequency.exponentialRampToValueAtTime(perfect ? 880 : 520, now + 0.18);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+      o.connect(g).connect(AC.destination);
+      o.start(now); o.stop(now + 0.22);
+      if (perfect){
+        setTimeout(() => beep(1046.5, 0.14, 0.11, 'sine'), 110);
+      }
+      if (isWater){
+        setTimeout(() => swimSplash(), 260);
+      }
+    }
+
+    let lastHoofMs = 0, hoofStep = 0;
+    function updateHooves(speedKmh, rpm, active, isDirt){
+      updateWind(speedKmh, active);
+      if (muted || !active || !AC || speedKmh < 5) return;
+      const nowMs = performance.now();
+      const beatMs = Math.max(95, Math.min(260, 14500 / Math.max(40, rpm || (speedKmh * 2.5))));
+      // 4-beat gallop rhythm: ba-da-dum [pause]
+      const rhythm = [0.65, 0.65, 0.72, 1.55][hoofStep % 4];
+      if (nowMs - lastHoofMs >= beatMs * rhythm){
+        lastHoofMs = nowMs;
+        hoofStep = (hoofStep + 1) % 4;
+        const t0 = AC.currentTime;
+        const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
+        o.type = 'triangle';
+        const baseF = isDirt ? 135 : 170;
+        o.frequency.setValueAtTime(baseF + (hoofStep % 2) * 28 + Math.random() * 18, t0);
+        o.frequency.exponentialRampToValueAtTime(52, t0 + 0.045);
+        flt.type = 'lowpass';
+        flt.frequency.value = isDirt ? 520 : 780;
+        g.gain.setValueAtTime(0.055, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
+        o.connect(flt).connect(g).connect(AC.destination);
+        o.start(t0); o.stop(t0 + 0.06);
+      }
+    }
+
     function duckQuack(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
@@ -323,7 +391,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep, animalCall,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, derbyFanfare, gateClang, horseJump, updateHooves, turnBuoyChime
     };
   })();
 
@@ -599,7 +667,8 @@
     desert_oasis:   { cols:['#c98a42','#b47434','#388e3c','#d8a258'], trunk:'#7c4d25', sy:0.72, sx:1.35 },
     secret_garden:  { cols:['#4a9c42','#6eb854','#2e7a38','#98cc64'], trunk:'#6d4628', sy:1.15, sx:1.12 },
     dessert_bakery: { cols:['#f48fb1','#fde047','#80cbc4','#ce93d8'], trunk:'#a8703f', sy:1.05, sx:1.12 },
-    f1_circuit:     { cols:['#266832','#3b8440','#1b4e26','#4f9c4a'], trunk:'#5c3c24', sy:1.35, sx:0.90 }
+    f1_circuit:     { cols:['#266832','#3b8440','#1b4e26','#4f9c4a'], trunk:'#5c3c24', sy:1.35, sx:0.90 },
+    horse_derby:    { cols:['#2e7d32','#4caf50','#388e3c','#689f38'], trunk:'#5c3d24', sy:1.15, sx:1.05 }
   };
 
   function ensureWorldOverlay(THREE, scene, texToonGrad, highQuality){

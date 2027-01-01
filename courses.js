@@ -14,6 +14,7 @@
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
     savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
+    horse_derby:   { label:'그랜드 더비 30km', tagClass:'horsederby' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
     ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
@@ -187,6 +188,12 @@
       { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
       { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
     ],
+    horse_derby: [
+      { name:'🏟️ 1구간 · 로열 경마장 게이트 오픈 (잔디 마장)', phase:'day' },
+      { name:'🌿 2구간 · 영국 전원 크로스컨트리 (생울타리 & 통나무)', phase:'day' },
+      { name:'🏜️ 3구간 · 더트 언덕 & 계곡 워터 점프 (KOM 승부처)', phase:'day' },
+      { name:'🌅 4구간 · 황금 석양 그랜드 스탠드 피니시 직선', phase:'sunset' }
+    ],
     dino_flume: [
       { name:'🦕 1구간 · 공룡 정글 강가 (브라키오 & 스테고)', phase:'day' },
       { name:'🌋 2구간 · 화산 협곡 & 익룡 급류 슬라이드',    phase:'day' },
@@ -328,6 +335,81 @@
   };
 
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: ROYAL GRAND DERBY HORSE RACING & STEEPLECHASE (30KM ONE-WAY) ===== */
+    horse_derby30: {
+      name:'🏇 이벤트 · 그랜드 더비 경마 & 장애물 (30km)', env:'horse_derby', group:'event',
+      isHorseDerby:true,
+      gateDist:14,
+      longBadge:'🏇 그랜드 더비 30km', badgeClass:'horsederby',
+      desc:'정통 경주마 6종 + 귀여운 미니 포니 · 스타 유니콘! 게이트 오픈과 함께 잔디 마장·영국 전원 크로스컨트리·더트 언덕을 누비며 20개 생울타리·통나무·석조·워터 점프 장애물을 페달 가속으로 뛰어넘는 30km 대질주!',
+      obstacles:[
+        { d:900,   kind:'hedge', name:'워밍업 생울타리 허들' },
+        { d:2400,  kind:'hedge', name:'로열 잔디 헤지 점프' },
+        { d:4200,  kind:'wall',  name:'로열 화단 석조 허들' },
+        { d:5800,  kind:'water', name:'로열 스타디움 워터 점프' },
+        { d:7400,  kind:'log',   name:'전원 입구 통나무 펜스' },
+        { d:8900,  kind:'hedge', name:'초원 생울타리 점프' },
+        { d:10400, kind:'wall',  name:'영국 돌담 허들' },
+        { d:11900, kind:'log',   name:'참나무 통나무 장애물' },
+        { d:13400, kind:'water', name:'계곡 워터 점프' },
+        { d:14700, kind:'hedge', name:'전원 크로스컨트리 헤지' },
+        { d:16100, kind:'log',   name:'더트 초입 통나무 점프' },
+        { d:17500, kind:'wall',  name:'더트 고개 석조 허들' },
+        { d:18900, kind:'water', name:'더트 오아시스 워터 점프' },
+        { d:20400, kind:'hedge', name:'정상 능선 빅 헤지' },
+        { d:21800, kind:'water', name:'다운힐 계곡 워터 점프' },
+        { d:23200, kind:'wall',  name:'그랜드 스탠드 복귀 석조 허들' },
+        { d:24600, kind:'hedge', name:'황금 노을 생울타리 점프' },
+        { d:26000, kind:'log',   name:'파이널 우드 로그 점프' },
+        { d:27200, kind:'water', name:'라스트 빅 워터 점프' },
+        { d:27900, kind:'hedge', name:'최종 관문 챔피언 헤지' }
+      ],
+      segments:[
+        { name:'로열 잔디 직선 SPRINT',       kind:'sprint', start:3200,  end:4200 },
+        { name:'전원 크로스컨트리 SPRINT',    kind:'sprint', start:10800, end:11800 },
+        { name:'더트 언덕 메인 KOM',          kind:'kom',    start:16800, end:19600 },
+        { name:'석양 스탠드 복귀 SPRINT',     kind:'sprint', start:24000, end:25000 },
+        { name:'그랜드 더비 라스트 2km SPRINT', kind:'sprint', start:28000, end:30000 }
+      ],
+      tdfMarks:[
+        { d:120,   text:'🎺 철컥! 게이트 오픈! 30km 로열 그랜드 더비 경마가 힘차게 출발합니다!' },
+        { d:6000,  text:'🌿 로열 경마장을 벗어나 영국 전원 크로스컨트리 초원으로 진입합니다!' },
+        { d:15000, text:'🏜️ 15km 반환점 · 더트(모래) 마장 진입! 업힐과 워터 점프 승부처가 시작됩니다!' },
+        { d:19600, text:'⛰️ 더트 언덕 메인 KOM 정복! 이제 시원한 내리막을 타고 경기장으로 복귀!' },
+        { d:22600, text:'🌅 황금 석양 그랜드 스탠드 복귀! 관중들의 함성이 울려 퍼집니다!' },
+        { d:28000, text:'🔥 최종 장애물 돌파 완료! 마지막 2km 라스트 직선 전력 스퍼트!' }
+      ],
+      segs:[
+        // Zone 0 (0..7.5km): Royal Racecourse Turf Opening
+        [1500,  0.0,  0.02], // 0.0~1.5km Gate Open Straight
+        [1700,  0.4, -0.08], // 1.5~3.2km Sweeping Turf Bend
+        [1000,  0.0,  0.02], // 3.2~4.2km Royal Turf SPRINT
+        [1800,  0.8,  0.09], // 4.2~6.0km Outer Track Sweeper
+        [1500,  1.2, -0.07], // 6.0~7.5km Exit to Countryside
+
+        // Zone 1 (7.5..15.0km): English Countryside Cross-Country
+        [1800,  1.8,  0.10], // 7.5~9.3km Rolling Green Hills
+        [1500, -1.4, -0.09], // 9.3~10.8km Meadow Dip
+        [1000,  0.2,  0.03], // 10.8~11.8km Cross-Country SPRINT
+        [1700,  2.2, -0.11], // 11.8~13.5km Stone Wall Ridge
+        [1500, -1.8,  0.08], // 13.5~15.0km Valley Descent to Dirt Track
+
+        // Zone 2 (15.0..22.5km): Dirt Hills & Water Jump Valley (KOM!)
+        [1800,  1.6, -0.09], // 15.0~16.8km Dirt Track Entry
+        [1400,  5.2,  0.12], // 16.8~18.2km Dirt Hill KOM Climb 1
+        [1400,  6.8, -0.14], // 18.2~19.6km Dirt Hill KOM Summit!
+        [1500, -4.6,  0.10], // 19.6~21.1km Fast Dirt Downhill
+        [1400, -2.4, -0.08], // 21.1~22.5km Valley Water Jump Approach
+
+        // Zone 3 (22.5..30.0km): Golden Sunset Grandstand Return & Final 2km Sprint!
+        [1500,  0.6,  0.07], // 22.5~24.0km Sunset Stadium Entry
+        [1000,  0.0, -0.03], // 24.0~25.0km Sunset Stand SPRINT
+        [1500,  1.4,  0.08], // 25.0~26.5km Final Turf Turn
+        [1500, -1.2, -0.05], // 26.5~28.0km Last Obstacles Straight
+        [2000,  0.0,  0.00]  // 28.0~30.0km Grand Derby 2km Final Straight!
+      ]
+    },
+
     /* ===== EVENT GAME: JURASSIC DINO FLUME RIDE & PEDAL DUCK BOAT RACE (26KM ONE-WAY) ===== */
     dino_flume26: {
       name:'🦆 이벤트 · 쥬라기 공룡 후룸라이드 (오리배 26km)', env:'dino_flume', group:'event',
@@ -964,7 +1046,7 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 공룡 후룸라이드 26km · 바다 수영 20km · 애니멀 런 60km', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 그랜드 더비 경마 30km · 공룡 후룸라이드 26km · 바다 수영 · 애니멀 런', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
