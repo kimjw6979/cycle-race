@@ -200,6 +200,7 @@
       if (v.map){ v.map.encoding = THREE.sRGBEncoding; if (v.map.anisotropy < 8) v.map.anisotropy = 8; }
       if (v.emissiveMap) v.emissiveMap.encoding = THREE.sRGBEncoding;
       if (this.isMeshStandardMaterial){
+        this.extensions = Object.assign({}, this.extensions, { derivatives: true });
         v = Object.assign({}, v);
         delete v.envMap;                              // lit by the live HDR sky (scene.environment)
         if (v.bumpMap){
@@ -357,12 +358,7 @@
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           #ifdef GFX_PBR
             roughnessFactor = vPBR.x;
-          #endif
-          float gClayMask = smoothstep( 0.20, 0.38, roughnessFactor ) * ( 1.0 - metalnessFactor * 0.85 );
-          vec4 gClayS = texture2D( uClay, vClayP.xy * 0.45 + vClayP.z * 0.17 ) * 0.55
-                      + texture2D( uClay, vClayP.zy * 0.52 - vClayP.x * 0.19 ) * 0.45;
-          roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.45 + 0.40, 0.58, 0.84 ), gClayMask * 0.86 );
-          diffuseColor.rgb *= mix( 1.0, 0.93 + 0.13 * gClayS.b, gClayMask );`)
+          #endif`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
           #ifdef GFX_PBR
             metalnessFactor = vPBR.y; gSss = vPBR.z;
@@ -371,6 +367,15 @@
             if ( vKitC.a > 0.5 ) diffuseColor.rgb = vKitC.rgb;
             GFX_PAT_CODE
           #endif
+          float gClayMask = smoothstep( 0.20, 0.38, roughnessFactor ) * ( 1.0 - metalnessFactor * 0.85 );
+          #if defined( GFX_GROUND ) && defined( USE_MAP )
+            vec4 gClayS = texture2D( uClay, vUv * 4.5 );
+          #else
+            vec4 gClayS = texture2D( uClay, vClayP.xy * 0.45 + vClayP.z * 0.17 ) * 0.55
+                        + texture2D( uClay, vClayP.zy * 0.52 - vClayP.x * 0.19 ) * 0.45;
+          #endif
+          roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor * 0.45 + 0.40, 0.58, 0.84 ), gClayMask * 0.86 );
+          diffuseColor.rgb *= mix( 1.0, 0.93 + 0.13 * gClayS.b, gClayMask );
           #ifdef GFX_PBR
             totalEmissiveRadiance += diffuseColor.rgb * vPBR.w * uUnlit;
             diffuseColor.rgb *= 1.0 - min( vPBR.w, 0.92 );
@@ -400,7 +405,7 @@
     }
   };
   // Materials that share the same source share one GPU program; patterns need their own key.
-  MP.customProgramCacheKey = function(){ return 'gfx24clay' + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
+  MP.customProgramCacheKey = function(){ return 'gfx24bclay' + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
 
   const PATTERNS = {};   // filled by actor.js
   const NO_KIT = { value: Array.from({ length: 14 }, () => new THREE.Color(1, 1, 1)) };
@@ -652,10 +657,7 @@
     }
     void main(){
       vec3 c = texture2D( t, vUv ).rgb;
-      vec3 bSoft = texture2D( tBloom, vUv ).rgb;
-      float tiltBand = smoothstep( 0.80, 0.99, vUv.y ) * 0.24 + smoothstep( 0.14, 0.0, vUv.y ) * 0.18;
-      c = mix( c, bSoft, tiltBand * 0.55 );
-      c += bSoft * uBloom * 0.16;
+      c += texture2D( tBloom, vUv ).rgb * uBloom * 0.16;
       vec2 v = texture2D( tVol, vUv ).rg;
       c += uRayCol * ( v.x * 1.25 + v.y * 0.42 ) * uRays;
       c = neutral( c * uExp * uGain );
