@@ -242,14 +242,14 @@
      ===================================================================== */
   const FOREST = {
     mountain:['broad', 'pine'], hanriver:['broad', 'birch'], coast:['broad', 'pine'], japan_autumn:['broad', 'birch'], swiss_alps:['pine', 'pine'], snow:['pine', 'pine'], taebaek:['broad', 'pine'],
-    countryside:['broad', 'birch'], savanna:['acacia', 'acacia'], desert_oasis:['acacia', 'acacia'], secret_garden:['broad', 'birch'], dessert_bakery:['broad', 'broad'], f1_circuit:['pine', 'broad'], calm_trail:['broad', 'birch'], dino_flume:['broad', 'acacia']
+    countryside:['broad', 'birch'], savanna:['acacia', 'acacia'], desert_oasis:['acacia', 'acacia'], secret_garden:['broad', 'birch'], dessert_bakery:['broad', 'broad'], f1_circuit:['pine', 'broad'], calm_trail:['broad', 'birch'], dino_flume:['broad', 'acacia'], horse_derby:['broad', 'birch']
   };
   const EXTRA_PAL = { calm_trail:{ cols:['#7ea067', '#94b377', '#6b8f5c', '#a9c088'], trunk:'#7a6a5a', sy:1.0, sx:1.0 }, dino_flume:{ cols:['#2f7a34', '#4c9a3a', '#256b3a', '#6aaa3c'], trunk:'#5e442c', sy:1.5, sx:1.3 } };
   const MEADOW = {   // [base colour, tip colour, blade height, flower colours]
     mountain:['#3f7d2c', '#a4cf4e', 0.34, ['#ffffff', '#ffd84a']], coast:['#3f8a32', '#b4d95a', 0.36, ['#ffe14a', '#ffffff']], countryside:['#4b9a3c', '#bfe26c', 0.36, ['#ff9ec0', '#ffffff', '#ffe066']],
     taebaek:['#4b8a34', '#b9cf5a', 0.32, ['#ffd84a']], swiss_alps:['#3c8a36', '#a8d85a', 0.32, ['#ffffff', '#ffd23c', '#c58cff', '#ff7fa8']], calm_trail:['#5e8453', '#a9bf7e', 0.40, ['#e8e4f0']],
     secret_garden:['#3d8a38', '#a6d45c', 0.62, ['#ffd1e6', '#ffffff', '#ffe27a']], savanna:['#a8842e', '#e8cf7a', 0.58, null], hanriver:['#4a8f3a', '#aed65c', 0.30, ['#ffe14a', '#ffffff']],
-    japan_autumn:['#7d8a34', '#d9b84e', 0.34, ['#ff7a3c']], dino_flume:['#2c7030', '#86c248', 0.70, null], f1_circuit:null
+    japan_autumn:['#7d8a34', '#d9b84e', 0.34, ['#ff7a3c']], dino_flume:['#2c7030', '#86c248', 0.70, null], horse_derby:['#2e6e28', '#8cc244', 0.38, ['#ffffff', '#fde047', '#f9a8d4']], f1_circuit:null
   };
   const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   let grp = null, forest = [], grass = null, flowers = null, curKey = '';

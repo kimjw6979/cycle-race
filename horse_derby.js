@@ -1,77 +1,78 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Grand Derby 30km Horse Racing & Steeplechase (horse_derby.js v22)
+   FUN-RIDE 3D (펀라) — Grand Derby 30km Horse Racing & Steeplechase (horse_derby.js v23)
+   - Film-Grade Anatomical Sculpted Thoroughbred Racehorses (LatheGeometry Torso,
+     Tapered Loft Neck, Refined Equine Head, Multi-Strand Flowing Mane & Tail,
+     Contoured Curved Racing Saddle & Numbered Saddlecloth, Bridle & Reins!)
+   - True FUNRIDE_HUMAN Sculpted Pixar-Grade Crouched Racing Jockey (sculptBody +
+     vented helmet + mirror goggles + long silk sleeves + white breeches + tall boots!)
    - 8 Playable Mounts: 6 Classic Thoroughbreds + Mini Pony + Star Unicorn!
-   - One-Piece Skinned Horse Body (FUNRIDE_ACTOR.fuse) + Animated Crouched Jockey!
-   - Authentic 4-Beat Gallop Kinematics + Parabolic Steeplechase Obstacle Jumping!
-   - 4 Steeplechase Obstacles (Hedge, Timber Log, Flower Stone Wall, Water Jump)
-     + Animated Metal Starting Gate + Royal Grandstands + Country Stone Cottages!
+   - Rich Racecourse Scenery: Continuous Paired White Rails w/ Boxwood Hedge,
+     Royal Grandstands w/ Crowd Texture, Live Tote Board, Ceremonial Floral Arches,
+     Pennant Flagpoles, English Stone Cottages, Rotating Windmills & 4 Detailed Hurdles!
    ========================================================================= */
 (function(){
   const HORSE_ROSTER = [
     {
-      id:'royal_bay', name:'로열 베이', icon:'🐎', tactic:'선행', style:'steady',
+      id:'royal_bay', name:'로열 베이', icon:'🐎', num:1, tactic:'선행', style:'steady',
       sub:'적갈색 서러브레드 · 밸런스 · 크림슨 실크',
-      coat:'#8b451c', mane:'#1a110b', belly:'#b06834', socks:'#f4efe6', hoof:'#1e1a18',
-      silk:'#dc2626', silk2:'#fde047', helmet:'#dc2626', saddle:'#3b2314',
-      scale:1.0, jumpBonus:1.0, dirtBonus:1.02, pattern:'fur'
+      coat:'#8c441c', mane:'#1a110b', belly:'#b26938', socks:'#f4efe6', hoof:'#1a1715',
+      silk:'#dc2626', silk2:'#fde047', stripe2:'#ffffff', helmet:'#dc2626', saddle:'#3b2314',
+      scale:1.00, jumpBonus:1.00, dirtBonus:1.02, pattern:'fur'
     },
     {
-      id:'snow_prince', name:'스노우 프린스', icon:'🤍', tactic:'선입', style:'steady',
+      id:'snow_prince', name:'스노우 프린스', icon:'🤍', num:2, tactic:'선입', style:'steady',
       sub:'순백의 백마 · 안정적 도약 · 로열 블루 실크',
-      coat:'#f2f0ec', mane:'#d8d4cc', belly:'#ffffff', socks:'#e8e4dc', hoof:'#33302e',
-      silk:'#2563eb', silk2:'#ffffff', helmet:'#2563eb', saddle:'#1e293b',
-      scale:1.02, jumpBonus:1.04, dirtBonus:1.0, pattern:'fur'
+      coat:'#eeece6', mane:'#d4d0c8', belly:'#ffffff', socks:'#e6e2da', hoof:'#2e2b29',
+      silk:'#2563eb', silk2:'#ffffff', stripe2:'#fde047', helmet:'#2563eb', saddle:'#1e293b',
+      scale:1.02, jumpBonus:1.04, dirtBonus:1.00, pattern:'fur'
     },
     {
-      id:'black_thunder', name:'블랙 썬더', icon:'🖤', tactic:'추입', style:'sprinter',
+      id:'black_thunder', name:'블랙 썬더', icon:'🖤', num:3, tactic:'추입', style:'sprinter',
       sub:'칠흑빛 흑마 · 라스트 폭풍 추입 · 골드 실크',
-      coat:'#1c1d24', mane:'#0a0a0e', belly:'#2c2e38', socks:'#f8fafc', hoof:'#0f0f12',
-      silk:'#facc15', silk2:'#111827', helmet:'#111827', saddle:'#451a03',
-      scale:1.04, jumpBonus:1.02, dirtBonus:1.01, pattern:'fur'
+      coat:'#1d1e26', mane:'#0a0a0e', belly:'#2d303c', socks:'#f8fafc', hoof:'#0e0e12',
+      silk:'#eab308', silk2:'#111827', stripe2:'#ffffff', helmet:'#111827', saddle:'#451a03',
+      scale:1.03, jumpBonus:1.02, dirtBonus:1.01, pattern:'fur'
     },
     {
-      id:'red_hare', name:'크림슨 적토마', icon:'🔥', tactic:'도주', style:'climber',
+      id:'red_hare', name:'크림슨 적토마', icon:'🔥', num:4, tactic:'도주', style:'climber',
       sub:'불꽃 적토마 · 더트 업힐 강자 · 에메랄드 실크',
-      coat:'#a82a1a', mane:'#3a0e08', belly:'#cf4e32', socks:'#f5e6d8', hoof:'#1b1412',
-      silk:'#10b981', silk2:'#fde047', helmet:'#059669', saddle:'#3f1d0e',
-      scale:1.05, jumpBonus:1.03, dirtBonus:1.05, pattern:'fur'
+      coat:'#9e2a18', mane:'#320d07', belly:'#c84d30', socks:'#f5e6d8', hoof:'#1a1412',
+      silk:'#059669', silk2:'#fde047', stripe2:'#ffffff', helmet:'#047857', saddle:'#3f1d0e',
+      scale:1.04, jumpBonus:1.03, dirtBonus:1.05, pattern:'fur'
     },
     {
-      id:'golden_derby', name:'골든 더비', icon:'✨', tactic:'선행', style:'attacker',
+      id:'golden_derby', name:'골든 더비', icon:'✨', num:5, tactic:'선행', style:'attacker',
       sub:'황금 팔로미노 · 평지 스프린터 · 퍼플 실크',
-      coat:'#d99b38', mane:'#fff7dc', belly:'#f0c46c', socks:'#fffaf0', hoof:'#2e241b',
-      silk:'#7c3aed', silk2:'#fde047', helmet:'#7c3aed', saddle:'#4c2a12',
+      coat:'#d49538', mane:'#fff7dc', belly:'#edc06a', socks:'#fffaf0', hoof:'#2b221a',
+      silk:'#7c3aed', silk2:'#fde047', stripe2:'#ffffff', helmet:'#6d28d9', saddle:'#4c2a12',
       scale:1.01, jumpBonus:1.01, dirtBonus:1.01, pattern:'fur'
     },
     {
-      id:'appaloosa', name:'스팟 아팔루사', icon:'🤠', tactic:'선입', style:'climber',
+      id:'appaloosa', name:'스팟 아팔루사', icon:'🤠', num:6, tactic:'선입', style:'climber',
       sub:'얼룩 점박이 명마 · 장애물 특화 · 오렌지 실크',
       coat:'#e8dfd2', mane:'#3d281a', belly:'#ffffff', socks:'#6b4428', hoof:'#26201c',
-      silk:'#f97316', silk2:'#ffffff', helmet:'#ea580c', saddle:'#5c3317',
+      silk:'#ea580c', silk2:'#ffffff', stripe2:'#fde047', helmet:'#ea580c', saddle:'#5c3317',
       scale:0.99, jumpBonus:1.07, dirtBonus:1.03, pattern:'cheetah'
     },
     {
-      id:'mini_pony', name:'미니 포니', icon:'🐴', tactic:'도주', style:'attacker',
+      id:'mini_pony', name:'미니 포니', icon:'🐴', num:7, tactic:'도주', style:'attacker',
       sub:'귀여운 꼬마 조랑말 · 초고속 뜀박질 · 핑크 실크',
-      coat:'#b87442', mane:'#fff1d6', belly:'#e8b88c', socks:'#ffffff', hoof:'#2e2018',
-      silk:'#ec4899', silk2:'#38bdf8', helmet:'#ec4899', saddle:'#7c2d12',
-      scale:0.74, isPony:true, jumpBonus:1.06, dirtBonus:1.02, pattern:'fur'
+      coat:'#b87442', mane:'#fff2d8', belly:'#e8b88c', socks:'#ffffff', hoof:'#2e2018',
+      silk:'#ec4899', silk2:'#38bdf8', stripe2:'#ffffff', helmet:'#db2777', saddle:'#7c2d12',
+      scale:0.78, isPony:true, jumpBonus:1.06, dirtBonus:1.02, pattern:'fur'
     },
     {
-      id:'unicorn', name:'스타 유니콘', icon:'🦄', tactic:'추입', style:'sprinter',
+      id:'unicorn', name:'스타 유니콘', icon:'🦄', num:8, tactic:'추입', style:'sprinter',
       sub:'황금 뿔 · 무지개 갈기 & 스파크 · 로열 스타 실크',
-      coat:'#faf8ff', mane:'#f472b6', belly:'#fff5fc', socks:'#e0f2fe', hoof:'#f59e0b',
-      silk:'#38bdf8', silk2:'#f472b6', helmet:'#facc15', saddle:'#6d28d9',
-      scale:1.03, isUnicorn:true, jumpBonus:1.08, dirtBonus:1.02, pattern:'fur'
+      coat:'#f9f6ff', mane:'#f472b6', belly:'#fff5fc', socks:'#e0f2fe', hoof:'#f59e0b',
+      silk:'#0ea5e9', silk2:'#f472b6', stripe2:'#fde047', helmet:'#facc15', saddle:'#6d28d9',
+      scale:1.02, isUnicorn:true, jumpBonus:1.08, dirtBonus:1.02, pattern:'fur'
     }
   ];
 
   const HORSE_MAP = {};
   HORSE_ROSTER.forEach(h => { HORSE_MAP[h.id] = h; });
-
-  function getHorseById(id){
-    return HORSE_MAP[id] || HORSE_ROSTER[0];
-  }
+  function getHorseById(id){ return HORSE_MAP[id] || HORSE_ROSTER[0]; }
 
   function mkMat(THREE, color, extra){
     const ex = extra || {};
@@ -86,7 +87,48 @@
     if (ex.side !== undefined) opts.side = ex.side;
     const m = new THREE.MeshStandardMaterial(opts);
     if (ex.soft !== undefined) m.userData.soft = ex.soft;
-    if (ex.pat) m.userData.pat = true;
+    if (ex.pat) m.userData.pat = 1;
+    return m;
+  }
+
+  function makeLatheBody(THREE, profPts, segs, sx, sy, mat){
+    const vecs = profPts.map(p => new THREE.Vector2(Math.max(0.002, p[0]), p[1]));
+    const geo = new THREE.LatheGeometry(vecs, segs || 16);
+    geo.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, mat);
+    m.scale.set(sx || 1, sy || 1, 1);
+    return m;
+  }
+
+  function makeTaperedLoft(THREE, ptsArr, r0, r1, segs, radSegs, mat){
+    const pts = ptsArr.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const frames = curve.computeFrenetFrames(segs, false);
+    const verts = [], uvs = [], idx = [];
+    const stride = radSegs + 1;
+    for (let i = 0; i <= segs; i++){
+      const t = i / segs;
+      const c = curve.getPointAt(t), N = frames.normals[i], B = frames.binormals[i];
+      const rad = r0 + (r1 - r0) * Math.pow(t, 0.85);
+      for (let j = 0; j <= radSegs; j++){
+        const u = j / radSegs, a = u * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a);
+        verts.push(c.x + rad * (cs * N.x + sn * B.x), c.y + rad * (cs * N.y + sn * B.y), c.z + rad * (cs * N.z + sn * B.z));
+        uvs.push(u, t);
+      }
+      if (i < segs){
+        for (let j = 0; j < radSegs; j++){
+          const a = i * stride + j, b = a + 1, cc = (i + 1) * stride + j, d = cc + 1;
+          idx.push(a, b, cc, b, d, cc);
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat);
+    m.userData.ring = stride;
     return m;
   }
 
@@ -96,40 +138,149 @@
     return new THREE.Mesh(new THREE.TubeGeometry(curve, segs || 10, rad, radSegs || 8, false), mat);
   }
 
-  const _silkCache = {};
-  function getJockeySilkTex(THREE, c1, c2){
-    const key = `${c1}|${c2}`;
-    if (_silkCache[key]) return _silkCache[key];
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = c1; g.fillRect(0, 0, 256, 256);
-    // Bold racing jockey diagonal sash + chest star/diamonds!
-    g.fillStyle = c2;
-    g.beginPath(); g.moveTo(0, 32); g.lineTo(256, 152); g.lineTo(256, 204); g.lineTo(0, 84); g.closePath(); g.fill();
-    g.fillRect(0, 0, 256, 24);
-    g.fillRect(0, 224, 256, 32);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
-    _silkCache[key] = t;
-    return t;
+  /* =========================================================================
+     1. PIXAR-GRADE SCULPTED HUMAN JOCKEY (Powered by FUNRIDE_HUMAN.sculptBody!)
+     ========================================================================= */
+  let _jockeyPatternReady = false;
+  let _jockeyBodyCache = null;
+
+  function registerJockeyShader(J, s){
+    if (_jockeyPatternReady || !window.FUNRIDE_GFX) return;
+    _jockeyPatternReady = true;
+    const v = p => `vec3( ${p.x.toFixed(5)}, ${p.y.toFixed(5)}, ${p.z.toFixed(5)} )`;
+    window.FUNRIDE_GFX.PATTERNS['human_jockey'] = `
+    if ( vPat.x > -5.0 ){
+      vec3 hq = vBind - ${v(J.hip)}; float S = ${s.toFixed(4)};
+      float T = dot( hq, ${v(J.up)} ) / ${J.len.toFixed(5)}, bk = dot( hq, ${v(J.back)} ) / S, X = dot( hq, ${v(J.right)} ) / S;
+      float fw = fwidth( T ) + 0.002, fx = fwidth( X ) + 0.0008, ao = vPat.w;
+      vec3 skin = uKit[ 5 ] * ( 0.97 + 0.06 * n3( vBind * 1.6 ) );
+      #define EDGE( a, val, w ) smoothstep( ( a ) - ( w ), ( a ) + ( w ), val )
+      vec3 c = uKit[ 0 ];
+      // Racing jockey diagonal sash & chevron chest/back stripe!
+      float diag = T + X * 1.65;
+      float sash = EDGE( 0.34, diag, fw * 2.0 ) * ( 1.0 - EDGE( 0.56, diag, fw * 2.0 ) );
+      c = mix( c, uKit[ 1 ], sash );
+      float vee = abs( X ) * 0.55;
+      float vband = EDGE( 0.68, T + vee, fw ) * ( 1.0 - EDGE( 0.80, T + vee, fw ) );
+      c = mix( c, uKit[ 2 ], vband * 0.85 );
+      // White riding breeches below waist (T < 0.08) + neat collar (T > 0.94)
+      c = mix( uKit[ 4 ], c, EDGE( 0.08, T, fw ) );
+      c = mix( c, uKit[ 1 ], EDGE( 0.94, T, fw ) );
+      float sk = EDGE( 1.03, T, fw ); c = mix( c, skin, sk );
+      float t = vPat.z, ft = min( fwidth( t ), 0.08 ) + 0.004;
+      float am = smoothstep( -0.0015, 0.0015, vPat.x ), lm = smoothstep( -0.0015, 0.0015, vPat.y ) * ( 1.0 - am );
+      // Long silk sleeves with accent armband + black riding gloves
+      vec3 ac = mix( uKit[ 3 ], uKit[ 1 ], EDGE( 0.65, t, ft ) * ( 1.0 - EDGE( 0.92, t, ft ) ) );
+      float gl = EDGE( 1.84, t, ft ); ac = mix( ac, uKit[ 9 ], gl );
+      // White riding breeches over thigh & knee -> tall glossy black leather boots (t > 1.14)
+      vec3 lc = uKit[ 4 ];
+      float boot = EDGE( 1.14, t, ft );
+      lc = mix( lc, uKit[ 7 ], boot );
+      float cuff = EDGE( 1.14, t, ft ) * ( 1.0 - EDGE( 1.24, t, ft ) );
+      lc = mix( lc, vec3( 0.42, 0.24, 0.11 ), cuff );
+      c = mix( c, ac, am ); c = mix( c, lc, lm );
+      float isSkin = sk * ( 1.0 - am ) * ( 1.0 - lm );
+      float isLeather = max( boot * lm, gl * am );
+      vec3 fp = vBind / S; float fold = n3( fp * vec3( 1.6, 3.2, 1.9 ) + n3( fp * 1.1 ) * 0.5 );
+      gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.011 * S;
+      diffuseColor.rgb = c * ( 0.44 + 0.56 * ao ) * mix( 0.91 + 0.16 * fold, 1.0, isSkin );
+      gSss = mix( 0.10, 0.92, isSkin ) * ( 0.6 + 0.4 * vPBR.z );
+      roughnessFactor = mix( mix( 0.62, 0.46, isSkin ), 0.24, isLeather );
+    }`;
+  }
+
+  function buildSculptedJockey(THREE, spec){
+    const A = window.FUNRIDE_ACTOR, H = window.FUNRIDE_HUMAN;
+    const V3 = THREE.Vector3, v3 = (x, y, z) => new V3(x, y, z);
+    const HEAD = 1.22, S = 0.92;
+
+    const jockeyRoot = new THREE.Group();
+    const node = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x || 0, y || 0, z || 0); p.add(g); return g; };
+
+    const pelvisNode = node(jockeyRoot, 0, 0.28, 0.18);
+    const torsoNode  = node(pelvisNode, 0, 0.03, -0.02);
+    torsoNode.rotation.x = -0.96;
+    const headNode   = node(torsoNode, 0, 0.49, -0.02);
+    headNode.rotation.x = 0.78;
+
+    const hg = node(headNode, 0, 0.055, -0.01);
+    hg.scale.setScalar(HEAD * S);
+    if (H && H.headGear) H.headGear(hg, 'bike');
+
+    // Verified exact torsoNode local coordinates so jockey hands grip reins cleanly above horse withers!
+    const armL = { upper: node(torsoNode, -0.17, 0.43, -0.02), fore: node(torsoNode, -0.21, 0.422, -0.234), hand: node(torsoNode, -0.14, 0.650, -0.345) };
+    const whipPivot = node(torsoNode, 0.17, 0.43, -0.02);
+    const armR = { upper: whipPivot, fore: node(whipPivot, 0.04, -0.008, -0.214), hand: node(whipPivot, -0.03, 0.220, -0.325) };
+
+    const mCrop = mkMat(THREE, '#18181b', { roughness:0.35, soft:false });
+    const mGrip = mkMat(THREE, spec.silk2 || '#facc15', { roughness:0.45, soft:false });
+    const cropShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.012, 0.56, 6), mCrop);
+    cropShaft.rotation.x = -0.85;
+    cropShaft.position.set(0.02, 0.14, 0.18);
+    const cropPop = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 0.08), mGrip);
+    cropPop.position.set(0.02, 0.34, 0.38);
+    armR.hand.add(cropShaft, cropPop);
+
+    const legL = { thigh: node(pelvisNode, -0.22, -0.04, -0.02), calf: node(pelvisNode, -0.28, -0.14, -0.26), foot: node(pelvisNode, -0.27, -0.46, -0.10) };
+    const legR = { thigh: node(pelvisNode,  0.22, -0.04, -0.02), calf: node(pelvisNode,  0.28, -0.14, -0.26), foot: node(pelvisNode,  0.27, -0.46, -0.10) };
+
+    const jRig = { pelvisNode, torsoNode, headNode, whipPivot, armL, armR, legL, legR };
+    jockeyRoot.userData.rig = jRig;
+    jockeyRoot.updateMatrixWorld(true);
+
+    if (A && H && H.sculptBody){
+      const hip  = H.pt(torsoNode, 0, -0.02, 0.02);
+      const neck = H.pt(torsoNode, 0, 0.46, 0.0);
+      const up = neck.clone().sub(hip), len = up.length(); up.normalize();
+      const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize();
+      const Hframe = H.frame(headNode);
+      Hframe.c = H.pt(headNode, 0, 0.055, -0.01);
+
+      const mesh = A.fuse(jockeyRoot, jRig, {
+        pattern: 'human_jockey',
+        rigid: () => true,
+        extra: ({ boneIdx: bi, chunks }) => {
+          const B = { pelvis: bi(pelvisNode), torso: bi(torsoNode), head: bi(headNode) };
+          const arms = [[-1, armL], [1, armR]].map(([side, a]) => {
+            const sh = H.pt(a.upper, 0, 0, 0), el = H.pt(a.fore, 0, 0, 0), wr = H.pt(a.hand, 0, 0, 0);
+            return { side, sh, el, wr, hand: v3(-side * 0.12, -0.15, -1).normalize(), handSide: v3(1, 0, 0), curl: 1, bones: [bi(a.upper), bi(a.fore), bi(a.hand)] };
+          });
+          const legs = [[-1, legL], [1, legR]].map(([side, l]) => {
+            const hp = H.pt(pelvisNode, side * 0.13, -0.03, 0.02);
+            const kn = H.pt(l.calf, 0, 0, 0);
+            const an = H.pt(l.foot, 0, 0, 0);
+            return { side, hip: hp, kn, an, toe: v3(0, -0.12, -1).normalize(), down: v3(0, -1, 0.12).normalize(), bones: [bi(l.thigh), bi(l.calf), bi(l.foot)] };
+          });
+          const J = { hip, up, back, right, neck, len, head: Hframe, headScale: HEAD, arms, legs, kneeFwd: v3(0, 0.25, -1).normalize() };
+          registerJockeyShader(J, S);
+          const sig = [B.pelvis, B.torso, B.head, ...arms.flatMap(a => a.bones), ...legs.flatMap(l => l.bones)].join();
+          if (!_jockeyBodyCache || _jockeyBodyCache.sig !== sig){
+            _jockeyBodyCache = {
+              sig,
+              c: [H.sculptBody(J, B, S, 64, 0.0175), H.helmet(Hframe, S * HEAD, B.head, 64)]
+            };
+          }
+          chunks.push(..._jockeyBodyCache.c);
+        }
+      });
+      mesh.material = A.actorMaterial('human_jockey');
+    }
+    return { jockeyRoot, jRig };
   }
 
   /* =========================================================================
-     1. BUILD SCULPTED RACEHORSE + CROUCHED RACING JOCKEY (v21 ACTOR ENGINE!)
+     2. FILM-GRADE ANATOMICAL THOROUGHBRED RACEHORSE + CONTOURED SADDLE + REINS
      ========================================================================= */
-  function buildHorseRig(spec, skinHex, THREE, texShadow){
-    const root = new THREE.Group();
+  function buildHorseOnly(spec, THREE, texShadow){
+    const horseRoot = new THREE.Group();
     const scaleGroup = new THREE.Group();
-    const sc = spec.scale || 1.0;
-    scaleGroup.scale.setScalar(sc);
-    root.add(scaleGroup);
+    scaleGroup.scale.setScalar(spec.scale || 1.0);
+    horseRoot.add(scaleGroup);
 
-    // Soft ground contact shadow
     if (texShadow){
       const sh = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.5, 2.7),
-        new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, opacity:0.55, depthWrite:false })
+        new THREE.PlaneGeometry(1.55, 2.75),
+        new THREE.MeshBasicMaterial({ map:texShadow, transparent:true, opacity:0.52, depthWrite:false })
       );
       sh.rotation.x = -Math.PI / 2;
       sh.position.set(0, 0.03, 0);
@@ -137,126 +288,192 @@
       scaleGroup.add(sh);
     }
 
-    const mCoat   = mkMat(THREE, spec.coat,   { roughness:0.64, pat:true });
-    const mBelly  = mkMat(THREE, spec.belly,  { roughness:0.68, pat:true });
-    const mMane   = mkMat(THREE, spec.mane,   { roughness:0.78 });
-    const mSock   = mkMat(THREE, spec.socks,  { roughness:0.66 });
-    const mHoof   = mkMat(THREE, spec.hoof,   { roughness:0.32, metalness:0.15, soft:false });
-    const mSaddle = mkMat(THREE, spec.saddle, { roughness:0.46, soft:false });
-    const mBridle = mkMat(THREE, '#1c1917',   { roughness:0.42, soft:false });
-    const mMetal  = mkMat(THREE, '#e2e8f0',   { roughness:0.22, metalness:0.82, soft:false });
-    const mHorn   = mkMat(THREE, '#fde047',   { roughness:0.18, metalness:0.72, emissive:'#f59e0b', emissiveIntensity:0.35, soft:false });
-    const mBlanket = mkMat(THREE, spec.silk,  { roughness:0.55, soft:false });
+    const mCoat    = mkMat(THREE, spec.coat,   { roughness:0.60, pat:1 });
+    const mMane    = mkMat(THREE, spec.mane,   { roughness:0.74 });
+    const mSock    = mkMat(THREE, spec.socks,  { roughness:0.62 });
+    const mHoof    = mkMat(THREE, spec.hoof,   { roughness:0.26, metalness:0.12, soft:false });
+    const mSaddle  = mkMat(THREE, spec.saddle, { roughness:0.38, metalness:0.06, soft:false });
+    const mLeather = mkMat(THREE, '#211812',   { roughness:0.36, soft:false });
+    const mMetal   = mkMat(THREE, '#e2e8f0',   { roughness:0.18, metalness:0.86, soft:false });
+    const mGold    = mkMat(THREE, '#facc15',   { roughness:0.24, metalness:0.65, soft:false });
+    const mHorn    = mkMat(THREE, '#fde047',   { roughness:0.16, metalness:0.74, emissive:'#f59e0b', emissiveIntensity:0.42, soft:false });
+    const mCloth   = mkMat(THREE, spec.silk,   { roughness:0.52, soft:false });
+    const mClothB  = mkMat(THREE, spec.silk2,  { roughness:0.48, soft:false });
 
-    // 1A. Main Horse Body Assembly (baseY = 1.28m above ground at shoulder/hip level)
     const bodyGroup = new THREE.Group();
-    bodyGroup.position.set(0, 1.26, 0);
+    bodyGroup.position.set(0, 1.28, 0);
     scaleGroup.add(bodyGroup);
 
-    // Muscular Chest (front) + Barrel + Powerful Hindquarters (rear)
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10), mCoat);
-    chest.scale.set(0.84, 1.04, 1.25);
-    chest.position.set(0, 0.04, -0.52);
+    const torsoProf = [
+      [0.02, -0.92], [0.24, -0.82], [0.35, -0.60], [0.34, -0.32],
+      [0.29, -0.05], [0.33,  0.26], [0.36,  0.54], [0.27,  0.78], [0.02, 0.90]
+    ];
+    const torso = makeLatheBody(THREE, torsoProf, 16, 0.80, 0.98, mCoat);
+    torso.position.set(0, 0.02, 0.0);
+    bodyGroup.add(torso);
 
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.96, 14), mCoat);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.scale.set(0.86, 1.0, 0.98);
-    barrel.position.set(0, 0.02, 0.0);
+    const withers = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), mCoat);
+    withers.scale.set(0.76, 1.05, 1.35);
+    withers.position.set(0, 0.24, -0.44);
+    bodyGroup.add(withers);
 
-    const croup = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), mCoat);
-    croup.scale.set(0.88, 1.02, 1.18);
-    croup.position.set(0, 0.06, 0.56);
+    // Contoured Curved Saddlecloth & English Racing Saddle (Zero Flat Bricks!)
+    const clothGeo = new THREE.CylinderGeometry(0.325, 0.325, 0.68, 16, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
+    clothGeo.rotateZ(Math.PI / 2);
+    clothGeo.rotateY(Math.PI / 2);
+    const clothMesh = new THREE.Mesh(clothGeo, mCloth);
+    clothMesh.scale.set(0.94, 1.08, 1.0);
+    clothMesh.position.set(0, 0.06, -0.02);
+    clothMesh.material.side = THREE.DoubleSide;
+    bodyGroup.add(clothMesh);
 
-    const under = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), mBelly);
-    under.scale.set(0.80, 0.62, 2.25);
-    under.position.set(0, -0.14, 0.02);
+    const trimGeo = new THREE.CylinderGeometry(0.332, 0.332, 0.71, 16, 1, true, -Math.PI * 0.44, Math.PI * 0.88);
+    trimGeo.rotateZ(Math.PI / 2);
+    trimGeo.rotateY(Math.PI / 2);
+    const trimMesh = new THREE.Mesh(trimGeo, mClothB);
+    trimMesh.scale.set(0.94, 1.08, 0.14);
+    trimMesh.position.set(0, 0.06, 0.30);
+    trimMesh.material.side = THREE.DoubleSide;
+    bodyGroup.add(trimMesh);
 
-    bodyGroup.add(chest, barrel, croup, under);
+    const seatCurve = makeTube(THREE, [[0, 0.37, -0.24], [0, 0.32, 0.0], [0, 0.38, 0.24]], 0.145, 10, 10, mSaddle);
+    seatCurve.scale.set(1.42, 0.45, 1.0);
+    bodyGroup.add(seatCurve);
 
-    // Racing Saddle Cloth + Leather Saddle + Stirrups (Rigid!)
-    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.16, 0.66), mBlanket);
-    cloth.position.set(0, 0.30, -0.02);
-    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.12, 0.52), mSaddle);
-    saddle.position.set(0, 0.38, -0.02);
-    bodyGroup.add(cloth, saddle);
+    for (const s of [-1, 1]){
+      const flap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mSaddle);
+      flap.scale.set(0.20, 1.15, 0.92);
+      flap.position.set(s * 0.28, 0.12, -0.04);
+      flap.rotation.z = s * 0.18;
+      // Stirrup leather strap + steel stirrup iron directly under jockey's riding boots!
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.28, 0.026), mLeather);
+      strap.position.set(s * 0.29, 0.18, 0.02);
+      const iron = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 12), mMetal);
+      iron.position.set(s * 0.29, 0.04, 0.02);
+      bodyGroup.add(flap, strap, iron);
+    }
+    const girth = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.022, 6, 18), mLeather);
+    girth.scale.set(0.84, 1.06, 1.0);
+    girth.position.set(0, 0.02, -0.14);
+    bodyGroup.add(girth);
 
-    // 1B. Arched Muscular Horse Neck + Sculpted Head + Ears + Flowing Mane + Optional Unicorn Horn!
+    // Graceful Arched Tapering Thoroughbred Neck + Flowing Mane Locks
     const neckPivot = new THREE.Group();
-    neckPivot.position.set(0, 0.18, -0.74);
+    neckPivot.position.set(0, 0.14, -0.68);
     bodyGroup.add(neckPivot);
 
-    const neck = makeTube(THREE, [[0, -0.08, 0.08], [0, 0.30, -0.16], [0, 0.66, -0.34]], 0.185, 10, 10, mCoat);
-    neckPivot.add(neck);
+    neckPivot.add(makeTaperedLoft(THREE, [[0, -0.06, 0.12], [0, 0.24, -0.12], [0, 0.56, -0.28], [0, 0.80, -0.38]], 0.215, 0.125, 12, 10, mCoat));
 
-    // Sculpted Mane Crest along back of neck (Rainbow hues for Star Unicorn!)
-    const rainbowCols = ['#f43f5e', '#f59e0b', '#facc15', '#34d399', '#38bdf8', '#a855f7'];
-    for (let i = 0; i < 6; i++){
-      const mc = spec.isUnicorn ? mkMat(THREE, rainbowCols[i], { roughness:0.55, emissive:rainbowCols[i], emissiveIntensity:0.18 }) : mMane;
-      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), mc);
-      tuft.scale.set(0.45, 1.35, 1.25);
-      tuft.position.set(0, 0.08 + i * 0.115, 0.10 - i * 0.072);
-      neckPivot.add(tuft);
+    const rainbowCols = ['#f43f5e', '#fb923c', '#facc15', '#34d399', '#38bdf8', '#a855f7', '#ec4899'];
+    for (let i = 0; i < 7; i++){
+      const t = i / 6;
+      const mc = spec.isUnicorn
+        ? mkMat(THREE, rainbowCols[i], { roughness:0.48, emissive:rainbowCols[i], emissiveIntensity:0.24 })
+        : mMane;
+      neckPivot.add(makeTaperedLoft(
+        THREE,
+        [
+          [0, 0.06 + t * 0.72, 0.14 - t * 0.44],
+          [0.05 * (i % 2 === 0 ? 1 : -1), 0.10 + t * 0.72, 0.24 - t * 0.40],
+          [0.09 * (i % 2 === 0 ? 1 : -1), 0.00 + t * 0.70, 0.34 - t * 0.36]
+        ],
+        0.058, 0.018, 6, 6, mc
+      ));
     }
 
+    // Refined Sculpted Equine Head + Leather Bridle + Curved Reins
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.68, -0.36);
+    headPivot.position.set(0, 0.80, -0.38);
     neckPivot.add(headPivot);
 
-    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mCoat);
-    cranium.scale.set(0.84, 0.92, 1.18);
-    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.132, 0.44, 10), mCoat);
-    muzzle.rotation.x = Math.PI * 0.36;
-    muzzle.position.set(0, -0.14, -0.24);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 8), mBelly);
-    nose.scale.set(0.95, 0.85, 1.05);
-    nose.position.set(0, -0.24, -0.43);
+    const headProf = [
+      [0.02, -0.18], [0.11, -0.14], [0.145, -0.02], [0.125, 0.14],
+      [0.092, 0.30], [0.078, 0.46], [0.055, 0.54], [0.02, 0.57]
+    ];
+    const skull = makeLatheBody(THREE, headProf, 14, 0.82, 0.90, mCoat);
+    skull.rotation.x = -0.42;
+    skull.position.set(0, -0.04, -0.06);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mCoat);
+    cheek.scale.set(0.95, 0.92, 0.96);
+    cheek.position.set(0, -0.06, -0.02);
+    headPivot.add(skull, cheek);
 
-    // Bridle & Bit Ring
-    const noseband = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.015, 6, 14), mBridle);
-    noseband.position.set(0, -0.18, -0.32);
-    noseband.rotation.x = 0.45;
-    const cheekStrap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.32), mBridle);
-    cheekStrap.position.set(0, -0.06, -0.16);
-    headPivot.add(cranium, muzzle, nose, noseband, cheekStrap);
+    const noseband = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.011, 6, 14), mLeather);
+    noseband.position.set(0, -0.18, -0.36);
+    noseband.rotation.x = 0.55;
+    const browband = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.011, 6, 14), mGold);
+    browband.position.set(0, 0.05, -0.12);
+    browband.rotation.x = 0.85;
+    headPivot.add(noseband, browband);
 
-    // Alert Pointed Horse Ears
     for (const s of [-1, 1]){
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.044, 0.19, 6), mCoat);
-      ear.position.set(s * 0.095, 0.17, 0.02);
-      ear.rotation.z = -s * 0.18;
-      ear.rotation.x = 0.14;
+      const bitRing = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.006, 6, 10), mMetal);
+      bitRing.rotation.y = Math.PI / 2;
+      bitRing.position.set(s * 0.078, -0.25, -0.40);
+      const cheekStr = makeTube(THREE, [[s*0.095, 0.04, -0.06], [s*0.082, -0.24, -0.40]], 0.009, 5, 5, mLeather);
+      const rein = makeTube(THREE, [[s*0.082, -0.25, -0.40], [s*0.14, -0.22, -0.05], [s*0.15, -0.16, 0.34]], 0.009, 8, 5, mLeather);
+      headPivot.add(bitRing, cheekStr, rein);
+    }
+
+    for (const s of [-1, 1]){
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.17, 7), mCoat);
+      ear.position.set(s * 0.082, 0.14, -0.01);
+      ear.rotation.z = -s * 0.16;
+      ear.rotation.x = -0.12;
       headPivot.add(ear);
     }
 
-    // Glossy Expressive Eyes (v21 FUNRIDE_ACTOR.addEyes!)
     if (window.FUNRIDE_ACTOR && window.FUNRIDE_ACTOR.addEyes){
-      window.FUNRIDE_ACTOR.addEyes(headPivot, 0.115, 0.02, -0.12, 0.036, spec.isUnicorn ? '#38bdf8' : '#2a180e');
+      window.FUNRIDE_ACTOR.addEyes(headPivot, 0.104, -0.01, -0.15, 0.034, spec.isUnicorn ? '#38bdf8' : '#2a160c');
     }
 
-    // Golden Spiral Horn for Star Unicorn!
     if (spec.isUnicorn){
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.46, 10), mHorn);
-      horn.position.set(0, 0.24, -0.18);
-      horn.rotation.x = -0.58;
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.040, 0.44, 12), mHorn);
+      horn.position.set(0, 0.18, -0.22);
+      horn.rotation.x = -0.68;
       headPivot.add(horn);
     }
 
-    // 1C. Flowing Horse Tail Pivot
+    // Lush Multi-Strand Cascading Tail (5 Tapered Flowing Locks!)
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(0, 0.12, 0.86);
+    tailPivot.position.set(0, 0.14, 0.84);
     bodyGroup.add(tailPivot);
-    const tailMat = spec.isUnicorn ? mkMat(THREE, '#c084fc', { roughness:0.55, emissive:'#f472b6', emissiveIntensity:0.22 }) : mMane;
-    const tailMesh = makeTube(THREE, [[0, 0, 0], [0, -0.12, 0.28], [0, -0.44, 0.50], [0, -0.78, 0.58]], 0.095, 10, 8, tailMat);
-    tailPivot.add(tailMesh);
 
-    // 1D. 4 Articulated 2-Segment Galloping Legs (Upper + Knee/Hock + Lower Cannon + Hoof!)
+    const tailLocks = [
+      [0.00,  0.00, 0.068, 0.020, 0.92],
+      [-0.05, 0.02, 0.052, 0.016, 0.82],
+      [ 0.05, 0.02, 0.052, 0.016, 0.82],
+      [-0.03,-0.04, 0.048, 0.015, 0.76],
+      [ 0.03,-0.04, 0.048, 0.015, 0.76]
+    ];
+    tailLocks.forEach(([ox, oy, r0, r1, L], idx) => {
+      const tMat = spec.isUnicorn
+        ? mkMat(THREE, rainbowCols[(idx + 2) % rainbowCols.length], { roughness:0.48, emissive:rainbowCols[(idx + 2) % rainbowCols.length], emissiveIntensity:0.20 })
+        : mMane;
+      tailPivot.add(makeTaperedLoft(
+        THREE,
+        [
+          [ox * 0.4, oy * 0.4, 0.0],
+          [ox * 1.1, oy - 0.10, 0.24 * L],
+          [ox * 1.5, oy - 0.36 * L, 0.48 * L],
+          [ox * 1.2, oy - 0.72 * L, 0.56 * L]
+        ],
+        r0, r1, 8, 7, tMat
+      ));
+    });
+
+    // Anatomical Muscular 3-Segment Thoroughbred Legs
     function makeHorseLeg(side, isFront){
       const hip = new THREE.Group();
-      hip.position.set(side * (isFront ? 0.21 : 0.22), -0.06, isFront ? -0.58 : 0.56);
+      hip.position.set(side * (isFront ? 0.195 : 0.205), -0.04, isFront ? -0.58 : 0.58);
       bodyGroup.add(hip);
 
+      const upperCap = new THREE.Mesh(new THREE.SphereGeometry(isFront ? 0.135 : 0.175, 10, 8), mCoat);
+      upperCap.scale.set(0.78, 1.18, 1.15);
+      hip.add(upperCap);
+
       const upperLen = isFront ? 0.56 : 0.60;
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(isFront ? 0.115 : 0.145, 0.075, upperLen, 10), mCoat);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(isFront ? 0.108 : 0.138, 0.064, upperLen, 10), mCoat);
       upper.position.set(0, -upperLen * 0.5, 0);
       hip.add(upper);
 
@@ -264,12 +481,22 @@
       knee.position.set(0, -upperLen, 0);
       hip.add(knee);
 
-      const lowerLen = 0.58;
-      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.050, lowerLen, 9), mSock);
+      const kBall = new THREE.Mesh(new THREE.SphereGeometry(0.064, 8, 7), mCoat);
+      knee.add(kBall);
+
+      const lowerLen = 0.54;
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.040, lowerLen, 9), mSock);
       lower.position.set(0, -lowerLen * 0.5, 0);
-      const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.070, 0.12, 8), mHoof);
-      hoof.position.set(0, -lowerLen - 0.04, -0.01);
-      knee.add(lower, hoof);
+
+      const fetlock = new THREE.Mesh(new THREE.SphereGeometry(0.046, 8, 6), mSock);
+      fetlock.position.set(0, -lowerLen, 0.01);
+      const pastern = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.11, 7), mSock);
+      pastern.position.set(0, -lowerLen - 0.045, -0.025);
+      pastern.rotation.x = 0.42;
+      const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.062, 0.10, 8), mHoof);
+      hoof.scale.set(0.95, 1.0, 1.15);
+      hoof.position.set(0, -lowerLen - 0.095, -0.048);
+      knee.add(lower, fetlock, pastern, hoof);
 
       return { hip, knee, side, isFront };
     }
@@ -278,197 +505,138 @@
     const legRL = makeHorseLeg(-1, false);
     const legRR = makeHorseLeg( 1, false);
 
-    // 1E. CROUCHED RACING JOCKEY ON TOP OF SADDLE (Silk Jersey + Racing Helmet + Goggles + Whip Arm!)
     const jockeyPivot = new THREE.Group();
-    jockeyPivot.position.set(0, 0.44, -0.04);
+    jockeyPivot.position.set(0, 0.28, -0.04);
     bodyGroup.add(jockeyPivot);
 
-    const mSilk   = mkMat(THREE, '#ffffff', { map:getJockeySilkTex(THREE, spec.silk, spec.silk2), roughness:0.55, soft:false });
-    const mPants  = mkMat(THREE, '#f8fafc', { roughness:0.65, soft:false });
-    const mBoot   = mkMat(THREE, '#18181b', { roughness:0.35, soft:false });
-    const mSkin   = mkMat(THREE, skinHex || '#f5bc92', { roughness:0.52, soft:false });
-    const mHelm   = mkMat(THREE, spec.helmet, { roughness:0.25, metalness:0.08, soft:false });
-    const mGoggle = mkMat(THREE, '#0284c7', { roughness:0.12, metalness:0.45, soft:false });
-
-    // Crouched jockey pelvis & legs gripping saddle stirrups
-    const jPelvis = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mPants);
-    jPelvis.scale.set(1.12, 0.85, 1.05);
-    jPelvis.position.set(0, 0.18, 0.16);
-    jockeyPivot.add(jPelvis);
-
-    for (const s of [-1, 1]){
-      const jThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.080, 0.42, 8), mPants);
-      jThigh.position.set(s * 0.24, 0.12, 0.0);
-      jThigh.rotation.x = 1.15;
-      const jBoot = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.40, 8), mBoot);
-      jBoot.position.set(s * 0.27, -0.06, -0.02);
-      jBoot.rotation.x = -0.35;
-      const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 10), mMetal);
-      stirrup.position.set(s * 0.27, -0.25, -0.04);
-      jockeyPivot.add(jThigh, jBoot, stirrup);
-    }
-
-    // Forward-crouched aerodynamic jockey torso!
-    const jTorso = new THREE.Group();
-    jTorso.position.set(0, 0.24, 0.12);
-    jTorso.rotation.x = -0.92; // Classic flat-backed horse racing crouch!
-    jockeyPivot.add(jTorso);
-
-    const jBody = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.140, 0.50, 12), mSilk);
-    jBody.scale.set(1.08, 1.0, 0.78);
-    jBody.position.set(0, 0.25, 0);
-    jTorso.add(jBody);
-
-    // Jockey Head + Visored Racing Helmet + Mirror Goggles
-    const jHead = new THREE.Group();
-    jHead.position.set(0, 0.56, -0.04);
-    jHead.rotation.x = 0.78; // Looks straight forward over the horse's ears!
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), mSkin);
-    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), mHelm);
-    helm.position.set(0, 0.03, 0);
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.11), mBridle);
-    brim.position.set(0, 0.04, -0.15);
-    const gog = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.052, 0.06), mGoggle);
-    gog.position.set(0, 0.00, -0.10);
-    jHead.add(skull, helm, brim, gog);
-    jTorso.add(jHead);
-
-    // Left arm holding reins, Right arm holding racing crop (whip) for Fever/Sprint!
-    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.48, 8), mSilk);
-    armL.position.set(-0.20, 0.44, -0.22);
-    armL.rotation.x = 0.85;
-    jTorso.add(armL);
-
-    const whipArm = new THREE.Group();
-    whipArm.position.set(0.20, 0.44, -0.04);
-    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.46, 8), mSilk);
-    armR.position.set(0, 0.0, -0.20);
-    armR.rotation.x = 0.85;
-    const crop = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 0.56, 6), mBridle);
-    crop.position.set(0.04, 0.04, -0.44);
-    crop.rotation.x = 0.55;
-    whipArm.add(armR, crop);
-    jTorso.add(whipArm);
-
-    // Glowing Ground Aura Ring (Overdrive / Fever / Duel Target)
     const auraRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.95, 1.18, 28),
-      new THREE.MeshBasicMaterial({ color:'#facc15', transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false })
+      new THREE.RingGeometry(0.76, 0.86, 28),
+      new THREE.MeshBasicMaterial({ color:'#facc15', transparent:true, opacity:0.46, side:THREE.DoubleSide, depthWrite:false })
     );
     auraRing.rotation.x = -Math.PI / 2;
-    auraRing.position.set(0, 0.06, 0);
+    auraRing.position.set(0, 0.05, 0);
     auraRing.visible = false;
     auraRing.userData.noShadow = true;
-    root.add(auraRing);
+    horseRoot.add(auraRing);
 
     return {
-      root, scaleGroup, bodyGroup, neckPivot, headPivot, tailPivot,
-      legFL, legFR, legRL, legRR,
-      jockeyPivot, jTorso, whipArm, auraRing,
-      spec, isHorse: true, pitchSmooth: 0, baseY: 1.26, gallopPhase: Math.random() * 6.28
+      root: horseRoot, scaleGroup, bodyGroup, neckPivot, headPivot, tailPivot,
+      legFL, legFR, legRL, legRR, jockeyPivot, auraRing
     };
   }
 
   function createHorseRider3D(horseId, skinHex, THREE, texToonGrad, texShadow){
     const spec = getHorseById(horseId);
-    const key = `horse_${spec.id}_${skinHex || 'ivory'}`;
+    const key = `horse_v23_${spec.id}`;
     if (window.FUNRIDE_ACTOR && window.FUNRIDE_ACTOR.instance){
       const rig = window.FUNRIDE_ACTOR.instance(key, () => {
-        const parts = buildHorseRig(spec, skinHex, THREE, texShadow);
-        // Sculpt the organic horse coat & legs into ONE seamless skinned body while keeping saddle & jockey crisp!
-        window.FUNRIDE_ACTOR.fuse(parts.root, parts, {
+        const hParts = buildHorseOnly(spec, THREE, texShadow);
+        window.FUNRIDE_ACTOR.fuse(hParts.root, hParts, {
           pattern: spec.pattern || 'fur',
-          h: spec.isPony ? 0.024 : 0.030,
-          k: spec.isPony ? 0.075 : 0.095,
-          sigma: 0.048,
-          minR: 0.042,
-          sss: 0.36
+          h: spec.isPony ? 0.022 : 0.026,
+          k: spec.isPony ? 0.072 : 0.088,
+          sigma: 0.046,
+          minR: 0.038,
+          sss: 0.38
         });
-        return window.FUNRIDE_BATCH ? window.FUNRIDE_BATCH.compact(parts.root) : parts.root;
+        const { jockeyRoot, jRig } = buildSculptedJockey(THREE, spec);
+        hParts.jockeyPivot.add(jockeyRoot);
+
+        const fullRig = Object.assign({}, hParts, {
+          jockeyRoot,
+          jPelvis: jRig.pelvisNode,
+          jTorso:  jRig.torsoNode,
+          jHead:   jRig.headNode,
+          whipArm: jRig.whipPivot,
+          spec, isHorse: true, baseY: 1.28, pitchSmooth: 0, gallopPhase: Math.random() * 6.28
+        });
+        hParts.root.userData.rig = fullRig;
+        return window.FUNRIDE_BATCH ? window.FUNRIDE_BATCH.compact(hParts.root) : hParts.root;
       });
+
+      if (window.FUNRIDE_HUMAN){
+        const jColors = window.FUNRIDE_HUMAN.kitColors({
+          jersey: spec.silk, accent: spec.silk2, stripe2: spec.stripe2 || '#ffffff',
+          sleeve: spec.silk, shorts: '#f8fafc', skinHex: skinHex || '#f5bc92',
+          gripper: spec.silk2, sock: '#14161c', shoe: '#14161c', glove: '#181c24',
+          helmet: spec.helmet, lens: '#0284c7'
+        });
+        rig.root.traverse(o => {
+          if (o.isSkinnedMesh && o.material && o.material.defines && o.material.defines.GFX_PAT === 'human_jockey'){
+            o.material = window.FUNRIDE_ACTOR.actorMaterial('human_jockey', jColors);
+          }
+        });
+      }
       rig.spec = spec;
       rig.isHorse = true;
-      rig.baseY = 1.26;
+      rig.baseY = 1.28;
       rig.pitchSmooth = 0;
       rig.gallopPhase = Math.random() * 6.28;
       return rig;
     }
-    return buildHorseRig(spec, skinHex, THREE, texShadow);
+    return buildHorseOnly(spec, THREE, texShadow);
   }
 
   /* =========================================================================
-     2. 4-BEAT GALLOP + PARABOLIC STEEPLECHASE OBSTACLE JUMP ANIMATION!
+     3. 4-BEAT GALLOP + PARABOLIC STEEPLECHASE OBSTACLE JUMP ANIMATION!
      ========================================================================= */
   function animateHorse3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive){
     const spec = mObj.spec || HORSE_ROSTER[0];
     const spd = r.v || 0;
     const rpm = r.rpm || 0;
     const moving = Math.min(1, spd / 2.8);
-    // Pony trots/gallops with faster adorable leg cadence!
     const cadenceMult = spec.isPony ? 1.32 : 1.0;
     mObj.gallopPhase = (mObj.gallopPhase || 0) + (1.8 + spd * 0.68) * cadenceMult * dt * (moving > 0.05 ? 1 : 0);
     const ph = mObj.gallopPhase;
 
-    // Steeplechase Obstacle Jump State (r.jumpT runs 0..1 across jump duration!)
     const inJump = (r.jumpT > 0 && r.jumpT < 1);
     const u = inJump ? r.jumpT : 0;
     const jumpArcY = inJump ? (Math.sin(u * Math.PI) * (r.jumpPeak || 1.95)) : 0;
 
-    // 1. Body Height, Suspension Bounce & Gallop/Jump Pitch
-    const gallopBounce = moving * Math.sin(ph * 2) * 0.095;
-    mObj.bodyGroup.position.y = (mObj.baseY || 1.26) + (inJump ? jumpArcY : gallopBounce);
+    const gallopBounce = moving * Math.sin(ph * 2) * 0.09;
+    mObj.bodyGroup.position.y = (mObj.baseY || 1.28) + (inJump ? jumpArcY : gallopBounce);
 
-    const gallopPitch = moving * Math.cos(ph) * 0.09;
-    const jumpPitch = inJump ? Math.cos(u * Math.PI) * 0.44 : 0; // Nose up on takeoff, level over crest, tilt down on landing!
+    const gallopPitch = moving * Math.cos(ph) * 0.085;
+    const jumpPitch = inJump ? Math.cos(u * Math.PI) * 0.42 : 0;
     mObj.bodyGroup.rotation.x = inJump ? jumpPitch : gallopPitch;
 
     const targetRoll = Math.max(-0.24, Math.min(0.24, -curveVal * 0.65));
     mObj.bodyGroup.rotation.z += (targetRoll - mObj.bodyGroup.rotation.z) * Math.min(1, dt * 8);
 
-    // 2. Neck & Head Pumping with Gallop (stretches forward cleanly during Jump!)
     if (mObj.neckPivot){
       mObj.neckPivot.rotation.x = inJump
-        ? (-0.18 + Math.sin(u * Math.PI) * 0.34)
-        : (moving * (0.14 + Math.sin(ph - 0.5) * 0.16));
+        ? (-0.16 + Math.sin(u * Math.PI) * 0.32)
+        : (moving * (0.12 + Math.sin(ph - 0.5) * 0.15));
     }
     if (mObj.headPivot){
-      mObj.headPivot.rotation.x = inJump ? 0.12 : (-moving * Math.sin(ph - 0.5) * 0.12);
-      mObj.headPivot.rotation.y = Math.max(-0.28, Math.min(0.28, -curveVal * 0.55));
+      mObj.headPivot.rotation.x = inJump ? 0.14 : (-moving * Math.sin(ph - 0.5) * 0.10);
+      mObj.headPivot.rotation.y = Math.max(-0.26, Math.min(0.26, -curveVal * 0.50));
     }
-
-    // 3. Flowing Horse Tail Streaming in the Wind!
     if (mObj.tailPivot){
-      mObj.tailPivot.rotation.x = 0.25 + moving * 0.48 + Math.sin(ph * 1.5) * 0.14;
-      mObj.tailPivot.rotation.y = Math.sin(nowS * 4.5 + (mObj.gallopPhase || 0)) * 0.18;
+      mObj.tailPivot.rotation.x = 0.28 + moving * 0.52 + Math.sin(ph * 1.5) * 0.14;
+      mObj.tailPivot.rotation.y = Math.sin(nowS * 4.2 + ph) * 0.16 - curveVal * 0.4;
     }
 
-    // 4. 4-Beat Asymmetric Gallop vs. Tucked Steeplechase Jump Legs!
     const driveLeg = (leg, phaseOff) => {
       if (!leg) return;
       if (inJump){
         if (leg.isFront){
-          // Forelegs tuck tightly up under chest on ascent/crest, then extend cleanly forward for landing!
           const tuck = Math.sin(Math.min(1, u * 1.25) * Math.PI);
           const reach = Math.max(0, (u - 0.52) / 0.48);
           leg.hip.rotation.x = -0.78 * tuck - 0.52 * reach;
-          leg.knee.rotation.x = 1.65 * tuck * (1 - reach * 0.75);
+          leg.knee.rotation.x = 1.62 * tuck * (1 - reach * 0.75);
         } else {
-          // Hindlegs push powerfully backward on takeoff, then tuck to clear fence!
           const push = Math.sin(u * Math.PI);
-          leg.hip.rotation.x = 0.82 * push;
-          leg.knee.rotation.x = -0.75 * push;
+          leg.hip.rotation.x = 0.80 * push;
+          leg.knee.rotation.x = -0.72 * push;
         }
       } else {
         const s = Math.sin(ph + phaseOff);
         const c = Math.cos(ph + phaseOff);
         const amp = 0.72 * moving;
         leg.hip.rotation.x = s * amp;
-        // Forelegs bend backward at knee (+x), hindlegs bend forward at hock (-x)
-        if (leg.isFront){
-          leg.knee.rotation.x = Math.max(0, -c) * 1.15 * moving;
-        } else {
-          leg.knee.rotation.x = -Math.max(0, c) * 0.85 * moving;
-        }
+        if (leg.isFront) leg.knee.rotation.x = Math.max(0, -c) * 1.15 * moving;
+        else leg.knee.rotation.x = -Math.max(0, c) * 0.85 * moving;
       }
     };
     driveLeg(mObj.legRL, 0.0);
@@ -476,57 +644,88 @@
     driveLeg(mObj.legFL, 2.35);
     driveLeg(mObj.legFR, 2.95);
 
-    // 5. Crouched Jockey Balance & Fever/Sprint Whip Motion!
     if (mObj.jockeyPivot){
-      mObj.jockeyPivot.position.y = 0.44 + (inJump ? 0.14 * Math.sin(u * Math.PI) : Math.abs(Math.sin(ph)) * 0.05 * moving);
-      mObj.jTorso.rotation.x = inJump ? -1.16 : (-0.90 - moving * 0.12 + Math.sin(ph) * 0.06 * moving);
+      mObj.jockeyPivot.position.y = 0.28 + (inJump ? 0.12 * Math.sin(u * Math.PI) : Math.abs(Math.sin(ph)) * 0.045 * moving);
+    }
+    if (mObj.jTorso){
+      mObj.jTorso.rotation.x = inJump ? -1.16 : (-0.94 - moving * 0.10 + Math.sin(ph) * 0.06 * moving);
+      mObj.jTorso.rotation.z = -curveVal * 0.22;
     }
     if (mObj.whipArm){
-      const urging = feverActive || (rpm >= 92) || (r.jumpBoostT > 0);
-      mObj.whipArm.rotation.x = urging ? (Math.sin(nowS * 16) * 0.55) : (Math.sin(ph) * 0.12 * moving);
+      const urging = feverActive || (rpm >= 95) || (r.jumpBoostT > 0);
+      mObj.whipArm.rotation.x = urging ? (Math.sin(nowS * 16) * 0.45) : (Math.sin(ph) * 0.08 * moving);
     }
 
-    // 6. Star Unicorn Rainbow Sparkle Trail & Overdrive/Duel Ground Aura
     const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
     if (FX && mObj.root.visible && moving > 0.2 && Math.abs(mObj.root.position.z) < 42){
       if (spec.isUnicorn && (feverActive || inJump || Math.random() < 0.28)){
-        FX.sparks(mObj.root, (Math.random() - 0.5) * 0.35, 0.9 + jumpArcY, 0.95, inJump ? 4 : 2, ['#f472b6', '#facc15', '#38bdf8', '#a855f7']);
+        FX.sparks(mObj.root, (Math.random() - 0.5) * 0.32, 0.9 + jumpArcY, 0.95, inJump ? 4 : 2, ['#f472b6', '#facc15', '#38bdf8', '#a855f7']);
       }
     }
     if (mObj.auraRing){
-      const showAura = (!!r.me && (rpm >= 95 || feverActive || r.jumpBoostT > 0)) || isDuelTarget;
+      const showAura = (!!r.me && (feverActive || r.jumpBoostT > 0)) || isDuelTarget;
       mObj.auraRing.visible = showAura;
       if (showAura){
-        const pulse = 1 + Math.sin(nowS * 14) * 0.10;
+        const pulse = 1 + Math.sin(nowS * 12) * 0.07;
         mObj.auraRing.scale.set(pulse, pulse, 1);
-        mObj.auraRing.material.color.set(isDuelTarget ? '#f43f5e' : (feverActive ? '#ec4899' : (r.jumpBoostT > 0 ? '#4ade80' : '#facc15')));
+        mObj.auraRing.material.color.set(isDuelTarget ? '#f43f5e' : (feverActive ? '#ec4899' : '#4ade80'));
       }
     }
   }
 
   /* =========================================================================
-     3. STEEPLECHASE OBSTACLES & ROYAL GRAND DERBY WORLD PROPS!
+     4. MOVIE-GRADE ROYAL RACECOURSE & ENGLISH COUNTRYSIDE WORLD PROPS!
      ========================================================================= */
   function makeSignTex(THREE, line1, line2, bg, fg, trim){
     const c = document.createElement('canvas');
     c.width = 512; c.height = 144;
     const g = c.getContext('2d');
-    g.fillStyle = bg; g.fillRect(0, 0, 512, 144);
+    const gr = g.createLinearGradient(0, 0, 512, 0);
+    gr.addColorStop(0, bg); gr.addColorStop(0.5, '#0b5d3b'); gr.addColorStop(1, bg);
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 144);
     g.fillStyle = trim; g.fillRect(0, 0, 512, 12); g.fillRect(0, 132, 512, 12);
     g.textAlign = 'center';
-    g.fillStyle = fg; g.font = '900 46px sans-serif';
-    g.fillText(line1, 256, 76);
-    g.fillStyle = trim; g.font = '700 24px sans-serif';
-    g.fillText(line2, 256, 114);
+    g.fillStyle = fg; g.font = '900 44px sans-serif';
+    g.fillText(line1, 256, 74);
+    g.fillStyle = trim; g.font = '700 23px sans-serif';
+    g.fillText(line2, 256, 112);
     return new THREE.CanvasTexture(c);
   }
 
-  // 3A. Animated Steel Horse Racing Starting Gate (Doors Swing Open on GO!)
+  function makeToteTex(THREE){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0a1426'; g.fillRect(0, 0, 512, 256);
+    g.fillStyle = '#14532d'; g.fillRect(0, 0, 512, 52);
+    g.fillStyle = '#facc15'; g.fillRect(0, 48, 512, 6);
+    g.textAlign = 'center';
+    g.fillStyle = '#fef9c3'; g.font = '900 28px sans-serif';
+    g.fillText('🏆 ROYAL GRAND DERBY 30KM', 256, 36);
+    const rows = [
+      ['1  로열 베이', '2.4', '#4ade80'],
+      ['2  스노우 프린스', '3.1', '#38bdf8'],
+      ['3  블랙 썬더', '3.8', '#facc15'],
+      ['7  미니 포니', '5.5', '#f472b6'],
+      ['8  스타 유니콘', '1.9', '#c084fc']
+    ];
+    rows.forEach(([nm, odds, col], i) => {
+      const y = 84 + i * 33;
+      g.fillStyle = i % 2 === 0 ? '#111d36' : '#162442';
+      g.fillRect(16, y - 22, 480, 28);
+      g.textAlign = 'left'; g.fillStyle = '#f8fafc'; g.font = '700 18px sans-serif';
+      g.fillText(nm, 28, y - 2);
+      g.textAlign = 'right'; g.fillStyle = col; g.font = '900 20px sans-serif';
+      g.fillText('x ' + odds, 482, y - 2);
+    });
+    return new THREE.CanvasTexture(c);
+  }
+
   function createDerbyStartGate3D(THREE){
     const g = new THREE.Group();
-    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.35, metalness:0.25 });
-    const mGreen = mkMat(THREE, '#15803d', { roughness:0.42 });
-    const mGold  = mkMat(THREE, '#facc15', { roughness:0.28, metalness:0.45 });
+    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.32, metalness:0.25 });
+    const mGreen = mkMat(THREE, '#14532d', { roughness:0.42 });
+    const mGold  = mkMat(THREE, '#facc15', { roughness:0.26, metalness:0.48 });
     const mDark  = mkMat(THREE, '#1e293b', { roughness:0.40 });
 
     const doors = [];
@@ -534,19 +733,19 @@
     const stalls = 8;
     const stallW = spanW / stalls;
 
-    // Overhead frame & Royal Grand Derby sign
     for (const s of [-1, 1]){
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.8, 2.2), mWhite);
-      post.position.set(s * (spanW * 0.5 + 0.35), 2.4, 0);
-      g.add(post);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, 5.2, 2.3), mWhite);
+      post.position.set(s * (spanW * 0.5 + 0.35), 2.6, 0);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.24, 2.4), mGold);
+      cap.position.set(s * (spanW * 0.5 + 0.35), 5.2, 0);
+      g.add(post, cap);
     }
     const bTex = makeSignTex(THREE, 'GRAND DERBY 30KM', 'ROYAL STEEPLECHASE · STARTING GATE', '#064e3b', '#ffffff', '#facc15');
     const bMat = new THREE.MeshBasicMaterial({ map:bTex });
-    const header = new THREE.Mesh(new THREE.BoxGeometry(spanW + 1.4, 1.35, 0.8), [mGreen, mGreen, mGreen, mGreen, bMat, bMat]);
-    header.position.set(0, 4.5, 0);
+    const header = new THREE.Mesh(new THREE.BoxGeometry(spanW + 1.5, 1.45, 0.8), [mGreen, mGreen, mGreen, mGreen, bMat, bMat]);
+    header.position.set(0, 4.75, 0);
     g.add(header);
 
-    // Individual stall dividers + hinged metal doors that fly open at race start!
     for (let i = 0; i <= stalls; i++){
       const x = -spanW * 0.5 + i * stallW;
       const div = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 2.2), mWhite);
@@ -569,107 +768,313 @@
         doors.push({ dL, dR });
       }
     }
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(spanW + 1.2, 0.16, 2.4), mDark);
-    roof.position.set(0, 3.85, 0);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(spanW + 1.4, 0.18, 2.5), mDark);
+    roof.position.set(0, 3.95, 0);
     g.add(roof);
 
     g.userData = { doors, exemptOcc: true };
     return g;
   }
 
-  // 3B. 4 Distinct Steeplechase Obstacle Hurdles spanning the track!
-  function addObstacleWings(THREE, g){
-    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.42 });
+  function createDerbyRail3D(THREE){
+    const g = new THREE.Group();
+    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.38 });
+    const mHedge = mkMat(THREE, '#265c28', { roughness:0.86 });
     const mRed   = mkMat(THREE, '#dc2626', { roughness:0.42 });
-    const mGold  = mkMat(THREE, '#facc15', { roughness:0.35 });
+
     for (const s of [-1, 1]){
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 1.25), mWhite);
-      wing.position.set(s * 5.05, 0.92, 0);
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 1.32), s < 0 ? mRed : mWhite);
-      topBar.position.set(s * 5.05, 1.78, 0);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.8, 6), mWhite);
-      pole.position.set(s * 5.05, 1.4, -0.35);
-      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.04), s < 0 ? mRed : mGold);
-      flag.position.set(s * 4.82, 2.55, -0.35);
-      g.add(wing, topBar, pole, flag);
+      const x = s * 5.25;
+      const topR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 12.05), mWhite);
+      topR.position.set(x, 1.12, 0);
+      const midR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 12.05), mWhite);
+      midR.position.set(x, 0.62, 0);
+      g.add(topR, midR);
+
+      for (const pz of [-4.0, 0, 4.0]){
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.24, 0.14), mWhite);
+        post.position.set(x + s * 0.04, 0.62, pz);
+        g.add(post);
+      }
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.46, 12.0), mHedge);
+      hedge.position.set(x + s * 0.42, 0.23, 0);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), mRed);
+      cap.position.set(x, 1.28, 0);
+      g.add(hedge, cap);
+    }
+    g.userData = { exemptOcc: true };
+    return g;
+  }
+
+  function createDerbyGrandstand3D(THREE, texCrowd){
+    const g = new THREE.Group();
+    const mCream = mkMat(THREE, '#f4eee1', { roughness:0.62 });
+    const mGreen = mkMat(THREE, '#14532d', { roughness:0.48 });
+    const mRoof  = mkMat(THREE, '#1e3a5f', { roughness:0.46 });
+    const mGold  = mkMat(THREE, '#facc15', { roughness:0.28, metalness:0.52 });
+    const mRed   = mkMat(THREE, '#dc2626', { roughness:0.45 });
+    const mCrowd = texCrowd
+      ? mkMat(THREE, '#ffffff', { map:texCrowd, roughness:0.75 })
+      : mkMat(THREE, '#334155', { roughness:0.78 });
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(8.5, 6.8, 22.0), mCream);
+    base.position.set(-1.0, 3.4, 0);
+    g.add(base);
+
+    const stands = new THREE.Mesh(new THREE.BoxGeometry(1.2, 6.0, 21.2), mCrowd);
+    stands.position.set(3.8, 3.5, 0);
+    stands.rotation.z = 0.36;
+    g.add(stands);
+
+    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 22.0), mCream);
+    frontWall.position.set(5.2, 0.8, 0);
+    const greenBand = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.38, 22.0), mGreen);
+    greenBand.position.set(5.2, 1.55, 0);
+    g.add(frontWall, greenBand);
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.55, 23.2), mRoof);
+    roof.position.set(0.6, 9.4, 0);
+    roof.rotation.z = -0.10;
+    const fascia = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.05, 23.2), mGreen);
+    fascia.position.set(6.1, 8.6, 0);
+    const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.16, 23.2), mGold);
+    goldTrim.position.set(6.1, 8.08, 0);
+    g.add(roof, fascia, goldTrim);
+
+    for (const pz of [-9.5, -3.2, 3.2, 9.5]){
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 8.6, 8), mCream);
+      col.position.set(5.2, 4.3, pz);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.4, 6), mGold);
+      pole.position.set(5.4, 10.9, pz);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 1.55), Math.abs(pz) > 5 ? mRed : mGold);
+      flag.position.set(5.4, 12.1, pz + 0.72);
+      g.add(col, pole, flag);
+    }
+    g.userData = { mirrorOnRight: true };
+    return g;
+  }
+
+  function createDerbyToteBoard3D(THREE){
+    const g = new THREE.Group();
+    const mDark = mkMat(THREE, '#1e293b', { roughness:0.42 });
+    const mGold = mkMat(THREE, '#facc15', { roughness:0.28, metalness:0.48 });
+    const screenMat = new THREE.MeshBasicMaterial({ map:makeToteTex(THREE) });
+
+    for (const sx of [-3.4, 3.4]){
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 5.4, 8), mDark);
+      leg.position.set(sx, 2.7, 0);
+      g.add(leg);
+    }
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(9.2, 4.8, 0.65), [mDark, mDark, mGold, mGold, screenMat, screenMat]);
+    frame.position.set(0, 6.8, 0);
+    g.add(frame);
+    g.userData = { faceRoad: true };
+    return g;
+  }
+
+  function createDerbyFlagBanner3D(THREE){
+    const g = new THREE.Group();
+    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.35 });
+    const mGold  = mkMat(THREE, '#facc15', { roughness:0.26, metalness:0.55 });
+    const mRed   = mkMat(THREE, '#dc2626', { roughness:0.48 });
+    const mBush  = mkMat(THREE, '#2e7d32', { roughness:0.84 });
+
+    const pot = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 1.1), mWhite);
+    pot.position.set(0, 0.36, 0);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), mBush);
+    bush.position.set(0, 0.82, 0);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 6.4, 7), mWhite);
+    pole.position.set(0, 3.2, 0);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mGold);
+    finial.position.set(0, 6.45, 0);
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.2, 0.85), mRed);
+    banner.position.set(0, 5.1, 0.48);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.36, 0.88), mGold);
+    stripe.position.set(0, 5.1, 0.48);
+    g.add(pot, bush, pole, finial, banner, stripe);
+    return g;
+  }
+
+  function createDerbyArch3D(THREE){
+    const g = new THREE.Group();
+    const mCream = mkMat(THREE, '#f5f0e6', { roughness:0.55 });
+    const mGreen = mkMat(THREE, '#14532d', { roughness:0.45 });
+    const mGold  = mkMat(THREE, '#facc15', { roughness:0.26, metalness:0.55 });
+    const bTex = makeSignTex(THREE, 'ROYAL GRAND DERBY', 'STEEPLECHASE CHAMPIONSHIP · 30KM', '#064e3b', '#ffffff', '#facc15');
+    const bMat = new THREE.MeshBasicMaterial({ map:bTex });
+
+    for (const s of [-1, 1]){
+      const col = new THREE.Mesh(new THREE.BoxGeometry(1.15, 7.8, 1.25), mCream);
+      col.position.set(s * 6.0, 3.9, 0);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.42, 1.42), mGold);
+      trim.position.set(s * 6.0, 7.6, 0);
+      g.add(col, trim);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(13.6, 2.0, 1.15), [mGreen, mGreen, mGold, mGold, bMat, bMat]);
+    lintel.position.set(0, 7.9, 0);
+    g.add(lintel);
+    g.userData = { exemptOcc: true };
+    return g;
+  }
+
+  function createDerbyCottage3D(THREE){
+    const g = new THREE.Group();
+    const mStone = mkMat(THREE, '#dcd5c6', { roughness:0.84 });
+    const mRoof  = mkMat(THREE, '#8b3a24', { roughness:0.74 });
+    const mWood  = mkMat(THREE, '#5c381e', { roughness:0.78 });
+    const mHay   = mkMat(THREE, '#eab308', { roughness:0.88 });
+    const mWin   = mkMat(THREE, '#fef08a', { roughness:0.22, emissive:'#f59e0b', emissiveIntensity:0.42 });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.4, 9.6), mStone);
+    body.position.set(0, 2.2, 0);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 3.6, 4), mRoof);
+    roof.rotation.y = Math.PI / 4;
+    roof.scale.set(0.86, 1.0, 1.24);
+    roof.position.set(0, 6.2, 0);
+    const chim = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.9), mStone);
+    chim.position.set(-1.2, 7.2, -2.0);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.20, 2.4, 1.7), mWood);
+    door.position.set(3.42, 1.2, 0);
+    g.add(body, roof, chim, door);
+    for (const wz of [-2.8, 2.8]){
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.20, 1.2, 1.3), mWin);
+      win.position.set(3.42, 2.6, wz);
+      g.add(win);
+    }
+    for (const [hx, hy, hz] of [[4.6, 0.72, -3.4], [4.6, 0.72, -1.8], [4.6, 1.95, -2.6]]){
+      const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.25, 10), mHay);
+      bale.rotation.z = Math.PI / 2;
+      bale.position.set(hx, hy, hz);
+      g.add(bale);
+    }
+    g.userData = { mirrorOnRight: true };
+    return g;
+  }
+
+  function createDerbyWindmill3D(THREE){
+    const g = new THREE.Group();
+    const mStone = mkMat(THREE, '#e6dfd3', { roughness:0.80 });
+    const mRoof  = mkMat(THREE, '#7c3a24', { roughness:0.75 });
+    const mWood  = mkMat(THREE, '#6b4226', { roughness:0.78 });
+    const mSail  = mkMat(THREE, '#fef9e7', { roughness:0.65 });
+
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 3.1, 10.2, 12), mStone);
+    tower.position.y = 5.1;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 10), mRoof);
+    cap.position.y = 11.4;
+    g.add(tower, cap);
+
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 9.6, 2.15);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 8), mWood);
+    hub.rotation.x = Math.PI / 2;
+    rotor.add(hub);
+    for (let i = 0; i < 4; i++){
+      const arm = new THREE.Group();
+      arm.rotation.z = (i / 4) * Math.PI * 2;
+      const spar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.8, 0.14), mWood);
+      spar.position.y = 2.4;
+      const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.85, 3.8, 0.05), mSail);
+      cloth.position.set(0.42, 2.7, 0.04);
+      arm.add(spar, cloth);
+      rotor.add(arm);
+    }
+    g.add(rotor);
+    g.userData = { rotor, faceRoad: true };
+    return g;
+  }
+
+  function addObstacleWings(THREE, g){
+    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.38 });
+    const mRed   = mkMat(THREE, '#dc2626', { roughness:0.42 });
+    const mGold  = mkMat(THREE, '#facc15', { roughness:0.32 });
+    const mBush  = mkMat(THREE, '#2e7d32', { roughness:0.84 });
+    for (const s of [-1, 1]){
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.95, 1.35), mWhite);
+      wing.position.set(s * 5.02, 0.97, 0);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.24, 1.42), s < 0 ? mRed : mGold);
+      topBar.position.set(s * 5.02, 1.88, 0);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.1, 6), mWhite);
+      pole.position.set(s * 5.02, 1.55, -0.35);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.40, 0.04), s < 0 ? mRed : mGold);
+      flag.position.set(s * 4.74, 2.82, -0.35);
+      const pot = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.85), mWhite);
+      pot.position.set(s * 5.65, 0.28, 0.35);
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.45, 7, 6), mBush);
+      shrub.position.set(s * 5.65, 0.72, 0.35);
+      g.add(wing, topBar, pole, flag, pot, shrub);
     }
   }
 
-  // Obstacle 1: Classic Lush Brushwood Hedge Jump (생울타리 허들)
   function createObstacleHedge3D(THREE){
     const g = new THREE.Group();
-    const mHedge1 = mkMat(THREE, '#256028', { roughness:0.86 });
-    const mHedge2 = mkMat(THREE, '#3a8436', { roughness:0.84 });
-    const mWhite  = mkMat(THREE, '#ffffff', { roughness:0.45 });
-    const mWood   = mkMat(THREE, '#7c4a24', { roughness:0.78 });
+    const mHedge1 = mkMat(THREE, '#215824', { roughness:0.88 });
+    const mHedge2 = mkMat(THREE, '#347d32', { roughness:0.84 });
+    const mWhite  = mkMat(THREE, '#ffffff', { roughness:0.42 });
+    const mWood   = mkMat(THREE, '#6b3e1e', { roughness:0.78 });
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.88, 0.95), mHedge1);
-    base.position.set(0, 0.44, 0);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.90, 0.98), mHedge1);
+    base.position.set(0, 0.45, 0);
     g.add(base);
-    for (let x = -4.4; x <= 4.41; x += 0.88){
+    for (let x = -4.4; x <= 4.41; x += 0.78){
       const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.52, 0), mHedge2);
-      puff.scale.set(1.15, 0.85, 0.95);
-      puff.position.set(x, 0.95 + (Math.abs(x) % 0.3) * 0.25, 0);
+      puff.scale.set(1.15, 0.88, 0.96);
+      puff.position.set(x, 0.96 + (Math.abs(x) % 0.35) * 0.22, 0);
       g.add(puff);
     }
-    // Crisp white takeoff guardrail bar on front face (aids horse & player depth perception!)
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.16, 0.12), mWhite);
-    rail.position.set(0, 0.56, 0.52);
-    const kick = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.24, 0.14), mWood);
-    kick.position.set(0, 0.12, 0.54);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.18, 0.12), mWhite);
+    rail.position.set(0, 0.58, 0.55);
+    const kick = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.26, 0.16), mWood);
+    kick.position.set(0, 0.13, 0.58);
     g.add(rail, kick);
     addObstacleWings(THREE, g);
     g.userData = { exemptOcc: true };
     return g;
   }
 
-  // Obstacle 2: Cross-Country Stacked Timber Log Fence (통나무 장애물)
   function createObstacleLog3D(THREE){
     const g = new THREE.Group();
-    const mLog  = mkMat(THREE, '#6b4226', { roughness:0.84 });
-    const mCut  = mkMat(THREE, '#d6b286', { roughness:0.78 });
-    const mWarn = mkMat(THREE, '#facc15', { roughness:0.45 });
-    for (const [ly, lz, r] of [[0.28, 0.24, 0.28], [0.28, -0.24, 0.28], [0.76, 0.0, 0.26]]){
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 9.8, 10), mLog);
+    const mLog  = mkMat(THREE, '#633c22', { roughness:0.84 });
+    const mCut  = mkMat(THREE, '#d8b68a', { roughness:0.76 });
+    const mWarn = mkMat(THREE, '#facc15', { roughness:0.42 });
+    for (const [ly, lz, r] of [[0.28, 0.26, 0.28], [0.28, -0.26, 0.28], [0.78, 0.0, 0.27]]){
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 9.8, 12), mLog);
       log.rotation.z = Math.PI / 2;
       log.position.set(0, ly, lz);
       g.add(log);
     }
     for (const s of [-1, 1]){
-      const cap = new THREE.Mesh(new THREE.CircleGeometry(0.24, 8), mCut);
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(0.25, 10), mCut);
       cap.rotation.y = s * Math.PI / 2;
-      cap.position.set(s * 4.92, 0.76, 0);
+      cap.position.set(s * 4.92, 0.78, 0);
       g.add(cap);
     }
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.10, 0.10), mWarn);
-    bar.position.set(0, 1.04, 0.14);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.12, 0.12), mWarn);
+    bar.position.set(0, 1.08, 0.14);
     g.add(bar);
     addObstacleWings(THREE, g);
     g.userData = { exemptOcc: true };
     return g;
   }
 
-  // Obstacle 3: Royal Flowerbed Stone Wall Hurdle (화단 석조 허들)
   function createObstacleWall3D(THREE){
     const g = new THREE.Group();
-    const mStone = mkMat(THREE, '#cbd5e1', { roughness:0.80 });
-    const mBrick = mkMat(THREE, '#94a3b8', { roughness:0.82 });
+    const mStone = mkMat(THREE, '#d6cfc2', { roughness:0.80 });
+    const mBrick = mkMat(THREE, '#a89f91', { roughness:0.82 });
     const mLeaf  = mkMat(THREE, '#2e7d32', { roughness:0.82 });
     const fCols  = ['#ef4444', '#facc15', '#ec4899', '#38bdf8'];
 
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.96, 0.74), mStone);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.96, 0.76), mStone);
     wall.position.set(0, 0.48, 0);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.14, 0.86), mBrick);
-    cap.position.set(0, 1.00, 0);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.16, 0.88), mBrick);
+    cap.position.set(0, 1.02, 0);
     g.add(wall, cap);
 
-    // Colorful flower boxes lining the front base of the wall
-    const box = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 0.36), mLeaf);
-    box.position.set(0, 0.20, 0.52);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.30, 0.38), mLeaf);
+    box.position.set(0, 0.22, 0.56);
     g.add(box);
-    for (let i = 0; i < 16; i++){
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), mkMat(THREE, fCols[i % fCols.length], { roughness:0.6 }));
-      fl.position.set(-4.3 + i * 0.57, 0.36, 0.52);
+    for (let i = 0; i < 18; i++){
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), mkMat(THREE, fCols[i % fCols.length], { roughness:0.55 }));
+      fl.position.set(-4.35 + i * 0.51, 0.40, 0.56);
       g.add(fl);
     }
     addObstacleWings(THREE, g);
@@ -677,118 +1082,27 @@
     return g;
   }
 
-  // Obstacle 4: Steeplechase Water Jump (저수지 도약 — 낮은 생울타리 + 3.8m 반짝이는 파란 수조!)
   function createObstacleWater3D(THREE){
     const g = new THREE.Group();
-    const mHedge = mkMat(THREE, '#2b6e2e', { roughness:0.84 });
-    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.40 });
-    const mWater = mkMat(THREE, '#0ea5e9', { roughness:0.14, metalness:0.12, emissive:'#0369a1', emissiveIntensity:0.25 });
+    const mHedge = mkMat(THREE, '#26682a', { roughness:0.84 });
+    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.38 });
+    const mWater = mkMat(THREE, '#0284c7', { roughness:0.12, metalness:0.18, emissive:'#0369a1', emissiveIntensity:0.26 });
 
-    // Low takeoff brush fence at front (+Z)
-    const hedge = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.68, 0.58), mHedge);
-    hedge.position.set(0, 0.34, 1.45);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.14, 0.10), mWhite);
-    bar.position.set(0, 0.62, 1.76);
-    // Gleaming turquoise water trench behind the fence (-Z)
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.10, 3.6), mWhite);
-    rim.position.set(0, 0.04, -0.55);
-    const pool = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.11, 3.3), mWater);
-    pool.position.set(0, 0.06, -0.55);
+    const hedge = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.68, 0.60), mHedge);
+    hedge.position.set(0, 0.34, 1.50);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.15, 0.11), mWhite);
+    bar.position.set(0, 0.64, 1.82);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.10, 3.8), mWhite);
+    rim.position.set(0, 0.04, -0.60);
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.12, 3.5), mWater);
+    pool.position.set(0, 0.06, -0.60);
     g.add(hedge, bar, rim, pool);
     addObstacleWings(THREE, g);
     g.userData = { exemptOcc: true };
     return g;
   }
 
-  // 3C. Royal Racecourse Grandstand Pavilion (관중석)
-  function createDerbyGrandstand3D(THREE){
-    const g = new THREE.Group();
-    const mCream = mkMat(THREE, '#f5f0e6', { roughness:0.65 });
-    const mGreen = mkMat(THREE, '#14532d', { roughness:0.55 });
-    const mRoof  = mkMat(THREE, '#1e3a5f', { roughness:0.50 });
-    const mGold  = mkMat(THREE, '#facc15', { roughness:0.30, metalness:0.45 });
-
-    const base = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.2, 18.0), mCream);
-    base.position.set(0, 3.1, 0);
-    g.add(base);
-
-    // Tiered spectator seating rows facing track
-    const seatCols = ['#dc2626', '#2563eb', '#facc15', '#16a34a', '#ec4899'];
-    for (let r = 0; r < 4; r++){
-      const tier = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 17.2), mkMat(THREE, seatCols[r % seatCols.length], { roughness:0.75 }));
-      tier.position.set(3.2 - r * 0.9, 1.4 + r * 1.1, 0);
-      g.add(tier);
-    }
-    // Sweeping Royal Canopy Roof + Pennant Flags
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.45, 19.2), mRoof);
-    roof.position.set(0.6, 8.2, 0);
-    roof.rotation.z = -0.10;
-    const fascia = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 19.2), mGreen);
-    fascia.position.set(5.1, 7.6, 0);
-    g.add(roof, fascia);
-
-    for (const pz of [-7.5, 0, 7.5]){
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 7.8, 7), mCream);
-      col.position.set(4.4, 3.9, pz);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 6), mGold);
-      pole.position.set(4.4, 9.6, pz);
-      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 1.2), mkMat(THREE, pz === 0 ? '#dc2626' : '#facc15', { roughness:0.5 }));
-      flag.position.set(4.4, 10.6, pz + 0.55);
-      g.add(col, pole, flag);
-    }
-    g.userData = { mirrorOnRight: true };
-    return g;
-  }
-
-  // 3D. Crisp White Racecourse Track Rail & Furlong Marker
-  function createDerbyRail3D(THREE){
-    const g = new THREE.Group();
-    const mWhite = mkMat(THREE, '#f8fafc', { roughness:0.48 });
-    const mGreen = mkMat(THREE, '#15803d', { roughness:0.55 });
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 12.0), mWhite);
-    rail.position.set(0, 1.05, 0);
-    const lowRail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 12.0), mWhite);
-    lowRail.position.set(0, 0.58, 0);
-    g.add(rail, lowRail);
-    for (const pz of [-4.0, 0, 4.0]){
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.14), mWhite);
-      post.position.set(0, 0.57, pz);
-      g.add(post);
-    }
-    const marker = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.18), mGreen);
-    marker.position.set(0, 1.24, 0);
-    g.add(marker);
-    g.userData = { exemptOcc: true };
-    return g;
-  }
-
-  // 3E. English Country Stone Stable & Cottage (for Zone 1~2 Cross-Country!)
-  function createDerbyCottage3D(THREE){
-    const g = new THREE.Group();
-    const mStone = mkMat(THREE, '#d6cfc2', { roughness:0.86 });
-    const mRoof  = mkMat(THREE, '#7c3a24', { roughness:0.78 });
-    const mWood  = mkMat(THREE, '#5c381e', { roughness:0.80 });
-    const mWin   = mkMat(THREE, '#fef08a', { roughness:0.25, emissive:'#f59e0b', emissiveIntensity:0.35 });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(6.2, 4.2, 8.6), mStone);
-    body.position.set(0, 2.1, 0);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.4, 3.2, 4), mRoof);
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.set(0.88, 1.0, 1.22);
-    roof.position.set(0, 5.8, 0);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 1.5), mWood);
-    door.position.set(3.12, 1.1, 0);
-    g.add(body, roof, door);
-    for (const wz of [-2.4, 2.4]){
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.1, 1.2), mWin);
-      win.position.set(3.12, 2.4, wz);
-      g.add(win);
-    }
-    g.userData = { mirrorOnRight: true };
-    return g;
-  }
-
-  function animateDerbyProps(propPools, gateOpenAmt){
+  function animateDerbyProps(propPools, gateOpenAmt, nowS){
     if (propPools.derbyGate){
       const openAng = Math.max(0, Math.min(1, gateOpenAmt || 0)) * (Math.PI * 0.48);
       for (const m of propPools.derbyGate){
@@ -797,6 +1111,12 @@
           d.dL.rotation.y = -openAng;
           d.dR.rotation.y =  openAng;
         }
+      }
+    }
+    if (propPools.derbyWindmill){
+      const t = nowS || (performance.now() * 0.001);
+      for (const m of propPools.derbyWindmill){
+        if (m.visible && m.userData.rotor) m.userData.rotor.rotation.z = t * 0.72;
       }
     }
   }
@@ -813,8 +1133,12 @@
     createObstacleWall3D,
     createObstacleWater3D,
     createDerbyGrandstand3D,
+    createDerbyToteBoard3D,
+    createDerbyFlagBanner3D,
+    createDerbyArch3D,
     createDerbyRail3D,
     createDerbyCottage3D,
+    createDerbyWindmill3D,
     animateDerbyProps
   };
 })();

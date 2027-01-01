@@ -8,19 +8,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=22"></script>
-<script src="./batch.js?v=22"></script>
-<script src="./trees.js?v=22"></script>
-<script src="./water.js?v=22"></script>
-<script src="./particles.js?v=22"></script>
-<script src="./actor.js?v=22"></script>
-<script src="./human.js?v=22"></script>
-<script src="./courses.js?v=22"></script>
-<script src="./effects.js?v=22"></script>
-<script src="./animals.js?v=22"></script>
-<script src="./swim.js?v=22"></script>
-<script src="./dino_flume.js?v=22"></script>
-<script src="./horse_derby.js?v=22"></script>
+<script src="./gfx.js?v=23"></script>
+<script src="./batch.js?v=23"></script>
+<script src="./trees.js?v=23"></script>
+<script src="./water.js?v=23"></script>
+<script src="./particles.js?v=23"></script>
+<script src="./actor.js?v=23"></script>
+<script src="./human.js?v=23"></script>
+<script src="./courses.js?v=23"></script>
+<script src="./effects.js?v=23"></script>
+<script src="./animals.js?v=23"></script>
+<script src="./swim.js?v=23"></script>
+<script src="./dino_flume.js?v=23"></script>
+<script src="./horse_derby.js?v=23"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -6903,25 +6903,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 43. ROYAL GRAND DERBY RACECOURSE TURF, DIRT TRACK & ENGLISH COUNTRYSIDE MEADOW TEXTURES
     texDerbyTurfRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Manicured mowed-stripe championship green racecourse turf with crisp white inner/outer lines!
-      g.fillStyle = '#3c8c34';
+      // Rich Royal Ascot championship emerald mowed-stripe turf (deep natural greens, fine organic grain!)
+      g.fillStyle = '#2d6a2e';
       g.fillRect(0, 0, w, h);
-      const stripes = 8, sw = w / stripes;
+      const stripes = 10, sw = w / stripes;
       for (let i = 0; i < stripes; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(92,168,58,.42)' : 'rgba(32,92,34,.28)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(72,134,52,.45)' : 'rgba(24,74,28,.35)';
         g.fillRect(i * sw, 0, sw, h);
       }
-      // Subtle hoof-tread wear along racing lanes
-      for (let i = 0; i < 60; i++){
-        const px = 42 + tileHash(i, 1, 6501) * (w - 84);
+      for (let i = 0; i < 180; i++){
+        const px = 22 + tileHash(i, 1, 6501) * (w - 44);
         const py = tileHash(i, 2, 6501) * h;
-        g.fillStyle = i % 3 === 0 ? 'rgba(138,108,64,.20)' : 'rgba(148,208,82,.18)';
-        g.fillRect(px, py, 8 + (i % 5) * 3, 28 + (i % 4) * 12);
+        g.fillStyle = i % 4 === 0 ? 'rgba(104,78,44,.26)' : (i % 2 === 0 ? 'rgba(128,176,68,.20)' : 'rgba(18,54,22,.22)');
+        g.fillRect(px, py, 3 + (i % 4) * 2, 14 + (i % 5) * 6);
       }
-      // Crisp white racecourse rail border stripes
-      g.fillStyle = '#f8fafc';
-      g.fillRect(10, 0, 12, h);
-      g.fillRect(w - 22, 0, 12, h);
+      g.fillStyle = '#1f4d22';
+      g.fillRect(0, 0, 14, h);
+      g.fillRect(w - 14, 0, 14, h);
+      g.fillStyle = 'rgba(244,248,242,.82)';
+      g.fillRect(16, 0, 6, h);
+      g.fillRect(w - 22, 0, 6, h);
     });
 
     texDerbyDirtRoad = makeCanvasTex(512, 512, (g, w, h) => {
@@ -14749,10 +14750,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       dinoLiftArch:    makePool(() => window.FUNRIDE_FLUME.createFlumeLiftArch3D(THREE, texToonGrad), 22, false),
       dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false),
       derbyGate:       makePool(() => window.FUNRIDE_DERBY.createDerbyStartGate3D(THREE), 2, false),
-      derbyStand:      makePool(() => window.FUNRIDE_DERBY.createDerbyGrandstand3D(THREE), 14, false),
+      derbyArch:       makePool(() => window.FUNRIDE_DERBY.createDerbyArch3D(THREE), 4, false),
+      derbyStand:      makePool(() => window.FUNRIDE_DERBY.createDerbyGrandstand3D(THREE, texCrowd), 16, false),
+      derbyTote:       makePool(() => window.FUNRIDE_DERBY.createDerbyToteBoard3D(THREE), 6, false),
+      derbyFlag:       makePool(() => window.FUNRIDE_DERBY.createDerbyFlagBanner3D(THREE), 28, false),
       derbyRail:       makePool(() => window.FUNRIDE_DERBY.createDerbyRail3D(THREE), 44, false),
       derbyCottage:    makePool(() => window.FUNRIDE_DERBY.createDerbyCottage3D(THREE), 14, false),
-      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make('broad', { height:7.2 + v * 0.7, tint:v % 2 === 0 ? '#388e3c' : '#559c3c', bark:'#5c3d24', seed:131 + v * 29, width:1.15 }), 32, 4),
+      derbyWindmill:   makePool(() => window.FUNRIDE_DERBY.createDerbyWindmill3D(THREE), 6, false),
+      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make(v % 3 === 2 ? 'cherry' : 'broad', { height:7.8 + v * 0.7, tint:v % 3 === 2 ? '#ffb8d4' : (v % 2 === 0 ? '#2f7a34' : '#4a9238'), bark:'#5c3d24', seed:131 + v * 29, width:1.15 }), 36, 4),
       derbyObsHedge:   makePool(() => window.FUNRIDE_DERBY.createObstacleHedge3D(THREE), 4, false),
       derbyObsLog:     makePool(() => window.FUNRIDE_DERBY.createObstacleLog3D(THREE), 4, false),
       derbyObsWall:    makePool(() => window.FUNRIDE_DERBY.createObstacleWall3D(THREE), 4, false),
@@ -14829,7 +14834,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lastRoadEnv = roadEnvKey;
       if (env === 'swiss_alps') ensurePools(['swTrain']);
       if (env === 'dino_flume') ensurePools(['dinoGate', 'dinoTRexGate']);
-      if (env === 'horse_derby') ensurePools(['derbyGate', 'derbyObsHedge', 'derbyObsLog', 'derbyObsWall', 'derbyObsWater']);
+      if (env === 'horse_derby') ensurePools(['derbyGate', 'derbyArch', 'derbyObsHedge', 'derbyObsLog', 'derbyObsWall', 'derbyObsWater']);
       const isCoastRoad = (env === 'coast');
       const f1RoadMat = f1KeyNow === 'spain' ? matRoadF1Spain : (f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1UK);
       const f1GrLMat  = f1KeyNow === 'spain' ? matGroundF1SpainL : (f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1UKL);
@@ -15252,72 +15257,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = -0.06; gROutY = 3.2;
     } else if (env === 'horse_derby'){
       skySpec = ['#1c7ed6', '#6bc2f2', '#e4f2e8', '#346c3a', true, 'derby_countryside', 'clear_valley'];
-      scene.fog.color.set('#d2ebd8'); scene.fog.density = 0.00078;
-      sunLight.color.set('#fff4d4'); sunLight.intensity = 1.00; hemiLight.intensity = 0.68;
+      scene.fog.color.set('#cfe8d5'); scene.fog.density = 0.00072;
+      sunLight.color.set('#fff3d1'); sunLight.intensity = 1.00; hemiLight.intensity = 0.68;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#f8fafc');
-      curbRMesh.material.color.set('#f8fafc');
-      gLInY = -0.05; gLOutY = 9.5;
-      gRInY = -0.05; gROutY = 10.5;
-    } else if (env === 'horse_derby'){
-      // 1. Metal Starting Gate at d = course.gateDist (Doors fly open when GO hits!)
-      const gd = course.gateDist || 14;
-      if (gd >= spineBaseD && gd <= maxVisibleD && propPools.derbyGate && propPools.derbyGate[0]){
-        const gm = propPools.derbyGate[0];
-        const sp = sampleSpinePosition(gd);
-        gm.visible = true;
-        gm.position.set(sp.x, sp.y, sp.z);
-        gm.rotation.set(0, -sp.yaw, 0);
-      }
-
-      // 2. Place Steeplechase Obstacles (Hedge / Log / Flower Stone Wall / Water Jump) directly across track!
-      if (Array.isArray(course.obstacles)){
-        const usedMap = { hedge:0, log:0, wall:0, water:0 };
-        const poolMap = {
-          hedge: propPools.derbyObsHedge,
-          log:   propPools.derbyObsLog,
-          wall:  propPools.derbyObsWall,
-          water: propPools.derbyObsWater
-        };
-        for (const ob of course.obstacles){
-          if (ob.d >= spineBaseD - 6 && ob.d <= maxVisibleD){
-            const pool = poolMap[ob.kind] || propPools.derbyObsHedge;
-            const idx = usedMap[ob.kind] || 0;
-            if (pool && pool[idx]){
-              usedMap[ob.kind] = idx + 1;
-              const om = pool[idx];
-              const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, ob.d)));
-              om.visible = true;
-              om.position.set(sp.x, sp.y, sp.z);
-              om.rotation.set(0, -sp.yaw, 0);
-            }
-          }
-        }
-      }
-
-      // 3. White Racecourse Track Rails lining both edges cleanly
-      placeAlong(propPools.derbyRail, 12, s => (s % 2 === 0 ? -5.35 : 5.35), false, false, 0);
-
-      // 4. Zone-specific Royal Grandstands, English Cottages & L-System Trees!
-      if (sub === 0 || sub === 3){
-        // Royal Racecourse Stadium Opening & Sunset Grandstand Finish!
-        placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -12.4 : 12.4), false, true, 14);
-        placeAlong(propPools.derbyTree,  24, s => (s % 2 === 0 ? -24.5 : 24.5), false, true, 6);
-      } else if (sub === 1){
-        // English Countryside Cross-Country!
-        placeAlong(propPools.derbyCottage, 58, s => (s % 2 === 0 ? -16.5 : 16.5), false, true, 20);
-        placeAlong(propPools.derbyTree,    15, s => (s % 2 === 0 ? -11.2 : 11.2) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 4);
-      } else {
-        // Dirt Hills & Valley Water Jump KOM!
-        placeAlong(propPools.derbyCottage, 74, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 28);
-        placeAlong(propPools.derbyTree,    18, s => (s % 2 === 0 ? -13.0 : 13.0) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -9.0 : 9.0)), false, true, 6);
-      }
-
-      if (window.FUNRIDE_DERBY){
-        const gateOpenAmt = (S && S.state === 'race') ? Math.min(1, S.t * 3.8) : 0;
-        window.FUNRIDE_DERBY.animateDerbyProps(propPools, gateOpenAmt);
-      }
+      const curbCol = (sub === 2) ? '#845834' : '#265928';
+      curbLMesh.material.color.set(curbCol);
+      curbRMesh.material.color.set(curbCol);
+      gLInY = -0.05; gLOutY = 9.0;
+      gRInY = -0.05; gROutY = 10.0;
     } else if (env === 'dino_flume'){
       const flumeG = segAt(course, Math.max(0, me.d)).g || 0;
       const inLift = flumeG >= 4.2;
@@ -16673,6 +16621,80 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.desCake,        24, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 18);
         placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 6);
       }
+    } else if (env === 'horse_derby'){
+      // 1. Metal Starting Gate at d = course.gateDist (Doors fly open on GO!)
+      const gd = course.gateDist || 14;
+      if (gd >= spineBaseD && gd <= maxVisibleD && propPools.derbyGate && propPools.derbyGate[0]){
+        const gm = propPools.derbyGate[0];
+        const sp = sampleSpinePosition(gd);
+        gm.visible = true;
+        gm.position.set(sp.x, sp.y, sp.z);
+        gm.rotation.set(0, -sp.yaw, 0);
+      }
+
+      // 2. Royal Ceremonial Floral Overhead Archways at Zone Transitions (75m, 6km, 15km, 22.6km)!
+      const archPositions = [75, 6000, 15000, 22600];
+      let aUsed = 0;
+      for (const ad of archPositions){
+        if (ad >= spineBaseD && ad <= maxVisibleD && propPools.derbyArch && propPools.derbyArch[aUsed]){
+          const am = propPools.derbyArch[aUsed++];
+          const sp = sampleSpinePosition(ad);
+          am.visible = true;
+          am.position.set(sp.x, sp.y, sp.z);
+          am.rotation.set(0, -sp.yaw, 0);
+        }
+      }
+
+      // 3. Place All 20 Steeplechase Obstacles (Hedge / Log / Flower Stone Wall / Water Jump) directly across track!
+      if (Array.isArray(course.obstacles)){
+        const usedMap = { hedge:0, log:0, wall:0, water:0 };
+        const poolMap = {
+          hedge: propPools.derbyObsHedge,
+          log:   propPools.derbyObsLog,
+          wall:  propPools.derbyObsWall,
+          water: propPools.derbyObsWater
+        };
+        for (const ob of course.obstacles){
+          if (ob.d >= spineBaseD - 6 && ob.d <= maxVisibleD){
+            const pool = poolMap[ob.kind] || propPools.derbyObsHedge;
+            const idx = usedMap[ob.kind] || 0;
+            if (pool && pool[idx]){
+              usedMap[ob.kind] = idx + 1;
+              const om = pool[idx];
+              const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, ob.d)));
+              om.visible = true;
+              om.position.set(sp.x, sp.y, sp.z);
+              om.rotation.set(0, -sp.yaw, 0);
+            }
+          }
+        }
+      }
+
+      // 4. SEAMLESS Continuous Paired White Racecourse Rails & Boxwood Hedge on BOTH Sides every 12m!
+      placeAlong(propPools.derbyRail, 12, 0, false, false, 0);
+
+      // 5. Rich Zone-Specific Royal Racecourse Grandstands, Tote Boards, Pennants, Cottages, Windmills & L-System Trees!
+      if (sub === 0 || sub === 3){
+        placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -13.6 : 13.6), false, true, 16);
+        placeAlong(propPools.derbyTote,  96, s => (s % 2 === 0 ?  13.2 : -13.2), false, true, 48);
+        placeAlong(propPools.derbyFlag,  20, s => (s % 2 === 0 ?  -6.8 :   6.8), false, false, 6);
+        placeAlong(propPools.derbyTree,  16, s => (s % 2 === 0 ? -24.5 :  24.5), false, true, 4);
+      } else if (sub === 1){
+        placeAlong(propPools.derbyCottage,  54, s => (s % 2 === 0 ? -15.8 : 15.8), false, true, 18);
+        placeAlong(propPools.derbyWindmill, 110, s => (s % 2 === 0 ?  21.0 : -21.0), false, true, 52);
+        placeAlong(propPools.derbyFlag,     32, s => (s % 2 === 0 ?  -6.8 :  6.8), false, false, 10);
+        placeAlong(propPools.derbyTree,     12, s => (s % 2 === 0 ? -10.8 : 10.8) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 3);
+      } else {
+        placeAlong(propPools.derbyCottage,  68, s => (s % 2 === 0 ? -17.0 : 17.0), false, true, 24);
+        placeAlong(propPools.derbyWindmill, 120, s => (s % 2 === 0 ? -22.0 : 22.0), false, true, 60);
+        placeAlong(propPools.derbyFlag,     28, s => (s % 2 === 0 ?  -6.8 :  6.8), false, false, 8);
+        placeAlong(propPools.derbyTree,     14, s => (s % 2 === 0 ? -12.4 : 12.4) + ((Math.floor(s / 2) % 2) * (s % 2 === 0 ? -8.5 : 8.5)), false, true, 5);
+      }
+
+      if (window.FUNRIDE_DERBY){
+        const gateOpenAmt = (S && S.state === 'race') ? Math.min(1, S.t * 3.8) : 0;
+        window.FUNRIDE_DERBY.animateDerbyProps(propPools, gateOpenAmt, performance.now() * 0.001);
+      }
     } else if (env === 'dino_flume'){
       // 1. Monumental Timber Dino River Park Entrance Gate right ahead at Start (d=75m) & Zone Gates!
       const gatePositions = [75, 8100, 16600];
@@ -16984,11 +17006,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isDerbyMode = !!(course && course.isHorseDerby);
     const isFalconPlayer = !!(course.isAnimalRun && me.animalId === 'falcon');
     const horseJumpLift = (isDerbyMode && me.jumpT > 0 && me.jumpT < 1) ? (Math.sin(me.jumpT * Math.PI) * (me.jumpPeak || 1.9) * 0.45) : 0;
-    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : (isDerbyMode ? (0.72 + horseJumpLift) : 0));
+    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : (isDerbyMode ? (0.92 + horseJumpLift) : 0));
     const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
     const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.35 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
+      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.85 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
       camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.75 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35)))), lookRefZ);
     } else if (camModeIdx === 1){
       camera.position.set(camRefX + (isFlumeMode || isDerbyMode ? 0.85 : 0.42), camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 3.15 : (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)))));
