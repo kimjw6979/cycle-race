@@ -212,7 +212,6 @@
     _sandMaps = { map, norm };
     return _sandMaps;
   }
-  let _texFoam = null, _texWake = null;
   function ensureWaterFxTextures(THREE){
     if (!_texFoam){
       const c = document.createElement('canvas');

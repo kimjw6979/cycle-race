@@ -614,7 +614,7 @@
     swiss_alps:     { cols:['#1f4b32','#2d6242','#173a26','#cfdce8'], trunk:'#422c20', sy:1.58, sx:0.78 },
     snow:           { cols:['#d0e2f0','#b0cde2','#2b5444','#e4f0f8'], trunk:'#403024', sy:1.52, sx:0.80 },
     taebaek:        { cols:['#9e4b28','#b56234','#2d5e34','#853a20'], trunk:'#583422', sy:1.22, sx:1.15 },
-    countryside:    { cols:['#3d7338','#598c40','#2b5c34','#709e48'], trunk:'#5a3e28', sy:1.08, sx:1.05 },
+    countryside:    { cols:['#4c9a30','#6cb038','#3a8430','#86c040'], trunk:'#7a5230', sy:1.08, sx:1.16 },
     savanna:        { cols:['#5d702a','#788534','#485a22','#8e8838'], trunk:'#4d3722', sy:0.66, sx:1.75 },
     desert_oasis:   { cols:['#a8743c','#946230','#356e38','#b8884e'], trunk:'#664224', sy:0.74, sx:1.35 },
     secret_garden:  { cols:['#3b7038','#558844','#285830','#709e52'], trunk:'#593c26', sy:1.16, sx:1.12 },

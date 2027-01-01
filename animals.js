@@ -575,7 +575,7 @@
 
   // Sculpted 2-Joint Articulated Anatomical Leg (Hip Pivot -> Muscular Thigh -> Knee Pivot -> Tapered Shin -> Paw/Hoof!)
   function makeJointedLeg(THREE, opts){
-    const { x, y, z, upperLen, lowerLen, topR, midR, botR, matUpper, matLower, pawMat, isHoof, isBird } = opts;
+    const { x, y, z, upperLen, lowerLen, matUpper, matLower, pawMat, isHoof, isBird } = opts, topR = opts.topR * 1.14, midR = opts.midR * 1.24, botR = opts.botR * 1.14;   // plump toy limbs
     const hip = new THREE.Group();
     hip.position.set(x, y, z);
 
@@ -690,6 +690,7 @@
       const beak = makeCurvedTube(THREE, [[0, 0.0, -0.17], [0, -0.01, -0.27], [0, -0.09, -0.32]], 0.038, 8, 7, mDarkW, true);
       addCuteEyes(THREE, headPivot, 0.115, 0.025, -0.10, 0.040, '#f59e0b');
       headPivot.add(head, cheek, cap, cere, beak);
+      headPivot.scale.setScalar(1.42); headPivot.position.y += 0.03;
       bodyGroup.add(headPivot);
       parts.headPivot = headPivot;
 
@@ -802,7 +803,8 @@
       beak.rotation.x = -Math.PI * 0.5;
       beak.scale.set(1.25, 1, 0.55);
       beak.position.set(0, 0.91, -0.38);
-      addCuteEyes(THREE, neckPivot, 0.095, 0.97, -0.26, 0.044);
+      addCuteEyes(THREE, neckPivot, 0.118, 1.02, -0.285, 0.056);
+      head.scale.multiplyScalar(1.42); head.position.y += 0.03; beak.scale.multiplyScalar(1.38); beak.position.z -= 0.05;
       neckPivot.add(neckTube, head, beak);
       bodyGroup.add(neckPivot);
       parts.neckPivot = neckPivot;
@@ -869,6 +871,7 @@
       parts.earL = mkSculptEar(-1);
       parts.earR = mkSculptEar(1);
       headPivot.add(parts.earL, parts.earR);
+      headPivot.scale.setScalar(1.46); headPivot.position.y += 0.10 * sc;
       bodyGroup.add(headPivot);
       parts.headPivot = headPivot;
 
@@ -1046,6 +1049,7 @@
         headPivot.add(makeCurvedTube(THREE, hPts, 0.022, 18, 6, mHorn, true));
       }
     }
+    headPivot.scale.setScalar(isHoofed ? 1.24 : 1.40);   // storybook proportion
     frontSpine.add(headPivot);
     parts.headPivot = headPivot;
 
@@ -1286,7 +1290,7 @@
       const gPh = ph * (1.16 + sp * 0.16);
       const strideMult = 1.0 + sp * 0.36;
       const isCatHound = (mObj.animalId === 'cheetah' || mObj.animalId === 'greyhound' || mObj.animalId === 'lion' || mObj.animalId === 'tiger');
-      const flexAmp = (isCatHound ? 0.26 : 0.15) + sp * (isCatHound ? 0.20 : 0.11);
+      const flexAmp = (isCatHound ? 0.17 : 0.12) + sp * (isCatHound ? 0.12 : 0.08);   // calmer spine suits the bigger head
 
       // Asymmetric rotary gallop wave (snappy reach forward + powerful grounded push-off!)
       const gallopWave = (p) => Math.sin(p) + 0.22 * Math.sin(2 * p - 0.55);

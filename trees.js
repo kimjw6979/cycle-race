@@ -22,7 +22,7 @@
     return s;
   }
   const SPECIES = {
-    broad:  { axiom:'FF!A', rules:{ A:['[&&!FA]////[&&!FA]////[&!FA]!FA', '[&&!FA]///[&!FA]////[&&!FA]!FA', '[&&!FA]////[&!FA]///[&&!FAL]!FA'] }, n:3, ang:25, len:0.95, lenK:0.80, rad:0.20, radK:0.74, wob:11, up:0.10, leaf:'round', leafR:0.92, leafN:3, tipOnly:1, spread:0.42 },
+    broad:  { axiom:'FF!A', rules:{ A:['[&&!FA]////[&&!FA]////[&!FA]!FA', '[&&!FA]///[&!FA]////[&&!FA]!FA', '[&&!FA]////[&!FA]///[&&!FAL]!FA'] }, n:3, ang:25, len:0.95, lenK:0.80, rad:0.20, radK:0.74, wob:11, up:0.10, leaf:'round', leafR:1.14, leafN:3, tipOnly:1, spread:0.46 },
     cherry: { axiom:'FF!A', rules:{ A:['[&&!FFA]/////[&&!FFA]/////[&&!FA]!FA', '[&&!FFA]////[&&!FA]/////[&&!FFA]!FA'] }, n:3, ang:24, len:0.86, lenK:0.80, rad:0.22, radK:0.72, wob:15, up:0.04, leaf:'blossom', leafR:0.92, leafN:3, tipOnly:1, spread:0.56, bright:0.16 },
     birch:  { axiom:'FF!A', rules:{ A:['[&!FA]///[&!FAL]F!A', '[&!FAL]////[&!FA]F!A'] }, n:4, ang:28, len:0.80, lenK:0.88, rad:0.13, radK:0.82, wob:7, up:0.14, leaf:'round', leafR:0.74, leafN:3, tipOnly:1, spread:0.30 },
     acacia: { axiom:'FFF!A', rules:{ A:['[&&!FFA]////[&&!FFA]////[&&!FFA]', '[&&!FFA]///[&&!FFA]////[&&!FFA]//[&!FA]'] }, n:3, ang:25, len:0.95, lenK:0.74, rad:0.20, radK:0.70, wob:10, up:0.02, leaf:'round', leafR:1.20, leafN:3, flat:0.28, tipOnly:1, spread:0.68 },
@@ -362,7 +362,7 @@
   const MEADOW = {
     mountain:['#2c5724', '#74943e', 0.36, ['#f5f2e8', '#e6c44a']],
     coast:['#2d5e28', '#7d9e48', 0.36, ['#e8cc50', '#f5f4ee']],
-    countryside:['#34692c', '#86a64c', 0.38, ['#e898b4', '#f6f5ef', '#ead05e']],
+    countryside:['#2f7420', '#86b838', 0.42, ['#ff7fb0', '#fffaf0', '#ffd23f', '#6f9cff', '#ff9a4a']],
     taebaek:['#366028', '#899848', 0.34, ['#e6c44a']],
     swiss_alps:['#2b5e2a', '#789e48', 0.34, ['#f6f6f2', '#e8c448', '#a87ed4', '#e07a9a']],
     calm_trail:['#44623d', '#829460', 0.42, ['#dedae6']],
@@ -380,13 +380,29 @@
   function grassGeo(){
     const P = [], N = [], C = [], I = [], SW = [], rand = rng(5);
     for (let b = 0; b < 11; b++){
-      const a = rand() * 6.28, r = Math.sqrt(rand()) * 0.22, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.58 + rand() * 0.56, w = 0.026 + rand() * 0.015, dir = rand() * 6.28, cx = Math.cos(dir), cz = Math.sin(dir), bend = 0.14 + rand() * 0.28, k = P.length / 3;
+      const a = rand() * 6.28, r = Math.sqrt(rand()) * 0.22, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.50 + rand() * 0.50, w = 0.034 + rand() * 0.018, dir = rand() * 6.28, cx = Math.cos(dir), cz = Math.sin(dir), bend = 0.14 + rand() * 0.28, k = P.length / 3;
       const pts = [[-w, 0, 0], [w, 0, 0], [-w * 0.72, h * 0.52, bend * 0.32], [w * 0.72, h * 0.52, bend * 0.32], [0, h, bend]];
       pts.forEach(([u, y, f]) => { P.push(x + cx * u - cz * f, y, z + cz * u + cx * f); N.push(cx * u * 6, 1, cz * u * 6); C.push(y, y, y); SW.push(y * 1.35); });
       I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
     }
     return { P, N, C, I, SW };
   }
+  // Five cupped petals around a button centre: reads as a flower even at speed
+  function flowerGeo(){
+    const P = [], N = [], C = [], I = [], R = 0.125;
+    for (let k = 0; k < 5; k++){
+      const a = k * 1.2566, c = Math.cos(a), s = Math.sin(a), b = P.length / 3;
+      for (const [r, w, y] of [[0.02, 0.020, 0.0], [R * 0.55, 0.050, 0.020], [R * 0.95, 0.038, 0.045], [R * 1.12, 0.0, 0.050]]) for (const q of w ? [-1, 1] : [0]){ P.push(c * r - s * w * q, 1 + y, s * r + c * w * q); N.push(c * 0.25, 1, s * 0.25); const v = 0.72 + 0.28 * r / R; C.push(v, v, v); }
+      I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4, b + 3, b + 5, b + 4, b + 4, b + 5, b + 6);
+    }
+    const o = P.length / 3; P.push(0, 1.045, 0); N.push(0, 1, 0); C.push(1.0, 0.72, 0.16);
+    for (let k = 0; k < 8; k++){ const a = k * 0.7854; P.push(Math.cos(a) * 0.034, 1.022, Math.sin(a) * 0.034); N.push(Math.cos(a), 0.8, Math.sin(a)); C.push(0.95, 0.62, 0.10); I.push(o, o + 1 + k, o + 1 + (k + 1) % 8); }
+    return geo(P, N, C, I);
+  }
+  let _grassMat = null;
+  function grassMaterial(){ if (!_grassMat){ _grassMat = new THREE.MeshStandardMaterial({ color:'#ffffff', side: THREE.DoubleSide, roughness: 1.0, metalness: 0, envMapIntensity: 0.25 }); _grassMat.vertexColors = true; _grassMat.defines = { STANDARD: '', GFX_LEAF: '', GFX_RIM: '0.0' }; } return _grassMat; }
+  let _flowerMat = null;
+  function flowerMaterial(){ if (!_flowerMat){ _flowerMat = new THREE.MeshStandardMaterial({ color:'#ffffff', roughness: 0.55, side: THREE.DoubleSide }); _flowerMat.vertexColors = true; } return _flowerMat; }
   function tintGrass(g, lo, hi){
     const a = new THREE.Color(lo), b = new THREE.Color(hi), c = new Float32Array(g.C.length);
     for (let i = 0; i < c.length; i += 3){
@@ -422,10 +438,10 @@
       });
       if (md){
         const g = grassGeo(), bg = geo(g.P, g.N, g.C, g.I, null, g.SW); bg.setAttribute('color', new THREE.BufferAttribute(tintGrass(g, md[0], md[1]), 3));
-        grass = new THREE.InstancedMesh(bg, frondMaterial('#ffffff'), hq ? 2800 : 750); grass.frustumCulled = false; grass.receiveShadow = true; grass.layers.set(1); grp.add(grass);
+        grass = new THREE.InstancedMesh(bg, grassMaterial(), hq ? 2800 : 750); grass.frustumCulled = false; grass.receiveShadow = true; grass.layers.set(1); grp.add(grass);
         if (md[3]){
-          const fg = new THREE.SphereGeometry(0.050, 7, 5); fg.scale(1, 0.65, 1); fg.translate(0, 1, 0);
-          flowers = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ color:'#ffffff', roughness: 0.62 }), hq ? 440 : 120); flowers.frustumCulled = false; flowers.layers.set(1); grp.add(flowers);
+          const fg = flowerGeo();
+          flowers = new THREE.InstancedMesh(fg, flowerMaterial(), hq ? 1100 : 220); flowers.frustumCulled = false; flowers.layers.set(1); grp.add(flowers);
           for (let i = 0; i < flowers.count; i++) flowers.setColorAt(i, _c.set(md[3][Math.floor(hash1(i * 3.1) * md[3].length)]));
         }
       }

@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Next-Gen Realistic PBR Graphics Core (gfx.js v25-NGR)
+   FUN-RIDE 3D (펀라) — Toy-Film 3D Graphics Core (gfx.js v26-TOON)
    - 선형 색공간 + HDR 렌더 타깃(WebGL2 MSAA)        : Linear HDR pipeline
    - 물리 기반 대기 산란(Rayleigh/Mie) + 입체 구름   : Physical HDR Sky & PMREM IBL
    - 실사 마이크로 디테일 PBR + 동적 습윤(Wetness)   : Photorealistic Micro-Surface PBR
@@ -345,6 +345,7 @@
           #endif
           ${NOISE_GLSL}
           float gSss = 0.0;
+          float gToonK = 1.0;   // 1 = enrich paint colours, 0 = leave alone (skin)
           float gWetFactor = 0.0;
           float ngrRoughMask = 0.0;
           #ifdef GFX_PBR
@@ -414,7 +415,7 @@
             // Realistic micro-surface roughness & subtle cavity contrast (preserves metals & glossy surfaces!)
             ngrRoughMask = smoothstep( 0.14, 0.36, roughnessFactor ) * ( 1.0 - metalnessFactor * 0.9 );
             roughnessFactor = clamp( roughnessFactor + ( gMicroH - 0.5 ) * 0.14 * ngrRoughMask, 0.06, 0.96 );
-            diffuseColor.rgb *= mix( 1.0, 0.90 + 0.18 * gMicroCav, ngrRoughMask * 0.78 );
+            diffuseColor.rgb *= mix( 1.0, 0.90 + 0.18 * gMicroCav, ngrRoughMask * 0.30 );
             // Dynamic physical wetness: darkens porous albedo & creates realistic wet specular glints
             if ( uWetness > 0.01 ){
               float wetNoise = smoothstep( 0.28, 0.74, gMicroH * 0.65 + gUpMask * 0.55 );
@@ -423,6 +424,23 @@
               roughnessFactor = mix( roughnessFactor, 0.10, gWetFactor * 0.85 );
             }
           #endif
+          // Toy-film paint: richer albedo and smoother, slightly glossier surfaces
+          #if defined( GFX_PAT ) && defined( GFX_PBR )
+            if ( vPat.x < -5.0 ) gToonK = 1.0 - 0.80 * step( 0.8, vPBR.z );
+          #endif
+          {
+            float tMx = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), tMn = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
+            float tS = ( tMx - tMn ) / max( tMx, 1e-4 ), tL = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+            diffuseColor.rgb = max( mix( vec3( tL ), diffuseColor.rgb, 1.0 + 0.50 * gToonK * ( 1.0 - 0.70 * smoothstep( 0.0, 0.08, diffuseColor.r - diffuseColor.g ) * step( diffuseColor.b, diffuseColor.g ) ) * smoothstep( 0.08, 0.38, tS ) * ( 1.0 - 0.55 * smoothstep( 0.70, 1.0, tS ) ) ), 0.0 );
+            #ifdef GFX_GROUND
+              // slate-blue asphalt reads as clean neutral grey instead of navy
+              float tBl = ( 1.0 - smoothstep( 0.84, 0.94, tS ) ) * step( diffuseColor.r, diffuseColor.b ) * step( diffuseColor.g, diffuseColor.b );
+              diffuseColor.rgb = mix( diffuseColor.rgb, vec3( tL ) * vec3( 0.98, 1.0, 1.06 ), 0.72 * tBl );
+            #endif
+            #ifdef GFX_PAT
+              roughnessFactor = clamp( roughnessFactor * 0.86, 0.10, 0.66 );
+            #endif
+          }
           #ifdef GFX_PBR
             totalEmissiveRadiance += diffuseColor.rgb * vPBR.w * uUnlit;
             diffuseColor.rgb *= 1.0 - min( vPBR.w, 0.92 );
@@ -435,12 +453,12 @@
           #ifdef GFX_PAT
             float ngrPatH = gPatH;
             #ifdef GFX_NGR_TEX
-              ngrPatH += ( gMicroH - 0.5 ) * 0.008 * ngrRoughMask * ( 1.0 - gWetFactor * 0.6 );
+              ngrPatH += ( gMicroH - 0.5 ) * 0.0012 * ngrRoughMask * ( 1.0 - gWetFactor * 0.6 );
             #endif
             normal = gfxBump( - vViewPosition, normal, ngrPatH * ( 1.0 - smoothstep( 5.0, 26.0, vViewPosition.z ) ) );
           #elif defined( GFX_NGR_TEX ) && ! defined( GFX_LEAF )
             // Distance-faded photorealistic micro-normal perturbation (safe straight-line math)
-            float ngrH = ( gMicroH - 0.5 ) * 0.014 * ngrRoughMask * ( 1.0 - gWetFactor * 0.65 ) * ( 1.0 - smoothstep( 4.0, 38.0, vViewPosition.z ) );
+            float ngrH = ( gMicroH - 0.5 ) * 0.0065 * ngrRoughMask * ( 1.0 - gWetFactor * 0.65 ) * ( 1.0 - smoothstep( 4.0, 38.0, vViewPosition.z ) );
             vec3 ngrDx = dFdx( vViewPosition );
             vec3 ngrDy = dFdy( vViewPosition );
             float ngrHx = dFdx( ngrH );
@@ -458,7 +476,7 @@
           float ngrNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
           float ngrFresnel = pow( 1.0 - ngrNdv, 4.2 );
           float ngrSunFace = 0.35 + 0.65 * saturate( dot( normal, uSunDirV ) + 0.35 );
-          float ngrRimWeight = GFX_RIM * mix( 0.42, 0.95, 1.0 - roughnessFactor );
+          float ngrRimWeight = GFX_RIM * 1.55 * mix( 0.42, 0.95, 1.0 - roughnessFactor );
           reflectedLight.indirectDiffuse += uRimCol * ngrFresnel * ngrRimWeight * ( 0.22 + diffuseColor.rgb * 0.78 ) * ngrSunFace;
           #ifdef GFX_NGR
             if ( gWetFactor > 0.02 ){
@@ -476,7 +494,7 @@
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( outgoingLight * uUnlit, diffuseColor.a );');
     }
   };
-  MP.customProgramCacheKey = function(){ return 'gfx25ngr' + (this.isMeshStandardMaterial ? 'r' + ngrLevel : '') + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
+  MP.customProgramCacheKey = function(){ return 'gfx26toon' + (this.isMeshStandardMaterial ? 'r' + ngrLevel : '') + ((this.defines && this.defines.GFX_PAT) || '') + (this.defines && this.defines.GFX_NUV ? 'n' : ''); };
 
   const PATTERNS = {};   // filled by actor.js
   const NO_KIT = { value: Array.from({ length: 14 }, () => new THREE.Color(1, 1, 1)) };
@@ -513,6 +531,9 @@
       vec3 col = mix( uBot, uMid, smoothstep( 0.0, 0.18, h ) );
       col = mix( col, uTop, smoothstep( 0.09, 0.68, h ) );
       col = mix( col, uBot * 1.06, hz * 0.32 );
+      // Storybook sky: deeper, cleaner hue by day (painted and night skies untouched)
+      { float sl = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) ), sk = ( 1.0 - uNight ) * ( 1.0 - uPaintMix ) * ( 1.0 - uEnv * 0.6 );
+        col = max( mix( vec3( sl ), col, 1.0 + 0.62 * sk ), 0.0 ) * mix( 1.0, 0.76, sk * smoothstep( 0.02, 0.45, h ) ); }
       // Mie forward-scattering solar aureole & horizon glow
       float sd = max( dot( d, uSunDir ), 0.0 );
       float mie = pow( sd, 5.0 ) * 0.14 + pow( sd, 36.0 ) * 0.34 + pow( sd, 220.0 ) * 0.72;
@@ -542,8 +563,8 @@
         vec2 p = vec2( az * 2.8 + uTime * 0.00075, h * 1.48 + 0.12 );
         vec2 ld = normalize( vec2( uSunDir.x, uSunDir.y + 0.38 ) );
         float n0 = puff( p );
-        float th = 0.705 - uCloud * 0.155 + smoothstep( 0.10, 0.58, h ) * 0.24 + smoothstep( 0.05, 0.0, h ) * 0.05;
-        float den = smoothstep( th, th + 0.060, n0 );
+        float th = 0.690 - uCloud * 0.155 + smoothstep( 0.10, 0.58, h ) * 0.24 + smoothstep( 0.05, 0.0, h ) * 0.05;
+        float den = smoothstep( th, th + 0.034, n0 );
         float n1 = puff( p + ld * vec2( 0.012, 0.020 ) );
         float n2 = puff( p + ld * vec2( 0.028, 0.044 ) );
         float optDepth = clamp( ( n1 * 0.65 + n2 * 0.35 - n0 ) * 6.5 + 0.35, 0.0, 1.0 );
@@ -616,17 +637,17 @@
     undersea:      { az: -18, el: 62, key: 2.8, amb: 1.18, hemi: 0.85, exp: 0.88, fog: 2.5, rays: 1.65, sunGlow: 0.95, bloom: 0.80, gain: [0.88, 1.03, 1.09], sat: 1.08, ao: 0.48, wet: 0.85 },
     space_station: { az: -40, el: 34, key: 3.6, amb: 1.10, hemi: 0.72, exp: 0.86, fog: 0.95, rays: 0.12, sunGlow: 0.22, bloom: 1.25, gain: [0.99, 0.99, 1.08], ao: 0.55, wet: 0.0 },
     giant_room:    { az: -70, el: 46, key: 3.9, amb: 0.58, hemi: 0.42, exp: 0.62, fog: 1.55, rays: 1.15, sunGlow: 0.52, gain: [1.04, 1.00, 0.93], bloom: 0.45, ao: 0.62, wet: 0.0 },
-    calm_trail:    { key: 3.4, amb: 0.76, exp: 0.62, fog: 2.7, rays: 0.88, sat: 0.98, gain: [1.00, 1.01, 1.00], con: 1.04, ao: 0.54, wet: 0.18 },
-    secret_garden: { az: -48, el: 33, rays: 1.20, gain: [1.04, 1.01, 0.93], ao: 0.56, wet: 0.14 },
-    savanna:       { az: -54, el: 28, key: 4.6, gain: [1.04, 1.00, 0.94], fog: 1.65, sunGlow: 0.55, rays: 0.58, sat: 0.98, amb: 0.84, ao: 0.56, wet: 0.0 },
+    calm_trail:    { key: 4.1, amb: 0.90, exp: 0.66, fog: 1.60, rays: 0.45, sat: 1.16, gain: [1.02, 1.01, 0.99], con: 1.08, ao: 0.54, wet: 0.18 },
+    secret_garden: { az: -48, el: 40, rays: 0.50, fog: 1.30, gain: [1.02, 1.01, 0.97], ao: 0.56, wet: 0.14 },
+    savanna:       { az: -54, el: 36, key: 4.6, gain: [1.00, 1.01, 0.99], exp: 0.74, hemi: 0.80, fog: 1.50, sunGlow: 0.55, rays: 0.40, sat: 1.06, amb: 1.00, ao: 0.56, wet: 0.0 },
     desert_oasis:  { az: -52, el: 30, key: 4.7, gain: [1.05, 1.00, 0.93], sunGlow: 0.60, fog: 1.65, sat: 1.00, ao: 0.56, wet: 0.0 },
     japan_autumn:  { az: -44, el: 28, key: 4.3, gain: [1.06, 0.99, 0.92], rays: 0.95, sat: 1.07, ao: 0.56, wet: 0.22 },
-    snow:          { key: 4.0, amb: 0.56, exp: 0.56, sat: 1.04, gain: [0.97, 1.00, 1.05], ao: 0.54, wet: 0.10 },
+    snow:          { key: 4.1, amb: 0.92, hemi: 0.80, exp: 0.66, sat: 0.94, rays: 0.30, gain: [0.97, 1.00, 1.05], ao: 0.54, wet: 0.10 },
     swiss_alps:    { key: 4.4, gain: [0.99, 1.01, 1.03], sat: 1.05, ao: 0.56, wet: 0.12 },
     dessert_bakery:{ sat: 1.06, gain: [1.04, 0.99, 1.00], bloom: 0.62, exp: 0.58, ao: 0.50, wet: 0.0 },
     rainbow_pop:   { sat: 1.08, bloom: 0.52, exp: 0.58, ao: 0.48, wet: 0.0 },
-    horse_derby:   { az: -50, el: 33, key: 4.55, amb: 0.78, rays: 0.72, gain: [1.03, 1.01, 0.95], fog: 1.65, sat: 1.05, con: 1.10, ao: 0.60, wet: 0.04 },
-    dino_flume:    { az: -46, el: 34, key: 4.45, amb: 0.78, rays: 1.38, gain: [1.02, 1.03, 0.92], fog: 2.35, sat: 1.07, con: 1.09, bloom: 0.52, ao: 0.64, wet: 0.58 },
+    horse_derby:   { az: -50, el: 40, key: 4.55, amb: 1.00, hemi: 0.80, exp: 0.74, rays: 0.42, gain: [1.02, 1.01, 0.97], fog: 1.50, sat: 1.08, con: 1.08, ao: 0.60, wet: 0.04 },
+    dino_flume:    { az: -46, el: 42, key: 4.45, amb: 1.00, hemi: 0.78, exp: 0.72, rays: 0.50, gain: [1.01, 1.02, 0.97], fog: 1.80, sat: 1.12, con: 1.10, bloom: 0.52, ao: 0.64, wet: 0.58 },
     ocean_swim:    { az: -28, el: 28, key: 4.60, amb: 0.78, fog: 1.90, sunGlow: 0.95, rays: 0.56, gain: [0.99, 1.02, 1.03], sat: 1.07, con: 1.08, bloom: 0.60, ao: 0.46, wet: 0.78 },
     coast:         { key: 4.45, gain: [1.02, 1.01, 0.99], ao: 0.52, wet: 0.30 },
     hanriver:      { key: 4.25, gain: [1.01, 1.01, 1.00], ao: 0.52, wet: 0.22 },
@@ -857,9 +878,13 @@
       c += uRayCol * ( v.x * 1.18 + v.y * 0.36 ) * uRays;
       c = acesFilmic( c * ( uExp * 1.14 ) * uGain );
       float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-      c = max( mix( vec3( l ), c, uSat ), 0.0 );
+      // Vibrance that lifts dull paint most and leaves skin tones natural; warm light, cool shade
+      float cMx = max( c.r, max( c.g, c.b ) ), cMn = min( c.r, min( c.g, c.b ) ), cS = ( cMx - cMn ) / max( cMx, 1e-4 );
+      float skinK = smoothstep( 0.0, 0.10, c.r - c.g ) * smoothstep( 0.0, 0.06, c.g - c.b ) * smoothstep( 0.10, 0.30, cS ) * ( 1.0 - smoothstep( 0.70, 0.92, cS ) );
+      c = max( mix( vec3( l ), c, uSat * ( 1.0 + 0.26 * ( 1.0 - cS ) * smoothstep( 0.05, 0.25, cS ) * ( 1.0 - 0.75 * skinK ) ) ), 0.0 );
+      c *= mix( vec3( 0.965, 0.995, 1.060 ), vec3( 1.030, 1.005, 0.960 ), smoothstep( 0.03, 0.42, l ) );
       c = pow( c, vec3( 0.41666 ) ) * 1.055 - 0.055; c = clamp( c, 0.0, 1.0 );
-      c = mix( c, c * c * ( 3.0 - 2.0 * c ), ( uCon - 1.0 ) * 2.4 );
+      c = mix( c, c * c * ( 3.0 - 2.0 * c ), ( uCon - 1.0 ) * 3.0 );
       c = c * ( 1.0 - uLift ) + uLift;
       vec2 q = vUv - 0.5; c *= 1.0 - uVig * smoothstep( 0.22, 0.96, dot( q, q ) * 2.1 );
       // Subtle filmic anti-banding dither
@@ -904,13 +929,13 @@
     for (const p of R.info.programs){
       if (seenPrograms.has(p)) continue;
       seenPrograms.add(p);
-      if (p.diagnostics && p.diagnostics.runnable === false && /gfx25ngrr[12]/.test(p.cacheKey)) bad = bad || p;
+      if (p.diagnostics && p.diagnostics.runnable === false && /gfx26toonr[12]/.test(p.cacheKey)) bad = bad || p;
     }
     return bad;
   }
   function clayReport(){
     const gl = R && R.getContext(), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-    return { mode: 'next-gen-realistic-v25', level: ngrLevel, gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '?', webgl2: !!(R && R.capabilities.isWebGL2), failures: ngrLog.slice() };
+    return { mode: 'toy-film-v26', level: ngrLevel, gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '?', webgl2: !!(R && R.capabilities.isWebGL2), failures: ngrLog.slice() };
   }
 
   let spot = null;
@@ -979,9 +1004,9 @@
     U.uSunDir.value.copy(dirL);
     sun.position.copy(sun.target.position).addScaledVector(dirL, 95);
     sun.intensity *= cur.key; hemi.intensity *= cur.hemi; if (rim) rim.intensity = 0;
-    scene.fog.density *= cur.fog;
+    scene.fog.density *= cur.fog * 0.45;   // clear, sunny film air
     U.uSunCol.value.copy(sun.color);
-    U.uFogSun.value.copy(sun.color).multiplyScalar(cur.sunGlow * 0.60);
+    U.uFogSun.value.copy(sun.color).multiplyScalar(cur.sunGlow * 0.24);
     U.uRimCol.value.copy(skyU.uMid.value).lerp(sun.color, 0.40).multiplyScalar(1.05);
     U.uUnlit.value = 1.04 / cur.exp;
     scene.fog.color.multiplyScalar(U.uUnlit.value * 0.92);

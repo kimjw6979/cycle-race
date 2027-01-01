@@ -259,9 +259,9 @@
       float fn = n3( vBind * vec3( 3.6, 3.6, 2.0 ) ), ff = n3( vBind * vec3( 9.5, 8.5, 4.0 ) );
       vec3 c = diffuseColor.rgb;
       ${body}
-      c *= ( 0.88 + 0.18 * fn + 0.08 * ( ff - 0.5 ) ) * ( 0.52 + 0.48 * ao );
+      c *= ( 0.95 + 0.09 * fn ) * ( 0.60 + 0.40 * ao );
       diffuseColor.rgb = c;
-      gPatH = ( ff * 0.0036 + fn * 0.0052 ) * ${bumpScale || '1.0'};
+      gPatH = ( ff * 0.0014 + fn * 0.0040 ) * ${bumpScale || '1.0'}; gToonK = 0.45;
       roughnessFactor = clamp( ${roughExpr || 'mix( 0.36, 0.54, fn )'}, 0.14, 0.90 );
       gSss = max( gSss, ${sssVal || '0.24'} );
     }`;
@@ -462,15 +462,15 @@
     return rig;
   }
 
-  /* Big glossy film-style eyes: cornea, coloured iris, pupil and catch-light */
+  /* Big friendly toy-film eyes: white, coloured iris, pupil and two catch-lights */
   const eyeMat = {};
   function em(key, o, basic){ return eyeMat[key] || (eyeMat[key] = basic ? new THREE.MeshBasicMaterial(o) : new THREE.MeshStandardMaterial(o)); }
   function addEyes(parent, x, y, z, r, iris){
-    const R = r * 0.94, W = em('w', { color:'#d8d0c4', roughness:0.12, metalness:0.04 }), I = em('i' + iris, { color: iris, roughness:0.06, metalness:0.06 }), B = em('b', { color:'#060608', roughness:0.04, metalness:0.08 }), G = em('g', { color:'#ffffff' }, true);
+    const R = r * 1.14, W = em('w', { color:'#f6f2ea', roughness:0.14, metalness:0 }), I = em('i' + iris, { color: iris, roughness:0.06, metalness:0.06 }), B = em('b', { color:'#060608', roughness:0.04, metalness:0.08 }), G = em('g', { color:'#ffffff' }, true);
     for (const s of [-1, 1]){
       const eye = new THREE.Group(); eye.position.set(s * x, y, z); eye.rotation.y = -s * 0.62; parent.add(eye);
       const add = (m, rad, dz, dx, dy, sx) => { const q = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), m); q.position.set(dx || 0, dy || 0, dz); if (sx) q.scale.set(sx, sx, 0.55); m.userData.soft = false; eye.add(q); };
-      add(W, R, 0); add(I, R * 0.74, -R * 0.62, 0, 0, 1); add(B, R * 0.50, -R * 0.80, 0, 0, 1); add(G, R * 0.17, -R * 1.02, -s * R * 0.22, R * 0.30);
+      add(W, R, 0); add(I, R * 0.68, -R * 0.66, 0, 0, 1); add(B, R * 0.45, -R * 0.84, 0, 0, 1); add(G, R * 0.17, -R * 1.02, -R * 0.20, R * 0.26); add(G, R * 0.085, -R * 1.02, R * 0.20, -R * 0.22);
     }
   }
 

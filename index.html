@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>펀라 (FUN-RIDE 3D · Next-Gen Realistic)</title>
+<title>펀라 (FUN-RIDE 3D · Toy Film)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=25ngr"></script>
-<script src="./batch.js?v=25ngr"></script>
-<script src="./trees.js?v=25ngr"></script>
-<script src="./water.js?v=25ngr"></script>
-<script src="./particles.js?v=25ngr"></script>
-<script src="./actor.js?v=25ngr"></script>
-<script src="./human.js?v=25ngr"></script>
-<script src="./courses.js?v=25ngr"></script>
-<script src="./effects.js?v=25ngr"></script>
-<script src="./animals.js?v=25ngr"></script>
-<script src="./swim.js?v=25ngr"></script>
-<script src="./dino_flume.js?v=25ngr"></script>
-<script src="./horse_derby.js?v=25ngr"></script>
+<script src="./gfx.js?v=26toon"></script>
+<script src="./batch.js?v=26toon"></script>
+<script src="./trees.js?v=26toon"></script>
+<script src="./water.js?v=26toon"></script>
+<script src="./particles.js?v=26toon"></script>
+<script src="./actor.js?v=26toon"></script>
+<script src="./human.js?v=26toon"></script>
+<script src="./courses.js?v=26toon"></script>
+<script src="./effects.js?v=26toon"></script>
+<script src="./animals.js?v=26toon"></script>
+<script src="./swim.js?v=26toon"></script>
+<script src="./dino_flume.js?v=26toon"></script>
+<script src="./horse_derby.js?v=26toon"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2728,7 +2728,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">NEXT-GEN v25</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">TOY FILM v26</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -4324,7 +4324,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null;
-  let texCanyonRoad = null, texCountryRoad = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
+  let texCanyonRoad = null, texCountryRoad = null, texCountryBump = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantRoadBump = null, texGiantRoadRough = null;
@@ -5190,41 +5190,55 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillRect(w - 10, 0, 10, h);
     });
 
-    // 24. Ref 4: Sunlit Anime Countryside Hill Road (Warm Cream-Peach Concrete + Dappled Teal-Blue Leaf Shadows!)
-    texCountryRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#ad8e7e');
-      gr.addColorStop(0.18, '#d8b69e');
-      gr.addColorStop(0.50, '#e8c8b0');
-      gr.addColorStop(0.82, '#d8b69e');
-      gr.addColorStop(1.00, '#9e867d');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      // Organic dappled blue-teal tree canopy shadows falling across the sunlit rural lane!
-      for (let i = 0; i < 28; i++){
-        const sx = (i % 3 === 0 ? 40 : (i % 3 === 1 ? w - 85 : w * 0.45)) + (tileHash(i, 1, 1709) - 0.5) * 90;
-        const sy = tileHash(i, 2, 1709) * h;
-        const rx = 28 + tileHash(i, 3, 1709) * 58;
-        const ry = 18 + tileHash(i, 4, 1709) * 34;
-        g.fillStyle = 'rgba(56,128,162,.36)';
-        g.beginPath(); g.ellipse(sx, sy, rx, ry, tileHash(i, 5, 1709) * Math.PI, 0, Math.PI * 2); g.fill();
+    // 24. Sunlit farm lane: packed golden earth, two polished wheel ruts, tyre treads, pebbles and grassy shoulders
+    const laneH = new Float32Array(512 * 512);
+    texCountryRoad = makeCanvasTex(1024, 1024, (g, w, h) => {
+      const S = 512, F = window.FUNRIDE_GFX.fbm, c = document.createElement('canvas'); c.width = c.height = S;
+      const q = c.getContext('2d'), im = q.createImageData(S, S), d = im.data, mixc = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+        const u = x / S, v = y / S, n1 = F(u, v, 5, 4, 811), n2 = F(u, v, 26, 3, 823), n3 = F(u, v, 9, 3, 839);
+        const wob = (F(0.3, v, 4, 2, 857) - 0.5) * 0.030, rut = Math.max(Math.exp(-Math.pow((u - 0.335 - wob) / 0.052, 2)), Math.exp(-Math.pow((u - 0.665 - wob) / 0.052, 2)));
+        const edge = Math.min(u, 1 - u) + (n1 - 0.5) * 0.070 + (n2 - 0.5) * 0.030, verge = 1 - ss(0.020, 0.062, edge);
+        const tread = rut * (0.5 + 0.5 * Math.sin((v * 46 + Math.abs(((u * 24) % 1) - 0.5) * 1.6) * 6.2832));
+        let r = mixc(190, 222, n1), gg = mixc(152, 186, n1), b = mixc(110, 142, n1);
+        const k = 0.88 + n2 * 0.24; r *= k; gg *= k; b *= k;
+        r = mixc(r, 164, rut * 0.50); gg = mixc(gg, 124, rut * 0.50); b = mixc(b, 86, rut * 0.50);
+        const t2 = 1 - tread * 0.13; r *= t2; gg *= t2; b *= t2;
+        const gr = 0.72 + n2 * 0.5; r = mixc(r, 96 * gr, verge); gg = mixc(gg, 150 * gr, verge); b = mixc(b, 44 * gr, verge);
+        const i = (y * S + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+        laneH[y * S + x] = 0.52 + (n1 - 0.5) * 0.30 + (n2 - 0.5) * 0.34 - rut * 0.20 - tread * 0.10 + verge * 0.26 * n2;
       }
-      // Delicate weathered country road white shoulder lines
-      g.fillStyle = 'rgba(255,254,248,.88)';
-      g.fillRect(18, 0, 9, h);
-      g.fillRect(w - 27, 0, 9, h);
+      q.putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h);
+      for (let i = 0; i < 190; i++){
+        const x = w * (0.07 + tileHash(i, 1, 1709) * 0.86), y = tileHash(i, 2, 1709) * h, r = 2.2 + Math.pow(tileHash(i, 3, 1709), 3) * 9, a = tileHash(i, 4, 1709) * 3.14;
+        g.fillStyle = 'rgba(78,46,22,.40)'; g.beginPath(); g.ellipse(x + r * 0.25, y + r * 0.35, r * 1.15, r * 0.85, a, 0, 6.3); g.fill();
+        g.fillStyle = ['#c9b295', '#b39472', '#dcc9ac', '#a98a66'][i & 3]; g.beginPath(); g.ellipse(x, y, r, r * 0.74, a, 0, 6.3); g.fill();
+        g.fillStyle = 'rgba(255,246,222,.38)'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.25, r * 0.45, r * 0.28, a, 0, 6.3); g.fill();
+        const px = Math.floor(x / w * 512), py = Math.floor(y / h * 512), pr = Math.ceil(r / 2);
+        for (let yy = -pr; yy <= pr; yy++) for (let xx = -pr; xx <= pr; xx++) if (xx * xx + yy * yy <= pr * pr) laneH[(((py + yy) + 512) % 512) * 512 + ((px + xx + 512) % 512)] += 0.16;
+      }
+      // little clover tufts creeping along the crown of the lane
+      for (let i = 0; i < 46; i++){
+        const x = w * (0.5 + (tileHash(i, 5, 1709) - 0.5) * 0.075), y = tileHash(i, 6, 1709) * h, r = 6 + tileHash(i, 7, 1709) * 13;
+        for (let j = 0; j < 9; j++){ const a = j * 0.7 + i; g.fillStyle = ['#6f9a34', '#86b340', '#55802a'][j % 3]; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.42, r * 0.17, a, 0, 6.3); g.fill(); }
+      }
+    });
+    texCountryBump = makeCanvasTex(512, 512, (g, w, h) => {
+      const im = g.createImageData(w, h); for (let i = 0; i < laneH.length; i++){ const v = Math.max(0, Math.min(255, laneH[i] * 255)); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+      g.putImageData(im, 0, 0);
     });
 
-    // 24.5 Ref 4: Pastel Mint-Emerald & Sunlit Yellow-Green Anime Countryside Hillside Grass
+    // 24.5 Lush storybook pasture: layered clover greens, no bleached patches
     texCountryGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#76cc52';
-      g.fillRect(0, 0, w, h);
-      const cols = ['rgba(182,232,88,.62)', 'rgba(42,158,118,.48)', 'rgba(232,244,120,.42)', 'rgba(22,102,94,.42)'];
-      for (let i = 0; i < 110; i++){
-        const px = tileHash(i, 1, 1753) * w, py = tileHash(i, 2, 1753) * h;
-        const r = 20 + tileHash(i, 3, 1753) * 54;
-        g.fillStyle = cols[i % cols.length];
-        g.beginPath(); g.ellipse(px, py, r * 1.3, r * 0.78, tileHash(i, 4, 1753) * Math.PI, 0, Math.PI * 2); g.fill();
+      const F = window.FUNRIDE_GFX.fbm, S = 256, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), im = q.createImageData(S, S), d = im.data;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+        const a = F(x / S, y / S, 4, 4, 901), b = F(x / S, y / S, 22, 3, 907), k = Math.max(0, Math.min(1, (a - 0.28) * 2.1)), m = 0.80 + b * 0.40, i = (y * S + x) * 4;
+        d[i] = (62 + 66 * k) * m; d[i + 1] = (126 + 54 * k) * m; d[i + 2] = (34 + 16 * k) * m; d[i + 3] = 255;
+      }
+      q.putImageData(im, 0, 0); g.drawImage(c, 0, 0, w, h);
+      for (let i = 0; i < 1500; i++){
+        const x = tileHash(i, 1, 1753) * w, y = tileHash(i, 2, 1753) * h, l = 5 + tileHash(i, 3, 1753) * 10, a = -1.57 + (tileHash(i, 4, 1753) - 0.5) * 1.5;
+        g.strokeStyle = ['rgba(156,204,72,.50)', 'rgba(44,104,32,.50)', 'rgba(112,172,52,.55)'][i % 3]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
       }
     }, 3, 1);
 
@@ -7889,9 +7903,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (isCountryHills){
       // Ref 4: Layered pastel teal-mint & sunlit emerald wooded countryside hills!
       layers = [
-        { amp: H * 0.46, baseY: H * 0.82, freq: 5, seed: 719, sharp: 0.88, colTop: '#38b498', colBot: '#94e4c4', snow: false },
-        { amp: H * 0.34, baseY: H * 0.86, freq: 7, seed: 769, sharp: 0.84, colTop: '#4ec46a', colBot: '#a4e478', snow: false },
-        { amp: H * 0.22, baseY: H * 0.90, freq: 10, seed: 839, sharp: 0.80, colTop: '#227c68', colBot: '#58b454', snow: false }
+        { amp: H * 0.46, baseY: H * 0.82, freq: 5, seed: 719, sharp: 0.88, colTop: '#7db6c4', colBot: '#b4dcd2', snow: false },
+        { amp: H * 0.34, baseY: H * 0.86, freq: 7, seed: 769, sharp: 0.84, colTop: '#6fb850', colBot: '#a8d566', snow: false },
+        { amp: H * 0.22, baseY: H * 0.90, freq: 10, seed: 839, sharp: 0.80, colTop: '#3c8c3a', colBot: '#74b642', snow: false }
       ];
     } else if (isKyotoAutumn){
       // Ref Image 2: Hazy Pale Blue-Lavender Distant Alpine Peaks + Soft Misty Apricot-Orange Autumn Valley Slopes!
@@ -8420,7 +8434,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadCity          = mkSurfPBR(texCityRoad,         { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.52, metalness:0.08, envMapIntensity:0.72 });
       matRoadAutumn        = mkSurfPBR(texAutumnRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.05, roughness:0.78, envMapIntensity:0.45 });
       matRoadCanyon        = mkSurfPBR(texCanyonRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.06, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.55 });
-      matRoadCountry       = mkSurfPBR(texCountryRoad,      { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.45 });
+      matRoadCountry       = mkSurfPBR(texCountryRoad,      { bumpMap:texCountryBump, bumpScale:0.15, roughness:0.86, envMapIntensity:0.30 });
       matRoadRainbow       = mkSurfPBR(texRainbowRoad,      { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.28, metalness:0.06, envMapIntensity:0.86 });
       matRoadF1            = mkSurfPBR(texF1Road,           { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.56, metalness:0.06, envMapIntensity:0.68 });
       matRoadF1Spain       = mkSurfPBR(texF1RoadSpain,      { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.54, metalness:0.06, envMapIntensity:0.70 });
@@ -9250,7 +9264,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     meshObj.torsoPivot.rotation.set(torsoPitch, 0, torsoCounterRoll);
 
     // Head looks smoothly ahead down the road (counter-pitched relative to torso!)
-    meshObj.headPivot.rotation.set(-torsoPitch * 0.78 - 0.18, -curveVal * 0.35, -torsoCounterRoll * 0.5);
+    meshObj.headPivot.rotation.set(-torsoPitch * 0.94 - 0.05, -curveVal * 0.35, -torsoCounterRoll * 0.5);
+
+    if (meshObj.scarf){
+      const sw = performance.now() * 0.001 + (meshObj.scarfSeed || (meshObj.scarfSeed = Math.random() * 6.28)), fl = Math.min(1, speed / 7);
+      meshObj.scarf.rotation.set(-torsoPitch + (1 - fl) * 0.95 + Math.sin(sw * 9.0) * 0.14 * fl, Math.sin(sw * 5.2) * 0.18 * fl, 0);
+      meshObj.scarfTip.rotation.set((1 - fl) * 0.25 + Math.sin(sw * 9.0 - 1.3) * 0.34 * fl, Math.sin(sw * 5.2 - 1.1) * 0.26 * fl, 0);
+    }
 
     // --- ANALYTICAL 2-BONE LEG IK LOCKED TO SPINNING PEDALS ---
     const bbY = 0.31, bbZ = 0.06, crankR = 0.175;
@@ -10695,55 +10715,74 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // Ref 4: Slender Mint-Teal Anime Countryside Roadside Fence!
+  // Hand-split timber ranch fence: chunky rounded posts, slightly crooked rails
+  function roundedBox(w, h, d, r){
+    const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 3, curveSegments: 4 }); g.translate(0, 0, -(d - 2 * r) / 2); return g;
+  }
   function createCountryFence3D(){
-    const g = new THREE.Group();
-    const railMat = makeToonMat('#e6f7f4');
-    const postMat = makeToonMat('#64a89c');
-    const panelMat = new THREE.MeshBasicMaterial({ color:'#78c6be', transparent:true, opacity:0.28, side:THREE.DoubleSide, depthWrite:false });
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 12), railMat);
-    topBar.position.y = 1.04;
-    addInkOutline(topBar, '#1e4e4a', 0.65);
-    g.add(topBar);
-    const midBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 12), railMat);
-    midBar.position.y = 0.52;
-    g.add(midBar);
-    const pane = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.85, 11.8), panelMat);
-    pane.position.y = 0.58;
-    g.add(pane);
-    for (const pz of [-5.2, -1.7, 1.7, 5.2]){
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.06, 0.08), postMat);
-      post.position.set(0, 0.53, pz);
-      g.add(post);
+    const g = new THREE.Group(), T = window.FUNRIDE_TREES, woods = ['#9a6a3c', '#8a5c34', '#a97646'].map(c => makeToonMat(c, { roughness: 0.82 })), cut = makeToonMat('#d9ae74', { roughness: 0.80 });
+    for (let i = 0; i < 6; i++){
+      const z = -5 + i * 2, k = tileHash(i, 1, 77), post = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.14, 1.34, 12), woods[i % 3]);
+      post.position.set((k - 0.5) * 0.05, 0.60, z); post.rotation.set((k - 0.5) * 0.10, k * 3, (tileHash(i, 2, 77) - 0.5) * 0.10); g.add(post);
+      const top = new THREE.Mesh(new THREE.SphereGeometry(0.116, 12, 8), cut); top.scale.y = 0.42; top.position.set(post.position.x, 1.27, z); g.add(top);
+      for (const [y, j] of [[1.02, 3], [0.56, 4]]){
+        const a = tileHash(i, j, 77) - 0.5, rail = new THREE.Mesh(roundedBox(0.075, 0.17, 2.16, 0.030), woods[(i + j) % 3]);
+        rail.position.set(-0.13, y + a * 0.05, z + 1.0); rail.rotation.x = a * 0.055; g.add(rail);
+      }
     }
     return g;
   }
 
-  // Ref 4: Cozy White-Walled Anime Countryside House nestled on hillside!
+  // Storybook cottage: plaster walls, timber corners, curved terracotta tiles, flower boxes
   function createCountryHouse3D(){
-    const g = new THREE.Group();
-    const wallMat = makeToonMat('#faf6ee');
-    const roofMat = makeToonMat('#6e8094');
-    const winMat  = makeToonMat('#467494');
-    const trimMat = makeToonMat('#b88a68');
-    const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.4, 6.4), wallMat);
-    body.position.y = 2.2;
-    addInkOutline(body, '#283644', 0.65);
-    g.add(body);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.0, 2.5, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 5.55;
-    addInkOutline(roof, '#1e293b', 0.72);
-    g.add(roof);
-    for (const wx of [-1.8, 1.8]){
-      const win = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 6.52), winMat);
-      win.position.set(wx, 2.4, 0);
-      addInkOutline(win, '#1e293b', 0.55);
-      g.add(win);
+    const g = new THREE.Group(), wall = makeToonMat('#f6e6c4', { roughness: 0.84 }), stone = makeToonMat('#a79c8c', { roughness: 0.88 }), beam = makeToonMat('#7a4a28', { roughness: 0.78 }), door = makeToonMat('#2f7f86', { roughness: 0.46 }),
+      glass = makeToonMat('#7cc4e4', { roughness: 0.10 }), frame = makeToonMat('#fff8ea', { roughness: 0.50 }), tiles = ['#d2572c', '#c04a26', '#e0693a'].map(c => makeToonMat(c, { roughness: 0.58 })), leaf = makeToonMat('#4f9a34'), petals = ['#ff6f91', '#ffd23f', '#fff4e2'].map(c => makeToonMat(c));
+    const add = (geo, m, x, y, z, rx, ry, rz) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx || 0, ry || 0, rz || 0); g.add(q); return q; };
+    add(roundedBox(7.3, 0.9, 6.3, 0.14), stone, 0, 0.35, 0); add(roundedBox(6.8, 3.9, 5.8, 0.10), wall, 0, 2.4, 0);
+    const gable = new THREE.Shape(); gable.moveTo(-2.9, 0); gable.lineTo(2.9, 0); gable.lineTo(0, 2.5); gable.closePath();
+    const gb = new THREE.ExtrudeGeometry(gable, { depth: 6.7, bevelEnabled: false }); gb.translate(0, 0, -3.35); add(gb, wall, 0, 4.3, 0, 0, Math.PI / 2, 0);
+    for (const s of [-1, 1]){
+      for (let r = 0; r < 7; r++){ const k = (r + 0.5) / 7; add(roundedBox(7.9, 0.17, 0.66, 0.07), tiles[(r * 2 + (s > 0 ? 1 : 0)) % 3], 0, 7.02 - k * 2.95, s * (0.10 + k * 3.45), s * 0.706, 0, 0); }
+      for (const z of [-2.92, 2.92]) add(roundedBox(0.30, 4.0, 0.30, 0.06), beam, s * 3.42, 2.4, z);
+      add(roundedBox(0.24, 0.24, 5.9, 0.05), beam, s * 3.44, 4.3, 0);
+      for (const z of [-1.35, 1.35]){
+        add(roundedBox(0.16, 1.55, 1.35, 0.05), frame, s * 3.42, 2.75, z); add(roundedBox(0.12, 1.25, 1.05, 0.03), glass, s * 3.48, 2.75, z); add(new THREE.BoxGeometry(0.06, 1.25, 0.07), frame, s * 3.56, 2.75, z); add(new THREE.BoxGeometry(0.06, 0.07, 1.05), frame, s * 3.56, 2.75, z);
+        add(roundedBox(0.42, 0.30, 1.45, 0.06), beam, s * 3.66, 1.82, z);
+        for (let i = 0; i < 6; i++){ const o = z - 0.58 + i * 0.23; add(new THREE.SphereGeometry(0.16, 8, 6), leaf, s * 3.68, 2.02, o); add(new THREE.SphereGeometry(0.095, 8, 6), petals[i % 3], s * 3.76, 2.15 + (i % 2) * 0.05, o); }
+      }
     }
-    const porch = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 1.8), trimMat);
-    porch.position.set(0, 1.9, 3.6);
-    g.add(porch);
+    add(roundedBox(0.34, 0.30, 0.34, 0.06).scale(24, 1, 1), tiles[1], 0, 7.05, 0);
+    for (const z of [-2.95, 2.95]){ add(roundedBox(1.45, 2.5, 0.16, 0.05), beam, 0, 1.95, z); add(roundedBox(1.15, 2.25, 0.16, 0.10), door, 0, 1.90, z * 1.02); add(new THREE.SphereGeometry(0.07, 8, 6), petals[1], 0.38, 1.85, z * 1.06); add(roundedBox(1.9, 0.28, 0.9, 0.06), stone, 0, 0.60, z * 1.14); }
+    add(roundedBox(0.95, 2.3, 0.95, 0.08), stone, 1.9, 6.9, -1.1); add(roundedBox(1.15, 0.28, 1.15, 0.08), beam, 1.9, 8.05, -1.1);
+    g.userData.mirrorOnRight = true;
+    return g;
+  }
+
+  // Round hay bale with coiled straw ends
+  function createHayBale3D(){
+    const g = new THREE.Group(), straw = ['#e2b24a', '#d49d38', '#eec566'].map(c => makeToonMat(c, { roughness: 0.90 }));
+    for (const [x, z, s, ry] of [[0, 0, 1, 0.3], [1.9, 1.1, 0.86, -0.5]]){
+      const b = new THREE.Group(); b.position.set(x, 0.82 * s, z); b.scale.setScalar(s); b.rotation.y = ry; g.add(b);
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 1.30, 28), straw[0]); c.rotation.z = Math.PI / 2; b.add(c);
+      for (let i = 0; i < 5; i++){ const t = new THREE.Mesh(new THREE.TorusGeometry(0.855, 0.045, 7, 30), straw[1 + (i & 1)]); t.rotation.y = Math.PI / 2; t.position.x = -0.52 + i * 0.26; b.add(t); }
+      for (const e of [-1, 1]) for (let i = 0; i < 4; i++){ const t = new THREE.Mesh(new THREE.TorusGeometry(0.78 - i * 0.20, 0.065, 7, 26), straw[(i + 1) % 3]); t.rotation.y = Math.PI / 2; t.position.x = e * 0.65; b.add(t); }
+    }
+    return g;
+  }
+
+  // Original pasture cow: soft pear body, big eyes, one-piece sculpted skin
+  function createCow3D(variant){
+    const A = window.FUNRIDE_ACTOR, g = new THREE.Group(), base = makeToonMat(variant ? '#b9642f' : '#f7f1e6', { roughness: 0.56 }), spot = makeToonMat(variant ? '#f3e3c6' : '#3a2a26', { roughness: 0.56 }), pink = makeToonMat('#f2a79c', { roughness: 0.50 }), horn = makeToonMat('#ecd9a8', { roughness: 0.40 }), hoof = makeToonMat('#4a3830', { roughness: 0.45 });
+    const ball = (p, m, x, y, z, a, b, c, soft) => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), m); q.scale.set(a, b, c); q.position.set(x, y, z); p.add(q); return q; };
+    ball(g, base, 0, 1.02, 0.10, 0.50, 0.50, 0.82); ball(g, base, 0, 1.05, -0.42, 0.44, 0.46, 0.42); ball(g, spot, 0.24, 1.18, 0.42, 0.30, 0.34, 0.36); ball(g, spot, -0.30, 1.14, -0.16, 0.23, 0.30, 0.32); ball(g, pink, 0, 0.62, 0.50, 0.20, 0.14, 0.20);
+    for (const sx of [-1, 1]) for (const z of [-0.46, 0.60]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.115, 0.66, 12), base); l.position.set(sx * 0.27, 0.42, z); g.add(l); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.145, 0.15, 12), hoof); h.position.set(sx * 0.27, 0.075, z); g.add(h); }
+    const head = new THREE.Group(); head.position.set(0, 1.32, -0.88); g.add(head);
+    ball(head, base, 0, 0.02, 0.02, 0.29, 0.30, 0.30); ball(head, spot, 0.16, 0.10, 0.02, 0.17, 0.20, 0.20); ball(head, pink, 0, -0.14, -0.25, 0.235, 0.165, 0.17);
+    for (const s of [-1, 1]){ ball(head, hoof, s * 0.085, -0.10, -0.405, 0.028, 0.036, 0.020); const e = ball(head, s > 0 ? spot : base, s * 0.37, 0.10, 0.07, 0.17, 0.085, 0.055); e.rotation.z = s * -0.25; const h = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 12), horn); h.position.set(s * 0.15, 0.36, 0.05); h.rotation.z = -s * 0.35; head.add(h); }
+    A.addEyes(head, 0.145, 0.065, -0.215, 0.075, '#4a2a18');
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.024, 0.70, 8), base); tail.position.set(0, 0.92, 0.96); tail.rotation.x = -0.18; g.add(tail); ball(g, spot, 0, 0.56, 1.03, 0.065, 0.12, 0.065);
+    A.fuse(g, null, { pattern: 'plain', h: 0.036, k: 0.085, sigma: 0.05, minR: 0.045, aoScale: 1.2, colorSharp: 0.006 });
     return g;
   }
 
@@ -14663,8 +14702,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       roundTree:       makeVariantPool(v => createRoundTree3D(v), 32, 3),
       canyonBridge:    makePool(() => createCanyonArchBridge3D(), 3),
       utilityPole:     makePool(() => createUtilityPole3D(), 22),
-      countryFence:    makePool(() => createCountryFence3D(), 32),
+      countryFence:    makePool(() => createCountryFence3D(), 30),
+      countryFenceR:   makePool(() => createCountryFence3D(), 30),
       countryHouse:    makePool(() => createCountryHouse3D(), 20),
+      hayBale:         makePool(() => createHayBale3D(), 12),
+      cowA:            makePool(() => createCow3D(0), 10),
+      cowB:            makePool(() => createCow3D(1), 10),
       rainbowGate:     makePool(() => createRainbowGate3D(), 5),
       popArchRed:      makePool(() => createPopArch3D('#ff5c6c'), 16),
       popArchBlue:     makePool(() => createPopArch3D('#3b82f6'), 16),
@@ -15047,17 +15090,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gRInY = 0.14; gROutY = 0.18;
     } else if (env === 'countryside'){
       // Ref 4: Pastel Rainbow Anime Countryside Hill Road (Mint-Aqua Sky + Rainbow Arc + Dappled Sunlit Road + Utility Poles & Village Houses!)
-      skySpec = ['#48c2dc', '#96e8ea', '#f0fff4', '#38b498', true, 'country_hills', 'rainbow_country'];
-      scene.fog.color.set('#e2fbf2'); scene.fog.density = 0.00076;
-      sunLight.color.set('#fff8e6');
-      sunLight.intensity = 1.08;
+      skySpec = ['#1f7fe2', '#62b6f2', '#d6effc', '#4f9a3c', true, 'country_hills', 'rainbow_country'];
+      scene.fog.color.set('#cfe9f6'); scene.fog.density = 0.00076;
+      sunLight.color.set('#fff0cf');
+      sunLight.intensity = 1.14;
       hemiLight.intensity = 0.78;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#d8f0ec');
-      curbRMesh.material.color.set('#d8f0ec');
-      gLInY = -0.15; gLOutY = 12.0;
-      gRInY = 0.20; gROutY = 18.0;
+      curbLMesh.material.color.set('#8a9c4a');
+      curbRMesh.material.color.set('#8a9c4a');
+      gLInY = 0.035; gLOutY = 12.0;
+      gRInY = 0.035; gROutY = 18.0;
     } else if (env === 'rainbow_pop'){
       // Ref 5: Rainbow Pop Skyway (Vivid Sky Azure + Twin Rainbows + Blue/Pink Track + Pastel Toy-Block City & Colorful Arches!)
       skySpec = ['#0068cc', '#1e9ce8', '#96d8f8', '#4a88e0', true, 'pop_skyline', 'rainbow_pop'];
@@ -15764,7 +15807,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'f1_circuit' || env === 'savanna' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'countryside' || env === 'f1_circuit' || env === 'savanna' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
     dashMesh.visible = !hideDash && env !== 'dino_flume' && env !== 'horse_derby';
     if (!hideDash){
       const dummy = new THREE.Object3D();
@@ -15823,7 +15866,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return true;
     };
     const EXEMPT_POOLS = new Set([
-      propPools.guardrail, propPools.wall, propPools.coastFence, propPools.countryFence,
+      propPools.guardrail, propPools.wall, propPools.coastFence, propPools.countryFence, propPools.countryFenceR,
       propPools.autumnFence, propPools.hwyRail, propPools.spRail, propPools.skyRail,
       propPools.calmFence, propPools.f1FenceL, propPools.f1FenceR, propPools.f1PitWall,
       propPools.cityRail, propPools.ironRail, propPools.tdfBarrier, propPools.underseaArch,
@@ -16113,8 +16156,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         cityTowerMesh.position.set(tSp.x + 22, tSp.y - 2, tSp.z - 55);
       }
     } else if (env === 'countryside'){
-      placeAlong(propPools.countryFence, 16, s => (s % 2 === 0 ? -5.12 : 5.12));
-      placeAlong(propPools.utilityPole,  26, -6.0, false, false, 0);
+      placeAlong(propPools.countryFence,  12, -5.75, false, false, 0);
+      placeAlong(propPools.countryFenceR, 12,  5.75, false, false, 0);
+      placeAlong(propPools.utilityPole,  26, -7.4, false, false, 0);
+      if (sub < 2){
+        placeAlong(propPools.cowA,    21, s => (s % 2 === 0 ? -9.6 - (s % 3) * 1.7 : 10.4 + (s % 3) * 1.5), false, true, 9);
+        placeAlong(propPools.cowB,    33, s => (s % 2 === 0 ? 9.0 + (s % 3) * 1.4 : -11.8), false, true, 20);
+      }
+      placeAlong(propPools.hayBale,   47, s => (s % 2 === 0 ? 12.4 : -13.2), false, true, 15);
       if (sub === 0){
         placeAlong(propPools.countryHouse, 44, s => (s % 2 === 0 ? 15.5 : -17.0), false, true, 12);
         placeAlong(propPools.cityTree,     16, s => (s % 2 === 0 ?  8.2 : -8.8), false, true, 0);
@@ -17035,11 +17084,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
     const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + 1.50 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.85 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.75 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.35)))), lookRefZ);
+      camera.position.set(camRefX, camRefY + (isAnimalMode || isFlumeMode || isDerbyMode ? 1.50 : 1.86) + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.85 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.75 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.75)))), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + (isFlumeMode || isDerbyMode ? 0.85 : 0.42), camRefY + 1.28 + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 3.15 : (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.85 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.55)))), lookRefZ);
+      camera.position.set(camRefX + (isFlumeMode || isDerbyMode ? 0.85 : 0.42), camRefY + (isAnimalMode || isFlumeMode || isDerbyMode ? 1.28 : 1.74) + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 3.15 : (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)))));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.85 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.30)))), lookRefZ);
     } else {
       camera.position.set(camRefX, camRefY + (isDerbyMode ? 2.05 + horseJumpLift : (isFlumeMode ? 1.28 : 1.48)) + (isFalconPlayer ? 1.15 : 0) + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - (isFlumeMode ? 0.55 : 0.35));
       camera.lookAt(lookRefX, camRefY + hillDy + (isDerbyMode ? 1.65 : (isFlumeMode ? 0.85 : 1.15)) + (isFalconPlayer ? 0.69 : 0), lookRefZ);
@@ -17130,7 +17179,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         continue;
       }
       projVec.copy(c.mObj.root.position);
-      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isAnimal ? (c.mObj.locomotion === 'fly' ? 2.85 : 1.75) : 1.95));
+      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isAnimal ? (c.mObj.locomotion === 'fly' ? 3.05 : 2.05) : 2.22));
       projVec.project(camera);
       if (projVec.z > 1){ c.item.el.hidden = true; continue; }
       const sx = (projVec.x * 0.5 + 0.5) * W;

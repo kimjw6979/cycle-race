@@ -256,7 +256,7 @@
       c = mix( c, uKit[ 2 ], vband * 0.88 );
       c = mix( uKit[ 4 ], c, EDGE( 0.08, T, fw ) );
       c = mix( c, uKit[ 1 ], EDGE( 0.94, T, fw ) );
-      float sk = EDGE( 1.03, T, fw ); c = mix( c, skin, sk );
+      float sk = max( EDGE( 1.045, T, fw ), smoothstep( 4.0, 6.0, vPat.z ) ); c = mix( c, skin, sk );
       float t = vPat.z, ft = min( fwidth( t ), 0.08 ) + 0.004;
       float am = smoothstep( -0.0015, 0.0015, vPat.x ), lm = smoothstep( -0.0015, 0.0015, vPat.y ) * ( 1.0 - am );
       vec3 ac = mix( uKit[ 3 ], uKit[ 1 ], EDGE( 0.52, t, ft ) * ( 1.0 - EDGE( 0.88, t, ft ) ) );
@@ -270,7 +270,7 @@
       float isSkin = sk * ( 1.0 - am ) * ( 1.0 - lm );
       float isLeather = max( boot * lm, gl * am );
       vec3 fp = vBind / S; float fold = n3( fp * vec3( 1.5, 2.8, 1.8 ) );
-      gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.008 * S;
+      gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.006 * S; gToonK = 1.0 - 0.80 * isSkin;
       diffuseColor.rgb = c * ( 0.48 + 0.52 * ao ) * mix( 0.93 + 0.12 * fold, 1.0, isSkin );
       gSss = mix( 0.10, 0.88, isSkin ) * ( 0.65 + 0.35 * vPBR.z );
       float isBreeches = ( 1.0 - boot ) * lm;
@@ -282,7 +282,7 @@
   function buildSculptedJockey(THREE, spec){
     const A = window.FUNRIDE_ACTOR, H = window.FUNRIDE_HUMAN;
     const V3 = THREE.Vector3, v3 = (x, y, z) => new V3(x, y, z);
-    const HEAD = 1.00, S = 0.90;
+    const HEAD = H ? H.HEAD : 1.00, S = 0.90, HY = H ? H.HEAD_Y * S : 0.055, HZ = H ? H.HEAD_Z * S : -0.01;
 
     const jockeyRoot = new THREE.Group();
     const node = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x || 0, y || 0, z || 0); p.add(g); return g; };
@@ -293,7 +293,7 @@
     const headNode   = node(torsoNode, 0, 0.49, -0.02);
     headNode.rotation.x = 0.86;
 
-    const hg = node(headNode, 0, 0.055, -0.01);
+    const hg = node(headNode, 0, HY, HZ);
     hg.scale.setScalar(HEAD * S);
     if (H && H.headGear) H.headGear(hg, 'bike');
 
@@ -323,7 +323,7 @@
       const up = neck.clone().sub(hip), len = up.length(); up.normalize();
       const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize();
       const Hframe = H.frame(headNode);
-      Hframe.c = H.pt(headNode, 0, 0.055, -0.01);
+      Hframe.c = H.pt(headNode, 0, HY, HZ);
 
       const mesh = A.fuse(jockeyRoot, jRig, {
         pattern: 'human_jockey',
