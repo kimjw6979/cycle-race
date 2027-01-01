@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — LetsRun Park × Mongolian Steppe 30km (horse_derby.js v24)
+   FUN-RIDE 3D (펀라) — Next-Gen Photorealistic Thoroughbred Racing (horse_derby.js v25-NGR)
    - Hand-Sculpted 3D Polymer Clay Thoroughbred Racehorses inspired by classic
      1~8 numbered turf racers: athletic Lathe torso, prominent withers, crisp
      white girth strap, numbered colored saddlecloths (#1~#8), leather bridle & reins!
@@ -93,6 +93,7 @@
       metalness: ex.metalness !== undefined ? ex.metalness : 0.02
     };
     if (ex.map) opts.map = ex.map;
+    if (ex.normalMap){ opts.normalMap = ex.normalMap; opts.normalScale = ex.normalScale || new THREE.Vector2(1.0, 1.0); }
     if (ex.emissive) opts.emissive = ex.emissive;
     if (ex.emissiveIntensity !== undefined) opts.emissiveIntensity = ex.emissiveIntensity;
     if (ex.side !== undefined) opts.side = ex.side;
@@ -149,6 +150,45 @@
     return new THREE.Mesh(new THREE.TubeGeometry(curve, segs || 10, rad, radSegs || 8, false), mat);
   }
 
+  let _derbyStoneMaps = null, _derbyBarkMaps = null, _derbyFeltMaps = null;
+  function getDerbyMaps(THREE, kind){
+    const GFX = window.FUNRIDE_GFX;
+    if (kind === 'stone' && _derbyStoneMaps) return _derbyStoneMaps;
+    if (kind === 'bark'  && _derbyBarkMaps)  return _derbyBarkMaps;
+    if (kind === 'felt'  && _derbyFeltMaps)  return _derbyFeltMaps;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), im = g.createImageData(S, S), d = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+      const u = x / S, v = y / S, i = (y * S + x) * 4;
+      if (kind === 'stone'){
+        const row = Math.floor(v * 6), off = (row % 2) * 0.5;
+        const bx = ((u * 4 + off) % 1), by = ((v * 6) % 1);
+        const mortar = (bx < 0.04 || by < 0.06) ? 0.52 : 1.0;
+        const n = GFX ? GFX.fbm(u, v, 10, 4, 83) : 0.5;
+        const k = (0.68 + n * 0.36) * mortar;
+        d[i] = Math.min(255, Math.round(192 * k)); d[i + 1] = Math.min(255, Math.round(184 * k)); d[i + 2] = Math.min(255, Math.round(170 * k)); d[i + 3] = 255;
+      } else if (kind === 'bark'){
+        const n = GFX ? GFX.fbm(u * 0.3, v * 2.0, 12, 4, 113) : 0.5;
+        const k = 0.50 + n * 0.62;
+        d[i] = Math.min(255, Math.round(118 * k)); d[i + 1] = Math.min(255, Math.round(78 * k)); d[i + 2] = Math.min(255, Math.round(48 * k)); d[i + 3] = 255;
+      } else {
+        const wv = (Math.sin(u * 120) * Math.sin(v * 120)) * 0.06 + (GFX ? GFX.fbm(u, v, 14, 3, 193) * 0.18 : 0.09);
+        const k = 0.84 + wv;
+        d[i] = Math.min(255, Math.round(238 * k)); d[i + 1] = Math.min(255, Math.round(232 * k)); d[i + 2] = Math.min(255, Math.round(218 * k)); d[i + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
+    if (kind === 'stone') map.repeat.set(4, 1);
+    else if (kind === 'bark') map.repeat.set(2, 5);
+    else map.repeat.set(4, 2);
+    const norm = GFX && GFX.bumpToNormal ? GFX.bumpToNormal(map) : null;
+    const out = { map, norm };
+    if (kind === 'stone') _derbyStoneMaps = out;
+    else if (kind === 'bark') _derbyBarkMaps = out;
+    else _derbyFeltMaps = out;
+    return out;
+  }
   const _clothTexCache = {};
   function getSaddleclothTex(THREE, spec){
     const key = `${spec.num}_${spec.cloth}`;
@@ -158,6 +198,12 @@
     const g = c.getContext('2d');
     g.fillStyle = spec.cloth;
     g.fillRect(0, 0, 512, 256);
+    g.strokeStyle = 'rgba(0,0,0,0.12)';
+    g.lineWidth = 1.5;
+    for (let d = -256; d < 768; d += 22){
+      g.beginPath(); g.moveTo(d, 0); g.lineTo(d + 256, 256); g.stroke();
+      g.beginPath(); g.moveTo(d + 256, 0); g.lineTo(d, 256); g.stroke();
+    }
     g.strokeStyle = 'rgba(255,255,255,0.85)';
     g.lineWidth = 10;
     g.strokeRect(8, 8, 496, 240);
@@ -226,15 +272,17 @@
       vec3 fp = vBind / S; float fold = n3( fp * vec3( 1.5, 2.8, 1.8 ) );
       gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.008 * S;
       diffuseColor.rgb = c * ( 0.48 + 0.52 * ao ) * mix( 0.93 + 0.12 * fold, 1.0, isSkin );
-      gSss = mix( 0.28, 0.92, isSkin ) * ( 0.6 + 0.4 * vPBR.z );
-      roughnessFactor = mix( mix( 0.68, 0.52, isSkin ), 0.30, isLeather );
+      gSss = mix( 0.10, 0.88, isSkin ) * ( 0.65 + 0.35 * vPBR.z );
+      float isBreeches = ( 1.0 - boot ) * lm;
+      float silkR = mix( 0.34, 0.68, isBreeches );
+      roughnessFactor = mix( mix( silkR, 0.42, isSkin ), 0.20, isLeather );
     }`;
   }
 
   function buildSculptedJockey(THREE, spec){
     const A = window.FUNRIDE_ACTOR, H = window.FUNRIDE_HUMAN;
     const V3 = THREE.Vector3, v3 = (x, y, z) => new V3(x, y, z);
-    const HEAD = 1.20, S = 0.90;
+    const HEAD = 1.00, S = 0.90;
 
     const jockeyRoot = new THREE.Group();
     const node = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x || 0, y || 0, z || 0); p.add(g); return g; };
@@ -330,15 +378,15 @@
       scaleGroup.add(sh);
     }
 
-    const mCoat    = mkMat(THREE, spec.coat,   { roughness:0.68, pat:1 });
-    const mMane    = mkMat(THREE, spec.mane,   { roughness:0.74 });
-    const mSock    = mkMat(THREE, spec.socks,  { roughness:0.70 });
-    const mHoof    = mkMat(THREE, spec.hoof,   { roughness:0.32, metalness:0.06, soft:false });
-    const mSaddle  = mkMat(THREE, spec.saddle, { roughness:0.46, soft:false });
-    const mLeather = mkMat(THREE, '#2a1c14',   { roughness:0.44, soft:false });
-    const mWhiteG  = mkMat(THREE, '#f6f2e8',   { roughness:0.66, soft:false });
-    const mMetal   = mkMat(THREE, '#e2e8f0',   { roughness:0.20, metalness:0.84, soft:false });
-    const mGold    = mkMat(THREE, '#facc15',   { roughness:0.28, metalness:0.62, soft:false });
+    const mCoat    = mkMat(THREE, spec.coat,   { roughness:0.38, metalness:0.02, pat:1 });
+    const mMane    = mkMat(THREE, spec.mane,   { roughness:0.56 });
+    const mSock    = mkMat(THREE, spec.socks,  { roughness:0.44 });
+    const mHoof    = mkMat(THREE, spec.hoof,   { roughness:0.26, metalness:0.08, soft:false });
+    const mSaddle  = mkMat(THREE, spec.saddle, { roughness:0.28, metalness:0.05, soft:false });
+    const mLeather = mkMat(THREE, '#241710',   { roughness:0.28, metalness:0.05, soft:false });
+    const mWhiteG  = mkMat(THREE, '#f2eee4',   { roughness:0.62, soft:false });
+    const mMetal   = mkMat(THREE, '#e2e8f0',   { roughness:0.14, metalness:0.94, soft:false });
+    const mGold    = mkMat(THREE, '#d9b232',   { roughness:0.18, metalness:0.86, soft:false });
 
     const bodyGroup = new THREE.Group();
     bodyGroup.position.set(0, 1.32, 0);
@@ -575,7 +623,7 @@
 
   function createHorseRider3D(horseId, skinHex, THREE, texToonGrad, texShadow){
     const spec = getHorseById(horseId);
-    const key = `horse_clay_v24_${spec.id}`;
+    const key = `horse_ngr_v25_${spec.id}`;
     if (window.FUNRIDE_ACTOR && window.FUNRIDE_ACTOR.instance){
       const rig = window.FUNRIDE_ACTOR.instance(key, () => {
         const hParts = buildHorseOnly(spec, THREE, texShadow);
@@ -761,12 +809,7 @@
       mObj.whipArm.rotation.x = urging ? (Math.sin(nowS * 16) * 0.44) : (Math.sin(ph) * 0.08 * moving);
     }
 
-    const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
-    if (FX && mObj.root.visible && moving > 0.35 && Math.abs(mObj.root.position.z) < 38 && !inJump){
-      if (Math.random() < (0.16 + sp * 0.22)){
-        FX.sparks(mObj.root, (Math.random() - 0.5) * 0.55, 0.12, 0.85, 1, ['#d6b88c', '#c4a06c', '#98a862']);
-      }
-    }
+    // Photorealistic flying dirt clods & sunlit hoof dust are emitted directly by particles.js v25-NGR
     if (mObj.auraRing){
       const showAura = (!!r.me && (feverActive || r.jumpBoostT > 0)) || isDuelTarget;
       mObj.auraRing.visible = showAura;
@@ -828,10 +871,10 @@
 
   function createDerbyStartGate3D(THREE){
     const g = new THREE.Group();
-    const mWhite = mkMat(THREE, '#f4f1ea', { roughness:0.55 });
-    const mGreen = mkMat(THREE, '#156338', { roughness:0.58 });
-    const mGold  = mkMat(THREE, '#f5b82e', { roughness:0.45 });
-    const mDark  = mkMat(THREE, '#243044', { roughness:0.58 });
+    const mWhite = mkMat(THREE, '#eceae4', { roughness:0.32, metalness:0.42 });
+    const mGreen = mkMat(THREE, '#125430', { roughness:0.36, metalness:0.35 });
+    const mGold  = mkMat(THREE, '#d9a426', { roughness:0.26, metalness:0.75 });
+    const mDark  = mkMat(THREE, '#202938', { roughness:0.40, metalness:0.62 });
 
     const doors = [];
     const spanW = 10.6, stalls = 8, stallW = spanW / stalls;
@@ -880,7 +923,7 @@
 
   function createDerbyRail3D(THREE){
     const g = new THREE.Group();
-    const mWhite = mkMat(THREE, '#f6f4ee', { roughness:0.60 });
+    const mWhite = mkMat(THREE, '#f0eee8', { roughness:0.32, metalness:0.06 });
     const mHedge = mkMat(THREE, '#2f6a2e', { roughness:0.84 });
     const mBlue  = mkMat(THREE, '#0284c7', { roughness:0.55 });
 
@@ -910,7 +953,7 @@
   function createDerbyGrandstand3D(THREE, texCrowd){
     const g = new THREE.Group();
     const mWhite = mkMat(THREE, '#f2eee6', { roughness:0.65 });
-    const mGlass = mkMat(THREE, '#4ea8de', { roughness:0.22, metalness:0.20 });
+    const mGlass = mkMat(THREE, '#2a4d66', { roughness:0.06, metalness:0.78 });
     const mNavy  = mkMat(THREE, '#1b365d', { roughness:0.55 });
     const mTeal  = mkMat(THREE, '#0d9488', { roughness:0.55 });
     const mGold  = mkMat(THREE, '#f5b82e', { roughness:0.42 });
@@ -998,7 +1041,8 @@
 
   function createMongolianGer3D(THREE){
     const g = new THREE.Group();
-    const mFelt  = mkMat(THREE, '#f5f0e4', { roughness:0.82 });
+    const fm = getDerbyMaps(THREE, 'felt');
+    const mFelt  = mkMat(THREE, '#f2ede0', { map:fm.map, normalMap:fm.norm, roughness:0.88 });
     const mBand  = mkMat(THREE, '#2563eb', { roughness:0.68 });
     const mDoor  = mkMat(THREE, '#d95328', { roughness:0.68 });
     const mGold  = mkMat(THREE, '#f5b82e', { roughness:0.55 });
@@ -1232,7 +1276,8 @@
 
   function createObstacleLog3D(THREE){
     const g = new THREE.Group();
-    const mLog  = mkMat(THREE, '#6e4428', { roughness:0.84 });
+    const bm = getDerbyMaps(THREE, 'bark');
+    const mLog  = mkMat(THREE, '#7c563a', { map:bm.map, normalMap:bm.norm, normalScale:new THREE.Vector2(1.2, 1.2), roughness:0.86 });
     const mCut  = mkMat(THREE, '#dfc096', { roughness:0.78 });
     const mWarn = mkMat(THREE, '#f5b82e', { roughness:0.58 });
     for (const [ly, lz, r] of [[0.28, 0.26, 0.28], [0.28, -0.26, 0.28], [0.78, 0.0, 0.27]]){
@@ -1257,7 +1302,8 @@
 
   function createObstacleWall3D(THREE){
     const g = new THREE.Group();
-    const mStone = mkMat(THREE, '#d6cfc2', { roughness:0.84 });
+    const sm = getDerbyMaps(THREE, 'stone');
+    const mStone = mkMat(THREE, '#ccc4b6', { map:sm.map, normalMap:sm.norm, normalScale:new THREE.Vector2(1.25, 1.25), roughness:0.86 });
     const mBrick = mkMat(THREE, '#a89f91', { roughness:0.84 });
     const mLeaf  = mkMat(THREE, '#3a7a34', { roughness:0.84 });
     const fCols  = ['#ef4444', '#facc15', '#ec4899', '#38bdf8'];
@@ -1285,7 +1331,7 @@
     const g = new THREE.Group();
     const mHedge = mkMat(THREE, '#2e6b2e', { roughness:0.84 });
     const mWhite = mkMat(THREE, '#f6f3eb', { roughness:0.58 });
-    const mWater = mkMat(THREE, '#0284c7', { roughness:0.14, metalness:0.14, emissive:'#0369a1', emissiveIntensity:0.24 });
+    const mWater = mkMat(THREE, '#0b526e', { roughness:0.05, metalness:0.32, emissive:'#063044', emissiveIntensity:0.14 });
 
     const hedge = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.68, 0.60), mHedge);
     hedge.position.set(0, 0.34, 1.50);

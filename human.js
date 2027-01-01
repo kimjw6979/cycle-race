@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Sculpted Human Athletes (human.js v21)
+   FUN-RIDE 3D (펀라) — Next-Gen Realistic Human Athletes (human.js v25-NGR)
    One seamless body (cyclist, swimmer, duck-boat pilot) grown around the
    game's IK joints, dressed by a per-pixel kit shader: jersey bands, side
    panels, cuffs, socks, skin with subsurface scattering, cloth folds.
@@ -10,7 +10,7 @@
   const V3 = THREE.Vector3, v3 = (x, y, z) => new V3(x, y, z);
   const mix = (a, b, t) => a.clone().lerp(b, t);
 
-  const HEAD = 1.26;    // slightly oversized heads read as animated characters
+  const HEAD = 1.02;    // true photorealistic athletic human head proportion
   /* Kit slots shared with the shader */
   const K = { jersey:0, accent:1, stripe:2, sleeve:3, shorts:4, skin:5, grip:6, sock:7, shoe:8, glove:9, hair:10, helmet:11, frame:12, lens:13 };
   const HAIR = ['#2a1a12', '#17120f', '#5a3318', '#8a5a2a', '#3a2418', '#c08a4a', '#101014', '#6b2d1a'];
@@ -31,7 +31,8 @@
       vec3 hq = vBind - ${v(f.hip)}; float S = ${f.s.toFixed(4)};
       float T = dot( hq, ${v(f.up)} ) / ${f.len.toFixed(5)}, bk = dot( hq, ${v(f.back)} ) / S, X = dot( hq, ${v(f.right)} ) / S;
       float fw = fwidth( T ) + 0.002, fx = fwidth( X ) + 0.0008, ao = vPat.w;
-      vec3 skin = uKit[ 5 ] * ( 0.97 + 0.06 * n3( vBind * 1.6 ) );
+      float skinN = n3( vBind * 2.4 );
+      vec3 skin = uKit[ 5 ] * mix( vec3( 0.96, 0.93, 0.91 ), vec3( 1.03, 1.00, 0.97 ), skinN );
       #define EDGE( a, v, w ) smoothstep( ( a ) - ( w ), ( a ) + ( w ), v )
       #define BAND( a, b ) ( EDGE( a, T, fw ) * ( 1.0 - EDGE( b, T, fw ) ) )
       vec3 c = uKit[ 0 ];
@@ -55,11 +56,21 @@
       float sh = EDGE( 1.90, t, ft ) * ${f.shod}; lc = mix( lc, uKit[ 8 ], sh ); ls *= 1.0 - so;
       c = mix( c, ac, am ); c = mix( c, lc, lm );
       float isSkin = mix( mix( sk, as, am ), ls, lm );
-      vec3 fp = vBind / S; float fold = n3( fp * vec3( 1.5, 3.2, 1.9 ) + n3( fp * 1.1 ) * 0.5 ) , weave = 0.5;
-      gPatH = ( 1.0 - isSkin ) * smoothstep( 0.25, 0.75, fold ) * 0.012 * S;
-      gPatH -= pk * 0.002 * S;
-      diffuseColor.rgb = c * ( 0.42 + 0.58 * ao ) * mix( 0.90 + 0.18 * fold, 1.0, isSkin );
-      gSss = mix( 0.12, 0.95, isSkin ) * ( 0.6 + 0.4 * vPBR.z ); roughnessFactor = mix( 0.66, 0.46, isSkin ); roughnessFactor = mix( roughnessFactor, 0.30, sh * lm );
+      vec3 fp = vBind / S;
+      float fold = n3( fp * vec3( 1.6, 3.4, 2.0 ) + n3( fp * 1.2 ) * 0.45 );
+      float knit = sin( fp.x * 160.0 ) * sin( fp.y * 160.0 ) * 0.5 + 0.5;
+      gPatH = ( 1.0 - isSkin ) * ( smoothstep( 0.24, 0.76, fold ) * 0.011 + ( knit - 0.5 ) * 0.0014 ) * S;
+      gPatH -= pk * 0.0022 * S;
+      diffuseColor.rgb = c * ( 0.46 + 0.54 * ao ) * mix( 0.90 + 0.16 * fold + ( knit - 0.5 ) * 0.03, 1.0, isSkin );
+      gSss = mix( 0.08, 0.88, isSkin ) * ( 0.65 + 0.35 * vPBR.z );
+      float clothR = mix( 0.54, 0.68, so * lm );
+      float skinR = 0.40;
+      #ifdef GFX_NGR
+        skinR = mix( skinR, 0.15, clamp( uWetness * 1.15, 0.0, 0.92 ) );
+        clothR = mix( clothR, 0.22, clamp( uWetness * 0.95, 0.0, 0.85 ) );
+      #endif
+      roughnessFactor = mix( clothR, skinR, isSkin );
+      roughnessFactor = mix( roughnessFactor, 0.22, sh * lm );
     }`;
   }
 
@@ -194,7 +205,7 @@
   }
   function headGear(group, style){   // group: Object3D already placed at the head joint, y up, -z forward
     const add = (g, m, x, y, z, rx, ry, rz) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); if (rx || ry || rz) q.rotation.set(rx || 0, ry || 0, rz || 0); group.add(q); return q; };
-    const hair = std('#2a1a12', 0.62, 0, K.hair), dark = std('#12151c', 0.5), lens = std('#1d8cff', 0.08, 0.55, K.lens);
+    const hair = std('#241710', 0.54, 0, K.hair), dark = std('#12151c', 0.40, 0.08), lens = std('#1478db', 0.04, 0.86, K.lens);
     if (style !== 'swim'){
       const h = add(new THREE.SphereGeometry(0.099, 20, 14), hair, 0, 0.010, 0.022); h.scale.set(0.99, 0.98, 0.98);
       const visor = new THREE.SphereGeometry(0.114, 32, 10, Math.PI * 1.5 - 1.25, 2.5, 1.36, 0.40);
@@ -205,7 +216,7 @@
 
   // Silicone cap + goggles (group: y = crown, -z = face)
   function swimGear(group){
-    const cap = std('#ffffff', 0.26, 0, K.helmet), line = std('#ffffff', 0.26, 0, K.accent), dark = std('#12151c', 0.45), lens = std('#1d8cff', 0.06, 0.6, K.lens);
+    const cap = std('#ffffff', 0.22, 0.02, K.helmet), line = std('#ffffff', 0.22, 0.02, K.accent), dark = std('#12151c', 0.36, 0.06), lens = std('#1478db', 0.04, 0.88, K.lens);
     const add = (g, m, x, y, z) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); group.add(q); return q; };
     const c = add(new THREE.SphereGeometry(0.1125, 30, 18, 0, Math.PI * 2, 0, Math.PI * 0.54), cap, 0, 0.014, 0.010); c.rotation.x = 0.30; c.scale.set(0.93, 1.02, 1.05);
     const l = add(new THREE.TorusGeometry(0.1125, 0.0045, 6, 40, Math.PI), line, 0, 0.014, 0.010); l.rotation.set(0.30, Math.PI / 2, 0, 'YXZ'); l.scale.set(1.05, 1.02, 3.6);
@@ -223,7 +234,7 @@
     const root = parts.root, body = parts.bodyRollGroup, node = p => { const g = new THREE.Group(); p.add(g); return g; };
     A.hollow(body, parts);
     pose(parts);
-    const hg = node(parts.headPivot); hg.position.set(0, 0.012, -0.135); hg.rotation.x = -Math.PI / 2 + 0.38; hg.scale.setScalar(1.13); swimGear(hg);
+    const hg = node(parts.headPivot); hg.position.set(0, 0.012, -0.135); hg.rotation.x = -Math.PI / 2 + 0.38; hg.scale.setScalar(1.02); swimGear(hg);
     root.updateMatrixWorld(true);
     const s = 1.22 * 1.10, hip = pt(body, 0, 0.0, 0.285), neck = pt(body, 0, 0.020, -0.395), up = neck.clone().sub(hip), len = up.length(); up.normalize();
     const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize(), H = frame(hg);
@@ -287,8 +298,8 @@
   }
   function pipe(parent, pts, r, mat, seg = 14){ const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => v3(...p))), seg, r, 8, false), mat); parent.add(m); return m; }
   function buildBike(bikeGroup){
-    const frame = std('#ff542e', 0.20, 0.05, K.frame), accent = std('#ffffff', 0.30, 0, K.accent), carbon = std('#171a21', 0.34, 0.15), rubber = std('#0e0f12', 0.86), gum = std('#1a1512', 0.8),
-          metal = std('#c9d1da', 0.22, 0.85), tape = std('#15181f', 0.78), gold = std('#c8a250', 0.28, 0.9);
+    const frame = std('#d94426', 0.16, 0.24, K.frame), accent = std('#f4f4f2', 0.22, 0.08, K.accent), carbon = std('#191d24', 0.24, 0.22), rubber = std('#111215', 0.88), gum = std('#1e1814', 0.78),
+          metal = std('#d2d8e0', 0.16, 0.92), tape = std('#161920', 0.80), gold = std('#cfa852', 0.20, 0.94);
     const wheel = () => {
       const g = new THREE.Group();
       const lathe = (prof, m) => { const q = new THREE.Mesh(new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 40), m); q.rotation.z = Math.PI / 2; g.add(q); return q; };
@@ -401,7 +412,7 @@
   }
 
   function createCyclist(kit, texShadow, pose){
-    return A.instance('cyclist', () => cyclistProto(texShadow, pose), kitColors(kit));
+    return A.instance('cyclist_ngr', () => cyclistProto(texShadow, pose), kitColors(kit));
   }
 
   window.FUNRIDE_HUMAN = { K, kitColors, sculptBody, headGear, helmet, frame, pt, registerPattern, createCyclist, dressSwimmer, dressPilot, std, tubeBetween, pipe };

@@ -1,5 +1,5 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — Open-Water Ocean Swim 20km Engine (swim.js v11)
+   FUN-RIDE 3D (펀라) — Next-Gen Photorealistic Ocean Swim 20km (swim.js v25-NGR)
    - Full Swimmer Body & Motion Rebuild Matching Cartoon Sports Cyclist Quality:
      * 2D Canvas Multi-Stripe Cartoon Wetsuit & Racing Swim Cap Textures (Zero Boxy Add-ons!)
      * Sculpted Athletic Torso + Rounded Pelvis + Muscular LatheGeometry Thighs & Calves
@@ -44,6 +44,7 @@
       envMapIntensity: ex.envMapIntensity !== undefined ? ex.envMapIntensity : 0.62
     };
     if (ex.map) opts.map = ex.map;
+    if (ex.normalMap){ opts.normalMap = ex.normalMap; opts.normalScale = ex.normalScale || new THREE.Vector2(0.85, 0.85); }
     if (ex.side !== undefined) opts.side = ex.side;
     if (ex.transparent) opts.transparent = true;
     if (ex.opacity !== undefined) opts.opacity = ex.opacity;
@@ -166,6 +167,51 @@
     return tex;
   }
 
+  let _texFoam = null, _texWake = null, _woodMaps = null, _sandMaps = null;
+  function getSwimWoodMaps(THREE){
+    if (_woodMaps) return _woodMaps;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), GFX = window.FUNRIDE_GFX;
+    const im = g.createImageData(S, S), d = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+      const u = x / S, v = y / S;
+      const grain = GFX ? GFX.fbm(u * 0.25, v * 2.4, 8, 4, 41) : 0.5;
+      const plank = (y % 32 < 2) ? 0.22 : 1.0;
+      const k = (0.62 + grain * 0.45) * plank;
+      const i = (y * S + x) * 4;
+      d[i] = Math.min(255, Math.round(176 * k));
+      d[i + 1] = Math.min(255, Math.round(134 * k));
+      d[i + 2] = Math.min(255, Math.round(92 * k));
+      d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(3, 3); map.anisotropy = 8;
+    const norm = GFX && GFX.bumpToNormal ? GFX.bumpToNormal(map) : null;
+    _woodMaps = { map, norm };
+    return _woodMaps;
+  }
+  function getSwimSandMaps(THREE){
+    if (_sandMaps) return _sandMaps;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), GFX = window.FUNRIDE_GFX;
+    const im = g.createImageData(S, S), d = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+      const u = x / S, v = y / S;
+      const ripple = Math.sin(v * 38 + (GFX ? GFX.fbm(u, v, 5, 3, 61) * 4.5 : 0)) * 0.5 + 0.5;
+      const grit = GFX ? GFX.fbm(u, v, 28, 2, 107) : 0.5;
+      const k = 0.78 + ripple * 0.14 + grit * 0.16;
+      const i = (y * S + x) * 4;
+      d[i] = Math.min(255, Math.round(218 * k));
+      d[i + 1] = Math.min(255, Math.round(196 * k));
+      d[i + 2] = Math.min(255, Math.round(154 * k));
+      d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(16, 4); map.anisotropy = 8;
+    const norm = GFX && GFX.bumpToNormal ? GFX.bumpToNormal(map) : null;
+    _sandMaps = { map, norm };
+    return _sandMaps;
+  }
   let _texFoam = null, _texWake = null;
   function ensureWaterFxTextures(THREE){
     if (!_texFoam){
@@ -532,8 +578,8 @@
 
     // 1F. Dramatic Dive-Entry Water Splash Plume & Expanding Foam Ring!
     const diveSplashRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.45, 1.05, 24),
-      new THREE.MeshBasicMaterial({ color:'#e0f7ff', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
+      new THREE.PlaneGeometry(2.4, 2.4),
+      new THREE.MeshBasicMaterial({ map:_texFoam, color:'#eefaff', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
     );
     diveSplashRing.rotation.x = -Math.PI / 2;
     diveSplashRing.position.set(0, 0.08, 0);
@@ -930,8 +976,8 @@
 
   function createLifeguardKayak3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mHull = mkToon(THREE, '#eab308', texToonGrad);
-    const mRed  = mkToon(THREE, '#dc2626', texToonGrad);
+    const mHull = mkToon(THREE, '#d9a016', texToonGrad, { roughness:0.22, metalness:0.06 });
+    const mRed  = mkToon(THREE, '#c42626', texToonGrad, { roughness:0.32 });
     const mSkin = mkToon(THREE, '#e8a87c', texToonGrad);
     const mDark = mkToon(THREE, '#1e293b', texToonGrad);
     const hPts = [[0.01,-1.8], [0.24,-1.2], [0.38,-0.3], [0.38,0.4], [0.22,1.2], [0.01,1.8]].map(p => new THREE.Vector2(p[0], p[1]));
@@ -960,10 +1006,10 @@
 
   function createSailboat3D(THREE, texToonGrad, sailColor){
     const g = new THREE.Group();
-    const mHull = mkToon(THREE, '#e2e8f0', texToonGrad);
-    const mTrim = mkToon(THREE, '#0369a1', texToonGrad);
-    const mMast = mkToon(THREE, '#94a3b8', texToonGrad);
-    const mSail = mkToon(THREE, sailColor || '#f1f5f9', texToonGrad, { side:THREE.DoubleSide });
+    const mHull = mkToon(THREE, '#e6ebef', texToonGrad, { roughness:0.18, metalness:0.08 });
+    const mTrim = mkToon(THREE, '#0b5280', texToonGrad, { roughness:0.24, metalness:0.08 });
+    const mMast = mkToon(THREE, '#b0bcc8', texToonGrad, { roughness:0.24, metalness:0.86 });
+    const mSail = mkToon(THREE, sailColor || '#f4f4f0', texToonGrad, { side:THREE.DoubleSide, roughness:0.68 });
     const hull = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.4, 9.6), mHull);
     hull.position.y = 0.45;
     addOutline(THREE, hull, 1.03, 1.04, 1.02);
@@ -989,8 +1035,8 @@
 
   function createDolphin3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mTop = mkToon(THREE, '#336b99', texToonGrad);
-    const mBot = mkToon(THREE, '#cbd5e1', texToonGrad);
+    const mTop = mkToon(THREE, '#3d5a73', texToonGrad, { roughness:0.15, metalness:0.08 });
+    const mBot = mkToon(THREE, '#d4dce3', texToonGrad, { roughness:0.18, metalness:0.04 });
     const dPts = [
       [0.01,-1.15], [0.10,-0.88], [0.22,-0.55], [0.28,-0.15],
       [0.24, 0.35], [0.14, 0.78], [0.06, 1.12], [0.01, 1.22]
@@ -1077,10 +1123,11 @@
 
   function createStartBeachPier3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mSand  = mkToon(THREE, '#e8c480', texToonGrad, { roughness:0.88, metalness:0.02 });
-    const mWet   = mkToon(THREE, '#c09c5e', texToonGrad, { roughness:0.32, metalness:0.06 });
-    const mWood  = mkToon(THREE, '#b97b42', texToonGrad, { roughness:0.74, metalness:0.04 });
-    const mWoodD = mkToon(THREE, '#7c4a21', texToonGrad, { roughness:0.80, metalness:0.03 });
+    const sm = getSwimSandMaps(THREE), wm = getSwimWoodMaps(THREE);
+    const mSand  = mkToon(THREE, '#e2cfa8', texToonGrad, { map:sm.map, normalMap:sm.norm, roughness:0.88, metalness:0.0 });
+    const mWet   = mkToon(THREE, '#9c8660', texToonGrad, { map:sm.map, normalMap:sm.norm, roughness:0.16, metalness:0.05 });
+    const mWood  = mkToon(THREE, '#a8845d', texToonGrad, { map:wm.map, normalMap:wm.norm, roughness:0.72, metalness:0.02 });
+    const mWoodD = mkToon(THREE, '#6b4c30', texToonGrad, { map:wm.map, normalMap:wm.norm, roughness:0.80, metalness:0.02 });
     const mBlue  = mkToon(THREE, '#0284c7', texToonGrad);
     const mYel   = mkToon(THREE, '#facc15', texToonGrad);
     const mRed   = mkToon(THREE, '#ef4444', texToonGrad);
@@ -1157,18 +1204,14 @@
       if (Math.abs(i) <= 1) continue;
       const px = i * 11.8;
       const pz = 14 + Math.abs(i % 2) * 5;
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 8.6, 7), mTrunk);
-      tr.position.set(px, 5.2, pz);
-      tr.rotation.z = (i % 2 === 0 ? 0.14 : -0.14);
-      g.add(tr);
-      for (let f = 0; f < 5; f++){
-        const ang = (f / 5) * Math.PI * 2;
-        const frond = new THREE.Mesh(new THREE.SphereGeometry(2.2, 7, 5), mLeaf);
-        frond.scale.set(1.2, 0.20, 0.48);
-        frond.position.set(px + Math.cos(ang) * 1.9, 9.2, pz + Math.sin(ang) * 1.9);
-        frond.rotation.y = -ang;
-        frond.rotation.z = -0.25;
-        g.add(frond);
+      if (window.FUNRIDE_TREES && window.FUNRIDE_TREES.palm){
+        const pt = window.FUNRIDE_TREES.palm({ height:8.8 + (Math.abs(i) % 3) * 1.4, radius:0.26, lean:(i < 0 ? 1.1 : -1.1), fronds:15, frond:3.6, leaflet:0.86, droop:0.65, tint: i % 2 ? '#2f6828' : '#3d7830', bark:'#6d563f', seed: 10 + Math.abs(i), coco: true });
+        pt.position.set(px, 0.9, pz);
+        pt.rotation.y = i * 1.1;
+        g.add(pt);
+      } else {
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 8.6, 7), mTrunk);
+        tr.position.set(px, 5.2, pz); g.add(tr);
       }
       const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), mYel);
       uPole.position.set(px + 3.0, 2.5, pz - 4.0);
@@ -1181,8 +1224,9 @@
 
   function createBeachShoreline3D(THREE, texToonGrad){
     const g = new THREE.Group();
-    const mSand  = mkToon(THREE, '#e5c17d', texToonGrad);
-    const mWet   = mkToon(THREE, '#bfa065', texToonGrad);
+    const sm = getSwimSandMaps(THREE);
+    const mSand  = mkToon(THREE, '#e0cca4', texToonGrad, { map:sm.map, normalMap:sm.norm, roughness:0.88 });
+    const mWet   = mkToon(THREE, '#9c8660', texToonGrad, { map:sm.map, normalMap:sm.norm, roughness:0.16, metalness:0.05 });
     const mTrunk = mkToon(THREE, '#7c4d25', texToonGrad);
     const mLeaf  = mkToon(THREE, '#2a8c3c', texToonGrad);
     const mBlue  = mkToon(THREE, '#0369a1', texToonGrad);
@@ -1212,18 +1256,14 @@
       if (i === 0) continue;
       const px = i * 11.5;
       const pz = -16 - Math.abs(i % 2) * 5;
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 8.5, 7), mTrunk);
-      tr.position.set(px, 5.2, pz);
-      tr.rotation.z = (i % 2 === 0 ? 0.14 : -0.14);
-      g.add(tr);
-      for (let f = 0; f < 5; f++){
-        const ang = (f / 5) * Math.PI * 2;
-        const frond = new THREE.Mesh(new THREE.SphereGeometry(2.2, 7, 5), mLeaf);
-        frond.scale.set(1.2, 0.20, 0.48);
-        frond.position.set(px + Math.cos(ang) * 1.9, 9.2, pz + Math.sin(ang) * 1.9);
-        frond.rotation.y = -ang;
-        frond.rotation.z = -0.25;
-        g.add(frond);
+      if (window.FUNRIDE_TREES && window.FUNRIDE_TREES.palm){
+        const pt = window.FUNRIDE_TREES.palm({ height:8.6 + (Math.abs(i) % 3) * 1.5, radius:0.26, lean:(i < 0 ? 1.1 : -1.1), fronds:15, frond:3.6, leaflet:0.86, droop:0.65, tint: i % 2 ? '#2f6828' : '#3d7830', bark:'#6d563f', seed: 25 + Math.abs(i), coco: true });
+        pt.position.set(px, 0.9, pz);
+        pt.rotation.y = i * 1.3;
+        g.add(pt);
+      } else {
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 8.5, 7), mTrunk);
+        tr.position.set(px, 5.2, pz); g.add(tr);
       }
       const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), mYel);
       uPole.position.set(px + 3.2, 2.4, pz + 4.5);
@@ -1324,7 +1364,7 @@
     const BUOY_COUNT = 44;
     const bGeo = new THREE.CylinderGeometry(0.36, 0.44, 1.48, 12);
     bGeo.translate(0, 0.62, 0);
-    const bMat = mkToon(THREE, '#ea580c', texToonGrad);
+    const bMat = mkToon(THREE, '#d95414', texToonGrad, { roughness:0.26, metalness:0.06 });
     buoyInst = new THREE.InstancedMesh(bGeo, bMat, BUOY_COUNT);
     buoyInst.frustumCulled = false;
 
@@ -1336,7 +1376,7 @@
 
     const topGeo = new THREE.SphereGeometry(0.36, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5);
     topGeo.translate(0, 1.36, 0);
-    const topMat = mkToon(THREE, '#facc15', texToonGrad);
+    const topMat = mkToon(THREE, '#e8bc1c', texToonGrad, { roughness:0.24, metalness:0.06 });
     buoyTopInst = new THREE.InstancedMesh(topGeo, topMat, BUOY_COUNT);
     buoyTopInst.frustumCulled = false;
 
@@ -1406,13 +1446,13 @@
       godRayMat.uniforms.uOpacity.value = highQuality ? 0.085 : 0.05;
       godRayMat.uniforms.uColor.value.set('#ffca78');
     } else {
-      updateSkyPalette('#0a4e98', '#227cc0', '#6bb8e2', '#126498', true, 'coast', 'ocean_open');
-      scene.fog.color.set('#5ca6d8'); scene.fog.density = 0.00055;
-      sunLight.color.set('#fff5dc'); sunLight.intensity = 1.10;
-      hemiLight.intensity = 0.78;
-      oceanUniforms.uDeepCol.value.set('#04244a');
-      oceanUniforms.uShallowCol.value.set('#08527a');
-      oceanUniforms.uSubsurfCol.value.set('#149cb0');
+      updateSkyPalette('#1a5c9e', '#5298cc', '#a8d4ec', '#165e84', true, 'coast', 'ocean_open');
+      scene.fog.color.set('#8ec4df'); scene.fog.density = 0.00052;
+      sunLight.color.set('#fff6e2'); sunLight.intensity = 1.12;
+      hemiLight.intensity = 0.74;
+      oceanUniforms.uDeepCol.value.set('#043659');
+      oceanUniforms.uShallowCol.value.set('#148c9c');
+      oceanUniforms.uSubsurfCol.value.set('#28c4b0');
       oceanUniforms.uSkyRefCol.value.set('#3484c0');
       oceanUniforms.uSunCol.value.set('#fff2c4');
       oceanUniforms.uFogCol.value.set('#5ca6d8');
