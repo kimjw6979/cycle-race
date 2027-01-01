@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>펀라 (FUN-RIDE 3D) </title>
+<title>펀라 (FUN-RIDE 3D · Next-Gen Realistic)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=24b"></script>
-<script src="./batch.js?v=24b"></script>
-<script src="./trees.js?v=24b"></script>
-<script src="./water.js?v=24b"></script>
-<script src="./particles.js?v=24b"></script>
-<script src="./actor.js?v=24b"></script>
-<script src="./human.js?v=24b"></script>
-<script src="./courses.js?v=24b"></script>
-<script src="./effects.js?v=24b"></script>
-<script src="./animals.js?v=24b"></script>
-<script src="./swim.js?v=24b"></script>
-<script src="./dino_flume.js?v=24b"></script>
-<script src="./horse_derby.js?v=24b"></script>
+<script src="./gfx.js?v=25ngr"></script>
+<script src="./batch.js?v=25ngr"></script>
+<script src="./trees.js?v=25ngr"></script>
+<script src="./water.js?v=25ngr"></script>
+<script src="./particles.js?v=25ngr"></script>
+<script src="./actor.js?v=25ngr"></script>
+<script src="./human.js?v=25ngr"></script>
+<script src="./courses.js?v=25ngr"></script>
+<script src="./effects.js?v=25ngr"></script>
+<script src="./animals.js?v=25ngr"></script>
+<script src="./swim.js?v=25ngr"></script>
+<script src="./dino_flume.js?v=25ngr"></script>
+<script src="./horse_derby.js?v=25ngr"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2728,7 +2728,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">NEXT-GEN v25</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -4558,31 +4558,38 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 1. Iconic Cartoon Sports Sunlit Golden-Terracotta Highway (reference-matched warm sunlit center + deep plum-brown edges!)
     texAsphalt = makeCanvasTex(512, 512, (g, w, h) => {
+      // Photorealistic weathered charcoal tarmac with darker worn wheel tracks & fine stone aggregate
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#6e4948');
-      gr.addColorStop(0.20, '#966452');
-      gr.addColorStop(0.50, '#df9c5e');
-      gr.addColorStop(0.80, '#966452');
-      gr.addColorStop(1.00, '#6e4948');
+      gr.addColorStop(0.00, '#2c3037');
+      gr.addColorStop(0.18, '#383d46');
+      gr.addColorStop(0.32, '#2f343c');
+      gr.addColorStop(0.50, '#414650');
+      gr.addColorStop(0.68, '#2f343c');
+      gr.addColorStop(0.82, '#383d46');
+      gr.addColorStop(1.00, '#2c3037');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Warm sunlit brush speed streaks along the road
-      for (let i = 0; i < 42; i++){
-        const px = tileHash(i, 1, 19) * w;
-        const py = tileHash(i, 2, 19) * h;
-        const rw = 10 + tileHash(i, 3, 19) * 24;
-        const rh = 44 + tileHash(i, 4, 19) * 110;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,238,186,.16)' : 'rgba(54,32,46,.14)';
-        g.fillRect(px, py, rw, rh);
+      for (let i = 0; i < 2400; i++){
+        const px = tileHash(i, 1, 19) * w, py = tileHash(i, 2, 19) * h;
+        const sz = 1 + (i % 3);
+        g.fillStyle = i % 3 === 0 ? 'rgba(180,186,196,.12)' : (i % 3 === 1 ? 'rgba(18,20,24,.18)' : 'rgba(120,126,136,.09)');
+        g.fillRect(px, py, sz, sz);
       }
-      // Crisp bright white comic shoulder lines
-      g.fillStyle = '#fffef8';
-      g.fillRect(14, 0, 13, h);
-      g.fillRect(w - 27, 0, 13, h);
-      // Bold cartoon edge ink accent
-      g.fillStyle = 'rgba(24,28,46,.55)';
-      g.fillRect(11, 0, 3, h);
-      g.fillRect(w - 14, 0, 3, h);
+      // Subtle tar crack & longitudinal wear streaks
+      for (let i = 0; i < 28; i++){
+        const px = tileHash(i, 3, 19) * w, py = tileHash(i, 4, 19) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(20,22,26,.16)' : 'rgba(160,166,174,.06)';
+        g.fillRect(px, py, 6 + (i % 5) * 3, 45 + (i % 4) * 28);
+      }
+      // Realistic slightly weathered thermoplastic white shoulder lines
+      g.fillStyle = 'rgba(232,235,238,.86)';
+      g.fillRect(16, 0, 11, h);
+      g.fillRect(w - 27, 0, 11, h);
+      for (let i = 0; i < 120; i++){
+        g.fillStyle = 'rgba(48,52,58,.32)';
+        g.fillRect(16 + tileHash(i, 5, 19) * 11, tileHash(i, 6, 19) * h, 2, 4);
+        g.fillRect(w - 27 + tileHash(i, 5, 19) * 11, tileHash(i, 7, 19) * h, 2, 4);
+      }
     });
 
     texAsphaltBump = makeCanvasTex(64, 64, (g, w, h) => {
@@ -4591,24 +4598,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 1.5 Vivid Cartoon Coastal Golden-Sun Road
     texCoastRoad = makeCanvasTex(512, 512, (g, w, h) => {
+      // Sun-bleached realistic coastal slate tarmac with light wind-blown sand at edges
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#8a5948');
-      gr.addColorStop(0.24, '#c28352');
-      gr.addColorStop(0.50, '#f2ba6e');
-      gr.addColorStop(0.76, '#c28352');
-      gr.addColorStop(1.00, '#8a5948');
+      gr.addColorStop(0.00, '#5a564c');
+      gr.addColorStop(0.10, '#3f444d');
+      gr.addColorStop(0.50, '#4c525c');
+      gr.addColorStop(0.90, '#3f444d');
+      gr.addColorStop(1.00, '#5a564c');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 24; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,246,204,.18)' : 'rgba(40,56,96,.16)';
-        g.fillRect(tileHash(i, 1, 77) * w, tileHash(i, 2, 77) * h, 18, 86);
+      for (let i = 0; i < 2000; i++){
+        const px = tileHash(i, 1, 77) * w, py = tileHash(i, 2, 77) * h;
+        g.fillStyle = i % 2 === 0 ? 'rgba(205,208,210,.11)' : 'rgba(22,26,32,.16)';
+        g.fillRect(px, py, 2, 2);
       }
-      g.fillStyle = '#ffffff';
-      g.fillRect(14, 0, 13, h);
-      g.fillRect(w - 27, 0, 13, h);
-      g.fillStyle = '#00a8f0';
-      g.fillRect(32, 0, 7, h);
-      g.fillRect(w - 39, 0, 7, h);
+      g.fillStyle = 'rgba(238,240,242,.88)';
+      g.fillRect(16, 0, 11, h);
+      g.fillRect(w - 27, 0, 11, h);
+      g.fillStyle = 'rgba(24,132,186,.82)';
+      g.fillRect(32, 0, 6, h);
+      g.fillRect(w - 38, 0, 6, h);
     });
 
     // 2. Bright Cartoon Olympic Siberian Pine Wooden Velodrome Track
@@ -4685,22 +4694,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 4. Sunlit Cartoon Sports Lime-Chartreuse & Emerald Hills (matching reference left/right meadows!)
     texGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#82c422';
+      // Photorealistic natural meadow turf with soil/moss mottling & fine grass blades
+      g.fillStyle = '#3f5d2c';
       g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 90; i++){
+      for (let i = 0; i < 140; i++){
         const px = tileHash(i, 1, 211) * w, py = tileHash(i, 2, 211) * h;
-        const r = 24 + tileHash(i, 3, 211) * 58;
-        g.fillStyle = i % 3 === 0 ? 'rgba(188,228,48,.62)' : (i % 3 === 1 ? 'rgba(34,116,42,.52)' : 'rgba(222,238,76,.38)');
+        const r = 18 + tileHash(i, 3, 211) * 54;
+        g.fillStyle = i % 4 === 0 ? 'rgba(84,112,48,.34)' : (i % 4 === 1 ? 'rgba(32,54,24,.38)' : (i % 4 === 2 ? 'rgba(104,96,54,.20)' : 'rgba(68,94,42,.30)'));
         g.beginPath();
         g.ellipse(px, py, r * 1.35, r * 0.78, tileHash(i, 4, 211) * Math.PI, 0, Math.PI * 2);
         g.fill();
       }
-      // Crisp comic grass tuft strokes
-      g.strokeStyle = 'rgba(22,74,30,.52)';
-      g.lineWidth = 2.5;
-      for (let i = 0; i < 130; i++){
+      for (let i = 0; i < 1200; i++){
         const gx = tileHash(i, 5, 211) * w, gy = tileHash(i, 6, 211) * h;
-        g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + 4, gy - 11); g.stroke();
+        g.fillStyle = i % 3 === 0 ? 'rgba(116,142,68,.26)' : (i % 3 === 1 ? 'rgba(26,44,18,.32)' : 'rgba(138,128,74,.18)');
+        g.fillRect(gx, gy, 2, 6 + (i % 4) * 2);
       }
     }, 3, 1);
 
@@ -4710,17 +4718,23 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 5. Warm Terracotta-Sienna & Sunlit Apricot Cartoon Slopes (matching reference right canyon bank!)
     texRock = makeCanvasTex(512, 512, (g, w, h) => {
+      // Photorealistic weathered granite & stratified cliff rock
       const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0.0, '#f29e4c');
-      gr.addColorStop(0.45, '#d6662c');
-      gr.addColorStop(1.0, '#9c3a1e');
+      gr.addColorStop(0.0, '#6e685e');
+      gr.addColorStop(0.5, '#58534b');
+      gr.addColorStop(1.0, '#44403a');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      for (let y = 20; y < h; y += 52){
-        g.fillStyle = 'rgba(255,214,138,.42)';
-        g.fillRect(0, y, w, 13);
-        g.fillStyle = 'rgba(92,28,16,.38)';
-        g.fillRect(0, y + 13, w, 9);
+      for (let y = 16; y < h; y += 44){
+        g.fillStyle = 'rgba(160,152,138,.20)';
+        g.fillRect(0, y, w, 10);
+        g.fillStyle = 'rgba(24,22,20,.34)';
+        g.fillRect(0, y + 10, w, 7);
+      }
+      for (let i = 0; i < 1600; i++){
+        const rx = tileHash(i, 1, 353) * w, ry = tileHash(i, 2, 353) * h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(176,170,158,.14)' : (i % 3 === 1 ? 'rgba(26,24,22,.22)' : 'rgba(72,88,52,.10)');
+        g.fillRect(rx, ry, 2 + (i % 4), 2 + (i % 3));
       }
     }, 2, 1);
 
@@ -6591,11 +6605,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // 40. African Savanna Sunlit Red-Ochre Dirt Trail Road
     texSavannaRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#9c6230');
-      gr.addColorStop(0.14, '#c78742');
-      gr.addColorStop(0.50, '#dfaa5e');
-      gr.addColorStop(0.86, '#c78742');
-      gr.addColorStop(1.00, '#9c6230');
+      gr.addColorStop(0.00, '#6e4d30');
+      gr.addColorStop(0.14, '#8f6944');
+      gr.addColorStop(0.50, '#a37b52');
+      gr.addColorStop(0.86, '#8f6944');
+      gr.addColorStop(1.00, '#6e4d30');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 65; i++){
         const px = tileHash(i, 1, 5209) * w, py = tileHash(i, 2, 5209) * h;
@@ -6614,9 +6628,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // 40.5 African Savanna Golden-Amber Grassland Terrain
     texSavannaGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#c8a23e';
+      g.fillStyle = '#8f783a';
       g.fillRect(0, 0, w, h);
-      const patches = ['rgba(222,190,74,.52)', 'rgba(148,158,46,.46)', 'rgba(192,118,52,.32)', 'rgba(240,214,106,.38)'];
+      const patches = ['rgba(168,144,68,.40)', 'rgba(104,112,46,.42)', 'rgba(134,88,46,.32)', 'rgba(186,164,92,.32)'];
       for (let i = 0; i < 95; i++){
         const px = tileHash(i, 1, 5273) * w, py = tileHash(i, 2, 5273) * h;
         const r = 22 + tileHash(i, 3, 5273) * 52;
@@ -6884,81 +6898,84 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
 
     texFlumeJungle = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#265624';
+      g.fillStyle = '#1f3d1d';
       g.fillRect(0, 0, w, h);
-      const cols = ['rgba(52,110,40,.55)', 'rgba(18,52,24,.58)', 'rgba(78,124,42,.38)', 'rgba(66,48,32,.34)'];
-      for (let i = 0; i < 96; i++){
+      const cols = ['rgba(44,76,34,.48)', 'rgba(16,34,18,.52)', 'rgba(62,86,38,.32)', 'rgba(54,42,30,.42)'];
+      for (let i = 0; i < 120; i++){
         const px = tileHash(i, 1, 6427) * w, py = tileHash(i, 2, 6427) * h;
-        const r = 20 + tileHash(i, 3, 6427) * 52;
+        const r = 18 + tileHash(i, 3, 6427) * 52;
         g.fillStyle = cols[i % cols.length];
         g.beginPath(); g.ellipse(px, py, r * 1.3, r * 0.8, tileHash(i, 4, 6427) * Math.PI, 0, Math.PI * 2); g.fill();
       }
-      for (let i = 0; i < 55; i++){
+      for (let i = 0; i < 1100; i++){
         const sx = tileHash(i, 5, 6427) * w, sy = tileHash(i, 6, 6427) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(116,154,62,.32)' : 'rgba(42,38,34,.38)';
-        g.beginPath(); g.arc(sx, sy, 5 + (i % 5) * 2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = i % 3 === 0 ? 'rgba(82,110,48,.22)' : (i % 3 === 1 ? 'rgba(30,26,22,.34)' : 'rgba(20,42,20,.28)');
+        g.fillRect(sx, sy, 2 + (i % 3), 3 + (i % 4));
       }
     }, 3, 1);
 
 
     // 43. ROYAL GRAND DERBY RACECOURSE TURF, DIRT TRACK & ENGLISH COUNTRYSIDE MEADOW TEXTURES
     texDerbyTurfRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Rich Royal Ascot championship emerald mowed-stripe turf (deep natural greens, fine organic grain!)
-      g.fillStyle = '#2d6a2e';
+      // Photorealistic championship mowed turf with rich chlorophyll depth, divots & fine grass blades
+      g.fillStyle = '#2c5426';
       g.fillRect(0, 0, w, h);
       const stripes = 10, sw = w / stripes;
       for (let i = 0; i < stripes; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(72,134,52,.45)' : 'rgba(24,74,28,.35)';
+        g.fillStyle = i % 2 === 0 ? 'rgba(62,102,42,.36)' : 'rgba(20,46,20,.34)';
         g.fillRect(i * sw, 0, sw, h);
       }
-      for (let i = 0; i < 180; i++){
-        const px = 22 + tileHash(i, 1, 6501) * (w - 44);
+      for (let i = 0; i < 1600; i++){
+        const px = 18 + tileHash(i, 1, 6501) * (w - 36);
         const py = tileHash(i, 2, 6501) * h;
-        g.fillStyle = i % 4 === 0 ? 'rgba(104,78,44,.26)' : (i % 2 === 0 ? 'rgba(128,176,68,.20)' : 'rgba(18,54,22,.22)');
-        g.fillRect(px, py, 3 + (i % 4) * 2, 14 + (i % 5) * 6);
+        g.fillStyle = i % 5 === 0 ? 'rgba(84,64,38,.26)' : (i % 2 === 0 ? 'rgba(98,132,56,.20)' : 'rgba(18,40,18,.26)');
+        g.fillRect(px, py, 2 + (i % 3), 5 + (i % 5) * 2);
       }
-      g.fillStyle = '#1f4d22';
+      g.fillStyle = '#243c1e';
       g.fillRect(0, 0, 14, h);
       g.fillRect(w - 14, 0, 14, h);
-      g.fillStyle = 'rgba(244,248,242,.82)';
+      g.fillStyle = 'rgba(235,238,232,.78)';
       g.fillRect(16, 0, 6, h);
       g.fillRect(w - 22, 0, 6, h);
     });
 
     texDerbyDirtRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Groomed warm chestnut-sand Championship Dirt Racecourse!
+      // Photorealistic harrowed racecourse damp-sand dirt track with granular clods & hoofprints
       const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#8a5d36');
-      gr.addColorStop(0.14, '#b8824c');
-      gr.addColorStop(0.50, '#c8925a');
-      gr.addColorStop(0.86, '#b8824c');
-      gr.addColorStop(1.00, '#8a5d36');
+      gr.addColorStop(0.00, '#5e452d');
+      gr.addColorStop(0.14, '#7d5e40');
+      gr.addColorStop(0.50, '#8e6d4b');
+      gr.addColorStop(0.86, '#7d5e40');
+      gr.addColorStop(1.00, '#5e452d');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
-      // Harrowed dirt track rake grooves & hoof marks
-      for (let x = 28; x < w - 28; x += 18){
-        g.fillStyle = x % 36 === 0 ? 'rgba(255,232,190,.12)' : 'rgba(84,48,20,.14)';
-        g.fillRect(x, 0, 5, h);
+      for (let x = 22; x < w - 22; x += 14){
+        g.fillStyle = x % 28 === 0 ? 'rgba(218,186,144,.12)' : 'rgba(44,28,16,.18)';
+        g.fillRect(x, 0, 4, h);
       }
-      for (let i = 0; i < 80; i++){
-        const px = 36 + tileHash(i, 1, 6521) * (w - 72), py = tileHash(i, 2, 6521) * h;
-        g.fillStyle = i % 2 === 0 ? 'rgba(72,42,18,.22)' : 'rgba(244,212,162,.18)';
-        g.beginPath(); g.arc(px, py, 3 + (i % 4) * 1.5, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 2200; i++){
+        const px = 20 + tileHash(i, 1, 6521) * (w - 40), py = tileHash(i, 2, 6521) * h;
+        g.fillStyle = i % 3 === 0 ? 'rgba(46,30,18,.28)' : (i % 3 === 1 ? 'rgba(196,164,124,.18)' : 'rgba(92,66,42,.24)');
+        g.fillRect(px, py, 2 + (i % 3), 2 + (i % 3));
       }
-      g.fillStyle = '#f8fafc';
-      g.fillRect(10, 0, 10, h);
-      g.fillRect(w - 20, 0, 10, h);
+      g.fillStyle = 'rgba(235,235,230,.82)';
+      g.fillRect(10, 0, 9, h);
+      g.fillRect(w - 19, 0, 9, h);
     });
 
     texDerbyGround = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#488d38';
+      g.fillStyle = '#3a5c2a';
       g.fillRect(0, 0, w, h);
-      const cols = ['rgba(104,174,64,.48)', 'rgba(34,92,38,.44)', 'rgba(138,192,76,.32)', 'rgba(92,138,48,.34)'];
-      for (let i = 0; i < 90; i++){
+      const cols = ['rgba(86,118,52,.36)', 'rgba(28,54,24,.38)', 'rgba(116,126,64,.26)', 'rgba(72,96,42,.30)'];
+      for (let i = 0; i < 120; i++){
         const px = tileHash(i, 1, 6547) * w, py = tileHash(i, 2, 6547) * h;
-        const r = 24 + tileHash(i, 3, 6547) * 52;
+        const r = 20 + tileHash(i, 3, 6547) * 52;
         g.fillStyle = cols[i % cols.length];
         g.beginPath(); g.ellipse(px, py, r * 1.35, r * 0.8, tileHash(i, 4, 6547) * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+      for (let i = 0; i < 900; i++){
+        g.fillStyle = i % 2 === 0 ? 'rgba(120,140,72,.20)' : 'rgba(26,44,18,.26)';
+        g.fillRect(tileHash(i, 5, 6547) * w, tileHash(i, 6, 6547) * h, 2, 5);
       }
     }, 3, 1);
 
@@ -14966,8 +14983,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       lUvScroll = waterAnimOffset;
     } else if (env === 'coast'){
       // Reference Cartoon Sports Summer Coast: Vivid Cyan Sky -> Sunlit Lemon Horizon + Tropical Sea + Lime Hills!
-      skySpec = ['#009ae8', '#42d8f8', '#fff4b0', '#e68c32', true, 'coast'];
-      scene.fog.color.set('#ffeaa4'); scene.fog.density = 0.00088;
+      skySpec = ['#1b5b9c', '#5a9ed0', '#c4dfee', '#6e8c68', true, 'coast', 'ocean_open'];
+      scene.fog.color.set('#b4d4e6'); scene.fog.density = 0.00072;
       sunLight.intensity = 1.06;
       hemiLight.intensity = 0.68;
       groundLMesh.material.color.set('#ffffff');
@@ -15255,8 +15272,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.10; gLOutY = 2.4;
       gRInY = -0.10; gROutY = 2.4;
     } else if (env === 'savanna'){
-      skySpec = ['#2b84cc', '#8fcbe4', '#fde2a8', '#b8682c', true, 'savanna_horizon', 'desert_oasis'];
-      scene.fog.color.set('#f4cf88'); scene.fog.density = 0.00076;
+      skySpec = ['#2864a0', '#7caac8', '#e6d2ae', '#8c623a', true, 'savanna_horizon', 'desert_oasis'];
+      scene.fog.color.set('#d8c4a0'); scene.fog.density = 0.00070;
       sunLight.color.set('#ffe2a8');
       sunLight.intensity = 1.02;
       hemiLight.intensity = 0.70;
@@ -15268,8 +15285,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.06; gLOutY = 2.6;
       gRInY = -0.06; gROutY = 3.2;
     } else if (env === 'horse_derby'){
-      skySpec = ['#1c7ed6', '#6bc2f2', '#e4f2e8', '#346c3a', true, 'derby_countryside', 'clear_valley'];
-      scene.fog.color.set('#cfe8d5'); scene.fog.density = 0.00072;
+      skySpec = ['#225c9c', '#68a4d4', '#cfe0ea', '#385834', true, 'derby_countryside', 'clear_valley'];
+      scene.fog.color.set('#bfd4e0'); scene.fog.density = 0.00066;
       sunLight.color.set('#fff3d1'); sunLight.intensity = 1.00; hemiLight.intensity = 0.68;
       groundLMesh.material.color.set('#ffffff');
       groundRMesh.material.color.set('#ffffff');
@@ -15286,8 +15303,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         scene.fog.color.set('#4c2626'); scene.fog.density = 0.00150;
         sunLight.color.set('#ff8b66'); sunLight.intensity = 0.72; hemiLight.intensity = 0.44;
       } else {
-        skySpec = ['#0c5c9e', '#328ec2', '#9cd0c4', '#1d4c2c', true, 'dino_jungle', 'ocean_open'];
-        scene.fog.color.set('#8ec2b6'); scene.fog.density = 0.00095;
+        skySpec = ['#1c5482', '#4c8aa8', '#a8c8be', '#224028', true, 'dino_jungle', 'ocean_open'];
+        scene.fog.color.set('#94bab0'); scene.fog.density = 0.00105;
         sunLight.color.set('#ffeec6'); sunLight.intensity = 0.88; hemiLight.intensity = 0.56;
       }
       groundLMesh.material.color.set('#ffffff');
