@@ -1,9 +1,9 @@
 /* =========================================================================
-   FUN-RIDE 3D (펀라) — 3D Web Audio & #fx2d Visual Effects Engine (effects.js)
-   - Full Web Audio synthesizer (Wind, Shift, Overdrive, Bell, F1 5-Light Start, Animal Calls)
-   - F1 5-Pod Red Light Starting Gantry HUD overlay
-   - Weather & Environment Particles (Snow, Autumn Leaves, Savanna Golden Dust, F1 Streaks)
-   - 95+ RPM Overdrive Speedlines, Finish Confetti & Anime Diagonal Cut-In Banner
+   FUN-RIDE 3D (펀라) — Next-Gen Web Audio, Optical FX & World Engine (effects.js v25-NGR)
+   - Full Web Audio synthesizer (Wind, Shift, Overdrive, Bell, F1 Start, Water, Hooves, Dino)
+   - F1 5-Pod Red Light Starting Gantry HUD overlay & Cut-In Banner
+   - Optical High-Speed Peripheral Motion Blur & Water-Course Lens Spray Droplets
+   - Photorealistic Botanical Foliage Palettes & Multi-Octave Ridged Terrain Heightmap
    ========================================================================= */
 (function(){
   const SoundFX = (() => {
@@ -25,7 +25,7 @@
         const src = AC.createBufferSource();
         src.buffer = buf; src.loop = true;
         windFilter = AC.createBiquadFilter();
-        windFilter.type = 'bandpass'; windFilter.frequency.value = 300; windFilter.Q.value = 1.3;
+        windFilter.type = 'bandpass'; windFilter.frequency.value = 300; windFilter.Q.value = 1.15;
         windGain = AC.createGain(); windGain.gain.value = 0;
         src.connect(windFilter).connect(windGain).connect(AC.destination);
         src.start();
@@ -57,12 +57,10 @@
         windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16);
         return;
       }
-      // Gentle rolling ocean surf noise bed
-      const surf = 0.032 + Math.min(0.055, (speedKmh / 50) * 0.055);
+      const surf = 0.034 + Math.min(0.058, (speedKmh / 50) * 0.058);
       const waveMod = 0.78 + Math.sin(performance.now() * 0.0018) * 0.22;
       windGain.gain.setTargetAtTime(surf * waveMod, AC.currentTime, 0.14);
       windFilter.frequency.setTargetAtTime(340 + Math.min(480, rpm * 3.8), AC.currentTime, 0.14);
-      // Rhythmic freestyle stroke splash pulse synchronized to RPM
       if (rpm > 18){
         const intervalMs = Math.max(240, Math.min(820, 48000 / Math.max(30, rpm)));
         const nowMs = performance.now();
@@ -98,7 +96,6 @@
     function swimSplash(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
-      // Low-frequency water entry plunge thump
       const o = AC.createOscillator(), og = AC.createGain();
       o.type = 'sine';
       o.frequency.setValueAtTime(165, now);
@@ -108,7 +105,6 @@
       o.connect(og).connect(AC.destination);
       o.start(now); o.stop(now + 0.32);
 
-      // Filtered white-noise big water splash burst
       const sr = AC.sampleRate;
       const len = Math.floor(sr * 0.78);
       const buf = AC.createBuffer(1, len, sr);
@@ -133,7 +129,6 @@
 
     function derbyFanfare(){
       if (muted || !ensure()) return;
-      // Classic Call-to-the-Post racecourse brass bugle motif!
       const notes = [[392, 0, 0.11], [523.25, 110, 0.11], [659.25, 220, 0.11], [783.99, 330, 0.19], [659.25, 530, 0.11], [783.99, 650, 0.38]];
       notes.forEach(([f, ms, d]) => setTimeout(() => beep(f, d, 0.13, 'sawtooth'), ms));
     }
@@ -141,7 +136,6 @@
     function gateClang(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
-      // Metallic gate latch slam!
       for (const [f0, f1, dur, vol] of [[420, 140, 0.16, 0.18], [980, 320, 0.10, 0.12]]){
         const o = AC.createOscillator(), g = AC.createGain();
         o.type = 'square';
@@ -179,7 +173,6 @@
       if (muted || !active || !AC || speedKmh < 5) return;
       const nowMs = performance.now();
       const beatMs = Math.max(95, Math.min(260, 14500 / Math.max(40, rpm || (speedKmh * 2.5))));
-      // 4-beat gallop rhythm: ba-da-dum [pause]
       const rhythm = [0.65, 0.65, 0.72, 1.55][hoofStep % 4];
       if (nowMs - lastHoofMs >= beatMs * rhythm){
         lastHoofMs = nowMs;
@@ -187,15 +180,15 @@
         const t0 = AC.currentTime;
         const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
         o.type = 'triangle';
-        const baseF = isDirt ? 135 : 170;
-        o.frequency.setValueAtTime(baseF + (hoofStep % 2) * 28 + Math.random() * 18, t0);
-        o.frequency.exponentialRampToValueAtTime(52, t0 + 0.045);
+        const baseF = isDirt ? 132 : 168;
+        o.frequency.setValueAtTime(baseF + (hoofStep % 2) * 26 + Math.random() * 18, t0);
+        o.frequency.exponentialRampToValueAtTime(48, t0 + 0.048);
         flt.type = 'lowpass';
-        flt.frequency.value = isDirt ? 520 : 780;
-        g.gain.setValueAtTime(0.055, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
+        flt.frequency.value = isDirt ? 490 : 760;
+        g.gain.setValueAtTime(0.06, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.058);
         o.connect(flt).connect(g).connect(AC.destination);
-        o.start(t0); o.stop(t0 + 0.06);
+        o.start(t0); o.stop(t0 + 0.062);
       }
     }
 
@@ -222,7 +215,6 @@
     function dinoRoar(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
-      // Deep Jurassic T-Rex sub-bass growl + metallic screech roar!
       for (const [f0, f1, tp, vol] of [[145, 58, 'sawtooth', 0.18], [260, 118, 'square', 0.09]]){
         const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
         o.type = tp;
@@ -246,9 +238,9 @@
         windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16);
         return;
       }
-      const rush = 0.036 + Math.min(0.085, (speedKmh / 48) * 0.085);
+      const rush = 0.040 + Math.min(0.090, (speedKmh / 48) * 0.090);
       windGain.gain.setTargetAtTime(rush, AC.currentTime, 0.12);
-      windFilter.frequency.setTargetAtTime(420 + Math.min(900, speedKmh * 18), AC.currentTime, 0.12);
+      windFilter.frequency.setTargetAtTime(420 + Math.min(920, speedKmh * 18.5), AC.currentTime, 0.12);
     }
 
     function turnBuoyChime(){
@@ -395,14 +387,15 @@
     };
   })();
 
-  // === 2D Overlay Cut-In & F1 Start Lights + Savanna Dust ===
+  // === 2D Optical Overlay: Cut-In, F1 Start Lights, Subtle Camera Lens Droplets & Optical Speed Blur ===
   let cutIn = null;
   let lastOverlayMs = performance.now();
-  const DUST_MOTES = Array.from({ length: 48 }, (_, i) => ({
-    x: (i * 0.6180339887) % 1,
-    y: 0.48 + ((i * 0.3819660113) % 0.50),
-    r: 1.5 + (i % 4) * 1.1,
-    spd: 0.16 + (i % 5) * 0.06
+  const LENS_DROPS = Array.from({ length: 14 }, (_, i) => ({
+    x: 0.06 + ((i * 0.6180339887) % 0.88),
+    y: 0.08 + ((i * 0.3819660113) % 0.82),
+    r: 3.5 + (i % 5) * 2.4,
+    life: 0,
+    maxLife: 1.4
   }));
 
   function triggerCutIn(title, subtitle='', color='#38bdf8'){
@@ -451,99 +444,64 @@
     const dt = Math.min(0.06, Math.max(0.001, (now - lastOverlayMs) / 1000));
     lastOverlayMs = now;
 
-    // 1. Savanna Golden Dust Motes & Hoof Dust Shimmer
-    if (false && opts.env === 'savanna'){
-      const spdBoost = 1 + Math.min(2.2, (opts.speedKmh || 0) / 26);
-      const cnt = opts.highQuality ? 36 : 18;
+    // 1. Subtle Optical Camera Lens Water Droplets on Water Courses (peripheral only)
+    const isWaterCourse = (opts.env === 'ocean_swim' || opts.env === 'dino_flume');
+    if (isWaterCourse && opts.setupHidden && opts.highQuality){
+      const spdK = opts.speedKmh || 0;
+      const spawnRate = Math.min(1, Math.max(0, (spdK - 18) / 28));
       ctx.save();
-      for (let i = 0; i < cnt; i++){
-        const m = DUST_MOTES[i];
-        m.x = (m.x - m.spd * 0.35 * spdBoost * dt + 1) % 1;
-        m.y = 0.42 + ((m.y - 0.42 + Math.sin(now * 0.002 + i) * 0.0012 + 0.58) % 0.58);
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(254,240,138,.42)' : 'rgba(245,180,96,.32)';
+      for (let i = 0; i < LENS_DROPS.length; i++){
+        const d = LENS_DROPS[i];
+        if (d.life <= 0){
+          if (spawnRate > 0.15 && Math.random() < spawnRate * dt * 2.4){
+            const edge = Math.random();
+            d.x = edge < 0.4 ? (0.04 + Math.random() * 0.20) : (edge < 0.8 ? (0.76 + Math.random() * 0.20) : (0.18 + Math.random() * 0.64));
+            d.y = edge >= 0.8 ? (0.04 + Math.random() * 0.16) : (0.12 + Math.random() * 0.72);
+            d.r = 3.2 + Math.random() * 6.5;
+            d.maxLife = 1.1 + Math.random() * 1.1;
+            d.life = d.maxLife;
+          }
+          continue;
+        }
+        d.life -= dt;
+        d.y += dt * (0.014 + d.r * 0.0022);
+        const k = Math.max(0, d.life / d.maxLife);
+        const alpha = Math.sin(Math.min(1, (1 - k) * 4) * Math.PI * 0.5) * k * 0.28;
+        if (alpha < 0.01) continue;
+        const px = d.x * W, py = d.y * H;
+        const gr = ctx.createRadialGradient(px - d.r * 0.28, py - d.r * 0.28, d.r * 0.1, px, py, d.r);
+        gr.addColorStop(0, `rgba(255,255,255,${(alpha * 1.35).toFixed(3)})`);
+        gr.addColorStop(0.55, `rgba(210,242,255,${(alpha * 0.42).toFixed(3)})`);
+        gr.addColorStop(0.92, `rgba(180,228,245,${(alpha * 0.75).toFixed(3)})`);
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gr;
         ctx.beginPath();
-        ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2);
+        ctx.arc(px, py, d.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
-    // 1.5 Ocean Swim Lens Spray Mist + Radial Motion Blur (Speed Vignette on High RPM / Fever!)
-    if (false){   // v21: 3D spray particles
-      const rpm = opts.rpm || 0;
-      const spdK = opts.speedKmh || 0;
-      const sprayAmt = Math.min(1, Math.max(0, (rpm - 45) / 55));
-      if (sprayAmt > 0.05){
-        const cnt = opts.highQuality ? 28 : 14;
-        ctx.save();
-        for (let i = 0; i < cnt; i++){
-          const m = DUST_MOTES[i];
-          const ang = (i / cnt) * Math.PI * 2;
-          const radFrac = ((now * (0.00055 + sprayAmt * 0.00085) + (i * 0.17)) % 1.0);
-          const px = W * 0.5 + Math.cos(ang) * (W * (0.28 + radFrac * 0.36));
-          const py = H * 0.54 + Math.sin(ang) * (H * (0.24 + radFrac * 0.36));
-          const alpha = Math.sin(radFrac * Math.PI) * 0.42 * sprayAmt;
-          ctx.fillStyle = `rgba(218,248,255,${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(px, py, (1.4 + (i % 3) * 1.2) * (0.7 + radFrac * 0.8), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-    }
-
-    // 1.7 ALL-COURSE SUBTLE ATMOSPHERIC COLOR GRADING & DEPTH VIGNETTE (Zero Glare, Filmic Polish!)
-    if (false){   // v21: colour grading + vignette run on the GPU
-      const ph = opts.phase || 'day';
-      const ev = opts.env || '';
-      let tint = null;
-      if (ph === 'sunset'){
-        tint = 'rgba(255,138,64,0.09)';
-      } else if (ph === 'night' || ev === 'night_highway' || ev === 'space_station'){
-        tint = 'rgba(10,22,52,0.16)';
-      } else if (ev === 'savanna' || ev === 'desert_oasis'){
-        tint = 'rgba(245,168,54,0.07)';
-      } else if (ev === 'japan_autumn'){
-        tint = 'rgba(234,110,48,0.06)';
-      } else if (ev === 'undersea'){
-        tint = 'rgba(6,82,118,0.11)';
-      } else if (ev === 'snow' || ev === 'swiss_alps'){
-        tint = 'rgba(14,74,132,0.05)';
-      } else if (!opts.isIndoor){
-        tint = 'rgba(8,28,58,0.06)';
-      }
-      if (tint){
-        ctx.save();
-        const vg = ctx.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-        vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, tint);
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-      }
-    }
-
-    // 1.8 ALL-COURSE HIGH-SPEED RADIAL MOTION BLUR (Activates smoothly on Sprint / High RPM / Fever!)
+    // 1.8 OPTICAL PERIPHERAL MOTION STREAKS
     {
       const rpm = opts.rpm || 0;
       const spdK = opts.speedKmh || 0;
-      const isOcean = (opts.env === 'ocean_swim' || opts.env === 'dino_flume');
-      const spdFactor = Math.max(0, (rpm - (isOcean ? 82 : 88)) / 30, (spdK - 42) / 22);
-      const blurAmt = Math.min(1, spdFactor + (opts.feverActive ? 0.52 : 0));
+      const spdFactor = Math.max(0, (rpm - (isWaterCourse ? 84 : 90)) / 32, (spdK - 44) / 24);
+      const blurAmt = Math.min(1, spdFactor + (opts.feverActive ? 0.42 : 0));
       if (blurAmt > 0.08 && opts.setupHidden){
         ctx.save();
         const cx = W * 0.5, cy = H * 0.48;
-        const lines = opts.highQuality ? 24 : 12;
-        const streakCol = opts.feverActive ? '244,114,182' : (isOcean ? '186,242,255' : (opts.phase === 'sunset' ? '254,215,170' : '224,242,254'));
+        const lines = opts.highQuality ? 22 : 12;
+        const streakCol = opts.feverActive ? '244,142,190' : (isWaterCourse ? '205,244,255' : (opts.phase === 'sunset' ? '254,224,185' : '232,244,255'));
         for (let i = 0; i < lines; i++){
-          const a = (i / lines) * Math.PI * 2 + Math.sin(now * 0.0045 + i) * 0.025;
-          const r0 = Math.min(W, H) * (0.40 - blurAmt * 0.06);
-          const r1 = Math.max(W, H) * 0.74;
+          const a = (i / lines) * Math.PI * 2 + Math.sin(now * 0.0042 + i) * 0.02;
+          const r0 = Math.min(W, H) * (0.44 - blurAmt * 0.05);
+          const r1 = Math.max(W, H) * 0.76;
           const gr = ctx.createLinearGradient(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
           gr.addColorStop(0, `rgba(${streakCol},0)`);
-          gr.addColorStop(1, `rgba(${streakCol},${(0.19 * blurAmt).toFixed(3)})`);
+          gr.addColorStop(1, `rgba(${streakCol},${(0.13 * blurAmt).toFixed(3)})`);
           ctx.strokeStyle = gr;
-          ctx.lineWidth = 1.8 + (i % 3) * 0.85;
+          ctx.lineWidth = 1.2 + (i % 3) * 0.55;
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
           ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
@@ -558,7 +516,7 @@
       drawF1Lights(ctx, W, H, opts.state === 'count' ? opts.countT : 0, opts.goHide || 0);
     }
 
-    // 3. Anime Diagonal Cut-In Banner
+    // 3. Cut-In Banner
     if (cutIn){
       cutIn.life -= dt;
       if (cutIn.life <= 0){
@@ -597,78 +555,73 @@
     }
   }
 
-
   /* =========================================================================
-     ALL-COURSE 3D BACKGROUND GRAPHICS ENGINE (window.FUNRIDE_WORLD v11)
-     - Theme-Aware Multi-Octave Procedural Heightmap (Shared by Terrain & Foliage!)
-     - Volumetric 3D Sun God-Rays (Additive Sunlight Shafts)
-     - Multi-Layer Sculpted 3D Rim-Lit Volumetric-Style Clouds
-     - GPU-Instanced Scenic Hillside Forests & Rocks (120 Instances in 2 Draw Calls!)
+     ALL-COURSE 3D WORLD ENGINE (window.FUNRIDE_WORLD v25-NGR)
+     - Ridged Multi-Octave Procedural Terrain Heightmap
+     - Photorealistic Botanical Foliage Palettes for trees.js groundcover
      ========================================================================= */
-  function hash1(n){
-    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-  }
-
   function sampleTerrainHeight(env, dWorld, latAbs, edgeDist, isLeftSide){
     const ePow = Math.pow(Math.max(0, edgeDist), 1.15);
     const sideOff = isLeftSide ? 2.7 : 0.0;
     const f1 = Math.sin(dWorld * 0.012 + latAbs * 0.048 + sideOff);
     const f2 = Math.cos(dWorld * 0.029 - latAbs * 0.075 + sideOff * 1.4);
     const f3 = Math.sin(dWorld * 0.064 + latAbs * 0.130 - sideOff * 0.8);
-    const nz = window.FUNRIDE_GFX.fbm(((dWorld * 0.0021 + (isLeftSide ? 0.37 : 0)) % 1 + 1) % 1, ((latAbs * 0.0052) % 1 + 1) % 1, 6, 3, 17) * 2 - 1;   // procedural fbm relief
-    const fbm = f1 * 0.44 + f2 * 0.24 + f3 * 0.10 + nz * 0.55;
+    const nz1 = window.FUNRIDE_GFX.fbm(((dWorld * 0.0021 + (isLeftSide ? 0.37 : 0)) % 1 + 1) % 1, ((latAbs * 0.0052) % 1 + 1) % 1, 6, 4, 17) * 2 - 1;
+    const nz2 = window.FUNRIDE_GFX.fbm(((dWorld * 0.0075 + (isLeftSide ? 0.19 : 0)) % 1 + 1) % 1, ((latAbs * 0.014) % 1 + 1) % 1, 8, 2, 71) * 2 - 1;
+    const fbm = f1 * 0.42 + f2 * 0.22 + f3 * 0.10 + nz1 * 0.58 + nz2 * 0.16;
 
     if (env === 'swiss_alps' || env === 'mountain' || env === 'snow'){
-      const ridge = Math.abs(Math.sin(dWorld * 0.0085 + latAbs * 0.032 + sideOff));
-      const amp = env === 'swiss_alps' ? 12.5 : (env === 'snow' ? 8.2 : 9.2);
-      return (ridge * amp + fbm * 3.4) * ePow;
+      const ridge = 1.0 - Math.abs(Math.sin(dWorld * 0.0085 + latAbs * 0.032 + sideOff));
+      const crag = ridge * ridge;
+      const amp = env === 'swiss_alps' ? 13.5 : (env === 'snow' ? 8.6 : 9.8);
+      return (crag * amp + fbm * 3.6) * ePow;
+    }
+    if (env === 'dino_flume'){
+      const gorge = Math.pow(Math.max(0, 0.55 + 0.45 * Math.sin(dWorld * 0.010 + latAbs * 0.04 + sideOff)), 1.25);
+      return (gorge * 10.5 + Math.abs(nz1) * 3.4 + nz2 * 1.2) * ePow;
     }
     if (env === 'taebaek'){
-      const raw = (Math.max(0, fbm + 0.55) * 9.5) * ePow;
+      const raw = (Math.max(0, fbm + 0.55) * 9.8) * ePow;
       const step = 2.6;
       const q = Math.floor(raw / step) * step;
       const frac = (raw - q) / step;
       const smoothStep = frac * frac * (3 - 2 * frac);
-      return q + smoothStep * step * 0.45 + raw * 0.35;
+      return q + smoothStep * step * 0.48 + raw * 0.34;
     }
     if (env === 'desert_oasis'){
-      const dune = Math.pow(0.5 + 0.5 * Math.sin(dWorld * 0.015 + latAbs * 0.055 + sideOff), 1.45);
-      return (dune * 8.5 + f2 * 1.4) * ePow;
+      const dune = Math.pow(0.5 + 0.5 * Math.sin(dWorld * 0.015 + latAbs * 0.055 + sideOff), 1.55);
+      return (dune * 8.8 + f2 * 1.3 + nz2 * 0.4) * ePow;
     }
     if (env === 'savanna'){
-      const kopje = Math.max(0, Math.sin(dWorld * 0.007 + sideOff) * Math.cos(latAbs * 0.04) - 0.35) * 11.0;
+      const kopje = Math.max(0, Math.sin(dWorld * 0.007 + sideOff) * Math.cos(latAbs * 0.04) - 0.34) * 11.4;
       return (fbm * 2.2 + kopje) * ePow;
     }
     if (env === 'f1_circuit'){
-      return (Math.abs(f1) * 7.8 + f2 * 2.4) * ePow;
+      return (Math.abs(f1) * 7.8 + f2 * 2.4 + nz2 * 0.5) * ePow;
     }
     return (fbm * 3.6 + Math.cos(dWorld * 0.008 + sideOff) * 2.4) * ePow;
   }
 
   let _wGroup = null;
-  let _wGodRayGroup = null, _wGodRayMat = null;
-  let _wCloudGroup = null, _wCloudTopMat = null, _wCloudBotMat = null;
-  let _wTreeCanopyInst = null, _wTreeTrunkInst = null;
-  let _wDummy = null, _wColor = null;
+  let _wGodRayGroup = null, _wCloudGroup = null;
   let _wBuiltHQ = null;
-  let _wLastEnvKey = '';
 
   const FOLIAGE_PALETTES = {
-    mountain:       { cols:['#2d7a36','#489e3c','#1e5e2e','#6db834'], trunk:'#6b4428', sy:1.15, sx:1.0 },
-    hanriver:       { cols:['#388c3e','#5aa844','#286d34','#7ac44e'], trunk:'#6d4c32', sy:1.05, sx:1.0 },
-    coast:          { cols:['#2e9444','#52b24a','#22763c','#7ec850'], trunk:'#8a5c32', sy:1.15, sx:0.95 },
-    japan_autumn:   { cols:['#e65100','#f57c00','#c62828','#f9a825','#6a9928'], trunk:'#5c3824', sy:1.10, sx:1.08 },
-    swiss_alps:     { cols:['#1f5c38','#2c7848','#18462c','#d8eeff'], trunk:'#4e3222', sy:1.55, sx:0.78 },
-    snow:           { cols:['#dbeeff','#b8dcf4','#346854','#edf7ff'], trunk:'#4b3628', sy:1.50, sx:0.80 },
-    taebaek:        { cols:['#c45d2c','#d9783e','#2f7836','#a84822'], trunk:'#6c3c24', sy:1.20, sx:1.15 },
-    countryside:    { cols:['#4caf50','#76c848','#2e8b4e','#9cd856'], trunk:'#6e482c', sy:1.05, sx:1.05 },
-    savanna:        { cols:['#6d8c28','#8ea632','#557220','#a8a436'], trunk:'#5a3e22', sy:0.65, sx:1.75 },
-    desert_oasis:   { cols:['#c98a42','#b47434','#388e3c','#d8a258'], trunk:'#7c4d25', sy:0.72, sx:1.35 },
-    secret_garden:  { cols:['#4a9c42','#6eb854','#2e7a38','#98cc64'], trunk:'#6d4628', sy:1.15, sx:1.12 },
-    dessert_bakery: { cols:['#f48fb1','#fde047','#80cbc4','#ce93d8'], trunk:'#a8703f', sy:1.05, sx:1.12 },
-    f1_circuit:     { cols:['#266832','#3b8440','#1b4e26','#4f9c4a'], trunk:'#5c3c24', sy:1.35, sx:0.90 },
-    horse_derby:    { cols:['#2e7d32','#4caf50','#388e3c','#689f38'], trunk:'#5c3d24', sy:1.15, sx:1.05 }
+    mountain:       { cols:['#2c5930','#3f6e38','#1f4526','#547c3c'], trunk:'#543c2a', sy:1.18, sx:1.0 },
+    hanriver:       { cols:['#356238','#4c7840','#264d2d','#628c46'], trunk:'#59412e', sy:1.06, sx:1.0 },
+    coast:          { cols:['#2e6b3c','#498248','#205230','#649650'], trunk:'#6c4c2f', sy:1.16, sx:0.95 },
+    japan_autumn:   { cols:['#b84214','#cc6818','#9e241c','#cf8e24','#4a6b28'], trunk:'#4b3222', sy:1.12, sx:1.08 },
+    swiss_alps:     { cols:['#1f4b32','#2d6242','#173a26','#cfdce8'], trunk:'#422c20', sy:1.58, sx:0.78 },
+    snow:           { cols:['#d0e2f0','#b0cde2','#2b5444','#e4f0f8'], trunk:'#403024', sy:1.52, sx:0.80 },
+    taebaek:        { cols:['#9e4b28','#b56234','#2d5e34','#853a20'], trunk:'#583422', sy:1.22, sx:1.15 },
+    countryside:    { cols:['#3d7338','#598c40','#2b5c34','#709e48'], trunk:'#5a3e28', sy:1.08, sx:1.05 },
+    savanna:        { cols:['#5d702a','#788534','#485a22','#8e8838'], trunk:'#4d3722', sy:0.66, sx:1.75 },
+    desert_oasis:   { cols:['#a8743c','#946230','#356e38','#b8884e'], trunk:'#664224', sy:0.74, sx:1.35 },
+    secret_garden:  { cols:['#3b7038','#558844','#285830','#709e52'], trunk:'#593c26', sy:1.16, sx:1.12 },
+    dessert_bakery: { cols:['#df86a6','#e6cc58','#72b3ac','#b886c2'], trunk:'#8f623a', sy:1.05, sx:1.12 },
+    f1_circuit:     { cols:['#27542e','#3a6c3c','#1d4024','#4a7d44'], trunk:'#4d3524', sy:1.35, sx:0.90 },
+    horse_derby:    { cols:['#2f6232','#457a3c','#244f28','#5b8c42'], trunk:'#4d3624', sy:1.18, sx:1.06 },
+    dino_flume:     { cols:['#245c2c','#3a7432','#194422','#548536'], trunk:'#4a3624', sy:1.25, sx:1.18 }
   };
 
   function ensureWorldOverlay(THREE, scene, texToonGrad, highQuality){
@@ -679,151 +632,20 @@
     }
     _wBuiltHQ = highQuality;
     _wGroup = new THREE.Group();
-    _wDummy = new THREE.Object3D();
-    _wColor = new THREE.Color();
-
     _wGodRayGroup = new THREE.Group();
-    _wGodRayMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uColor: { value: new THREE.Color('#fff4cc') },
-        uOpacity: { value: highQuality ? 0.085 : 0.05 },
-        uTime: { value: 0 }
-      },
-      vertexShader: `
-        varying vec2 vUv;
-        void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-      `,
-      fragmentShader: `
-        uniform vec3 uColor;
-        uniform float uOpacity;
-        uniform float uTime;
-        varying vec2 vUv;
-        void main(){
-          float ex = sin(vUv.x * 3.14159);
-          float fy = smoothstep(0.0, 0.38, vUv.y) * smoothstep(1.0, 0.14, vUv.y);
-          float sh = 0.84 + 0.16 * sin(uTime * 1.15 + vUv.x * 5.0);
-          gl_FragColor = vec4(uColor, pow(ex, 1.8) * fy * uOpacity * sh);
-        }
-      `,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
-    });
-    const rGeo = new THREE.PlaneGeometry(18, 108);
-    const rCnt = highQuality ? 7 : 4;
-    for (let i = 0; i < rCnt; i++){
-      const m = new THREE.Mesh(rGeo, _wGodRayMat);
-      m.position.set(-54 + i * (108 / Math.max(1, rCnt - 1)), 48, -145 - (i % 3) * 28);
-      m.rotation.z = -0.25 + (i % 3) * 0.035;
-      m.userData.noShadow = true;
-      _wGodRayGroup.add(m);
-    }
-    _wGroup.add(_wGodRayGroup);
-
     _wCloudGroup = new THREE.Group();
-    _wCloudTopMat = new THREE.MeshBasicMaterial({ color:'#fffef8', transparent:true, opacity:0.86, depthWrite:false, fog:false });
-    _wCloudBotMat = new THREE.MeshBasicMaterial({ color:'#c6dcf2', transparent:true, opacity:0.74, depthWrite:false, fog:false });
-    const cCnt = highQuality ? 12 : 7;
-    for (let i = 0; i < cCnt; i++){
-      const cg = new THREE.Group();
-      const ang = (i / cCnt) * Math.PI * 2 + (i % 3) * 0.12;
-      const rad = 225 + (i % 3) * 38;
-      const cy = 54 + (i % 4) * 13;
-      cg.position.set(Math.cos(ang) * rad, cy, Math.sin(ang) * rad);
-      for (let p = 0; p < 5; p++){
-        const pr = 7.2 + (p === 2 ? 4.4 : (p % 2) * 2.2);
-        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(pr, 1), p < 2 ? _wCloudBotMat : _wCloudTopMat);
-        puff.position.set((p - 2) * 7.4, (p === 2 ? 3.0 : (p % 2) * 1.2) - (p < 2 ? 1.4 : 0), (p % 2 ? 2.2 : -2.2));
-        puff.scale.set(1.42, 0.52, 1.04);
-        cg.add(puff);
-      }
-      cg.lookAt(0, cy * 0.8, 0);
-      cg.userData = { ang, rad, cy, spd: 0.0018 + (i % 3) * 0.0009 };
-      _wCloudGroup.add(cg);
-    }
-    _wGroup.add(_wCloudGroup);
-
-    const TREE_COUNT = highQuality ? 120 : 64;
-    const canopyGeo = new THREE.IcosahedronGeometry(2.35, 1);
-    canopyGeo.translate(0, 4.1, 0);
-    const canopyMat = new THREE.MeshStandardMaterial({ color:'#ffffff', roughness:0.86, metalness:0.02 });
-    _wTreeCanopyInst = new THREE.InstancedMesh(canopyGeo, canopyMat, TREE_COUNT);
-    _wTreeCanopyInst.frustumCulled = false;
-
-    const trunkGeo = new THREE.CylinderGeometry(0.24, 0.42, 3.0, 6);
-    trunkGeo.translate(0, 1.5, 0);
-    const trunkMat = new THREE.MeshStandardMaterial({ color:'#6b4428', roughness:0.90, metalness:0.02 });
-    _wTreeTrunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, TREE_COUNT);
-    _wTreeTrunkInst.frustumCulled = false;
-
-    _wGroup.add(_wTreeTrunkInst, _wTreeCanopyInst);
+    _wGodRayGroup.visible = false;
+    _wCloudGroup.visible = false;
+    _wGroup.add(_wGodRayGroup, _wCloudGroup);
     scene.add(_wGroup);
     return _wGroup;
   }
 
   function updateAllCourseBackground(ctx){
-    const {
-      THREE, scene, camera, cloudGroup, texToonGrad, highQuality,
-      env, phase, dt, meD, course, waterLeft, waterRight, flatSide,
-      gLInY, gLOutY, gRInY, gROutY, ROAD_HALF_W, CURB_W, TERRAIN_W,
-      sampleSpinePosition
-    } = ctx;
-
+    const { THREE, scene, cloudGroup, texToonGrad, highQuality } = ctx;
     const grp = ensureWorldOverlay(THREE, scene, texToonGrad, highQuality);
     grp.visible = true;
-    const nowS = performance.now() * 0.001;
-
-    const noRays = (phase === 'night' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
-    _wGodRayGroup.visible = false;   // v21: real volumetric light in gfx.js
-    if (false){
-      _wGodRayGroup.position.set(camera.position.x, camera.position.y, camera.position.z);
-      _wGodRayMat.uniforms.uTime.value = nowS;
-      if (env === 'undersea'){
-        _wGodRayMat.uniforms.uColor.value.set('#7dd3fc');
-        _wGodRayMat.uniforms.uOpacity.value = highQuality ? 0.050 : 0.030;
-      } else if (phase === 'sunset'){
-        _wGodRayMat.uniforms.uColor.value.set('#ffcb78');
-        _wGodRayMat.uniforms.uOpacity.value = highQuality ? 0.048 : 0.028;
-      } else if (env === 'secret_garden' || env === 'desert_oasis' || env === 'savanna'){
-        _wGodRayMat.uniforms.uColor.value.set('#ffefc0');
-        _wGodRayMat.uniforms.uOpacity.value = highQuality ? 0.038 : 0.022;
-      } else {
-        _wGodRayMat.uniforms.uColor.value.set('#fff6d6');
-        _wGodRayMat.uniforms.uOpacity.value = highQuality ? 0.024 : 0.015;
-      }
-    }
-
-    const hideClouds = (env === 'undersea' || env === 'giant_room' || env === 'space_station' || env === 'night_highway');
-    _wCloudGroup.visible = false;    // v21: clouds live in the HDR sky shader
     if (cloudGroup) cloudGroup.visible = false;
-    if (false){
-      _wCloudGroup.position.set(camera.position.x, camera.position.y, camera.position.z);
-      if (phase === 'night'){
-        _wCloudTopMat.color.set('#334c78'); _wCloudTopMat.opacity = 0.36;
-        _wCloudBotMat.color.set('#182848'); _wCloudBotMat.opacity = 0.30;
-      } else if (phase === 'sunset'){
-        _wCloudTopMat.color.set('#ffe4b8'); _wCloudTopMat.opacity = 0.86;
-        _wCloudBotMat.color.set('#e88464'); _wCloudBotMat.opacity = 0.78;
-      } else if (env === 'dessert_bakery'){
-        _wCloudTopMat.color.set('#fff6fa'); _wCloudTopMat.opacity = 0.88;
-        _wCloudBotMat.color.set('#f4bdd4'); _wCloudBotMat.opacity = 0.74;
-      } else if (env === 'calm_trail'){
-        _wCloudTopMat.color.set('#e6edf2'); _wCloudTopMat.opacity = 0.56;
-        _wCloudBotMat.color.set('#b8cad4'); _wCloudBotMat.opacity = 0.44;
-      } else {
-        _wCloudTopMat.color.set('#fffef8'); _wCloudTopMat.opacity = 0.84;
-        _wCloudBotMat.color.set('#bdd8f2'); _wCloudBotMat.opacity = 0.70;
-      }
-      for (const cg of _wCloudGroup.children){
-        cg.userData.ang += cg.userData.spd * dt;
-        cg.position.x = Math.cos(cg.userData.ang) * cg.userData.rad;
-        cg.position.z = Math.sin(cg.userData.ang) * cg.userData.rad;
-        cg.lookAt(0, cg.position.y * 0.72, 0);
-      }
-    }
-
-    _wTreeCanopyInst.visible = _wTreeTrunkInst.visible = false;
     window.FUNRIDE_TREES.updateGroundcover(ctx, FOLIAGE_PALETTES, sampleTerrainHeight);
   }
 
