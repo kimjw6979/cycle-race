@@ -549,13 +549,11 @@
   }
   function attachBox(rig, kit){ const b = window.FUNRIDE_BATCH.cloneProp(boxProto(kit)); rig.bikeGroup.add(b); rig.dlvBox = b; b.userData.pile.forEach(p => { p.visible = false; }); return rig; }
   function animateBox(rig, r, race, now){
-    const b = rig.dlvBox; if (!b) return; const o = r.me ? carrying(race) : null, n = r.me ? (o ? [0, 1, 2, 2, 1, 3, 3, 4][ORDERS.indexOf(o)] : 0) : (r.num2 || 0);
+    const b = rig.dlvBox; if (!b) return; const o = r.me ? carrying(race) : null, n = r.me ? (o ? [0, 1, 2, 2, 1, 3, 3, 4][ORDERS.indexOf(o)] : 0) : race.riders.indexOf(r) % 4;
     b.userData.pile.forEach((p, i) => { p.visible = i < n; p.rotation.z = Math.sin(now * 7 + i * 0.6) * 0.012 * i * Math.min(1, (r.v || 0) / 6); });
   }
-  const NICK = ['번개손 철수', '총알배송 영희', '국물사수 만식', '단무지 두배', '오토바이보다 민수', '언덕위의 제왕', '골목길 박사', '초인종 장인', '식기전에 도착', '별다섯 수집가', '리뷰천사 지은', '곱빼기 상민', '김치국물 안흘림', '지름길의 신', '콜라 안흔듦'];
-  const pickRivals = list => { const n = NICK.slice().sort(() => Math.random() - 0.5); return list.map((r, i) => Object.assign({}, r, { name: n[i % n.length], num2: i % 4 })); };
   const rivalBox = i => BOX_KIT_LIST[(i * 5 + 1) % 6];
 
-  window.FUNRIDE_DELIVERY = { ORDERS, BOX_KITS, BOX_KIT_LIST, getBoxKit, rivalBox, pickRivals, attachBox, animateBox, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, drag, fillResult, avgStars, won, pickAt, dropAt, starsFor,
+  window.FUNRIDE_DELIVERY = { ORDERS, BOX_KITS, BOX_KIT_LIST, getBoxKit, rivalBox, attachBox, animateBox, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, drag, fillResult, avgStars, won, pickAt, dropAt, starsFor,
     kit: { paint, surf, speck, edges, SURF, waterMat, pl, ball, ex, person, createGate, rr } };
 })();

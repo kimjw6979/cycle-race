@@ -8,21 +8,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=33kick"></script>
-<script src="./batch.js?v=33kick"></script>
-<script src="./trees.js?v=33kick"></script>
-<script src="./water.js?v=33kick"></script>
-<script src="./particles.js?v=33kick"></script>
-<script src="./actor.js?v=33kick"></script>
-<script src="./human.js?v=33kick"></script>
-<script src="./courses.js?v=33kick"></script>
-<script src="./effects.js?v=33kick"></script>
-<script src="./dino_flume.js?v=33kick"></script>
-<script src="./mine_race.js?v=33kick"></script>
-<script src="./clock_tower.js?v=33kick"></script>
-<script src="./trike_race.js?v=33kick"></script>
-<script src="./delivery.js?v=33kick"></script>
-<script src="./kick_race.js?v=33kick"></script>
+<script src="./gfx.js?v=34names"></script>
+<script src="./batch.js?v=34names"></script>
+<script src="./trees.js?v=34names"></script>
+<script src="./water.js?v=34names"></script>
+<script src="./particles.js?v=34names"></script>
+<script src="./actor.js?v=34names"></script>
+<script src="./human.js?v=34names"></script>
+<script src="./courses.js?v=34names"></script>
+<script src="./effects.js?v=34names"></script>
+<script src="./dino_flume.js?v=34names"></script>
+<script src="./mine_race.js?v=34names"></script>
+<script src="./clock_tower.js?v=34names"></script>
+<script src="./trike_race.js?v=34names"></script>
+<script src="./delivery.js?v=34names"></script>
+<script src="./kick_race.js?v=34names"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -2807,7 +2807,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v33</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v34</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -17322,15 +17322,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
     const isOvalCourse = isKeirinCourse || course.env === 'velodrome';
     const targetPeloton = course.isTrikeRace ? Math.max(12, DIFF_PELOTON[c.diff] || 12) : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10));
-    const rivalPool = course.isTrikeRace
-      ? window.FUNRIDE_TRIKE.pickRivals(pickMultinationalRivals(targetPeloton - 1))
-      : course.isKick
-      ? window.FUNRIDE_KICK.pickRivals(pickMultinationalRivals(targetPeloton - 1))
-      : course.isDelivery
-      ? window.FUNRIDE_DELIVERY.pickRivals(pickMultinationalRivals(targetPeloton - 1))
-      : (isKeirinCourse
-              ? KEIRIN_RIVALS
-              : pickMultinationalRivals(Math.max(1, targetPeloton - 1)));
+    // One roster for every course: names come from RIVALS / FOREIGN_RIVALS_BY_REGION (and KEIRIN_RIVALS) only, never from a course file
+    const rivalPool = isKeirinCourse ? KEIRIN_RIVALS : pickMultinationalRivals(Math.max(1, targetPeloton - 1));
+    if (course.isTrikeRace) rivalPool.forEach((r, i) => { r.color = window.FUNRIDE_TRIKE.rivalRide(i + 1).body; });   // leaderboard dot = toy colour
 
     // Raised & balanced ability slots (1.08 down to 0.88) shuffled every race so all 4 tiers feel genuinely competitive!
     const rCount = rivalPool.length;

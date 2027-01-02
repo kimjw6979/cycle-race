@@ -338,8 +338,6 @@
   };
   const TRIKE_KIT_LIST = Object.values(TRIKE_KITS), getTrikeKit = id => TRIKE_KITS[id] || TRIKE_KITS.cherry_red;
   const TYPES = ['car', 'trike', 'quad'], rivalRide = i => { const k = TRIKE_KIT_LIST[(i * 5 + 1) % 6], type = TYPES[i % 3]; return Object.assign({}, k, { id: k.id + '_' + type, type }); };
-  const NICK = ['콧물대장 민준', '젤리도둑 서연', '낮잠거부 도윤', '양말한짝 지우', '까까주세요 하준', '공룡박사 이안', '유치원짱 수아', '우유수염 시우', '숨바꼭질 지호', '떼쓰기왕 예준', '곰돌이반장 하은', '세살형님 은우', '물웅덩이 채원', '간식탐정 유준', '엄마몰래 나은'];
-  const pickRivals = list => { const n = NICK.slice().sort(() => Math.random() - 0.5); return list.map((r, i) => Object.assign({}, r, { name: `${{ car: '🚗', trike: '🚲', quad: '🚴' }[TYPES[(i + 1) % 3]]} ${n[i % n.length]}`, color: rivalRide(i + 1).body })); };
 
   let _pin = null, _blur = null;
   const blurTex = () => _blur || (_blur = paint(256, 256, g => { const n = 7; for (let i = 0; i < n; i++){ g.fillStyle = RAINBOW[i]; g.beginPath(); g.arc(128, 128, 124 - i * 15, 0, 7); g.fill(); } g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(128, 128, 16, 0, 7); g.fill(); }));
@@ -419,5 +417,5 @@
     if (m.auraRing){ const on = !!((r.me && fever) || isDuel); m.auraRing.visible = on; if (on){ const p = 1 + Math.sin(now * 13) * 0.07; m.auraRing.scale.set(p, p, 1); m.auraRing.material.color.set(isDuel ? '#f43f5e' : RAINBOW[Math.floor(now * 7) % 7]); } }
   }
 
-  window.FUNRIDE_TRIKE = { TRIKE_KITS, TRIKE_KIT_LIST, getTrikeKit, rivalRide, pickRivals, createRide3D, animateRide3D, makePools, look, update, hide, zoneOf, play, honk, rivalPace };
+  window.FUNRIDE_TRIKE = { TRIKE_KITS, TRIKE_KIT_LIST, getTrikeKit, rivalRide, createRide3D, animateRide3D, makePools, look, update, hide, zoneOf, play, honk, rivalPace };
 })();

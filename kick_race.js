@@ -195,8 +195,6 @@
     const u = ((ph / TAU) % 1 + 1) % 1; if (kick > 0.8 && m.u0 !== undefined && m.u0 > u && Math.abs(o.z) < 30){ const [x, z] = at3(Math.sign(lead) * 0.22, 0.1); for (let i = 0; i < (r.me ? 6 : 2); i++) E(x, o.y + 0.04, z, (R() - 0.5) * 0.9, 0.4 + R() * 0.5, 0.9 + R(), { g: 1.2, life: 0.45, size: 0.07 + R() * 0.05, shape: 0, color: '#e8ddd0' }); } m.u0 = u;
     if (r.me && r.landT > 0.30) for (let i = 0; i < 5; i++){ const a = R() * TAU; E(o.x, o.y + 0.05, o.z, Math.cos(a) * 1.8, 0.5 + R(), Math.sin(a) * 1.8, { g: 1.5, life: 0.6, size: 0.14, shape: 0, color: '#f2e8d8' }); }
   }
-  const NICK = ['씽씽이 대장', '무릎보호대 준', '등교 1등 하린', '번개발 태오', '헬멧요정 소율', '브레이크 몰라', '하교길 폭주 지안', '껌정운동화 현우', '야호 메아리 다은', '붕붕발 서준', '점프중독 이솔', '엄마보다 빠른 유나', '왼발의 달인', '오른발의 전설', '두발은 반칙'];
-  const pickRivals = list => { const n = NICK.slice().sort(() => Math.random() - 0.5); return list.map((r, i) => Object.assign({}, r, { name: `🛴 ${n[i % n.length]}` })); };
 
   /* =====================================================================
      3. Surfaces and ribbons
@@ -376,5 +374,5 @@
   }
   function hide(){ alive = false; skyNow = null; if (S){ for (const k in S) S[k].hide(); arch.visible = ramp.visible = false; } }
 
-  window.FUNRIDE_KICK = { BOARD_KITS, BOARD_KIT_LIST, getBoardKit, rivalBoard, pickRivals, createRider3D, animateRider3D, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, boost, rivalGlides, toggleHold, fillResult, dropIn, DROPS, rampAt, best, camLift };
+  window.FUNRIDE_KICK = { BOARD_KITS, BOARD_KIT_LIST, getBoardKit, rivalBoard, createRider3D, animateRider3D, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, boost, rivalGlides, toggleHold, fillResult, dropIn, DROPS, rampAt, best, camLift };
 })();

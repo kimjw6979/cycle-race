@@ -3,6 +3,7 @@
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
    - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v34: one rider roster for every course (no course-specific nicknames)
    - v33: added kick scooter race 22km
    - v32: added bicycle delivery rider 24km; removed Taebaek Mediofondo, Seoul Vivid City Tour and Ocean Swim
    - v31: high-angle camera replaces the close-up; seated riders' arm/leg skin fixed
