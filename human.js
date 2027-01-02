@@ -406,5 +406,41 @@
     return A.instance('cyclist_ngr', () => cyclistProto(texShadow, pose), kitColors(kit));
   }
 
-  window.FUNRIDE_HUMAN = { limbGLSL, HEAD, HEAD_Y, HEAD_Z, K, kitColors, sculptBody, headGear, helmet, frame, pt, registerPattern, createCyclist, dressPilot, std, tubeBetween, pipe };
+  /* =====================================================================
+     STANDING RIDER — kick scooters. board(group) builds the scooter and returns its moving nodes;
+     pose(parts) stands the body in its rest pose for binding
+     ===================================================================== */
+  function standerProto(pat, texShadow, board, pose){
+    const root = new THREE.Group(), bikeGroup = new THREE.Group(); root.add(bikeGroup);
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.90, 22), new THREE.MeshBasicMaterial({ map: texShadow, transparent: true, depthWrite: false, opacity: 0.55 }));
+    sh.rotation.x = -Math.PI / 2; sh.scale.set(0.50, 0.95, 1); sh.position.y = 0.025; sh.userData.noShadow = true; root.add(sh);
+    const parts = Object.assign({ root, bikeGroup, blob: sh }, board(bikeGroup));
+    const aura = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.94, 40), new THREE.MeshBasicMaterial({ color:'#22d3ee', transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.055; aura.visible = false; aura.userData.noShadow = true; root.add(aura); parts.auraRing = aura;
+    const riderGroup = new THREE.Group(); bikeGroup.add(riderGroup);
+    const node = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+    const pelvisGroup = node(riderGroup, 0, 1.0, 0.05), torsoPivot = node(pelvisGroup, 0, 0.03, 0), headPivot = node(torsoPivot, 0, 0.58, -0.02);
+    const arm = () => ({ upper: node(riderGroup), elbow: node(riderGroup), forearm: node(riderGroup), hand: node(riderGroup) });
+    const leg = () => ({ thigh: node(riderGroup), knee: node(riderGroup), calf: node(riderGroup), footGroup: node(riderGroup) });
+    Object.assign(parts, { riderGroup, pelvisGroup, torsoPivot, headPivot, leftArm: arm(), rightArm: arm(), leftLeg: leg(), rightLeg: leg() });
+    const hg = node(headPivot, 0, HEAD_Y, HEAD_Z); hg.scale.setScalar(HEAD); headGear(hg, 'bike');
+    pose(parts); root.updateMatrixWorld(true);
+    const T = torsoPivot, hip = pt(T, 0, -0.03, 0.01), neck = pt(T, 0, 0.525, 0), up = neck.clone().sub(hip), len = up.length(); up.normalize();
+    const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize(), H = frame(headPivot); H.c = pt(headPivot, 0, HEAD_Y, HEAD_Z);
+    const mk = n => [pt(n, 0, -0.5, 0), pt(n, 0, 0.5, 0)];
+    A.fuse(root, parts, { pattern: pat, rigid: () => true, extra: ({ boneIdx: bi, chunks }) => {
+      const B = { pelvis: bi(pelvisGroup), torso: bi(T), head: bi(headPivot) };
+      const arms = [[parts.leftArm, -1], [parts.rightArm, 1]].map(([a, side]) => { const [sh0, el] = mk(a.upper), [, wr] = mk(a.forearm);
+        return { side, sh: sh0, el, wr: wr.clone().addScaledVector(wr.clone().sub(el).normalize(), -0.028), hand: v3(-side * 0.10, -0.20, -1).normalize(), handSide: v3(1, 0, 0), curl: 1, bones: [bi(a.upper), bi(a.forearm), bi(a.hand)] }; });
+      const legs = [[parts.leftLeg, -1], [parts.rightLeg, 1]].map(([l, side]) => { const [hp, kn] = mk(l.thigh), [, an] = mk(l.calf), ff = frame(l.footGroup);
+        return { side, hip: hp, kn, an, toe: ff.fwd, down: ff.up.clone().negate(), bones: [bi(l.thigh), bi(l.calf), bi(l.footGroup)] }; });
+      const J = { hip, up, back, right, neck, len, head: H, headScale: HEAD, arms, legs, kneeFwd: v3(0, 0, -1) };
+      registerPattern(pat, J, 1, { cuff: ['0.60', '0.69'], hem: ['0.66', '0.745'], glove: '1.0', shod: '1.0' });
+      chunks.push(sculptBody(J, B, 1, 64, 0.0165));
+    } });
+    return BATCH.compact(root);
+  }
+  function createStander(key, kit, texShadow, board, pose){ return A.instance('stand_' + key, () => standerProto('human_kick', texShadow, board, pose), kitColors(kit)); }
+
+  window.FUNRIDE_HUMAN = { limbGLSL, HEAD, HEAD_Y, HEAD_Z, K, kitColors, sculptBody, headGear, helmet, frame, pt, registerPattern, createCyclist, createStander, dressPilot, std, tubeBetween, pipe };
 })();

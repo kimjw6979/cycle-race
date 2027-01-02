@@ -3,6 +3,7 @@
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
    - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v33: added kick scooter race 22km
    - v32: added bicycle delivery rider 24km; removed Taebaek Mediofondo, Seoul Vivid City Tour and Ocean Swim
    - v31: high-angle camera replaces the close-up; seated riders' arm/leg skin fixed
    - v30: carts switch tracks to overtake; the player can switch too
@@ -22,6 +23,7 @@
     mine_race:     { label:'광산 레이스 25km', tagClass:'minerace' },
     clock_tower:   { label:'시계탑 업힐 10km', tagClass:'clocktower' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
+    kick_race:     { label:'킥보드 레이스 22km', tagClass:'kickrace' },
     delivery:      { label:'배달 라이더 24km', tagClass:'delivery' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
     snow:          { label:'겨울 눈길',       tagClass:'snow' },
@@ -180,6 +182,12 @@
       { name:'🫧 3구간 · 비눗방울 공원 산책로', phase:'day', to:0.80 },
       { name:'🛴 4구간 · 동네 횡단보도 추월 스프린트', phase:'day', to:1.01 }
     ],
+    kick_race: [
+      { name:'🌸 1구간 · 벚꽃 등굣길', phase:'day', to:0.25 },
+      { name:'🛹 2구간 · 야호 스케이트파크', phase:'day', to:0.50 },
+      { name:'🌊 3구간 · 바닷가 언덕 마을', phase:'sunset', to:0.75 },
+      { name:'🎡 4구간 · 별빛 놀이공원', phase:'night', to:1.01 }
+    ],
     delivery: [
       { name:'🍢 1구간 · 전통시장 골목 (주문 1~2)', phase:'day', to:0.25 },
       { name:'🏘️ 2구간 · 하늘마을 언덕길 (주문 3~4)', phase:'sunset', to:0.50 },
@@ -303,6 +311,41 @@
   };
 
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: KICK SCOOTER RACE (22KM, 7 DESCENTS) ===== */
+    kick_race22: {
+      name:'🛴 이벤트 · 킥보드 레이스 (야호 내리막 7개 22km)', env:'kick_race', group:'event',
+      isKick:true,
+      longBadge:'🛴 킥보드 22km', badgeClass:'kickrace',
+      desc:'페달 한 바퀴에 킥 한 번! 한 발로 씽씽 달리다 내리막에서는 페달을 멈추고 두 발 올려 야호~! 푹 쉬면 터보킥, 점프대에서는 공중 회전까지. 벚꽃 등굣길 → 스케이트파크 → 노을 진 바닷가 마을 → 밤 놀이공원 22km!',
+      // the descents below are mirrored in kick_race.js (DROPS)
+      segments:[
+        { name:'등굣길 언덕 KOM',        kind:'kom',    start:700,   end:2400 },
+        { name:'스케이트파크 SPRINT',    kind:'sprint', start:8600,  end:9300 },
+        { name:'바닷가 언덕 마을 KOM',   kind:'kom',    start:11700, end:13200 },
+        { name:'놀이공원 피니시 SPRINT', kind:'sprint', start:20700, end:22000 }
+      ],
+      tdfMarks:[
+        { d:60,    text:'🛴 페달 한 바퀴 = 킥 한 번! 씽씽 달려서 학교로 출발!' },
+        { d:5600,  text:'🛹 스케이트파크 입장! 이번 점프대는 더 길어요!' },
+        { d:11100, text:'🌊 바닷가 언덕 마을! 가장 긴 오르막이지만 그다음은 가장 신나는 내리막!' },
+        { d:16620, text:'🎡 놀이공원에 불이 켜졌어요! 관람차와 불꽃놀이가 기다려요!' }
+      ],
+      segs:[
+        // 1. Cherry-blossom school run (0..5.5km)
+        [700,  0.0,  0.03], [900,  1.8, -0.06], [900,  2.8,  0.07], [550, -4.4,  0.03],
+        [750,  0.2, -0.06], [600,  1.5,  0.05], [600,  3.0, -0.04], [500, -5.0,  0.02],
+        // 2. Skate park (5.5..11km)
+        [800,  0.0,  0.04], [900,  1.6, -0.07], [700,  3.4,  0.07], [600, -4.8, -0.03],
+        [900,  0.5,  0.06], [900,  2.4, -0.07], [700, -4.2,  0.03],
+        // 3. Seaside hill town (11..16.5km)
+        [700,  0.4, -0.05], [900,  3.0,  0.07], [700,  4.6, -0.06], [650, -5.2,  0.04],
+        [850,  0.0, -0.06], [900,  2.6,  0.06], [800, -3.8, -0.03],
+        // 4. Amusement park at night (16.5..22km)
+        [900,  0.0,  0.05], [900,  1.4, -0.06], [800,  3.6,  0.06], [700, -5.0, -0.03],
+        [800,  0.3,  0.05], [700,  2.0, -0.05], [700,  0.0,  0.00]
+      ]
+    },
+
     /* ===== EVENT GAME: BICYCLE DELIVERY RIDER (24KM, 8 ORDERS) ===== */
     delivery24: {
       name:'🚴 이벤트 · 자전거 배달 라이더 (주문 8건 24km)', env:'delivery', group:'event',
@@ -899,7 +942,7 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 자전거 배달 라이더 24km · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 킥보드 레이스 22km · 자전거 배달 라이더 24km · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },

@@ -229,6 +229,29 @@
       if (muted || !ensure()) return;
       noiseHit('bandpass', 2600, 1800, 5, 0.10, 0.07); setTimeout(() => { noiseHit('highpass', 5200, 7400, 1.2, 0.07, 0.30); beep(1567.98, 0.30, 0.09, 'sine'); beep(2093, 0.42, 0.08, 'sine'); }, 110);
     }
+    /* ---- kick scooter ---- */
+    function kickTap(odd){ if (muted || !ensure()) return; noiseHit('bandpass', odd ? 620 : 540, 260, 1.6, 0.13, 0.07); noiseHit('bandpass', 1900, 900, 2.2, 0.045, 0.11, 0.02); }
+    // a cheerful two-note yodel: "ya-ho~"
+    function yahoo(){
+      if (muted || !ensure()) return;
+      for (const [f0, f1, off, d, q] of [[392, 523.25, 0, 0.26, 900], [698.46, 783.99, 0.27, 0.85, 1150]]) for (const [r, v] of [[1, 0.085], [1.006, 0.05], [2, 0.03]]){
+        const t = AC.currentTime + off, o = AC.createOscillator(), b = AC.createBiquadFilter(), g = AC.createGain(), vb = AC.createOscillator(), vg = AC.createGain(); o.type = 'sawtooth'; b.type = 'lowpass'; b.frequency.value = q * 1.5; b.Q.value = 3; o.frequency.setValueAtTime(f0 * r, t); o.frequency.exponentialRampToValueAtTime(f1 * r, t + 0.09); vb.frequency.value = 6; vg.gain.value = d > 0.5 ? 11 : 0; vb.connect(vg).connect(o.frequency);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + d * 0.55); g.gain.exponentialRampToValueAtTime(0.0006, t + d); o.connect(b).connect(g).connect(AC.destination); o.start(t); vb.start(t); o.stop(t + d + 0.02); vb.stop(t + d + 0.02);
+      }
+    }
+    function jumpWhoosh(){ if (muted || !ensure()) return; noiseHit('bandpass', 420, 2400, 1.2, 0.16, 0.55); [523.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => beep(f, 0.10, 0.07, 'triangle'), i * 75)); }
+    function landThump(){ if (muted || !ensure()) return; noiseHit('lowpass', 260, 70, 1, 0.34, 0.16); noiseHit('bandpass', 1300, 500, 3, 0.09, 0.07); setTimeout(() => noiseHit('lowpass', 220, 80, 1, 0.14, 0.10), 95); }
+    function turboKick(){
+      if (muted || !ensure()) return; noiseHit('bandpass', 300, 3200, 0.9, 0.22, 0.9);
+      const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(660, t + 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.75); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.8);
+    }
+    // small hard wheels hum on the ground and fall silent in the air; the sea and the fairground sit underneath
+    function updateKick(kmh, glide, zone, air){
+      if (!AC || !windGain || !windFilter) return;
+      const k = Math.min(1, kmh / 50), b = { school:0.010, skate:0.014, sea:0.034, fair:0.030 }[zone] || 0.014;
+      windGain.gain.setTargetAtTime(muted ? 0 : air ? 0.05 : b + k * (glide ? 0.13 : 0.085), AC.currentTime, air ? 0.03 : 0.12);
+      windFilter.frequency.setTargetAtTime(air ? 1300 : (zone === 'sea' ? 420 : 230) + k * (glide ? 900 : 560), AC.currentTime, 0.12);
+    }
     let lastPawl = 0;
     // street hum, river breeze, night-market bustle; the freewheel ticks while coasting
     function updateDelivery(kmh, rpm, zone){
@@ -349,7 +372,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, bikeBell, doorbell, orderChime, cashRegister, updateDelivery, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, kickTap, yahoo, jumpWhoosh, landThump, turboKick, updateKick, bikeBell, doorbell, orderChime, cashRegister, updateDelivery, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler
     };
   })();
 

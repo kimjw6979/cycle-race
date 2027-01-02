@@ -126,7 +126,7 @@
 
   /* ---- pay slip on the result sheet ---- */
   function fillResult(race, el, bestMoney){
-    if (!el) return; const q = race.dlv; el.hidden = !q || !race.course.isDelivery; if (el.hidden) return;
+    if (!el) return; const q = race.dlv; el.hidden = !q; if (el.hidden) return;
     const a = avgStars(q);
     el.innerHTML = `<div class="dlv-sum"><b>${won(q.money)}</b><span>${q.res.length ? `${rankOf(a)} · 평균 ★${a.toFixed(1)} · ${q.res.length}/8건 배달` : '배달 완료 전 종료'}${bestMoney ? ` · ${bestMoney}` : ''}</span></div>`
       + `<div class="dlv-list">${q.res.map(r => { const o = ORDERS[r.i]; return `<div class="dlv-row"><span>${o.icon} ${o.food}</span><span class="dlv-st">${starText(r.st)}</span><span>${r.late > 0 ? `${r.late}초 지각` : `${-r.late}초 빠름`}</span><b>${won(r.pay)}</b></div>`; }).join('')}</div>`;
@@ -556,5 +556,6 @@
   const pickRivals = list => { const n = NICK.slice().sort(() => Math.random() - 0.5); return list.map((r, i) => Object.assign({}, r, { name: n[i % n.length], num2: i % 4 })); };
   const rivalBox = i => BOX_KIT_LIST[(i * 5 + 1) % 6];
 
-  window.FUNRIDE_DELIVERY = { ORDERS, BOX_KITS, BOX_KIT_LIST, getBoxKit, rivalBox, pickRivals, attachBox, animateBox, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, drag, fillResult, avgStars, won, pickAt, dropAt, starsFor };
+  window.FUNRIDE_DELIVERY = { ORDERS, BOX_KITS, BOX_KIT_LIST, getBoxKit, rivalBox, pickRivals, attachBox, animateBox, makePools, look, update, hide, zoneOf, play, hud, newState, snapshot, drag, fillResult, avgStars, won, pickAt, dropAt, starsFor,
+    kit: { paint, surf, speck, edges, SURF, waterMat, pl, ball, ex, person, createGate, rr } };
 })();
