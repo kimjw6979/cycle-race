@@ -1,6 +1,6 @@
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Next-Gen Web Audio, Optical FX & World Engine (effects.js v25-NGR)
-   - Full Web Audio synthesizer (Wind, Shift, Overdrive, Bell, F1 Start, Water, Hooves, Dino)
+   - Full Web Audio synthesizer (Wind, Shift, Overdrive, Bell, F1 Start, Water, Dino, Mine, Clockwork)
    - F1 5-Pod Red Light Starting Gantry HUD overlay & Cut-In Banner
    - Optical High-Speed Peripheral Motion Blur & Water-Course Lens Spray Droplets
    - Photorealistic Botanical Foliage Palettes & Multi-Octave Ridged Terrain Heightmap
@@ -127,71 +127,6 @@
       src.start(now);
     }
 
-    function derbyFanfare(){
-      if (muted || !ensure()) return;
-      const notes = [[392, 0, 0.11], [523.25, 110, 0.11], [659.25, 220, 0.11], [783.99, 330, 0.19], [659.25, 530, 0.11], [783.99, 650, 0.38]];
-      notes.forEach(([f, ms, d]) => setTimeout(() => beep(f, d, 0.13, 'sawtooth'), ms));
-    }
-
-    function gateClang(){
-      if (muted || !ensure()) return;
-      const now = AC.currentTime;
-      for (const [f0, f1, dur, vol] of [[420, 140, 0.16, 0.18], [980, 320, 0.10, 0.12]]){
-        const o = AC.createOscillator(), g = AC.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(f0, now);
-        o.frequency.exponentialRampToValueAtTime(f1, now + dur);
-        g.gain.setValueAtTime(vol, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        o.connect(g).connect(AC.destination);
-        o.start(now); o.stop(now + dur + 0.01);
-      }
-    }
-
-    function horseJump(perfect, isWater){
-      if (muted || !ensure()) return;
-      const now = AC.currentTime;
-      const o = AC.createOscillator(), g = AC.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(perfect ? 440 : 320, now);
-      o.frequency.exponentialRampToValueAtTime(perfect ? 880 : 520, now + 0.18);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
-      o.connect(g).connect(AC.destination);
-      o.start(now); o.stop(now + 0.22);
-      if (perfect){
-        setTimeout(() => beep(1046.5, 0.14, 0.11, 'sine'), 110);
-      }
-      if (isWater){
-        setTimeout(() => swimSplash(), 260);
-      }
-    }
-
-    let lastHoofMs = 0, hoofStep = 0;
-    function updateHooves(speedKmh, rpm, active, isDirt){
-      updateWind(speedKmh, active);
-      if (muted || !active || !AC || speedKmh < 5) return;
-      const nowMs = performance.now();
-      const beatMs = Math.max(95, Math.min(260, 14500 / Math.max(40, rpm || (speedKmh * 2.5))));
-      const rhythm = [0.65, 0.65, 0.72, 1.55][hoofStep % 4];
-      if (nowMs - lastHoofMs >= beatMs * rhythm){
-        lastHoofMs = nowMs;
-        hoofStep = (hoofStep + 1) % 4;
-        const t0 = AC.currentTime;
-        const o = AC.createOscillator(), flt = AC.createBiquadFilter(), g = AC.createGain();
-        o.type = 'triangle';
-        const baseF = isDirt ? 132 : 168;
-        o.frequency.setValueAtTime(baseF + (hoofStep % 2) * 26 + Math.random() * 18, t0);
-        o.frequency.exponentialRampToValueAtTime(48, t0 + 0.048);
-        flt.type = 'lowpass';
-        flt.frequency.value = isDirt ? 490 : 760;
-        g.gain.setValueAtTime(0.06, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.058);
-        o.connect(flt).connect(g).connect(AC.destination);
-        o.start(t0); o.stop(t0 + 0.062);
-      }
-    }
-
     function duckQuack(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
@@ -243,6 +178,72 @@
       windFilter.frequency.setTargetAtTime(420 + Math.min(920, speedKmh * 18.5), AC.currentTime, 0.12);
     }
 
+    /* Noise burst through a moving filter: steam, sparks, rumble */
+    function noiseHit(type, f0, f1, q, vol, dur, at){
+      if (muted || !ensure()) return;
+      const t = AC.currentTime + (at || 0), n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      s.connect(f).connect(g).connect(AC.destination); s.start(t);
+    }
+    function steamHiss(){ noiseHit('highpass', 2600, 5200, 0.7, 0.15, 1.25); noiseHit('bandpass', 900, 420, 1.2, 0.10, 0.35); }
+    function clockTick(side, k){
+      if (muted || !ensure()) return;
+      const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.setValueAtTime(side ? 1900 : 1420, t); o.frequency.exponentialRampToValueAtTime(side ? 900 : 640, t + 0.03);
+      g.gain.setValueAtTime(0.03 + 0.07 * k, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.06);
+      if (k > 0.6) noiseHit('bandpass', 420, 180, 2, 0.05 * k, 0.09);
+    }
+    // deep bronze bell: inharmonic partials with a long tail
+    function towerBell(strikes, pitch){
+      if (muted || !ensure()) return;
+      for (let s = 0; s < (strikes || 1); s++) for (const [r, v, d] of [[0.5, 0.085, 3.4], [1, 0.100, 2.8], [1.19, 0.055, 2.0], [1.56, 0.040, 1.5], [2.0, 0.050, 1.2], [2.66, 0.022, 0.8]]){
+        const t = AC.currentTime + s * 1.05, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 196 * (pitch || 1) * r;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0006, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.05);
+      }
+    }
+    // rubber-bulb horn: two notes that slide down and up again
+    function hornSqueak(times){
+      if (muted || !ensure()) return;
+      for (let i = 0; i < (times || 1); i++) for (const [f, off, d] of [[820, 0, 0.13], [1080, 0.15, 0.16]]){
+        const t = AC.currentTime + i * 0.42 + off, o = AC.createOscillator(), b = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; b.type = 'bandpass'; b.Q.value = 4; b.frequency.value = f * 1.5;
+        o.frequency.setValueAtTime(f * 1.12, t); o.frequency.exponentialRampToValueAtTime(f * 0.82, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        o.connect(b).connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+      }
+    }
+    function bubblePop(k){
+      if (muted || !ensure()) return;
+      const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = 620 * Math.pow(2, ((k || 0) % 8) * 2 / 12); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.1, t + 0.07);
+      g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.11);
+    }
+    let lastSqk = 0, sqk = 0;
+    function updateTrike(kmh, rpm, zone){
+      if (!AC || !windGain || !windFilter) return;
+      const k = Math.min(1, kmh / 45);
+      windGain.gain.setTargetAtTime(muted || kmh < 3 ? 0 : 0.025 + k * 0.06, AC.currentTime, 0.12); windFilter.frequency.setTargetAtTime(zone === 'sand' ? 700 : 340 + k * 900, AC.currentTime, 0.12);
+      const now = performance.now(), gap = 30000 / Math.max(30, rpm || 0);   // the dry axle squeaks twice per turn
+      if (!muted && rpm > 20 && now - lastSqk > gap){
+        lastSqk = now; sqk ^= 1; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; const f = (sqk ? 1500 : 1180) + Math.min(700, rpm * 5); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (sqk ? 1.25 : 0.82), t + 0.05);
+        g.gain.setValueAtTime(0.022, t); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.06); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.07); noiseHit('bandpass', 900, 500, 3, 0.03, 0.03);
+      }
+    }
+    let lastJoint = 0;
+    function updateMine(kmh, d, zone){
+      if (!AC || !windGain || !windFilter) return;
+      if (muted || kmh < 3){ windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16); return; }
+      const k = Math.min(1, kmh / 50), inside = zone !== 'out' && zone !== 'exit';
+      windGain.gain.setTargetAtTime((inside ? 0.060 : 0.030) + k * 0.085, AC.currentTime, 0.12);
+      windFilter.frequency.setTargetAtTime(inside ? 120 + k * 260 : 260 + k * 800, AC.currentTime, 0.12);
+      const j = Math.floor(d / 8); if (j !== lastJoint){ lastJoint = j; noiseHit('bandpass', 1500, 520, 3.5, 0.07 + k * 0.05, 0.05); noiseHit('bandpass', 1300, 460, 3.5, 0.05 + k * 0.04, 0.05, Math.min(0.28, 1.32 / Math.max(2, kmh / 3.6))); }
+    }
+    function updateBoiler(kmh, zone){
+      if (!AC || !windGain || !windFilter) return;
+      const v = { boiler:0.120, pipe:0.085, gear:0.050, spring:0.070, sky:0.050 }[zone] || 0, f = { boiler:84, pipe:150, gear:190, spring:120, sky:520 }[zone] || 200;
+      windGain.gain.setTargetAtTime(muted ? 0 : v * (0.86 + 0.14 * Math.sin(performance.now() * 0.006)), AC.currentTime, 0.10);
+      windFilter.frequency.setTargetAtTime(f + Math.min(200, kmh * 4), AC.currentTime, 0.2);
+    }
+
     function turnBuoyChime(){
       if (muted || !ensure()) return;
       beep(587.33, 0.14, 0.14, 'triangle');
@@ -269,29 +270,6 @@
       } else {
         beep(440, 0.15, 0.14, 'square');
       }
-    }
-
-    function animalCall(animalId){
-      if (muted || !ensure()) return;
-      const now = AC.currentTime;
-      const o = AC.createOscillator(), g = AC.createGain();
-      if (animalId === 'falcon'){
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(1650, now);
-        o.frequency.exponentialRampToValueAtTime(920, now + 0.22);
-      } else if (animalId === 'lion' || animalId === 'tiger'){
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(190, now);
-        o.frequency.exponentialRampToValueAtTime(110, now + 0.28);
-      } else {
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(520, now);
-        o.frequency.exponentialRampToValueAtTime(760, now + 0.16);
-      }
-      g.gain.setValueAtTime(0.10, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      o.connect(g).connect(AC.destination);
-      o.start(now); o.stop(now + 0.30);
     }
 
     function shiftClick(isUp){
@@ -381,9 +359,9 @@
     function isMuted(){ return muted; }
 
     return {
-      ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep, animalCall,
+      ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, derbyFanfare, gateClang, horseJump, updateHooves, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, steamHiss, clockTick, towerBell, updateMine, updateBoiler, turnBuoyChime
     };
   })();
 
@@ -492,7 +470,8 @@
         ctx.save();
         const cx = W * 0.5, cy = H * 0.48;
         const lines = opts.highQuality ? 22 : 12;
-        const streakCol = opts.feverActive ? '244,142,190' : (isWaterCourse ? '205,244,255' : (opts.phase === 'sunset' ? '254,224,185' : '232,244,255'));
+        const isMine = /^(mine_race|clock_tower)$/.test(opts.env);
+        const streakCol = opts.feverActive ? '244,142,190' : isMine ? '255,176,84' : (isWaterCourse ? '205,244,255' : (opts.phase === 'sunset' ? '254,224,185' : '232,244,255'));
         for (let i = 0; i < lines; i++){
           const a = (i / lines) * Math.PI * 2 + Math.sin(now * 0.0042 + i) * 0.02;
           const r0 = Math.min(W, H) * (0.44 - blurAmt * 0.05);
@@ -592,10 +571,6 @@
       const dune = Math.pow(0.5 + 0.5 * Math.sin(dWorld * 0.015 + latAbs * 0.055 + sideOff), 1.55);
       return (dune * 8.8 + f2 * 1.3 + nz2 * 0.4) * ePow;
     }
-    if (env === 'savanna'){
-      const kopje = Math.max(0, Math.sin(dWorld * 0.007 + sideOff) * Math.cos(latAbs * 0.04) - 0.34) * 11.4;
-      return (fbm * 2.2 + kopje) * ePow;
-    }
     if (env === 'f1_circuit'){
       return (Math.abs(f1) * 7.8 + f2 * 2.4 + nz2 * 0.5) * ePow;
     }
@@ -615,12 +590,9 @@
     snow:           { cols:['#d0e2f0','#b0cde2','#2b5444','#e4f0f8'], trunk:'#403024', sy:1.52, sx:0.80 },
     taebaek:        { cols:['#9e4b28','#b56234','#2d5e34','#853a20'], trunk:'#583422', sy:1.22, sx:1.15 },
     countryside:    { cols:['#3f9a34','#55b03a','#2f8a3a','#6fbf3c'], trunk:'#7a4a2c', sy:1.08, sx:1.16 },
-    savanna:        { cols:['#5d702a','#788534','#485a22','#8e8838'], trunk:'#4d3722', sy:0.66, sx:1.75 },
-    desert_oasis:   { cols:['#a8743c','#946230','#356e38','#b8884e'], trunk:'#664224', sy:0.74, sx:1.35 },
     secret_garden:  { cols:['#3b7038','#558844','#285830','#709e52'], trunk:'#593c26', sy:1.16, sx:1.12 },
     dessert_bakery: { cols:['#df86a6','#e6cc58','#72b3ac','#b886c2'], trunk:'#8f623a', sy:1.05, sx:1.12 },
     f1_circuit:     { cols:['#27542e','#3a6c3c','#1d4024','#4a7d44'], trunk:'#4d3524', sy:1.35, sx:0.90 },
-    horse_derby:    { cols:['#2f6232','#457a3c','#244f28','#5b8c42'], trunk:'#4d3624', sy:1.18, sx:1.06 },
     dino_flume:     { cols:['#245c2c','#3a7432','#194422','#548536'], trunk:'#4a3624', sy:1.25, sx:1.18 }
   };
 

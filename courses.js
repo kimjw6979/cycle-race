@@ -2,8 +2,10 @@
    FUN-RIDE 3D (펀라) — Modular Course Catalog (courses.js)
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
-   - Added: 3 F1 Grand Prix Circuits (Spain Madring 30L, UK Silverstone 40L, Belgium Spa 50L)
-   - Added: Event Game 'Animal Run' (African Savanna 60km)
+   - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v29: removed animal run; added tricycle race 5km
+   - v28: removed horse derby / Venice / sky island / F1 UK; added mine race 25km & steampunk clock tower 10km
+   - Added: Event Game 'Tricycle Race' 5km (replaces Animal Run)
    ========================================================================= */
 (function(){
   const ENV_META = {
@@ -13,8 +15,9 @@
     velodrome:     { label:'트랙 20km',       tagClass:'velodrome' },
     keirin:        { label:'경륜 20km',       tagClass:'keirin' },
     f1_circuit:    { label:'F1 그랑프리',     tagClass:'f1' },
-    savanna:       { label:'애니멀 런 60km',  tagClass:'savanna' },
-    horse_derby:   { label:'렛츠런 × 몽골 30km', tagClass:'horsederby' },
+    trike_race:    { label:'세발자전거 5km', tagClass:'trikerace' },
+    mine_race:     { label:'광산 레이스 25km', tagClass:'minerace' },
+    clock_tower:   { label:'시계탑 업힐 10km', tagClass:'clocktower' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
     ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
@@ -29,8 +32,6 @@
     calm_trail:    { label:'수변 힐링',       tagClass:'calmtrail' },
     space_station: { label:'우주 은하수',     tagClass:'spacestation' },
     desert_oasis:  { label:'사막 피라미드',   tagClass:'desertoasis' },
-    sky_island:    { label:'하늘섬 열기구',   tagClass:'skyisland' },
-    venice_canal:  { label:'베네치아 운하',   tagClass:'venice' },
     swiss_alps:    { label:'스위스 알프스',   tagClass:'swiss' },
     dessert_bakery:{ label:'디저트 서킷',     tagClass:'bakery' },
     japan_autumn:  { label:'단풍 계곡',       tagClass:'autumn' },
@@ -79,20 +80,9 @@
     return out;
   }
 
-  // Exact normalized [x, y] closed-loop 2D silhouettes traced from the 3 F1 Circuit diagrams
-  // (Silverstone UK, Spa-Francorchamps Belgium, Madring Spain)
+  // Exact normalized [x, y] closed-loop 2D silhouettes traced from the F1 circuit diagrams
+  // (Spa-Francorchamps Belgium, Madring Spain)
   const F1_SILHOUETTES = {
-    // 영국 그랑프리 · 실버스톤 (18코너, 시계방향)
-    uk: [
-      [0.33,0.16], [0.43,0.28], [0.50,0.36], [0.50,0.44], [0.49,0.52],
-      [0.54,0.61], [0.57,0.64], [0.50,0.68], [0.54,0.72], [0.60,0.71],
-      [0.67,0.58], [0.76,0.45], [0.79,0.37], [0.75,0.34], [0.71,0.32],
-      [0.72,0.26], [0.79,0.29], [0.84,0.38], [0.87,0.56], [0.88,0.69],
-      [0.84,0.73], [0.72,0.76], [0.64,0.77], [0.60,0.80], [0.55,0.78],
-      [0.48,0.81], [0.44,0.74], [0.32,0.64], [0.19,0.54], [0.12,0.47],
-      [0.14,0.41], [0.22,0.34], [0.27,0.27], [0.24,0.23], [0.26,0.19],
-      [0.30,0.15], [0.33,0.16]
-    ],
     // 벨기에 그랑프리 · 스파-프랑코르샹 (19코너, 시계방향)
     belgium: [
       [0.26,0.66], [0.20,0.74], [0.15,0.80], [0.16,0.71], [0.21,0.58],
@@ -147,19 +137,6 @@
     [140,  0.0,  0.24]  // T21-T22 Overtake Activation -> Home Straight
   ]; // Sum = 1350m (30 Laps = 40.5 km, smooth ±1~2 dial swing)
 
-  const F1_UK_LAP = [
-    [165,  0.0,  0.00], // Hamilton Straight (Start/Finish)
-    [115,  0.3,  0.22], // Abbey & Farm (T1-T2)
-    [120,  0.4, -0.26], // Village & The Loop (T3-T4)
-    [185,  0.2,  0.02], // Wellington Straight (Straight Mode Zone)
-    [130,  0.6,  0.28], // Brooklands & Luffield (T6-T7)
-    [135, -0.5,  0.18], // Woodcote & Copse (T8-T9)
-    [145, -0.4, -0.24], // Maggotts & Becketts High-Speed S-Curves (T10-T13)
-    [195, -0.3,  0.01], // Hangar Straight (Speed Trap & Straight Mode)
-    [110,  0.1,  0.26], // Stowe & Vale (T15-T16)
-    [100, -0.2, -0.18]  // Club Corner (T17-T18 Overtake Zone)
-  ]; // Sum = 1400m (40 Laps = 56.0 km, smooth ±1 dial swing)
-
   const F1_BELGIUM_LAP = [
     [140, -0.5,  0.02], // Start Straight -> La Source Hairpin
     [100, -0.8,  0.30], // La Source Descent toward Eau Rouge
@@ -188,11 +165,19 @@
       { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
       { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
     ],
-    horse_derby: [
-      { name:'🏟️ 1구간 · 과천 렛츠런파크 출발 → 몽골 초원 진입', phase:'day' },
-      { name:'🐎 2구간 · 몽골 대초원 게르 마을 & 야생마·양 떼', phase:'day' },
-      { name:'🏔️ 3구간 · 몽골 황금 고원 더트 & 오보 언덕 (KOM)', phase:'day' },
-      { name:'🌅 4구간 · 대초원 노을 → 렛츠런파크 결승 관람석', phase:'sunset' }
+    mine_race: [
+      { name:'⛏️ 1구간 · 협곡 입구 → 나무 갱도 진입로', phase:'day' },
+      { name:'💎 2구간 · 수정 동굴 크리스탈 다운힐', phase:'day' },
+      { name:'🌋 3구간 · 용암 협곡 & 흔들다리 업힐 (KOM)', phase:'day' },
+      { name:'🛤️ 4구간 · 탄광 레일 스프린트 → 출구의 빛', phase:'day' }
+    ],
+    // `to` = share of the course where the stage ends (stages of unequal length)
+    clock_tower: [
+      { name:'🔥 1구간 · 지하 보일러실', phase:'day', to:0.20 },
+      { name:'🌀 2구간 · 증기 파이프 나선로', phase:'day', to:0.50 },
+      { name:'⚙️ 3구간 · 진자 & 톱니바퀴 다리', phase:'day', to:0.75 },
+      { name:'🚨 4구간 · 태엽 스프링 램프 (최고 난이도)', phase:'day', to:0.90 },
+      { name:'🌕 5구간 · 시계탑 문자판 피니시', phase:'night', to:1.01 }
     ],
     dino_flume: [
       { name:'🦕 1구간 · 공룡 정글 강가 (브라키오 & 스테고)', phase:'day' },
@@ -200,23 +185,17 @@
       { name:'🚨 3구간 · 통제구역 랩터 & 리프트 급경사',     phase:'sunset' },
       { name:'🦖 4구간 · 티라노 포효 & 최종 폭포 급강하',    phase:'sunset' }
     ],
-    savanna: [
-      { name:'아침 황금 사바나 · 바오밥 & 기린', phase:'day' },
-      { name:'오아시스 물웅덩이 · 코끼리 & 얼룩말', phase:'day' },
-      { name:'붉은 바위 언덕 · 코뿔소 & 미어캣', phase:'day' },
-      { name:'붉은 아프리카 석양 · 사바나 피니시', phase:'sunset' }
+    trike_race: [
+      { name:'🧩 1구간 · 거실 놀이매트 출발선', phase:'day', to:0.20 },
+      { name:'🛝 2구간 · 놀이터 모래밭 & 미끄럼틀 언덕', phase:'day', to:0.50 },
+      { name:'🫧 3구간 · 비눗방울 공원 산책로', phase:'day', to:0.80 },
+      { name:'🛴 4구간 · 동네 횡단보도 추월 스프린트', phase:'day', to:1.01 }
     ],
     f1_circuit: [
       { name:'오프닝 스틴트 · F1 그린 라이트', phase:'day' },
       { name:'미들 스틴트 · 타이어 전략 싸움', phase:'day' },
       { name:'후반 어택 · 패스티스트 랩 도전', phase:'day' },
       { name:'파이널 스틴트 · 노을빛 체커기 승부', phase:'sunset' }
-    ],
-    venice_canal: [
-      { name:'대운하 팔라초 저택가', phase:'day' },
-      { name:'산마르코 석조 아치 회랑', phase:'day' },
-      { name:'부라노 운하 정원길', phase:'day' },
-      { name:'리알토 황금 노을 대운하', phase:'sunset' }
     ],
     swiss_alps: [
       { name:'브리엔츠 호숫가 샬레 마을', phase:'day' },
@@ -310,15 +289,9 @@
     ],
     desert_oasis: [
       { name:'사암 신전 열주 대로', phase:'day' },
-      { name:'대피라미드·오벨리스크 사구', phase:'day' },
+      { name:'대피라미드·스핑크스 사구', phase:'day' },
       { name:'초록 야자수 오아시스 마을', phase:'day' },
       { name:'타오르는 횃불 사막 석양', phase:'sunset' }
-    ],
-    sky_island: [
-      { name:'구름 바다 천공 다리', phase:'day' },
-      { name:'초대형 열기구 축제 하늘', phase:'day' },
-      { name:'폭포·풍차 공중 섬 군락', phase:'day' },
-      { name:'황금 노을 하늘 성채', phase:'sunset' }
     ],
     dessert_bakery: [
       { name:'슈가 도넛 아치 대로', phase:'day' },
@@ -335,78 +308,110 @@
   };
 
   const BUILTIN_COURSES = {
-    /* ===== EVENT GAME: ROYAL GRAND DERBY HORSE RACING & STEEPLECHASE (30KM ONE-WAY) ===== */
-    horse_derby30: {
-      name:'🏇 이벤트 · 렛츠런파크 × 몽골 대초원 경마 (30km)', env:'horse_derby', group:'event',
-      isHorseDerby:true,
-      gateDist:14,
-      longBadge:'🏇 렛츠런 × 몽골 30km', badgeClass:'horsederby',
-      desc:'과천 렛츠런파크 대형 관람석과 게이트에서 출발해 끝없는 몽골 대초원(하얀 게르 마을·오색 오보·야생마와 양 떼)을 26km 대질주한 뒤, 마지막 2km 렛츠런파크 결승 관람석으로 골인하는 3D 클레이 서러브레드 8두 장애물 레이스!',
-      obstacles:[
-        { d:900,   kind:'hedge', name:'렛츠런파크 오프닝 생울타리' },
-        { d:2400,  kind:'hedge', name:'몽골 초원 입구 헤지 점프' },
-        { d:4200,  kind:'wall',  name:'초원 돌담 허들' },
-        { d:5800,  kind:'water', name:'초원 맑은 개울 워터 점프' },
-        { d:7400,  kind:'log',   name:'게르 마을 통나무 허들' },
-        { d:8900,  kind:'hedge', name:'대초원 생울타리 점프' },
-        { d:10400, kind:'wall',  name:'오보 돌무더기 허들' },
-        { d:11900, kind:'log',   name:'목장 통나무 장애물' },
-        { d:13400, kind:'water', name:'초원 강가 워터 점프' },
-        { d:14700, kind:'hedge', name:'에메랄드 스텝 헤지 점프' },
-        { d:16100, kind:'log',   name:'황금 고원 더트 통나무' },
-        { d:17500, kind:'wall',  name:'알타이 고개 석조 허들' },
-        { d:18900, kind:'water', name:'고원 오아시스 워터 점프' },
-        { d:20400, kind:'hedge', name:'정상 능선 빅 헤지' },
-        { d:21800, kind:'water', name:'다운힐 계곡 워터 점프' },
-        { d:23200, kind:'wall',  name:'석양 초원 돌담 허들' },
-        { d:24600, kind:'hedge', name:'황금 노을 생울타리 점프' },
-        { d:26000, kind:'log',   name:'게르 마을 파이널 로그 점프' },
-        { d:27200, kind:'water', name:'초원 최종 워터 점프' },
-        { d:27900, kind:'hedge', name:'렛츠런파크 입성 최종 허들' }
+    /* ===== EVENT GAME: TRICYCLE RACE (5KM, SPEED & RHYTHM) ===== */
+    trike_race5: {
+      name:'🚲 이벤트 · 세발자전거 레이스 (5km)', env:'trike_race', group:'event',
+      isTrikeRace:true,
+      finalFree:1000,
+      noGateAt:[5000],
+      rpmPlan:[
+        { to:1000, target:88,  min:74, max:124 },
+        { to:1500, target:78,  min:62, max:106 },
+        { to:2500, target:72,  min:56, max:100 },
+        { to:4000, target:100, min:82, max:138 },
+        { to:5001, target:98,  min:78, max:140 }
       ],
+      longBadge:'🚲 세발자전거 5km', badgeClass:'trikerace',
+      desc:'땀은 진짜, 탈것은 세발자전거! 거실 퍼즐 매트 → 모래밭과 거대 미끄럼틀 역주행 → 비눗방울 톡톡 공원 → 킥보드·유모차를 제치는 동네 횡단보도 스프린트. 붕붕카·네발자전거 라이벌과 5km 폭주!',
       segments:[
-        { name:'몽골 대초원 초입 SPRINT',       kind:'sprint', start:3200,  end:4200 },
-        { name:'게르 마을 대초원 SPRINT',       kind:'sprint', start:10800, end:11800 },
-        { name:'몽골 황금 고원 KOM',            kind:'kom',    start:16800, end:19600 },
-        { name:'석양 초원 질주 SPRINT',         kind:'sprint', start:24000, end:25000 },
-        { name:'렛츠런파크 결승 2km SPRINT',    kind:'sprint', start:28000, end:30000 }
+        { name:'거실 탈출 SPRINT',          kind:'sprint', start:550,  end:950 },
+        { name:'미끄럼틀 거꾸로 오르기 KOM', kind:'kom',    start:1500, end:2450 },
+        { name:'비눗방울 톡톡 SPRINT',       kind:'sprint', start:3000, end:3600 },
+        { name:'킥보드 추월 SPRINT',         kind:'sprint', start:4000, end:5000 }
       ],
       tdfMarks:[
-        { d:120,   text:'🎺 철컥! 과천 렛츠런파크 게이트 오픈! 8두의 클레이 서러브레드가 힘차게 출발합니다!' },
-        { d:2000,  text:'🌿 렛츠런파크 관람석을 벗어나 끝없이 펼쳐진 몽골 대초원으로 질주합니다!' },
-        { d:15000, text:'🏔️ 15km 반환점 · 몽골 황금 고원 더트 진입! 오보 언덕 KOM 승부처가 시작됩니다!' },
-        { d:19600, text:'⛰️ 몽골 황금 고원 KOM 정복! 설산을 바라보며 시원한 초원 내리막 질주!' },
-        { d:22600, text:'🌅 붉게 물든 몽골 석양 초원! 저 멀리 결승 경기장이 보이기 시작합니다!' },
-        { d:28000, text:'🏟️ 과천 렛츠런파크 결승 관람석 입성! 관중 함성 속 마지막 2km 전력 스퍼트!' }
+        { d:60,   text:'🧩 퍼즐 매트 질주! 장난감 블록 사이로 빠져나가세요!' },
+        { d:1010, text:'🏖️ 놀이터 모래밭! 바퀴가 푹푹 빠집니다. 묵직하게 밟으세요!' },
+        { d:1510, text:'🛝 미끄럼틀을 거꾸로 올라갑니다! 경사 6~7%, 엄마한테는 비밀이에요!' },
+        { d:2520, text:'🫧 비눗방울 공원! 90~100rpm으로 비눗방울을 톡톡 터뜨리세요!' },
+        { d:4010, text:'🛴 동네 도로 진입! 킥보드와 유모차를 모두 제치세요!' },
+        { d:4600, text:'🎉 장난감 아치가 보입니다! 바퀴가 안 보일 때까지 밟으세요!' }
       ],
       segs:[
-        // Zone 0 (0..7.5km): Royal Racecourse Turf Opening
-        [1500,  0.0,  0.02], // 0.0~1.5km Gate Open Straight
-        [1700,  0.4, -0.08], // 1.5~3.2km Sweeping Turf Bend
-        [1000,  0.0,  0.02], // 3.2~4.2km Royal Turf SPRINT
-        [1800,  0.8,  0.09], // 4.2~6.0km Outer Track Sweeper
-        [1500,  1.2, -0.07], // 6.0~7.5km Exit to Countryside
+        [400,  0.0,  0.00], [600,  0.0,  0.05],
+        [250,  4.0, -0.05], [250,  5.0,  0.04], [350,  6.0,  0.00], [350,  7.0,  0.00], [250,  6.0,  0.00], [50, 0.0, 0.00],
+        [500, -2.0,  0.07], [500, -0.8, -0.08], [500, -1.2,  0.06],
+        [400,  0.0, -0.05], [300,  0.0,  0.04], [300,  0.0,  0.00]
+      ]
+    },
 
-        // Zone 1 (7.5..15.0km): English Countryside Cross-Country
-        [1800,  1.8,  0.10], // 7.5~9.3km Rolling Green Hills
-        [1500, -1.4, -0.09], // 9.3~10.8km Meadow Dip
-        [1000,  0.2,  0.03], // 10.8~11.8km Cross-Country SPRINT
-        [1700,  2.2, -0.11], // 11.8~13.5km Stone Wall Ridge
-        [1500, -1.8,  0.08], // 13.5~15.0km Valley Descent to Dirt Track
+    /* ===== EVENT GAME: MINE RACE, PEDAL MINE CARTS (25KM ONE-WAY) ===== */
+    mine_race25: {
+      name:'⛏️ 이벤트 · 광산 레이스 (페달 광차 25km)', env:'mine_race', group:'event',
+      isMineRace:true,
+      longBadge:'⛏️ 광산 레이스 25km', badgeClass:'minerace',
+      desc:'페달 광차를 타고 협곡 입구에서 나무 갱도로! 랜턴이 켜지는 진입로 → 보라·청록 수정 동굴 다운힐 → 용암 위 흔들다리 업힐 → 폭주 광차와 나란히 달리는 탄광 레일 스프린트까지 25km!',
+      segments:[
+        { name:'나무 갱도 SPRINT',          kind:'sprint', start:3200,  end:4200 },
+        { name:'수정 동굴 다운힐 SPRINT',   kind:'sprint', start:9450,  end:10850 },
+        { name:'용암 협곡 흔들다리 KOM',    kind:'kom',    start:13250, end:18000 },
+        { name:'폭주 광차 추격 SPRINT',     kind:'sprint', start:20000, end:21000 },
+        { name:'출구의 빛 피니시 SPRINT',   kind:'sprint', start:23000, end:25000 }
+      ],
+      tdfMarks:[
+        { d:640,   text:'🏮 갱도 입구 통과! 랜턴 불빛을 따라 나무 터널로 들어갑니다!' },
+        { d:6300,  text:'💎 수정 동굴 진입! 내리막 가속, 빠른 케이던스를 유지하세요!' },
+        { d:12560, text:'🌋 용암 협곡 흔들다리! 경사가 올라갑니다. 다이얼을 조이고 묵직하게 밟으세요!' },
+        { d:15300, text:'🔥 다리 한가운데, 최대 경사 6%! KOM 정상까지 버텨 주세요!' },
+        { d:18800, text:'🛤️ 탄광 레일 진입! 옆 레일의 폭주 광차와 나란히 달립니다!' },
+        { d:23000, text:'✨ 저 멀리 출구의 빛! 마지막 2km 전력 스퍼트!' }
+      ],
+      segs:[
+        // 1. Gallery approach (0..6.25km)
+        [ 700,  0.0,  0.02], [1100, -0.4, -0.07], [1400, -0.8,  0.08], [1200,  0.0, -0.05], [1050, -1.2,  0.07], [ 800, -0.6, -0.06],
+        // 2. Crystal cave downhill (6.25..12.5km)
+        [ 900, -1.6,  0.06], [1300, -3.6, -0.09], [1000, -1.0,  0.07], [1400, -4.4,  0.10], [ 900, -2.4, -0.08], [ 750, -1.0,  0.04],
+        // 3. Lava gorge and swaying bridge (12.5..18.75km, 276m up)
+        [ 750,  2.0,  0.00], [1200,  4.0,  0.04], [1100,  5.2, -0.05], [1250,  6.0,  0.05], [1200,  4.6, -0.04], [ 750,  2.5,  0.02],
+        // 4. Coal rail sprint (18.75..25km)
+        [ 900, -1.0,  0.04], [1300,  0.4, -0.06], [1250,  0.0,  0.05], [1300,  0.3, -0.05], [1100, -0.4,  0.04], [ 400,  0.0,  0.00]
+      ]
+    },
 
-        // Zone 2 (15.0..22.5km): Dirt Hills & Water Jump Valley (KOM!)
-        [1800,  1.6, -0.09], // 15.0~16.8km Dirt Track Entry
-        [1400,  5.2,  0.12], // 16.8~18.2km Dirt Hill KOM Climb 1
-        [1400,  6.8, -0.14], // 18.2~19.6km Dirt Hill KOM Summit!
-        [1500, -4.6,  0.10], // 19.6~21.1km Fast Dirt Downhill
-        [1400, -2.4, -0.08], // 21.1~22.5km Valley Water Jump Approach
-
-        // Zone 3 (22.5..30.0km): Golden Sunset Grandstand Return & Final 2km Sprint!
-        [1500,  0.6,  0.07], // 22.5~24.0km Sunset Stadium Entry
-        [1000,  0.0, -0.03], // 24.0~25.0km Sunset Stand SPRINT
-        [1500,  1.4,  0.08], // 25.0~26.5km Final Turf Turn
-        [1500, -1.2, -0.05], // 26.5~28.0km Last Obstacles Straight
-        [2000,  0.0,  0.00]  // 28.0~30.0km Grand Derby 2km Final Straight!
+    /* ===== EVENT GAME: STEAMPUNK CLOCK TOWER (10KM UPHILL) ===== */
+    clock_tower10: {
+      name:'🕰️ 이벤트 · 스팀펑크 시계탑 서킷 (업힐 10km)', env:'clock_tower', group:'event',
+      fullResGrade:13,
+      finalFree:1000,     // cadence penalties stay on until the spring ramp is beaten
+      noGateAt:[9000],   // the glass dial is the gate
+      rpmPlan:[
+        { to:2000,  target:82, min:72, max:98 },
+        { to:5000,  target:75, min:63, max:92 },
+        { to:7500,  target:68, min:55, max:84 },
+        { to:9000,  target:60, min:47, max:76 },
+        { to:10001, target:92, min:72, max:134 }
+      ],
+      longBadge:'🕰️ 시계탑 업힐 10km', badgeClass:'clocktower',
+      desc:'지하 보일러실에서 출발해 구리 증기 파이프, 거대 시계추와 톱니바퀴 다리, 최대 13% 태엽 램프를 지나 시계판 밖 밤하늘로 뚫고 나가는 업힐 특화 10km!',
+      segments:[
+        { name:'증기 파이프 나선로 KOM',    kind:'kom',    start:2800, end:5000 },
+        { name:'진자 & 톱니바퀴 다리 KOM',  kind:'kom',    start:5700, end:7500 },
+        { name:'태엽 스프링 램프 KOM',      kind:'kom',    start:7500, end:9000 },
+        { name:'시계판 피니시 SPRINT',      kind:'sprint', start:9000, end:10000 }
+      ],
+      tdfMarks:[
+        { d:2000, text:'🌀 증기 파이프 나선로 진입! 경사 5~7%, 75rpm으로 묵직하게 갑니다!' },
+        { d:3500, text:'💨 압력계 바늘이 절반을 넘었습니다! 호흡을 일정하게 유지하세요!' },
+        { d:5000, text:'⚙️ 거대 시계추가 머리 위를 지나갑니다! 경사 8~10%, 65~70rpm으로 버티세요!' },
+        { d:7500, text:'🚨 태엽 스프링 램프! 11~13% 최고 난이도 벽입니다. 60rpm만 지켜 주세요!' },
+        { d:8600, text:'⏰ 초침 소리가 빨라집니다! 정각까지 400m, 시계판이 눈앞입니다!' }
+      ],
+      segs:[
+        [600,  2.0,  0.04], [700,  2.5, -0.06], [700,  3.0,  0.07],
+        [800,  5.0,  0.15], [800,  6.0,  0.16], [900,  7.0,  0.16], [500,  5.5,  0.12],
+        [700,  8.0, -0.04], [900,  9.0,  0.05], [900, 10.0, -0.04],
+        [500, 11.0,  0.04], [600, 12.2, -0.05], [400, 13.0,  0.00],
+        [500,  4.0,  0.03], [300,  2.0, -0.03], [200,  0.0,  0.00]
       ]
     },
 
@@ -508,36 +513,8 @@
       ]
     },
 
-    /* ===== EVENT GAME: ANIMAL RUN (AFRICAN SAVANNA 60KM) ===== */
-    animal_run60: {
-      name:'🦁 이벤트 · 애니멀 런 (아프리카 초원 60km)', env:'savanna', group:'event',
-      isAnimalRun:true,
-      longBadge:'🐾 애니멀 런 60km', badgeClass:'savanna',
-      desc:'자전거 대신 10종의 야생동물이 되어 달리는 특별 이벤트! 바오밥나무 원숭이·미어캣·기린·코끼리·얼룩말·코뿔소가 응원하는 아프리카 초원 60km 대질주!',
-      segments:[
-        { name:'황금 초원 1차 SPRINT',    kind:'sprint', start:10000, end:11000 },
-        { name:'오아시스 물가 SPRINT',    kind:'sprint', start:24000, end:25000 },
-        { name:'붉은 바위 언덕 KOM',      kind:'kom',    start:34000, end:37500 },
-        { name:'사바나 석양 피니시 SPRINT', kind:'sprint', start:58000, end:60000 }
-      ],
-      tdfMarks:[
-        { d:11000, text:'🦒 황금 사바나 통과! 바오밥나무 원숭이와 기린들이 힘차게 응원합니다!' },
-        { d:25000, text:'🐘 오아시스 물웅덩이 통과! 코끼리 가족과 얼룩말 무리가 지나가는 모습을 지켜봅니다!' },
-        { d:37500, text:'🦏 붉은 바위 언덕 KOM 정복! 코뿔소와 미어캣 무리를 지나 시원한 초원 활강!' },
-        { d:58000, text:'🌅 아프리카 석양 마지막 2km! 야생의 본능으로 피니시까지 전력 질주!' }
-      ],
-      segs:[
-        [3000,  0.2,  0.04], [2500,  1.2, -0.08], [2500, -1.0,  0.07], [2000,  0.4, -0.05], [1000,  0.0,  0.02],
-        [3000,  0.6,  0.06], [2500,  1.6, -0.09], [2500, -1.4,  0.08], [2500,  0.5, -0.05], [2500,  0.2,  0.04],
-        [1000,  0.0,  0.02],
-        [2500,  0.8, -0.07], [2500,  1.8,  0.09], [2000,  2.4, -0.11], [2000,  3.2,  0.12],
-        [1750,  4.8, -0.15], [1750,  5.6,  0.17],
-        [3000, -4.4, -0.14], [3000, -2.6,  0.10], [3000,  0.4, -0.06], [2500,  1.4,  0.08], [2500, -1.2, -0.07],
-        [3000,  0.5,  0.05], [2500, -0.6, -0.05], [2000,  0.2,  0.03], [1000,  0.2, -0.02], [1000,  0.0,  0.01]
-      ]
-    },
 
-    /* ===== TRACK & F1 GRAND PRIX CIRCUITS (KEIRIN + VELODROME + 3 F1 CIRCUITS) ===== */
+    /* ===== TRACK & F1 GRAND PRIX CIRCUITS (KEIRIN + VELODROME + 2 F1 CIRCUITS) ===== */
     f1_spain30: {
       name:'2027 F1 스페인 그랑프리 (30랩)', env:'f1_circuit', group:'track',
       isF1:true, f1Key:'spain',
@@ -555,25 +532,6 @@
         { d:39150, text:'🔔 파이널 30랩! 마드리드 체커기가 바로 앞입니다!' }
       ],
       segs:repeatLapSegs(F1_SPAIN_LAP, 30)
-    },
-    f1_uk40: {
-      name:'2027 F1 영국 그랑프리 (40랩)', env:'f1_circuit', group:'track',
-      isF1:true, f1Key:'uk',
-      longBadge:'🏁 F1 영국 40랩', badgeClass:'f1',
-      desc:'영국 실버스톤 에메랄드 초원·블랙&화이트 연석·실버스톤 윙 피트(18코너) · 1.40km × 40랩(56.0km) · 고속 S자 코너!',
-      lapLen:1400, totalLaps:40,
-      f1MapRaw:F1_SILHOUETTES.uk,
-      f1Sectors:[0.34, 0.68],
-      f1SpeedTrap:0.78,
-      f1StraightZones:[[0.0, 0.10], [0.28, 0.41], [0.72, 0.85]],
-      segments:makeF1LapSegments(40, 1400, '웰링턴 스트레이트 SPRINT', '행거 스트레이트 SPRINT', '실버스톤 30랩 어택', false),
-      tdfMarks:[
-        { d:14000, text:'🇬🇧 10랩(14.0km) 돌파! 실버스톤 고속 코너 구간 페이스 최고입니다!' },
-        { d:28000, text:'⚡ 20랩(28.0km) 반환점! 행거 스트레이트 스피드 트랩 최고속 갱신!' },
-        { d:42000, text:'🔥 30랩(42.0km) 통과! 마지막 10랩 영국 그랑프리 승부처!' },
-        { d:54600, text:'🔔 파이널 40랩! 실버스톤 결승선 체커기까지 풀 스퍼트!' }
-      ],
-      segs:repeatLapSegs(F1_UK_LAP, 40)
     },
     f1_belgium50: {
       name:'2027 F1 벨기에 그랑프리 (50랩)', env:'f1_circuit', group:'track',
@@ -662,17 +620,17 @@
       ]
     },
     world_tour70: {
-      name:'🌍 월드 그랜드 투어 70km (4개국)', env:'venice_canal', group:'multitour',
+      name:'🌍 월드 그랜드 투어 70km (4개국)', env:'japan_autumn', group:'multitour',
       longBadge:'🌍 4개국 70km', badgeClass:'multitour',
-      desc:'이탈리아 베네치아 운하 → 스위스 알프스 빙하열차 → 이집트 고대 사막 피라미드 → 네온 메트로폴리스 야경까지 세계 4대 명소 일주!',
+      desc:'일본 교토 단풍 계곡 → 스위스 알프스 빙하열차 → 이집트 고대 사막 피라미드 → 네온 메트로폴리스 야경까지 세계 4대 명소 일주!',
       zones:[
-        { start:0,     end:18000, env:'venice_canal', name:'1국 · 이탈리아 베네치아 운하',     phase:'day' },
+        { start:0,     end:18000, env:'japan_autumn', name:'1국 · 일본 교토 단풍 계곡',       phase:'day' },
         { start:18000, end:36000, env:'swiss_alps',   name:'2국 · 스위스 알프스 빙하 열차',   phase:'day' },
         { start:36000, end:54000, env:'desert_oasis', name:'3국 · 이집트 고대 사막 피라미드', phase:'day' },
         { start:54000, end:70000, env:'city',         name:'4국 · 메트로폴리스 네온 야경',    phase:'night' }
       ],
       segments:[
-        { name:'베네치아 대운하 SPRINT',  kind:'sprint', start:12000, end:13000 },
+        { name:'교토 단풍 계곡 SPRINT',  kind:'sprint', start:12000, end:13000 },
         { name:'알프스 빙하 패스 KOM',    kind:'kom',    start:24000, end:28000 },
         { name:'피라미드 사구 SPRINT',    kind:'sprint', start:46000, end:47000 },
         { name:'월드 투어 피니시 SPRINT', kind:'sprint', start:68000, end:70000 }
@@ -713,19 +671,19 @@
     timewarp80: {
       name:'🚀 시공간 타임워프 80km (6차원)', env:'calm_trail', group:'multitour',
       longBadge:'🚀 6차원 80km', badgeClass:'multitour',
-      desc:'고요한 호숫길 → 동화 비밀정원 → 고대 사막 피라미드 → 구름 위 하늘섬 → 심해 해저 유리터널 → 은하수 우주 정거장까지 6차원 워프!',
+      desc:'고요한 호숫길 → 동화 비밀정원 → 고대 사막 피라미드 → 거인의 방 미니어처 → 심해 해저 유리터널 → 은하수 우주 정거장까지 6차원 워프!',
       zones:[
         { start:0,     end:12000, env:'calm_trail',    name:'1차원 · 고요한 아침 호숫길',     phase:'day' },
         { start:12000, end:26000, env:'secret_garden', name:'2차원 · 동화 속 비밀정원',       phase:'day' },
         { start:26000, end:40000, env:'desert_oasis',  name:'3차원 · 고대 이집트 피라미드',   phase:'day' },
-        { start:40000, end:54000, env:'sky_island',    name:'4차원 · 구름 위 하늘섬 열기구',  phase:'day' },
+        { start:40000, end:54000, env:'giant_room',    name:'4차원 · 거인의 방 미니어처',     phase:'day' },
         { start:54000, end:67000, env:'undersea',      name:'5차원 · 심해 해저 유리터널',     phase:'day' },
         { start:67000, end:80000, env:'space_station', name:'6차원 · 은하수 우주 정거장',     phase:'night' }
       ],
       segments:[
         { name:'비밀정원 1차 SPRINT',  kind:'sprint', start:21000, end:22000 },
         { name:'피라미드 사구 KOM',    kind:'kom',    start:32000, end:35500 },
-        { name:'하늘섬 열기구 SPRINT', kind:'sprint', start:48000, end:49000 },
+        { name:'거인의 책상 SPRINT', kind:'sprint', start:48000, end:49000 },
         { name:'심해 해구 메인 KOM',   kind:'kom',    start:59000, end:62500 },
         { name:'은하수 워프 피니시',   kind:'sprint', start:78000, end:80000 }
       ],
@@ -825,27 +783,6 @@
     },
 
     /* ===== WORLD THEME & CIRCUIT COURSES ===== */
-    venice_canal70: {
-      name:'이탈리아 베네치아 운하 · 석조 아치길 70km', env:'venice_canal',
-      longBadge:'🚤 베네치아 70km', badgeClass:'venice',
-      desc:'에메랄드 운하 산책로 · 흰 대리석 석조 아치 다리 · 곤돌라 · 테라코타 베네치아 저택 · 클래식 가로등 70km 수변 투어',
-      segments:[
-        { name:'대운하 1차 SPRINT',       kind:'sprint', start:11000, end:12000 },
-        { name:'리알토 석조 아치 KOM',    kind:'kom',    start:21000, end:24000 },
-        { name:'산마르코 광장 SPRINT',    kind:'sprint', start:35000, end:36000 },
-        { name:'운하 종탑 메인 KOM',      kind:'kom',    start:48000, end:52000 },
-        { name:'곤돌라 대로 SPRINT',      kind:'sprint', start:60000, end:61000 },
-        { name:'베네치아 피니시 SPRINT',  kind:'sprint', start:68000, end:70000 }
-      ],
-      tdfMarks:[
-        { d:12000, text:'🚤 대운하 1차 스프린트 통과! 에메랄드빛 운하 위로 곤돌라들이 미끄러집니다!' },
-        { d:24000, text:'🌉 리알토 석조 아치 정상 정복! 클래식한 베네치아 저택을 따라 내려갑니다!' },
-        { d:35000, text:'🏛️ 베네치아 35km 반환점! 산마르코 종탑과 아치 다리가 어우러진 절경입니다!' },
-        { d:52000, text:'✨ 운하 종탑 메인 KOM 정복! 물빛이 반짝이는 운하 직선 구간 진입!' },
-        { d:68000, text:'🏁 베네치아 운하 마지막 2km! 대운하 피니시 아치까지 힘차게 달려볼까요!' }
-      ],
-      segs:[[3000, 0.2, 0.05], [2500, 1.2, -0.08], [2500, -1.0, 0.07], [3000, 0.4, -0.05], [1000, 0.0, 0.02], [3000, 0.6, 0.06], [3000, 1.4, -0.09], [3000, 2.0, 0.1], [1500, 3.4, -0.13], [1500, 4.2, 0.14], [3000, -3.2, -0.11], [2500, -1.6, 0.08], [2500, 0.3, -0.05], [3000, 0.6, 0.06], [1000, 0.0, 0.02], [3000, 0.9, -0.07], [3000, -0.8, 0.06], [3000, 1.4, -0.08], [3000, 2.2, 0.1], [2000, 3.6, -0.13], [2000, 4.4, 0.14], [3000, -3.4, -0.11], [2500, -1.8, 0.08], [2500, 0.4, -0.05], [1000, 0.0, 0.02], [2500, 1.0, 0.07], [2500, -0.9, -0.06], [2000, 0.3, 0.04], [1000, 0.2, -0.02], [1000, 0.0, 0.01]]
-    },
     swiss_alps70: {
       name:'스위스 알프스 · 빙하 열차 로드 70km', env:'swiss_alps',
       longBadge:'🏔️ 알프스 70km', badgeClass:'swiss',
@@ -908,27 +845,6 @@
         { d:68000, text:'🌅 피라미드 오아시스 마지막 2km! 붉은 사막 석양을 뚫고 결승선으로!' }
       ],
       segs:[[3000, 0.3, 0.04], [2500, 1.4, -0.07], [2500, -1.2, 0.06], [3000, 0.5, -0.05], [1000, 0.0, 0.02], [3000, 0.8, 0.07], [3000, 1.6, -0.09], [3000, 2.4, 0.11], [1500, 4.4, -0.15], [1500, 5.6, 0.17], [3000, -4.0, -0.13], [2500, -2.0, 0.09], [2500, 0.4, -0.06], [3000, 0.8, 0.07], [1000, 0.0, 0.02], [3000, 1.2, -0.08], [3000, -1.0, 0.07], [3000, 1.8, -0.09], [3000, 2.6, 0.11], [2000, 4.8, -0.16], [2000, 6.0, 0.18], [3000, -4.6, -0.14], [2500, -2.4, 0.1], [2500, 0.4, -0.05], [1000, 0.0, 0.02], [2500, 1.4, 0.08], [2500, -1.2, -0.07], [2000, 0.4, 0.04], [1000, 0.2, -0.02], [1000, 0.0, 0.01]]
-    },
-    sky_island80: {
-      name:'구름 위 하늘섬 · 열기구 축제 80km', env:'sky_island', group:'special',
-      longBadge:'🎈 하늘섬 80km', badgeClass:'skyisland',
-      desc:'구름 바다 위 천공 다리 · 형형색색 초대형 열기구 · 풍차 도는 공중 섬과 폭포 · 축제 리본 아치 80km 힐링 투어',
-      segments:[
-        { name:'구름다리 1차 SPRINT',    kind:'sprint', start:13000, end:14000 },
-        { name:'바람개비 섬 KOM',        kind:'kom',    start:23000, end:26000 },
-        { name:'열기구 광장 SPRINT',     kind:'sprint', start:39000, end:40000 },
-        { name:'천공 성채 메인 KOM',     kind:'kom',    start:52000, end:56000 },
-        { name:'무지개 구름길 SPRINT',   kind:'sprint', start:66000, end:67000 },
-        { name:'하늘섬 피니시 SPRINT',   kind:'sprint', start:78000, end:80000 }
-      ],
-      tdfMarks:[
-        { d:14000, text:'🎈 구름다리 1차 스프린트 통과! 형형색색 초대형 열기구들이 하늘을 수놓습니다!' },
-        { d:26000, text:'🌬️ 바람개비 하늘섬 정상 정복! 구름 바다 위를 시원하게 활강합니다!' },
-        { d:40000, text:'☁️ 하늘섬 40km 반환점 돌파! 폭포가 쏟아지는 떠 있는 섬 옆을 지나갑니다!' },
-        { d:56000, text:'✨ 천공 성채 메인 KOM 정복! 탁 트인 파스텔 하늘 아래 리듬 최고!' },
-        { d:78000, text:'🎉 열기구 축제 마지막 2km! 구름 위 결승선까지 기분 좋게 피니시!' }
-      ],
-      segs:[[3500, 0.2, 0.04], [3000, 1.2, -0.07], [3000, -1.0, 0.06], [3500, 0.4, -0.05], [1000, 0.0, 0.02], [3000, 0.6, 0.06], [3000, 1.4, -0.08], [3000, 2.0, 0.1], [1500, 3.8, -0.13], [1500, 4.6, 0.15], [3000, -3.6, -0.12], [3000, -1.6, 0.08], [3500, 0.3, -0.05], [3500, 0.8, 0.06], [1000, 0.0, 0.02], [3000, 1.0, -0.07], [3000, -0.8, 0.06], [3000, 1.6, -0.08], [3000, 2.2, 0.1], [2000, 4.0, -0.14], [2000, 5.0, 0.16], [3000, -3.8, -0.13], [3000, -2.0, 0.09], [4000, 0.3, -0.05], [1000, 0.0, 0.02], [3000, 1.2, 0.07], [3000, -1.0, -0.06], [3000, 0.8, 0.05], [2000, -0.4, -0.04], [1000, 0.2, 0.02], [1000, 0.0, 0.01]]
     },
     secret_garden70: {
       name:'비밀정원 70km', env:'secret_garden', group:'special',
@@ -1046,12 +962,12 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 그랜드 더비 경마 30km · 공룡 후룸라이드 26km · 바다 수영 · 애니멀 런', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km · 바다 수영', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
-    { key:'special',   label:'🏜️ 사막 · 하늘섬 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
+    { key:'special',   label:'🏜️ 사막 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
     { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)', test:c => !c.custom && c.group === 'granfondo' },
-    { key:'world',     label:'🌏 세계 테마 · 서킷 코스 (베네치아 · 알프스 · 베이커리)', test:c => !c.custom && !['event','track','multitour','special','granfondo'].includes(c.group) && c.env !== 'keirin' && c.env !== 'velodrome' && c.env !== 'f1_circuit' },
+    { key:'world',     label:'🌏 세계 테마 · 서킷 코스 (알프스 · 베이커리)', test:c => !c.custom && !['event','track','multitour','special','granfondo'].includes(c.group) && c.env !== 'keirin' && c.env !== 'velodrome' && c.env !== 'f1_circuit' },
     { key:'custom',    label:'📍 내 동네 GPX 코스', test:c => !!c.custom }
   ];
 

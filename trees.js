@@ -371,7 +371,7 @@
 
   const FOREST = {
     mountain:['broad', 'pine'], hanriver:['broad', 'birch'], coast:['broad', 'pine'], japan_autumn:['broad', 'birch'], swiss_alps:['pine', 'pine'], snow:['pine', 'pine'], taebaek:['broad', 'pine'],
-    countryside:['broad', 'birch'], savanna:['acacia', 'acacia'], desert_oasis:['acacia', 'acacia'], secret_garden:['broad', 'birch'], dessert_bakery:['broad', 'broad'], f1_circuit:['pine', 'broad'], calm_trail:['broad', 'birch'], dino_flume:['broad', 'acacia'], horse_derby:['broad', 'birch']
+    countryside:['broad', 'birch'], secret_garden:['broad', 'birch'], dessert_bakery:['broad', 'broad'], f1_circuit:['pine', 'broad'], calm_trail:['broad', 'birch'], dino_flume:['broad', 'acacia']
   };
   const EXTRA_PAL = {
     calm_trail:{ cols:['#5d784c', '#6e8758', '#4c6642', '#7d9164'], trunk:'#635446', sy:1.0, sx:1.0 },
@@ -385,11 +385,9 @@
     swiss_alps:['#2b5e2a', '#789e48', 0.34, ['#f6f6f2', '#e8c448', '#a87ed4', '#e07a9a']],
     calm_trail:['#44623d', '#829460', 0.42, ['#dedae6']],
     secret_garden:['#2c5e29', '#779e46', 0.64, ['#efc4d6', '#f6f5ef', '#ebd06c']],
-    savanna:['#7d6428', '#bfa65c', 0.62, null],
     hanriver:['#34622b', '#7b9c48', 0.32, ['#e6cb52', '#f4f4ee']],
     japan_autumn:['#5f662a', '#ad9242', 0.36, ['#cc6232']],
     dino_flume:['#1e4c22', '#5b8a34', 0.78, null],
-    horse_derby:['#265422', '#698e3a', 0.40, ['#f4f4ee', '#e6ca4e', '#dfa0ba']],
     f1_circuit:null
   };
   const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -486,7 +484,7 @@
         for (let q = 0; q < 2; q++){
           const idx = r * 2 + q, left = q === 0, h1 = hash1(slot * 13.7 + q * 91.3 + f.k * 7.7), h2 = hash1(slot * 29.1 + q * 53.7 + f.k * 3.1), h3 = hash1(slot * 47.3 + q * 17.9);
           let ok = d >= 0 && d <= course.len + 20 && !(left && waterLeft) && !(!left && waterRight && !farBank);
-          const lat = (left ? -1 : 1) * ((!left && farBank ? 42 : (env === 'horse_derby' ? 50 : (env === 'dino_flume' ? 23 : 20))) + h1 * (TERRAIN_W * 0.72));
+          const lat = (left ? -1 : 1) * ((!left && farBank ? 42 : (env === 'dino_flume' ? 23 : 20)) + h1 * (TERRAIN_W * 0.72));
           ok = ok && place(d + (h3 - 0.5) * step * 0.8, lat, _p);
           if (!ok){ f.crown.setMatrixAt(idx, ZERO); f.trunk.setMatrixAt(idx, ZERO); continue; }
           const H = f.H * (0.72 + h2 * 0.78), sy = H / f.top, sx = H * f.S / f.r; _p.y -= 0.25;

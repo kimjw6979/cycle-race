@@ -2,7 +2,7 @@
    FUN-RIDE 3D (펀라) — Next-Gen Photorealistic GPU Particles (particles.js v25-NGR)
    Ambient : world-anchored mist, rain-like spray, sunlit pollen, leaves, snow
    Emitters: volumetric FBM dust/mist plumes, sunlit glistening water droplets,
-             flying dirt clods (horse_derby), backlit splash bursts (flume/swim)
+             flying dirt clods, backlit splash bursts (flume/swim)
    ========================================================================= */
 (function(){
   const GFX = window.FUNRIDE_GFX;
@@ -14,7 +14,7 @@
     leaves:   { n:640,  shape:1, size:[0.095, 0.19], vel:[0.72, -0.78, 0.3], sway:1.35, cols:['#cc5818', '#b8321c', '#d99824', '#8c3b18'], alpha:1 },
     petals:   { n:880,  shape:2, size:[0.048, 0.092], vel:[0.62, -0.55, 0.2], sway:1.15, cols:['#f8c6da', '#fce4ee', '#f2a4c4'], alpha:0.96 },
     pollen:   { n:720,  shape:0, size:[0.022, 0.056], vel:[0.16, 0.05, 0.05], sway:0.8, cols:['#fff3cc', '#f6f2e2'], alpha:0.65, glow:1.25 },
-    mist:     { n:520,  shape:0, size:[0.38,  0.95],  vel:[0.28, 0.14, 0.12], sway:0.55, cols:['#e8f6f8', '#d4eef2'], alpha:0.22, glow:0.0, low:1 },
+    mist:     { n:150,  shape:0, size:[1.10,  2.60],  vel:[0.28, 0.05, 0.12], sway:0.55, cols:['#cfe6e2', '#bcdcd8'], alpha:0.055, glow:0.0, low:1 },
     dust:     { n:660,  shape:0, size:[0.04,  0.14],  vel:[1.35, 0.06, 0.12], sway:0.55, cols:['#e6c896', '#cfa66c'], alpha:0.38, glow:0.5 },
     firefly:  { n:240,  shape:0, size:[0.045, 0.080], vel:[0.1, 0.05, 0.1], sway:1.6, cols:['#d8ff7a', '#ffea80'], alpha:1, glow:5.2, blink:1, low:1 },
     bubbles:  { n:920,  shape:3, size:[0.036, 0.155], vel:[0.0, 0.88, 0.0], sway:0.38, cols:['#c4f2ff', '#ffffff'], alpha:0.78, glow:0.6 },
@@ -30,13 +30,11 @@
     if (env === 'undersea') return 'bubbles'; if (env === 'space_station') return 'stars';
     if (env === 'giant_room') return 'motes'; if (env === 'dessert_bakery') return 'sprinkle';
     if (env === 'desert_oasis') return phase === 'day' ? 'dust' : 'ember';
-    if (env === 'savanna') return phase === 'night' ? 'firefly' : 'dust';
-    if (env === 'horse_derby') return phase === 'night' ? 'firefly' : 'dust';
     if (env === 'dino_flume') return grade >= 4.2 ? 'ember' : (phase === 'night' ? 'firefly' : 'mist');
     if (phase === 'night' && ['secret_garden', 'calm_trail', 'countryside', 'hanriver', 'mountain', 'swiss_alps', 'coast'].includes(env)) return 'firefly';
     if (env === 'namsan' || env === 'city') return 'petals';
     if (env === 'coast' || env === 'ocean_swim') return 'salt';
-    if (['secret_garden', 'countryside', 'mountain', 'swiss_alps', 'taebaek', 'hanriver', 'calm_trail', 'sky_island', 'venice_canal', 'f1_circuit', 'rainbow_pop'].includes(env)) return 'pollen';
+    if (['secret_garden', 'countryside', 'mountain', 'swiss_alps', 'taebaek', 'hanriver', 'calm_trail', 'f1_circuit', 'rainbow_pop'].includes(env)) return 'pollen';
     return null;
   }
 
@@ -241,7 +239,7 @@
     }
   };
 
-  const GROUND = { savanna: ['dust', '#cfa56b'], horse_derby: ['dust', '#a68252'], desert_oasis: ['dust', '#d9b882'], snow: ['snow'], japan_autumn: ['leaf'], taebaek: null };
+  const GROUND = { desert_oasis: ['dust', '#d9b882'], snow: ['snow'], japan_autumn: ['leaf'], taebaek: null };
   let donePrev = false;
   function riders(ctx, dt, weather){
     const S = ctx.state, list = ctx.riders; if (!S || !list || dt <= 0 || S.paused) return;
@@ -253,9 +251,8 @@
       const fever = r.me && S.arcade && S.arcade.feverT > 0;
       if (m.isSwimmer || m.isDuckBoat){ /* water hooks handled by swim.js & dino_flume.js */ }
       else if (g){
-        const back = (m.isAnimal || m.isHorse) ? 0.45 : 0.72, sp = Math.min(1.7, r.v / 9), w = (m.isAnimal || m.isHorse) ? 0.30 : 0.05;
-        if ((m.isAnimal && m.locomotion === 'fly') || (m.isHorse && r.jumpT > 0 && r.jumpT < 1)) {/* airborne */}
-        else if (g[0] === 'dust') FX.dust(o, rs(w), back, n((m.isAnimal || m.isHorse ? 30 : 14) * sp), g[1], (m.isAnimal || m.isHorse) ? 1.32 : 0.92);
+        const back = 0.72, sp = Math.min(1.7, r.v / 9), w = 0.05;
+        if (g[0] === 'dust') FX.dust(o, rs(w), back, n(14 * sp), g[1], 0.92);
         else if (g[0] === 'snow') FX.kick(o, rs(w), back, n(24 * sp), 4, ['#ffffff', '#eaf4ff'], 0.03);
         else FX.kick(o, rs(w + 0.1), back, n(5 * sp), 1, ['#cc5818', '#b8321c', '#d99824'], 0.13);
       }

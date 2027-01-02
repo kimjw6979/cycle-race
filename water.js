@@ -47,7 +47,7 @@
     uTime: { value: 0 }, uAmp: { value: 1 },
     uDeep: { value: new THREE.Color('#06364f') }, uShallow: { value: new THREE.Color('#289496') }, uScatter: { value: new THREE.Color('#2cd4b2') },
     uBed: { value: new THREE.Color('#7a7054') },
-    uFoam: { value: 1 }, uRip: { value: 1 }, uFlow: { value: 0 }, uShoreA: { value: 1 }, uShoreB: { value: 0 }, uClarity: { value: 0.72 },
+    uFoam: { value: 1 }, uShoreW: { value: 1 }, uRip: { value: 1 }, uFlow: { value: 0 }, uShoreA: { value: 1 }, uShoreB: { value: 0 }, uClarity: { value: 0.72 },
     tNorm: { value: GFX.waterNormalTex }, uNoise: U.uNoise, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uUnlit: U.uUnlit, uTop: SK.uTop, uMid: SK.uMid, uBot: SK.uBot,
     fogColor: { value: new THREE.Color() }, fogDensity: { value: 0.001 }, uFogSun: U.uFogSun, uSunAmt: SK.uSunAmt,
     tRefl: reflU.tRefl, uReflMat: reflU.uReflMat, uReflOn: reflU.uReflOn
@@ -56,7 +56,7 @@
   const FRAG = `
     varying vec3 vW; varying vec3 vN; varying vec2 vP; varying float vH; varying float vShore; varying vec4 vR;
     uniform sampler2D tNorm, uNoise, tRefl;
-    uniform float uTime, uReflOn, uFoam, uRip, uFlow, uClarity, uUnlit, fogDensity, uSunAmt;
+    uniform float uTime, uReflOn, uFoam, uShoreW, uRip, uFlow, uClarity, uUnlit, fogDensity, uSunAmt;
     uniform vec3 uDeep, uShallow, uScatter, uBed, uSunDir, uSunCol, uTop, uMid, uBot, fogColor, uFogSun;
 
     vec3 sky( vec3 d ){
@@ -150,7 +150,7 @@
       float laceA = texture2D( tNorm, foamUv / 4.6 + N.xz * 0.06 ).a;
       float laceB = texture2D( uNoise, foamUv / 7.2 + vec2( 0.01, uFlow * 0.05 ) * uTime ).b;
       float lace = laceA * 0.62 + laceB * 0.56;
-      float edge = smoothstep( 1.65 + 0.45 * sin( uTime * 1.05 + vP.y * 0.38 ), 0.04, vShore );
+      float edge = smoothstep( ( 1.65 + 0.45 * sin( uTime * 1.05 + vP.y * 0.38 ) ) * uShoreW, 0.04 * uShoreW, vShore );
       float crest = smoothstep( 0.20, 0.44, vH + ( c4.b - 0.5 ) * 0.24 );
       float streakN = texture2D( uNoise, vec2( vP.x * 0.48, ( vP.y + uFlow * uTime * 1.15 ) * 0.075 ) ).r;
       float rapids = smoothstep( 0.55, 0.88, streakN * 0.72 + laceA * 0.48 ) * smoothstep( 0.8, 3.8, flowAbs );
@@ -222,7 +222,6 @@
     hanriver:     ['#0a364d', '#246d78', '#228b7e', 1.0, 1.05, 0.25, 0.78, '#54584c', 0.45],
     coast:        ['#03547a', '#29b8b4', '#2dd6be', 1.9, 1.20, 0.0,  1.05, '#a8966e', 0.85],
     calm_trail:   ['#29474e', '#62857c', '#5d9184', 0.35, 0.48, 0.05, 0.28, '#5a5a48', 0.55],
-    venice_canal: ['#094648', '#2d8c78', '#2ea688', 0.8, 0.92, 0.15, 0.68, '#545c4c', 0.52],
     swiss_alps:   ['#095d78', '#3fc4be', '#36d6c4', 0.8, 0.88, 0.05, 0.62, '#7d827a', 0.82],
     japan_autumn: ['#0a4c57', '#39998d', '#3cb096', 0.9, 1.15, 1.35, 1.05, '#685e4a', 0.76],
     dino_flume:   ['#075e75', '#2ec4c4', '#2dd8c8', 1.15, 1.48, 4.6, 1.25, '#5e664b', 0.80]
@@ -243,7 +242,7 @@
     else L.set(-5.30, -5.25 - 86, o.levelL, 0);
     river.userData.level = L.z;
     riverU.uD.value = ((o.baseD % LOOP) + LOOP) % LOOP;
-    riverU.uAmp.value = t[3]; riverU.uRip.value = t[4]; riverU.uFlow.value = -t[5]; riverU.uFoam.value = t[6];
+    riverU.uAmp.value = t[3]; riverU.uRip.value = t[4]; riverU.uFlow.value = -t[5]; riverU.uFoam.value = t[6]; riverU.uShoreW.value = o.env === 'dino_flume' ? 0.26 : 1;
     riverU.uDeep.value.set(t[0]); riverU.uShallow.value.set(t[1]); riverU.uScatter.value.set(t[2]).multiplyScalar(0.58);
     riverU.uBed.value.set(t[7]); riverU.uClarity.value = t[8];
   }

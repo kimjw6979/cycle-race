@@ -8,19 +8,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=27cel"></script>
-<script src="./batch.js?v=27cel"></script>
-<script src="./trees.js?v=27cel"></script>
-<script src="./water.js?v=27cel"></script>
-<script src="./particles.js?v=27cel"></script>
-<script src="./actor.js?v=27cel"></script>
-<script src="./human.js?v=27cel"></script>
-<script src="./courses.js?v=27cel"></script>
-<script src="./effects.js?v=27cel"></script>
-<script src="./animals.js?v=27cel"></script>
-<script src="./swim.js?v=27cel"></script>
-<script src="./dino_flume.js?v=27cel"></script>
-<script src="./horse_derby.js?v=27cel"></script>
+<script src="./gfx.js?v=29cel"></script>
+<script src="./batch.js?v=29cel"></script>
+<script src="./trees.js?v=29cel"></script>
+<script src="./water.js?v=29cel"></script>
+<script src="./particles.js?v=29cel"></script>
+<script src="./actor.js?v=29cel"></script>
+<script src="./human.js?v=29cel"></script>
+<script src="./courses.js?v=29cel"></script>
+<script src="./effects.js?v=29cel"></script>
+<script src="./swim.js?v=29cel"></script>
+<script src="./dino_flume.js?v=29cel"></script>
+<script src="./mine_race.js?v=29cel"></script>
+<script src="./clock_tower.js?v=29cel"></script>
+<script src="./trike_race.js?v=29cel"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -1220,17 +1221,23 @@ body{
   border-color:rgba(248,113,113,.92);
   box-shadow:0 0 12px rgba(239,68,68,.38);
 }
-.tag.savanna{
-  background:linear-gradient(135deg,rgba(217,119,6,.44),rgba(101,163,13,.34));
-  color:#fef3c7;
-  border-color:rgba(251,191,36,.92);
-  box-shadow:0 0 12px rgba(245,158,11,.36);
+.tag.trikerace{
+  background:linear-gradient(135deg,rgba(244,63,94,.50),rgba(250,204,21,.46),rgba(56,189,248,.48));
+  color:#fffbeb;
+  border-color:rgba(253,224,71,.95);
+  box-shadow:0 0 14px rgba(244,114,182,.42);
 }
-.tag.horsederby{
-  background:linear-gradient(135deg,rgba(21,128,61,.55),rgba(202,138,4,.48),rgba(185,28,28,.40));
-  color:#fef9c3;
-  border-color:rgba(250,204,21,.95);
-  box-shadow:0 0 14px rgba(234,179,8,.42);
+.tag.minerace{
+  background:linear-gradient(135deg,rgba(234,88,12,.52),rgba(124,58,237,.42),rgba(16,185,129,.36));
+  color:#ffedd5;
+  border-color:rgba(251,146,60,.95);
+  box-shadow:0 0 14px rgba(249,115,22,.42);
+}
+.tag.clocktower{
+  background:linear-gradient(135deg,rgba(180,83,9,.58),rgba(202,138,4,.46),rgba(30,58,138,.52));
+  color:#fef3c7;
+  border-color:rgba(234,179,8,.92);
+  box-shadow:0 0 14px rgba(217,119,6,.42);
 }
 .tag.dinoflume{
   background:linear-gradient(135deg,rgba(234,179,8,.46),rgba(22,163,74,.44),rgba(14,165,233,.40));
@@ -1244,7 +1251,7 @@ body{
   border-color:rgba(56,189,248,.95);
   box-shadow:0 0 14px rgba(14,165,233,.45);
 }
-/* Animal Run 10-Species Selector Grid */
+/* Event vehicle selector grid */
 .animal-grid{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(168px,1fr));
@@ -1332,18 +1339,6 @@ body{
   color:#fef3c7;
   border-color:rgba(251,191,36,.90);
   box-shadow:0 0 12px rgba(245,158,11,.35);
-}
-.tag.skyisland{
-  background:linear-gradient(135deg,rgba(56,189,248,.36),rgba(244,114,182,.26),rgba(253,224,71,.24));
-  color:#ffffff;
-  border-color:rgba(125,211,252,.90);
-  box-shadow:0 0 12px rgba(56,189,248,.34);
-}
-.tag.venice{
-  background:linear-gradient(135deg,rgba(20,184,166,.36),rgba(234,88,12,.28));
-  color:#fef3c7;
-  border-color:rgba(94,234,212,.88);
-  box-shadow:0 0 12px rgba(20,184,166,.32);
 }
 .tag.swiss{
   background:linear-gradient(135deg,rgba(220,38,38,.36),rgba(56,189,248,.30));
@@ -2728,7 +2723,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v27</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v29</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -2896,7 +2891,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🏇 NEW <b>[클레이 3D · 렛츠런파크 × 몽골 대초원 경마 30km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🦁 <b>[애니멀 런 60km]</b>, 🏎️ F1 그랑프리 3종과 멀티-테마 투어까지 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🚲 NEW <b>[세발자전거 레이스 5km]</b>, ⛏️ <b>[광산 레이스 25km]</b>, 🕰️ <b>[스팀펑크 시계탑 업힐 10km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🏎️ F1 그랑프리 2종과 멀티-테마 투어까지 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -2909,10 +2904,16 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="skin-grid" id="skinChoices"></div>
     </fieldset>
 
-    <!-- Event Game: Royal Grand Derby Horse Racing & Steeplechase 8-Mount Selector -->
-    <fieldset id="horseFieldset" hidden>
-      <legend>🏇 렛츠런파크 × 몽골 대초원 · 1~8번 클레이 서러브레드 경주마 선택 (30km 장애물!)</legend>
-      <div class="animal-grid" id="horseChoices"></div>
+    <!-- Event Game: Tricycle Race selector -->
+    <fieldset id="trikeFieldset" hidden>
+      <legend>🚲 세발자전거 레이스 · 내 세발자전거 6종 선택 (거실 → 놀이터 → 비눗방울 공원 → 동네 횡단보도 5km!)</legend>
+      <div class="animal-grid" id="trikeChoices"></div>
+    </fieldset>
+
+    <!-- Event Game: Mine Race cart selector -->
+    <fieldset id="cartFieldset" hidden>
+      <legend>⛏️ 광산 레이스 · 내 페달 광차 6종 선택 (나무 갱도 · 수정 동굴 · 용암 흔들다리 25km!)</legend>
+      <div class="animal-grid" id="cartChoices"></div>
     </fieldset>
 
     <!-- Event Game: Jurassic Dino Flume Ride Cute Duck / Animal Pedal Boat Selector -->
@@ -2927,22 +2928,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="kit-grid" id="swimChoices"></div>
     </fieldset>
 
-    <!-- Event Game: Animal Run 10-Species Selector (Auto-shown when Animal Run course is selected!) -->
-    <fieldset id="animalFieldset" hidden>
-      <legend>🐾 애니멀 런 · 내 동물 캐릭터 선택 (나머지 9마리와 아프리카 초원 60km 순위 경쟁!)</legend>
-      <div class="animal-grid" id="animalChoices"></div>
-    </fieldset>
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
     <fieldset>
-      <legend id="courseLegend">3D 코스 선택 (이벤트 게임 4종 + 멀티-테마 투어 4종 + 테마 코스 + 내 동네 GPX)</legend>
+      <legend id="courseLegend">3D 코스 선택 (이벤트 게임 5종 + 멀티-테마 투어 4종 + 테마 코스 + 내 동네 GPX)</legend>
       <div class="course-picker">
         <div class="course-select-wrap">
-          <input type="hidden" id="fCourse" value="venice_canal70">
+          <input type="hidden" id="fCourse" value="mine_race25">
           <button type="button" id="coursePickerBtn" class="course-select-btn" aria-haspopup="dialog" aria-expanded="false">
             <span class="csb-main">
-              <span class="csb-title" id="coursePickerTitle">이탈리아 베네치아 운하 · 석조 아치길 70km</span>
-              <span class="csb-sub" id="coursePickerSub">(70.0km · 상승 654m)</span>
+              <span class="csb-title" id="coursePickerTitle">⛏️ 이벤트 · 광산 레이스 25km</span>
+              <span class="csb-sub" id="coursePickerSub">(25.0km)</span>
             </span>
             <span class="csb-arrow" aria-hidden="true">코스 변경 ▼</span>
           </button>
@@ -2962,21 +2958,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           </label>
           <label class="field">3D 환경 테마 선택
             <select id="gpxTheme">
-              <option value="horse_derby">🏇 과천 렛츠런파크 × 몽골 대초원 (관람석·게르 마을·오보·더트 고원)</option>
               <option value="dino_flume">🦆 쥬라기 공룡 후룸라이드 수로 (에메랄드 급류·공룡 정글·티라노 낙하)</option>
-              <option value="venice_canal">🚤 이탈리아 베네치아 운하 (대리석 운하길·석조 아치 다리·곤돌라·베네치아 저택)</option>
               <option value="swiss_alps">🏔️ 스위스 알프스 · 빙하 열차 (만년설·에메랄드 호수·빨간 산악열차·석조 고가교·샬레)</option>
               <option value="dessert_bakery">🍩 디저트 베이커리 타운 (와플 도로·도넛 아치·휘낭시에 오두막·크림빵 집·마카롱 가로등)</option>
               <option value="space_station">🌌 우주 정거장 · 은하수 스카이웨이 (궤도 유리다리·회전 링 게이트·지구·토성·태양광 타워)</option>
-              <option value="desert_oasis">🏜️ 고대 사막 · 피라미드 오아시스 (사암 신전 기둥·거대 피라미드·야자수·횃불)</option>
-              <option value="sky_island">🎈 구름 위 하늘섬 · 열기구 축제 (구름 바다·하늘다리·형형색색 열기구·풍차 하늘섬)</option>
+              <option value="desert_oasis">🏜️ 고대 사막 · 피라미드 오아시스 (사암 신전 기둥·거대 피라미드·스핑크스·횃불)</option>
               <option value="secret_garden">🌿 비밀정원 (나무 마루판 길·마루 밑 들보 햇살·덩굴 아치·버섯·실타래·작은 집)</option>
               <option value="calm_trail">🌿 고요한 수변 힐링 (담백한 무채색 도로·잔잔한 호수·자작나무)</option>
               <option value="undersea">🌊 심해 해저 유리터널 (차분한 바닥·가오리·상어·돌고래·해파리)</option>
               <option value="giant_room">🧸 거인의 방 미니어처 (나무 자 트랙·연필 아치·책탑·레고·머그컵)</option>
               <option value="night_highway">🌃 야간 고속도로 (가로등·표지판 갠트리·하이패스·야경)</option>
               <option value="f1_circuit">🏎️ F1 그랑프리 서킷 (레드·화이트 연석·피트월·타이어 방호벽·관중석)</option>
-              <option value="savanna">🦁 아프리카 사바나 초원 (바오밥나무·원숭이·기린·코끼리·코뿔소·미어캣)</option>
               <option value="mountain">산악 성곽 · 숲길</option>
               <option value="hanriver">한강 강변길 (시간대 변화)</option>
               <option value="coast">제주 에메랄드 해안</option>
@@ -3821,7 +3813,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return { env:baseEnv, idx:0, total:1, sub:0, name:'', phase:null, weather:null, isMulti:false };
     }
     const prog = Math.max(0, Math.min(0.999, dClamped / Math.max(1, course.len || 1)));
-    const idx = Math.min(subs.length - 1, Math.floor(prog * subs.length));
+    const cut = subs.findIndex(s => s.to !== undefined && prog < s.to);
+    const idx = subs[0].to !== undefined ? (cut < 0 ? subs.length - 1 : cut) : Math.min(subs.length - 1, Math.floor(prog * subs.length));
     const sd = subs[idx];
     return {
       env: baseEnv,
@@ -4299,10 +4292,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   // Dedicated immutable materials (prevents mobile WebGL shader bug when switching bumpMap/tracks!)
   let matRoadAsphalt = null, matRoadCoast = null, matRoadVelodrome = null, matRoadKeirin = null, matRoadSnow = null, matRoadCity = null, matRoadAutumn = null;
   let matRoadFlume = null, matGroundFlume = null, texFlumeRoad = null, texFlumeJungle = null;
-  let matRoadDerby = null, matRoadDerbyDirt = null, matGroundDerby = null, texDerbyTurfRoad = null, texDerbyDirtRoad = null, texDerbyGround = null;
-  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSkyIsland = null, matRoadVenice = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadF1Spain = null, matRoadF1UK = null, matRoadF1Belgium = null, matRoadSavanna = null;
+  let matRoadCanyon = null, matRoadCountry = null, matRoadRainbow = null, matRoadUndersea = null, matRoadNightHwy = null, matRoadGiant = null, matRoadSecretGarden = null, matRoadCalm = null, matRoadSpace = null, matRoadDesert = null, matRoadSwiss = null, matRoadDessert = null, matRoadF1 = null, matRoadF1Spain = null, matRoadF1UK = null, matRoadF1Belgium = null;
   let matGroundInfield = null, matGroundWater = null, matGroundRiver = null, matGroundGrass = null, matGroundRock = null, matGroundSnow = null, matGroundSidewalk = null, matGroundAutumn = null;
-  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSkyIsland = null, matGroundVeniceWater = null, matGroundVeniceTerrace = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundF1SpainL = null, matGroundF1SpainR = null, matGroundF1UKL = null, matGroundF1UKR = null, matGroundF1BelgiumL = null, matGroundF1BelgiumR = null, matGroundSavanna = null;
+  let matGroundCountry = null, matGroundPopL = null, matGroundPopR = null, matGroundAutumnRiver = null, matGroundSeabed = null, matGroundNightHwy = null, matGroundGiant = null, matGroundSecretGarden = null, matGroundCalmGrass = null, matGroundCalmWater = null, matGroundSpace = null, matGroundDesert = null, matGroundSwissLake = null, matGroundSwissMeadow = null, matGroundDessert = null, matGroundF1L = null, matGroundF1R = null, matGroundF1SpainL = null, matGroundF1SpainR = null, matGroundF1UKL = null, matGroundF1UKR = null, matGroundF1BelgiumL = null, matGroundF1BelgiumR = null;
   let matLedVelodrome = null, matLedKeirin = null, matArenaRoofDay = null, matArenaRoofNight = null;
   let skyDome = null, skyCanvas = null, skyCtx = null, skyTex = null, lastSkyKey = '';
   let horizonCanvas = null, horizonCtx = null, horizonTex = null;
@@ -4324,7 +4316,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let texRock = null, texRockBump = null, texBark = null, texFoliage = null, texCloud = null, texShadow = null;
   let texTdfBanner = null, texCrowd = null, texArenaRoof = null, texInfield = null;
   let texToonGrad = null, texCoastRoad = null, texSnowRoad = null, texSnow = null, texCityRoad = null, texSidewalk = null, texAutumnRoad = null, texAutumnGrass = null, texAutumnRiver = null;
-  let texCanyonRoad = null, texCountryRoad = null, texCountryBump = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null, texSavannaRoad = null, texSavannaGrass = null;
+  let texCanyonRoad = null, texCountryRoad = null, texCountryBump = null, texRainbowRoad = null, texUnderseaRoad = null, texSeabed = null, texNightHwyRoad = null, texNightGround = null, texHwySign = null, texRiverWater = null, texCountryGrass = null, texPopGroundL = null, texPopGroundR = null, texF1Road = null, texF1RoadSpain = null, texF1RoadUK = null, texF1RoadBelgium = null, texF1RunoffL = null, texF1RunoffR = null, texF1RunoffSpainL = null, texF1RunoffSpainR = null, texF1RunoffUKL = null, texF1RunoffUKR = null, texF1RunoffBelgiumL = null, texF1RunoffBelgiumR = null, texF1Sponsor = null, texF1Bridge = null, texF1PitFacade = null, texF1Timing = null, texF1Screen = null;
   let texCityWinA = null, texCityWinB = null, texCityWinC = null, texCityWinD = null;
   let texFinishBanner = null, texFinishCheck = null, texFinishBoard = null;
   let texGiantRoad = null, texGiantRoadBump = null, texGiantRoadRough = null;
@@ -6095,119 +6087,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 3, 1);
 
-    // 35. Sky Island Floating Warm-Travertine & Timber Sky-Bridge Road (Eye-Friendly Matte Stone!)
-    texSkyBridgeRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#9e958a');
-      gr.addColorStop(0.14, '#bdb4a8');
-      gr.addColorStop(0.50, '#cec5b9');
-      gr.addColorStop(0.86, '#bdb4a8');
-      gr.addColorStop(1.00, '#9e958a');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-
-      // Elegant sunlit travertine sky-bridge slab joints
-      g.strokeStyle = 'rgba(148,134,118,.26)';
-      g.lineWidth = 2.5;
-      for (let y = 0; y < h; y += 64){
-        g.beginPath(); g.moveTo(30, y); g.lineTo(w - 30, y); g.stroke();
-      }
-      // Soft sky-blue & warm gold ceremonial festival lane trim
-      g.fillStyle = '#38bdf8';
-      g.fillRect(16, 0, 12, h);
-      g.fillRect(w - 28, 0, 12, h);
-      g.fillStyle = '#facc15';
-      g.fillRect(32, 0, 5, h);
-      g.fillRect(w - 37, 0, 5, h);
-      // Soft pastel sky-blue dashed center ribbon
-      g.fillStyle = 'rgba(56,189,248,.62)';
-      for (let y = 24; y < h; y += 128) g.fillRect(w * 0.5 - 4, y, 8, 52);
-    });
-
-    // 35.5 Fluffy Sunlit Sea of Pastel Clouds Beneath the Sky-Bridge
-    texCloudSea = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#dbeeff';
-      g.fillRect(0, 0, w, h);
-      const puffs = ['rgba(255,255,255,.88)', 'rgba(240,248,255,.78)', 'rgba(196,226,252,.58)', 'rgba(255,238,224,.55)'];
-      for (let i = 0; i < 84; i++){
-        const cx = tileHash(i, 1, 3821) * w, cy = tileHash(i, 2, 3821) * h;
-        const r = 34 + tileHash(i, 3, 3821) * 56;
-        g.fillStyle = puffs[i % puffs.length];
-        g.beginPath(); g.ellipse(cx, cy, r * 1.25, r * 0.85, 0, 0, Math.PI * 2); g.fill();
-      }
-    }, 3, 2);
-
-    // 36. Venice Canal Promenade Road (Warm Matte Istrian-Stone Paving + Terracotta Edge Strips — low-glare!)
-    texVeniceRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#8d867e');
-      gr.addColorStop(0.16, '#a9a198');
-      gr.addColorStop(0.50, '#b9b1a6');
-      gr.addColorStop(0.84, '#a9a198');
-      gr.addColorStop(1.00, '#8d867e');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-
-      // Authentic rectangular Venetian masegni stone block paving
-      const rows = 8, rh = h / rows;
-      for (let r = 0; r < rows; r++){
-        const y0 = r * rh;
-        const cols = 4, cw = (w - 64) / cols;
-        for (let c = 0; c < cols; c++){
-          const x0 = 32 + c * cw + ((r % 2) * (cw * 0.35)) % cw;
-          const tint = (tileHash(c, r, 4101) - 0.5) * 18;
-          g.fillStyle = `rgba(${176 + tint},${168 + tint},${158 + tint},.45)`;
-          g.fillRect(x0, y0 + 2, cw - 3, rh - 3);
-        }
-        g.strokeStyle = 'rgba(72,66,62,.30)';
-        g.lineWidth = 2;
-        g.beginPath(); g.moveTo(24, y0); g.lineTo(w - 24, y0); g.stroke();
-      }
-      // Warm Istrian white-stone canal coping edge & subtle terracotta promenade accent
-      g.fillStyle = '#ddd6ca';
-      g.fillRect(0, 0, 22, h);
-      g.fillRect(w - 22, 0, 22, h);
-      g.fillStyle = '#c46848';
-      g.fillRect(24, 0, 7, h);
-      g.fillRect(w - 31, 0, 7, h);
-      // Soft cream dashed center guide
-      g.fillStyle = 'rgba(246,240,228,.55)';
-      for (let y = 26; y < h; y += 128) g.fillRect(w * 0.5 - 3, y, 6, 48);
-    });
-
-    // 36.5 Venetian Lagoon Emerald-Teal Canal Water with Warm Palazzo Light Reflections
-    texVeniceWater = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#0f5c66');
-      gr.addColorStop(0.45, '#19828c');
-      gr.addColorStop(0.82, '#249ca2');
-      gr.addColorStop(0.95, '#59b5b2');
-      gr.addColorStop(1.00, '#8d867e');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 65; i++){
-        const rx = tileHash(i, 1, 4153) * (w * 0.88);
-        const ry = tileHash(i, 2, 4153) * h;
-        const rw = 24 + tileHash(i, 3, 4153) * 58;
-        g.fillStyle = i % 3 === 0 ? 'rgba(255,222,158,.24)' : (i % 3 === 1 ? 'rgba(154,236,232,.26)' : 'rgba(10,56,64,.28)');
-        g.fillRect(rx - rw * 0.5, ry, rw, 5);
-      }
-    }, 1, 1, true);
-
-    // 36.8 Warm Terracotta & Ochre Venetian Waterfront Piazza Paving
-    texVeniceTerrace = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#b9835e';
-      g.fillRect(0, 0, w, h);
-      const step = 32;
-      for (let y = 0; y < h; y += step){
-        for (let x = 0; x < w; x += step){
-          const sh = Math.floor((tileHash(x, y, 4177) - 0.5) * 16);
-          g.fillStyle = `rgb(${186 + sh},${130 + sh},${94 + sh})`;
-          g.fillRect(x + 1, y + 1, step - 2, step - 2);
-        }
-      }
-    }, 3, 2);
-
     // 37. Swiss Alps Mountain Pass Road (Clean Dark-Slate Alpine Tarmac + Crisp White Edges + Swiss Yellow Bike Strip!)
     texSwissRoad = makeCanvasTex(512, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, 0);
@@ -6408,7 +6287,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
     texF1Road        = buildF1RoadTex('#1c212b', '#2e3746', '#15803d', '#e10600', '#f8fafc');
     texF1RoadSpain   = buildF1RoadTex('#27242c', '#3c3944', '#b45309', '#e10600', '#facc15');
-    texF1RoadUK      = buildF1RoadTex('#1b222c', '#2b3442', '#15803d', '#111827', '#f8fafc');
     texF1RoadBelgium = buildF1RoadTex('#171c22', '#262d36', '#14532d', '#dc2626', '#eab308');
 
     // 39.2 Country-Specific FIA Grade-1 Multi-Band Run-Off Zones!
@@ -6454,8 +6332,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     texF1RunoffR        = buildF1RunoffTex(false, F1_PAL_DEF);
     texF1RunoffSpainL   = buildF1RunoffTex(true,  F1_PAL_ESP);
     texF1RunoffSpainR   = buildF1RunoffTex(false, F1_PAL_ESP);
-    texF1RunoffUKL      = buildF1RunoffTex(true,  F1_PAL_UK);
-    texF1RunoffUKR      = buildF1RunoffTex(false, F1_PAL_UK);
     texF1RunoffBelgiumL = buildF1RunoffTex(true,  F1_PAL_BEL);
     texF1RunoffBelgiumR = buildF1RunoffTex(false, F1_PAL_BEL);
 
@@ -6592,49 +6468,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillText('SPEED TRAP · STRAIGHT MODE', w * 0.5, 208);
     }, 1, 1, true);
 
-    // 40. African Savanna Sunlit Red-Ochre Dirt Trail Road
-    texSavannaRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#6e4d30');
-      gr.addColorStop(0.14, '#8f6944');
-      gr.addColorStop(0.50, '#a37b52');
-      gr.addColorStop(0.86, '#8f6944');
-      gr.addColorStop(1.00, '#6e4d30');
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 65; i++){
-        const px = tileHash(i, 1, 5209) * w, py = tileHash(i, 2, 5209) * h;
-        const rw = 10 + tileHash(i, 3, 5209) * 28, rh = 24 + tileHash(i, 4, 5209) * 64;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,232,174,.18)' : 'rgba(116,58,20,.16)';
-        g.beginPath(); g.ellipse(px, py, rw * 0.5, rh * 0.5, 0, 0, Math.PI * 2); g.fill();
-      }
-      for (let i = 0; i < 42; i++){
-        const onL = (i % 2 === 0);
-        const gx = onL ? (6 + tileHash(i, 5, 5209) * 32) : (w - 6 - tileHash(i, 5, 5209) * 32);
-        const gy = tileHash(i, 6, 5209) * h;
-        g.fillStyle = i % 3 === 0 ? '#a8b836' : '#c8a632';
-        g.beginPath(); g.arc(gx, gy, 8 + (i % 4) * 3, 0, Math.PI * 2); g.fill();
-      }
-    });
-
-    // 40.5 African Savanna Golden-Amber Grassland Terrain
-    texSavannaGrass = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#8f783a';
-      g.fillRect(0, 0, w, h);
-      const patches = ['rgba(168,144,68,.40)', 'rgba(104,112,46,.42)', 'rgba(134,88,46,.32)', 'rgba(186,164,92,.32)'];
-      for (let i = 0; i < 95; i++){
-        const px = tileHash(i, 1, 5273) * w, py = tileHash(i, 2, 5273) * h;
-        const r = 22 + tileHash(i, 3, 5273) * 52;
-        g.fillStyle = patches[i % patches.length];
-        g.beginPath(); g.ellipse(px, py, r * 1.35, r * 0.78, tileHash(i, 4, 5273) * Math.PI, 0, Math.PI * 2); g.fill();
-      }
-      g.strokeStyle = 'rgba(116,74,22,.38)';
-      g.lineWidth = 2.2;
-      for (let i = 0; i < 120; i++){
-        const gx = tileHash(i, 5, 5273) * w, gy = tileHash(i, 6, 5273) * h;
-        g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + 5, gy - 11); g.stroke();
-      }
-    }, 3, 1);
-
     // 41. GLOBAL PROCEDURAL PBR SUITE (3 Environment Maps + 14 Surface Bump/Roughness Maps for ALL Courses!)
     {
       const mkEnvFace = (c0, c1, c2, sunSpot=false, nightStars=false) => {
@@ -6720,7 +6553,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       g.fillRect(6, 0, 14, h); g.fillRect(w - 20, 0, 14, h);
     }, 1, 1);
 
-    // 41.2 Cut Stone / Masonry Block Paving Bump & Roughness (Venice, Desert, Sky Island, Canyon, Seawall!)
+    // 41.2 Cut Stone / Masonry Block Paving Bump & Roughness (Desert, Canyon, Seawall!)
     texPbrStoneBump = makeCanvasTex(256, 256, (g, w, h) => {
       g.fillStyle = '#9c9c9c'; g.fillRect(0, 0, w, h);
       const rows = 8, rh = h / rows, cols = 4, cw = w / cols;
@@ -6773,7 +6606,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }, 2, 1);
 
-    // 41.4 Rippling Water Wave PBR Bump Map (Coast, Han River, Venice Lagoon, Swiss Lake, Autumn River, Calm Lake!)
+    // 41.4 Rippling Water Wave PBR Bump Map (Coast, Han River, Swiss Lake, Autumn River, Calm Lake!)
     texPbrWaterBump = makeCanvasTex(256, 256, (g, w, h) => {
       g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 180; i++){
@@ -6905,70 +6738,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }, 3, 1);
 
 
-    // 43. ROYAL GRAND DERBY RACECOURSE TURF, DIRT TRACK & ENGLISH COUNTRYSIDE MEADOW TEXTURES
-    texDerbyTurfRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Photorealistic championship mowed turf with rich chlorophyll depth, divots & fine grass blades
-      g.fillStyle = '#2c5426';
-      g.fillRect(0, 0, w, h);
-      const stripes = 10, sw = w / stripes;
-      for (let i = 0; i < stripes; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(62,102,42,.36)' : 'rgba(20,46,20,.34)';
-        g.fillRect(i * sw, 0, sw, h);
-      }
-      for (let i = 0; i < 1600; i++){
-        const px = 18 + tileHash(i, 1, 6501) * (w - 36);
-        const py = tileHash(i, 2, 6501) * h;
-        g.fillStyle = i % 5 === 0 ? 'rgba(84,64,38,.26)' : (i % 2 === 0 ? 'rgba(98,132,56,.20)' : 'rgba(18,40,18,.26)');
-        g.fillRect(px, py, 2 + (i % 3), 5 + (i % 5) * 2);
-      }
-      g.fillStyle = '#243c1e';
-      g.fillRect(0, 0, 14, h);
-      g.fillRect(w - 14, 0, 14, h);
-      g.fillStyle = 'rgba(235,238,232,.78)';
-      g.fillRect(16, 0, 6, h);
-      g.fillRect(w - 22, 0, 6, h);
-    });
-
-    texDerbyDirtRoad = makeCanvasTex(512, 512, (g, w, h) => {
-      // Photorealistic harrowed racecourse damp-sand dirt track with granular clods & hoofprints
-      const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0.00, '#5e452d');
-      gr.addColorStop(0.14, '#7d5e40');
-      gr.addColorStop(0.50, '#8e6d4b');
-      gr.addColorStop(0.86, '#7d5e40');
-      gr.addColorStop(1.00, '#5e452d');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-      for (let x = 22; x < w - 22; x += 14){
-        g.fillStyle = x % 28 === 0 ? 'rgba(218,186,144,.12)' : 'rgba(44,28,16,.18)';
-        g.fillRect(x, 0, 4, h);
-      }
-      for (let i = 0; i < 2200; i++){
-        const px = 20 + tileHash(i, 1, 6521) * (w - 40), py = tileHash(i, 2, 6521) * h;
-        g.fillStyle = i % 3 === 0 ? 'rgba(46,30,18,.28)' : (i % 3 === 1 ? 'rgba(196,164,124,.18)' : 'rgba(92,66,42,.24)');
-        g.fillRect(px, py, 2 + (i % 3), 2 + (i % 3));
-      }
-      g.fillStyle = 'rgba(235,235,230,.82)';
-      g.fillRect(10, 0, 9, h);
-      g.fillRect(w - 19, 0, 9, h);
-    });
-
-    texDerbyGround = makeCanvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#3a5c2a';
-      g.fillRect(0, 0, w, h);
-      const cols = ['rgba(86,118,52,.36)', 'rgba(28,54,24,.38)', 'rgba(116,126,64,.26)', 'rgba(72,96,42,.30)'];
-      for (let i = 0; i < 120; i++){
-        const px = tileHash(i, 1, 6547) * w, py = tileHash(i, 2, 6547) * h;
-        const r = 20 + tileHash(i, 3, 6547) * 52;
-        g.fillStyle = cols[i % cols.length];
-        g.beginPath(); g.ellipse(px, py, r * 1.35, r * 0.8, tileHash(i, 4, 6547) * Math.PI, 0, Math.PI * 2); g.fill();
-      }
-      for (let i = 0; i < 900; i++){
-        g.fillStyle = i % 2 === 0 ? 'rgba(120,140,72,.20)' : 'rgba(26,44,18,.26)';
-        g.fillRect(tileHash(i, 5, 6547) * w, tileHash(i, 6, 6547) * h, 2, 5);
-      }
-    }, 3, 1);
-
     window.FUNRIDE_PBR = {
       envMapOutdoor, envMapNight, envMapArena,
       texPbrPlushBump: texGiantPlushBump,
@@ -7051,65 +6820,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isCalmLake = style === 'calm_lake';
     const isSpaceOrbit = style === 'space_orbit';
     const isDesertPyramids = style === 'desert_pyramids';
-    const isSkyIslands = style === 'sky_islands';
-    const isVeniceCanal = style === 'venice_canal';
     const isSwissAlps = style === 'swiss_alps';
     const isDessertBakery = style === 'dessert_bakery';
     const isKyotoAutumn = style === 'kyoto_autumn';
-    const isF1Stadium = (style === 'f1_stadium' || style === 'f1_spain' || style === 'f1_uk' || style === 'f1_belgium');
-    const isSavannaHor = style === 'savanna_horizon';
+    const isF1Stadium = (style === 'f1_stadium' || style === 'f1_spain' || style === 'f1_belgium');
     const isDinoJungle = style === 'dino_jungle';
-    const isDerbyHor = style === 'derby_countryside';
-
-    if (isDerbyHor){
-      // Distant majestic snow-capped Altai Mountains framing the boundless Mongolian Steppe!
-      const pts = [];
-      g.fillStyle = '#6c92b0';
-      g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 180; i++){
-        const u = i / 180, a = u * Math.PI * 2;
-        const hn = 0.28 + Math.sin(a * 4 + 0.3) * 0.16 + Math.cos(a * 9 - 0.5) * 0.09 + Math.sin(a * 15) * 0.04;
-        const px = u * W, py = H * 0.84 - hn * H * 0.48;
-        pts.push([px, py, hn]);
-        g.lineTo(px, py);
-      }
-      g.lineTo(W, H); g.closePath(); g.fill();
-
-      g.fillStyle = 'rgba(248,252,255,.86)';
-      g.beginPath();
-      for (let i = 0; i < pts.length - 1; i++){
-        const [x1, y1, h1] = pts[i], [x2, y2, h2] = pts[i + 1];
-        if (h1 > 0.36 || h2 > 0.36){
-          const drop = Math.max(12, (Math.max(h1, h2) - 0.33) * 75);
-          g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2, y2 + drop); g.lineTo(x1, y1 + drop);
-        }
-      }
-      g.fill();
-
-      g.fillStyle = '#5c9642';
-      g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 160; i++){
-        const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.18 + Math.sin(a * 5 + 1.1) * 0.07 + Math.cos(a * 11) * 0.03;
-        g.lineTo(u * W, H * 0.86 - hn * H * 0.26);
-      }
-      g.lineTo(W, H); g.closePath(); g.fill();
-
-      for (const gx of [W * 0.16, W * 0.42, W * 0.68, W * 0.88]){
-        for (const ox of [-22, 0, 26]){
-          const x = gx + ox, y = H * 0.805;
-          g.fillStyle = '#f6f2e8';
-          g.fillRect(x - 9, y - 6, 18, 7);
-          g.beginPath(); g.moveTo(x - 10, y - 6); g.lineTo(x, y - 13); g.lineTo(x + 10, y - 6); g.closePath(); g.fill();
-          g.fillStyle = '#d95328'; g.fillRect(x - 2, y - 5, 4, 6);
-        }
-      }
-      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
-      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
-      horizonTex.needsUpdate = true;
-      return;
-    }
 
     if (isDinoJungle){
       g.fillStyle = '#33585c';
@@ -7187,7 +6902,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return;
     }
 
-    // 1.4 Country-Specific FIA Grade-1 F1 Grand Prix Horizons (Spain Madrid / UK Silverstone / Belgium Spa Ardennes!)
+    // 1.4 Country-Specific FIA Grade-1 F1 Grand Prix Horizons (Spain Madrid / Belgium Spa Ardennes!)
     if (isF1Stadium){
       if (style === 'f1_spain'){
         g.fillStyle = '#d8a876';
@@ -7290,48 +7005,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const fade = g.createLinearGradient(0, H * 0.83, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
       g.fillStyle = fade; g.fillRect(0, H * 0.83, W, H * 0.17);
-      horizonTex.needsUpdate = true;
-      return;
-    }
-
-    // 1.45 African Savanna Horizon: Mount Kilimanjaro + Golden Mesas + Distant Acacia Silhouettes!
-    if (isSavannaHor){
-      for (const kx of [W * 0.28, W * 0.78]){
-        g.fillStyle = '#9c7864';
-        g.beginPath();
-        g.moveTo(kx - 240, H * 0.86);
-        g.lineTo(kx - 66, H * 0.38);
-        g.lineTo(kx + 48, H * 0.36);
-        g.lineTo(kx + 230, H * 0.86);
-        g.closePath(); g.fill();
-        g.fillStyle = 'rgba(255,250,242,.90)';
-        g.beginPath();
-        g.moveTo(kx - 82, H * 0.45);
-        g.lineTo(kx - 66, H * 0.38);
-        g.lineTo(kx + 48, H * 0.36);
-        g.lineTo(kx + 72, H * 0.46);
-        g.lineTo(kx + 22, H * 0.43);
-        g.lineTo(kx - 20, H * 0.47);
-        g.closePath(); g.fill();
-      }
-      g.fillStyle = '#c8843c';
-      g.beginPath(); g.moveTo(0, H);
-      for (let i = 0; i <= 160; i++){
-        const u = i / 160, a = u * Math.PI * 2;
-        const hn = 0.16 + Math.sin(a * 5 + 0.4) * 0.08 + Math.cos(a * 11) * 0.04;
-        g.lineTo(u * W, H * 0.86 - hn * H * 0.28);
-      }
-      g.lineTo(W, H); g.closePath(); g.fill();
-      g.fillStyle = '#5c3c1e';
-      for (let i = 0; i < 32; i++){
-        const tx = ((i + 0.3) / 32) * W + (tileHash(i, 1, 5309) - 0.5) * 28;
-        const ty = H * 0.81;
-        g.fillRect(tx - 2, ty - 14, 4, 24);
-        g.beginPath(); g.ellipse(tx, ty - 16, 18 + (i % 3) * 6, 5.5, 0, 0, Math.PI * 2); g.fill();
-      }
-      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
-      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
       horizonTex.needsUpdate = true;
       return;
     }
@@ -7656,95 +7329,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
       g.lineTo(W, H); g.closePath(); g.fill();
 
-      const fade = g.createLinearGradient(0, H * 0.82, 0, H);
-      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
-      horizonTex.needsUpdate = true;
-      return;
-    }
-
-    // 1.983 Sky Island & Hot-Air Balloon Festival Horizon: Floating Green Islands w/ Waterfalls + Distant Colorful Balloons + Cloud Sea!
-    if (isSkyIslands){
-      // Soft rolling white-and-peach cloud sea along lower horizon
-      for (let i = 0; i < 42; i++){
-        const cx = (i / 42) * W;
-        const cy = H * 0.82 + (i % 3) * 10;
-        const cr = 54 + (i % 4) * 18;
-        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,.88)' : 'rgba(232,246,255,.82)';
-        g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
-      }
-      // Floating Emerald Sky-Islands with rocky undersides & glistening waterfalls!
-      for (let i = 0; i < 7; i++){
-        const ix = ((i + 0.35) / 7) * W;
-        const iy = H * (0.44 + (i % 3) * 0.09);
-        const iw = 62 + (i % 3) * 26;
-        // Rocky tapering underside
-        g.fillStyle = '#9c7c62';
-        g.beginPath(); g.moveTo(ix - iw, iy); g.lineTo(ix + iw, iy); g.lineTo(ix + iw * 0.35, iy + 54); g.lineTo(ix - iw * 0.15, iy + 68); g.closePath(); g.fill();
-        // Lush green top turf
-        g.fillStyle = '#65c458';
-        g.beginPath(); g.ellipse(ix, iy - 4, iw * 1.04, 18, 0, 0, Math.PI * 2); g.fill();
-        // Glistening waterfall ribbon dropping into cloud sea
-        g.fillStyle = 'rgba(186,238,255,.72)';
-        g.fillRect(ix + iw * 0.18, iy + 2, 10, H * 0.86 - iy);
-      }
-      // Distant joyful festival hot-air balloons dotting the horizon sky!
-      const bCols = ['#f43f5e', '#f59e0b', '#38bdf8', '#a855f7', '#22c55e', '#ec4899'];
-      for (let i = 0; i < 24; i++){
-        const bx = ((i + 0.2) / 24) * W + (tileHash(i, 1, 3877) - 0.5) * 40;
-        const by = H * (0.18 + tileHash(i, 2, 3877) * 0.42);
-        const br = 8 + (i % 3) * 5;
-        g.fillStyle = bCols[i % bCols.length];
-        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#fef9c3';
-        g.fillRect(bx - br * 0.28, by - br * 0.85, br * 0.56, br * 1.7);
-        g.fillStyle = '#78350f';
-        g.fillRect(bx - 3, by + br + 4, 6, 5);
-      }
-      const fade = g.createLinearGradient(0, H * 0.84, 0, H);
-      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
-      g.fillStyle = fade; g.fillRect(0, H * 0.84, W, H * 0.16);
-      horizonTex.needsUpdate = true;
-      return;
-    }
-
-    // 1.984 Italian Venice Grand Canal Horizon: Terracotta Palazzos + St. Mark's Campanile Bell Tower & Renaissance Domes!
-    if (isVeniceCanal){
-      const palCols = ['#e09f68', '#d4785a', '#e8c48a', '#cf8a6e', '#dec8a4', '#c96f56'];
-      for (let i = 0; i < 62; i++){
-        const bx = (i / 62) * W;
-        const bw = 24 + (i % 4) * 10;
-        const bh = 58 + (i % 5) * 18;
-        const by = H * 0.85 - bh;
-        g.fillStyle = palCols[i % palCols.length];
-        g.fillRect(bx, by, bw, bh + 40);
-        // Sloped Venetian terracotta roof
-        g.fillStyle = '#a84e34';
-        g.beginPath(); g.moveTo(bx - 3, by); g.lineTo(bx + bw * 0.5, by - 14); g.lineTo(bx + bw + 3, by); g.closePath(); g.fill();
-        // Arched Venetian windows
-        g.fillStyle = 'rgba(42,56,74,.65)';
-        for (let wy = by + 12; wy < H * 0.80; wy += 18){
-          for (let wx = bx + 5; wx < bx + bw - 8; wx += 11){
-            g.fillRect(wx, wy, 5, 9);
-          }
-        }
-      }
-      // Iconic St. Mark's Campanile Bell Tower & Basilica Domes rising gracefully twice around the panorama
-      for (const tx of [W * 0.28, W * 0.76]){
-        // Campanile red-brick shaft + belfry + pyramid spire
-        g.fillStyle = '#b8533b';
-        g.fillRect(tx - 16, H * 0.24, 32, H * 0.62);
-        g.fillStyle = '#efe6d8';
-        g.fillRect(tx - 18, H * 0.20, 36, 28);
-        g.fillStyle = '#2d4a52';
-        g.beginPath(); g.moveTo(tx - 18, H * 0.20); g.lineTo(tx, H * 0.08); g.lineTo(tx + 18, H * 0.20); g.closePath(); g.fill();
-        // Adjacent Santa Maria della Salute white marble dome!
-        g.fillStyle = '#f2ede4';
-        g.beginPath(); g.arc(tx + 78, H * 0.58, 44, Math.PI, Math.PI * 2); g.fill();
-        g.fillRect(tx + 34, H * 0.58, 88, H * 0.28);
-        g.fillStyle = '#cbd5e1';
-        g.beginPath(); g.arc(tx + 78, H * 0.56, 36, Math.PI, Math.PI * 2); g.fill();
-      }
       const fade = g.createLinearGradient(0, H * 0.82, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, hexOf(cFog));
       g.fillStyle = fade; g.fillRect(0, H * 0.82, W, H * 0.18);
@@ -8228,31 +7812,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         g.fillStyle = 'rgba(255,232,190,.36)';
         g.beginPath(); g.ellipse(cx, h * (0.34 + (i % 3) * 0.03), 95, 12, 0, 0, Math.PI * 2); g.fill();
       }
-    } else if (skyStyle === 'sky_island'){
-      // Joyful Pastel Sky-Island Festival Sky: Fluffy Sunlit Clouds + Soft Warm Sunbeams!
-      for (let i = 0; i < 12; i++){
-        const cx = ((i + 0.35) / 12) * w;
-        const baseY = h * (0.42 + (i % 3) * 0.02);
-        drawCloudBank(cx, baseY, 0.85 + (i % 2) * 0.32, 'rgba(186,222,250,.76)', 'rgba(248,252,255,.94)', '#ffffff');
-      }
-      const sx = w * 0.52, sy = h * 0.38;
-      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 160);
-      bloom.addColorStop(0, 'rgba(255,253,235,.90)');
-      bloom.addColorStop(1, 'rgba(255,253,235,0)');
-      g.fillStyle = bloom;
-      g.fillRect(sx - 165, sy - 165, 330, 330);
-    } else if (skyStyle === 'venice_canal'){
-      // Warm Mediterranean Venetian Azure-to-Apricot Sky with Painterly Clouds!
-      for (let i = 0; i < 10; i++){
-        const cx = ((i + 0.35) / 10) * w;
-        const baseY = h * (0.43 + (i % 3) * 0.018);
-        drawCloudBank(cx, baseY, 0.78 + (i % 2) * 0.26, 'rgba(232,188,154,.74)', 'rgba(255,244,228,.92)', '#fffef8');
-      }
-      const sx = w * 0.52, sy = h * 0.42;
-      const bloom = g.createRadialGradient(sx, sy, 8, sx, sy, 145);
-      bloom.addColorStop(0, 'rgba(255,248,216,.86)');
-      bloom.addColorStop(1, 'rgba(255,248,216,0)');
-      g.fillStyle = bloom; g.fillRect(sx - 150, sy - 150, 300, 300);
     } else if (skyStyle === 'swiss_alps'){
       // Crisp High-Altitude Swiss Cobalt-Azure Sky with Clean Fluffy White Alpine Clouds!
       for (let i = 0; i < 11; i++){
@@ -8414,9 +7973,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadRainbow       = mkSurfPBR(texRainbowRoad,      { bumpMap:texGiantPlasticBump, bumpScale:0.02, roughness:0.28, metalness:0.06, envMapIntensity:0.86 });
       matRoadF1            = mkSurfPBR(texF1Road,           { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.56, metalness:0.06, envMapIntensity:0.68 });
       matRoadF1Spain       = mkSurfPBR(texF1RoadSpain,      { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.54, metalness:0.06, envMapIntensity:0.70 });
-      matRoadF1UK          = mkSurfPBR(texF1RoadUK,         { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.52, metalness:0.08, envMapIntensity:0.72 });
       matRoadF1Belgium     = mkSurfPBR(texF1RoadBelgium,    { bumpMap:texPbrAsphaltBump, bumpScale:0.07, roughnessMap:texPbrAsphaltRough, roughness:0.48, metalness:0.08, envMapIntensity:0.76 });
-      matRoadSavanna       = mkSurfPBR(texSavannaRoad,      { bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.88, envMapIntensity:0.35 });
       matRoadUndersea      = mkSurfPBR(texUnderseaRoad,     { bumpMap:texPbrMetalBump, bumpScale:0.05, roughness:0.26, metalness:0.22, envMap:envMapNight, envMapIntensity:0.85, emissive:'#ffffff', emissiveMap:texUnderseaRoad, emissiveIntensity:0.52 });
       matRoadNightHwy      = mkSurfPBR(texNightHwyRoad,     { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.44, metalness:0.10, envMap:envMapNight, envMapIntensity:0.82, emissive:'#ffffff', emissiveMap:texNightHwyRoad, emissiveIntensity:0.55 });
       matRoadGiant         = mkSurfPBR(texGiantRoad,        { bumpMap:texGiantRoadBump, bumpScale:0.08, roughnessMap:texGiantRoadRough, roughness:0.62, metalness:0.04, envMap:giantEnvMap, envMapIntensity:0.55 });
@@ -8424,11 +7981,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matRoadCalm          = mkSurfPBR(texCalmRoad,         { bumpMap:texPbrAsphaltBump, bumpScale:0.05, roughness:0.82, envMapIntensity:0.40 });
       matRoadSpace         = mkSurfPBR(texSpaceRoad,        { bumpMap:texPbrMetalBump, bumpScale:0.06, roughness:0.22, metalness:0.46, envMap:envMapNight, envMapIntensity:1.05, emissive:'#ffffff', emissiveMap:texSpaceRoad, emissiveIntensity:0.60 });
       matRoadDesert        = mkSurfPBR(texDesertRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.10, roughnessMap:texPbrStoneRough, roughness:0.82, envMapIntensity:0.44 });
-      matRoadSkyIsland     = mkSurfPBR(texSkyBridgeRoad,    { bumpMap:texPbrStoneBump, bumpScale:0.07, roughnessMap:texPbrStoneRough, roughness:0.64, envMapIntensity:0.62 });
-      matRoadVenice        = mkSurfPBR(texVeniceRoad,       { bumpMap:texPbrStoneBump, bumpScale:0.09, roughnessMap:texPbrStoneRough, roughness:0.62, envMapIntensity:0.62 });
       matRoadSwiss         = mkSurfPBR(texSwissRoad,        { bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughnessMap:texPbrAsphaltRough, roughness:0.62, envMapIntensity:0.58 });
-      matRoadDerby         = mkSurfPBR(texDerbyTurfRoad,    { bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.32 });
-      matRoadDerbyDirt     = mkSurfPBR(texDerbyDirtRoad,    { bumpMap:texPbrSandBump,  bumpScale:0.10, roughness:0.88, envMapIntensity:0.30 });
       matRoadFlume         = mkSurfPBR(texFlumeRoad,        { bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.32, metalness:0.08, envMapIntensity:0.34 });
       matRoadDessert       = mkSurfPBR(texDessertRoad,      { bumpMap:texPbrWaffleBump, bumpScale:0.12, roughness:0.52, envMapIntensity:0.62 });
 
@@ -8448,11 +8001,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundF1R         = mkSurfPBR(texF1RunoffR,        { ground:true, bumpMap:texPbrAsphaltBump, bumpScale:0.06, roughness:0.78, envMapIntensity:0.42 });
       matGroundF1SpainL    = mkSurfPBR(texF1RunoffSpainL,   { ground:true, bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
       matGroundF1SpainR    = mkSurfPBR(texF1RunoffSpainR,   { ground:true, bumpMap:texPbrSandBump, bumpScale:0.06, roughness:0.80, envMapIntensity:0.42 });
-      matGroundF1UKL       = mkSurfPBR(texF1RunoffUKL,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
-      matGroundF1UKR       = mkSurfPBR(texF1RunoffUKR,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.40 });
       matGroundF1BelgiumL  = mkSurfPBR(texF1RunoffBelgiumL, { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
       matGroundF1BelgiumR  = mkSurfPBR(texF1RunoffBelgiumR, { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.07, roughness:0.82, envMapIntensity:0.42 });
-      matGroundSavanna     = mkSurfPBR(texSavannaGrass,     { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.34 });
       matGroundSeabed      = mkSurfPBR(texSeabed,           { ground:true, bumpMap:texPbrSandBump, bumpScale:0.08, roughness:0.84, envMap:envMapNight, envMapIntensity:0.50, emissive:'#ffffff', emissiveMap:texSeabed, emissiveIntensity:0.52 });
       matGroundNightHwy    = mkSurfPBR(texNightGround,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.05, roughness:0.82, envMap:envMapNight, envMapIntensity:0.48, emissive:'#ffffff', emissiveMap:texNightGround, emissiveIntensity:0.65 });
       matGroundGiant       = mkSurfPBR(texGiantFloor,       { ground:true, bumpMap:texGiantFloorBump, bumpScale:0.12, roughnessMap:texGiantFloorRough, roughness:0.58, metalness:0.05, envMap:giantEnvMap, envMapIntensity:0.52 });
@@ -8461,12 +8011,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       matGroundCalmWater   = mkSurfPBR(texCalmWater,        { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.06, roughness:0.24, metalness:0.10, envMapIntensity:0.88 });
       matGroundSpace       = mkSurfPBR(texSpaceVoid,        { ground:true, roughness:0.90, envMap:envMapNight, envMapIntensity:0.30, emissive:'#ffffff', emissiveMap:texSpaceVoid, emissiveIntensity:0.85 });
       matGroundDesert      = mkSurfPBR(texDesertSand,       { ground:true, bumpMap:texPbrSandBump, bumpScale:0.12, roughness:0.86, envMapIntensity:0.38 });
-      matGroundSkyIsland   = mkSurfPBR(texCloudSea,         { ground:true, color:'#e4f0fb', bumpMap:texPbrSnowBump, bumpScale:0.05, roughness:0.84, envMapIntensity:0.58 });
-      matGroundVeniceWater = mkSurfPBR(texVeniceWater,      { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.10, roughness:0.16, metalness:0.16, envMapIntensity:1.12 });
-      matGroundVeniceTerrace= mkSurfPBR(texVeniceTerrace,   { ground:true, bumpMap:texPbrStoneBump, bumpScale:0.08, roughnessMap:texPbrStoneRough, roughness:0.68, envMapIntensity:0.54 });
       matGroundSwissLake   = mkSurfPBR(texSwissLake,        { ground:true, bumpMap:texPbrWaterBump, bumpScale:0.09, roughness:0.18, metalness:0.14, envMapIntensity:1.08 });
       matGroundSwissMeadow = mkSurfPBR(texSwissMeadow,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.08, roughness:0.86, envMapIntensity:0.36 });
-      matGroundDerby       = mkSurfPBR(texDerbyGround,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.09, roughness:0.88, envMapIntensity:0.32 });
       matGroundFlume       = mkSurfPBR(texFlumeJungle,      { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.10, roughness:0.86, envMapIntensity:0.36 });
       matGroundDessert     = mkSurfPBR(texDessertGround,    { ground:true, bumpMap:texPbrGrassBump, bumpScale:0.06, roughness:0.82, envMapIntensity:0.44 });
 
@@ -9137,15 +8683,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const m of riderMeshes){
       if (m && m.root){ scene.remove(m.root); window.FUNRIDE_ACTOR.release(m.root); }
     }
-    const isAnimalMode = !!(S && S.course && S.course.isAnimalRun && window.FUNRIDE_ANIMALS);
     const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
     const isFlumeMode = !!(S && S.course && S.course.isDinoFlume && window.FUNRIDE_FLUME);
-    const isDerbyMode = !!(S && S.course && S.course.isHorseDerby && window.FUNRIDE_DERBY);
     riderMeshes = riders.map((r, rIdx) => {
-      if (isDerbyMode){
-        const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
-        const hId = r.horseId || window.FUNRIDE_DERBY.HORSE_ROSTER[rIdx % window.FUNRIDE_DERBY.HORSE_ROSTER.length].id;
-        const obj = window.FUNRIDE_DERBY.createHorseRider3D(hId, skinObj.hex, THREE, texToonGrad, texShadow);
+      if (S.course.isTrikeRace && window.FUNRIDE_TRIKE){
+        const T = window.FUNRIDE_TRIKE, skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
+        const obj = T.createRide3D(r.me ? T.getTrikeKit(r.trikeKit || (cfg && cfg.trikeKit)) : T.rivalRide(rIdx), skinObj.hex, texToonGrad, texShadow);
+        scene.add(obj.root);
+        return obj;
+      }
+      if (S.course.isMineRace && window.FUNRIDE_MINE){
+        const M = window.FUNRIDE_MINE, skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
+        const obj = M.createMineCart3D(r.me ? M.getCartKit(r.cartKit || (cfg && cfg.cartKit)) : M.CART_KIT_LIST[(rIdx + 1) % M.CART_KIT_LIST.length], skinObj.hex, texToonGrad, texShadow);
         scene.add(obj.root);
         return obj;
       }
@@ -9164,11 +8713,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           ? window.FUNRIDE_SWIM.getSwimKit(r.swimKit || (cfg && cfg.swimKit))
           : window.FUNRIDE_SWIM.SWIM_KIT_LIST[(rIdx + 1) % window.FUNRIDE_SWIM.SWIM_KIT_LIST.length];
         const obj = window.FUNRIDE_SWIM.createSwimmerMesh3D(sKit, skinObj.hex, THREE, texToonGrad, r.me ? 1 : (rIdx + 1));
-        scene.add(obj.root);
-        return obj;
-      }
-      if (isAnimalMode && r.animalId){
-        const obj = window.FUNRIDE_ANIMALS.createAnimalMesh3D(r.animalId, THREE, texToonGrad, texShadow);
         scene.add(obj.root);
         return obj;
       }
@@ -9498,10 +9042,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // Fun-Ride Translucent Holographic Sprint / KOM Arch
+  let _holoEdgeTex = null;
+  function getHoloEdgeTex(){
+    if (_holoEdgeTex) return _holoEdgeTex;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const g = c.getContext('2d'), im = g.createImageData(256, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++){
+      const ex = Math.min(x, 255 - x) / 128, ey = y / 128, k = Math.max(Math.pow(1 - Math.min(1, ex * 4.2), 2), Math.pow(1 - Math.min(1, ey * 2.6), 2));
+      const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(k * (y % 8 < 4 ? 255 : 150));
+    }
+    g.putImageData(im, 0, 0);
+    return _holoEdgeTex = new THREE.CanvasTexture(c);
+  }
   function createHoloGate3D(colHex){
     const g = new THREE.Group();
     const pillarMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.86 });
-    const holoMat = new THREE.MeshBasicMaterial({ color:colHex, transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false });
+    const holoMat = new THREE.MeshBasicMaterial({ color:colHex, map:getHoloEdgeTex(), transparent:true, opacity:0.80, side:THREE.DoubleSide, depthWrite:false });
     for (const sx of [-5.2, 5.2]){
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 6.2, 0.38), pillarMat);
       p.position.set(sx, 3.1, 0);
@@ -13508,6 +13064,46 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   // 3. Swaying Desert Oasis Palm Tree (planted along road edges at x = ±8.6m)
+  // Great Sphinx: lion body on a plinth, striped nemes headdress, faces the approaching riders (+Z)
+  function createSphinx3D(small){
+    const g = new THREE.Group(), S = new THREE.Group(); g.add(S);
+    const sand = makeToonMat('#dcae66', { roughness:0.9 }), lightS = makeToonMat('#ecc684', { roughness:0.9 }), dark = makeToonMat('#a9763c', { roughness:0.9 });
+    const gold = makeToonMat('#f0b92e', { roughness:0.45 }), blue = makeToonMat('#1f5fa8', { roughness:0.6 }), ink = makeToonMat('#2a1c14'), white = makeToonMat('#fff6e0');
+    const add = (geo, m, x, y, z, sx=1, sy=1, sz=1, rx=0, ry=0, rz=0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.scale.set(sx, sy, sz); q.rotation.set(rx, ry, rz); S.add(q); return q; };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), ball = new THREE.SphereGeometry(1, 18, 13);
+    // plinth
+    add(box(9.4, 1.5, 21), dark, 0, 0.35, -1.5); add(box(8.8, 0.5, 20.4), lightS, 0, 1.30, -1.5);
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) add(box(0.12, 0.62, 1.5), i % 2 ? blue : gold, s * 4.74, 0.45, -9.8 + i * 3.3);
+    // lion body, chest and haunches
+    add(ball, sand, 0, 3.9, -3.6, 2.7, 2.5, 6.6); add(ball, sand, 0, 4.5, 1.9, 2.55, 3.1, 2.5);
+    for (const s of [-1, 1]){
+      add(ball, sand, s * 2.25, 3.3, -7.6, 1.55, 2.0, 2.5);
+      add(box(1.35, 1.15, 4.6), lightS, s * 2.75, 2.1, -6.4); add(ball, lightS, s * 2.75, 2.15, -4.0, 0.80, 0.70, 0.9);
+      add(box(1.55, 1.45, 7.2), lightS, s * 1.75, 2.25, 4.6); add(ball, lightS, s * 1.75, 2.25, 8.2, 0.92, 0.86, 1.05);
+      for (const t of [-0.38, 0, 0.38]) add(box(0.10, 0.72, 0.5), dark, s * 1.75 + t, 2.15, 8.95);
+    }
+    const tail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 3.2, -10], [2.6, 2.0, -10.2], [4.0, 1.9, -8.2], [4.0, 2.0, -5.6]].map(p => new THREE.Vector3(...p))), 20, 0.30, 7), sand); S.add(tail);
+    // broad collar
+    for (let i = 0; i < 3; i++) add(new THREE.TorusGeometry(1.75 + i * 0.32, 0.20, 7, 22, Math.PI), i % 2 ? blue : gold, 0, 7.15 - i * 0.34, 2.75 + i * 0.24, 1, 0.9, 1, 0.30, 0, Math.PI);
+    // nemes headdress: gold with blue stripes, lappets on the chest
+    const crown = new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    add(crown, gold, 0, 9.7, 1.55, 2.05, 1.75, 2.0); add(box(4.1, 0.42, 0.5), blue, 0, 10.0, 3.06, 0.80, 1, 1);
+    for (const s of [-1, 1]){
+      for (let i = 0; i < 7; i++) add(box(0.95 + i * 0.20, 0.50, 2.0 - i * 0.06), i % 2 ? blue : gold, s * (1.90 + i * 0.13), 9.55 - i * 0.49, 1.45);
+      for (let i = 0; i < 6; i++) add(box(0.98, 0.46, 0.42), i % 2 ? gold : blue, s * 1.42, 6.9 - i * 0.44, 3.55 + i * 0.13);
+    }
+    for (let i = 0; i < 6; i++) add(box(2.9, 0.50, 0.55), i % 2 ? blue : gold, 0, 9.3 - i * 0.49, 0.05 - i * 0.06);
+    // face
+    add(ball, lightS, 0, 8.75, 2.15, 1.45, 1.75, 1.42); add(ball, lightS, 0, 7.75, 2.75, 0.85, 0.62, 0.72);
+    add(box(0.42, 0.95, 0.42), lightS, 0, 8.62, 3.56, 1, 1, 1, -0.22); add(box(0.92, 0.17, 0.2), dark, 0, 7.88, 3.42); add(box(0.30, 1.15, 0.30), gold, 0, 6.95, 3.35, 1, 1, 1, -0.10);
+    for (const s of [-1, 1]){ add(ball, white, s * 0.60, 9.05, 3.32, 0.33, 0.19, 0.17); add(ball, ink, s * 0.58, 9.05, 3.45, 0.15, 0.17, 0.10); add(box(0.86, 0.10, 0.14), ink, s * 0.66, 9.34, 3.36, 1, 1, 1, 0, s * 0.28, -s * 0.10); add(box(0.42, 0.08, 0.12), ink, s * 1.10, 9.02, 3.12, 1, 1, 1, 0, s * 0.55, 0); }
+    // royal cobra
+    add(new THREE.ConeGeometry(0.34, 1.15, 7), gold, 0, 10.75, 3.18, 1, 1, 0.55); add(ball, gold, 0, 11.35, 3.30, 0.20, 0.24, 0.30);
+    S.scale.setScalar(small ? 0.30 : 1.18);
+    if (small) g.userData.faceRoadPosZ = true; 
+    return g;
+  }
+
   function createDesertPalm3D(variant=0){
     return window.FUNRIDE_TREES.palm({ height:6.2 + variant * 0.8, radius:0.21, lean:0.3 + variant * 0.4, tint:'#7c9c3a', bark:'#94703f', fronds:18, frond:3.4, droop:0.72, coco:true, seed:13 + variant });
   }
@@ -13552,10 +13148,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // =========================================================================
-  // SKY ISLAND & HOT-AIR BALLOON FESTIVAL (구름 위 하늘섬 · 열기구 축제) 3D PROPS
-  // =========================================================================
-  // 1. Giant Colorful Festival Hot-Air Balloon (floating gracefully alongside & high above the sky-bridge!)
+  // Giant Colorful Festival Hot-Air Balloon (floating gracefully alongside & high above the sky-bridge!)
   function createSkyBalloon3D(variant=0){
     const g = new THREE.Group();
     const bGroup = new THREE.Group();
@@ -13590,247 +13183,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     bGroup.position.y = baseY;
     g.add(bGroup);
     g.userData = { balloon:bGroup, baseY, phase:variant * 1.7 };
-    return g;
-  }
-
-  // 2. Floating Emerald Sky-Island with Spinning White-Sail Windmill & Cascading Waterfall!
-  function createFloatingIsland3D(variant=0){
-    const g = new THREE.Group();
-    const rockMat = makeToonMat('#9c7858');
-    const grassMat = makeToonMat('#5ec454');
-    const whiteMat = makeToonMat('#fffdf7');
-    const roofMat = makeToonMat(variant % 2 === 0 ? '#ef4444' : '#0ea5e9');
-    const waterMat = new THREE.MeshBasicMaterial({ color:'#7dd3fc', transparent:true, opacity:0.78, side:THREE.DoubleSide });
-
-    const under = new THREE.Mesh(new THREE.ConeGeometry(8.2, 11.5, 7), rockMat);
-    under.rotation.x = Math.PI;
-    under.position.y = -3.8;
-    const turf = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.2, 1.5, 10), grassMat);
-    turf.position.y = 2.4;
-
-    // Cute Storybook Windmill Tower atop the floating island
-    const mill = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, 5.4, 8), whiteMat);
-    mill.position.set(0, 5.6, 0);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.9, 8), roofMat);
-    roof.position.set(0, 9.2, 0);
-    const sails = new THREE.Group();
-    sails.position.set(0, 7.6, 1.35);
-    for (let i = 0; i < 4; i++){
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.6, 0.08), whiteMat);
-      blade.position.y = 1.8;
-      const piv = new THREE.Group();
-      piv.rotation.z = (i * Math.PI) / 2;
-      piv.add(blade);
-      sails.add(piv);
-    }
-    // Cascading silver-blue waterfall plunging into the cloud sea below
-    const fall = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 16.0), waterMat);
-    fall.position.set(-4.6, -5.2, 5.2);
-    fall.userData.noShadow = true;
-
-    g.add(under, turf, mill, roof, sails, fall);
-    g.userData.rotor = sails;
-    return g;
-  }
-
-  // 3. Festive White-Marble & Pastel Bunting Sky-Bridge Archway (Clear-span x = ±6.6m, crown y = 7.6m — ZERO road obstruction!)
-  function createSkyRibbonArch3D(){
-    const g = new THREE.Group();
-    const stoneMat = makeToonMat('#f8f4ee');
-    const goldMat  = makeToonMat('#facc15');
-    const penCols  = ['#f43f5e', '#38bdf8', '#fde047', '#4ade80', '#c084fc'];
-
-    const R = 6.6;
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.34, 8, 24, Math.PI), stoneMat);
-    arch.position.set(0, 1.0, 0);
-    g.add(arch);
-    for (const side of [-1, 1]){
-      const ped = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.2, 1.25), stoneMat);
-      ped.position.set(side * R, 1.0, 0);
-      addInkOutline(ped, '#94a3b8', 0.45);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), goldMat);
-      cap.position.set(side * R, 2.35, 0);
-      g.add(ped, cap);
-    }
-    // Colorful festival pennants hanging cleanly along upper arch perimeter (y >= 6.0m)
-    for (let i = 2; i <= 8; i++){
-      const th = (i / 10) * Math.PI;
-      const px = Math.cos(th) * R;
-      const py = 1.0 + Math.sin(th) * R;
-      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.85, 3), new THREE.MeshBasicMaterial({ color:penCols[i % penCols.length] }));
-      flag.rotation.x = Math.PI;
-      flag.position.set(px, py - 0.55, 0);
-      g.add(flag);
-    }
-    return g;
-  }
-
-  // 4. Elegant Ivory & Timber Sky-Bridge Balustrade Railing (x = ±5.15m)
-  function createSkyBridgeRail3D(){
-    const g = new THREE.Group();
-    const stoneMat = makeToonMat('#f1ece4');
-    const woodMat  = makeToonMat('#d49a62');
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 14.0), woodMat);
-    topRail.position.y = 1.02;
-    const botCurb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 14.0), stoneMat);
-    botCurb.position.y = 0.14;
-    g.add(topRail, botCurb);
-    for (let z = -5.6; z <= 5.6; z += 1.6){
-      const bal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.78, 6), stoneMat);
-      bal.position.set(0, 0.58, z);
-      g.add(bal);
-    }
-    return g;
-  }
-
-  // =========================================================================
-  // ITALIAN VENICE GRAND CANAL (이탈리아 베네치아 운하 · 석조 아치길) 3D PROPS
-  // =========================================================================
-  // 1. Classic White Istrian-Stone Venetian Arched Footbridge (Clear-span x = ±6.8m, crown y = 7.4m — ZERO road obstruction!)
-  function createVeniceArchBridge3D(){
-    const g = new THREE.Group();
-    const stoneMat = makeToonMat('#ece6dc');
-    const trimMat  = makeToonMat('#cfc5b8');
-    const lampMat  = new THREE.MeshBasicMaterial({ color:'#ffefa8' });
-    const R = 6.8;
-
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.52, 8, 26, Math.PI), stoneMat);
-    arch.position.set(0, 0.6, 0);
-    g.add(arch);
-    // Decorative upper parapet coping & bridge abutments anchored outside the road at x = ±6.8m
-    for (const side of [-1, 1]){
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.2, 2.4), trimMat);
-      pier.position.set(side * R, 1.4, 0);
-      addInkOutline(pier, '#6b635a', 0.50);
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), lampMat);
-      orb.position.set(side * R, 3.35, 0);
-      g.add(pier, orb);
-    }
-    // Overhead carved stone walkway deck & balustrade spanning above the arch at y = 7.6m
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.55, 2.6), stoneMat);
-    deck.position.set(0, 7.6, 0);
-    addInkOutline(deck, '#6b635a', 0.45);
-    g.add(deck);
-    for (const dz of [-1.15, 1.15]){
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.22, 0.22), trimMat);
-      rail.position.set(0, 8.65, dz);
-      g.add(rail);
-      for (let bx = -6.4; bx <= 6.4; bx += 1.6){
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.85, 6), stoneMat);
-        post.position.set(bx, 8.2, dz);
-        g.add(post);
-      }
-    }
-    return g;
-  }
-
-  // 2. Colorful Venetian Waterfront Palazzo (warm ochre, coral-red, pastel terracotta w/ arched windows & warm glow!)
-  function createVenicePalazzo3D(variant=0){
-    const g = new THREE.Group();
-    const wallCols = ['#de9b62', '#cf6e54', '#e4c28a', '#d88c74'];
-    const wallMat = makeToonMat(wallCols[variant % wallCols.length]);
-    const trimMat = makeToonMat('#efe8dc');
-    const roofMat = makeToonMat('#a64b32');
-    const winMat  = new THREE.MeshBasicMaterial({ color:'#fff0b5' });
-    const shutMat = makeToonMat('#2d5a46');
-
-    const h = 11.5 + (variant % 3) * 2.4;
-    const w = 8.4, d = 9.2;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    body.position.y = h * 0.5;
-    addInkOutline(body, '#4a3022', 0.50);
-    g.add(body);
-
-    // White Istrian stone floor cornices & pitched terracotta tile roof
-    for (const cy of [h * 0.36, h * 0.70, h - 0.15]){
-      const corn = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.34, d + 0.3), trimMat);
-      corn.position.y = cy;
-      g.add(corn);
-    }
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 2.8, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = h + 1.4;
-    g.add(roof);
-
-    // Classic Venetian arched windows facing the canal (-X side)
-    for (let fl = 0; fl < 3; fl++){
-      const wy = 2.4 + fl * 3.1;
-      if (wy > h - 1.4) continue;
-      for (const wz of [-2.4, 0, 2.4]){
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.65, 1.05), winMat);
-        win.position.set(-w * 0.5 - 0.04, wy, wz);
-        const sL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.36), shutMat);
-        sL.position.set(-w * 0.5 - 0.06, wy, wz - 0.74);
-        const sR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.36), shutMat);
-        sR.position.set(-w * 0.5 - 0.06, wy, wz + 0.74);
-        g.add(win, sL, sR);
-      }
-    }
-    return g;
-  }
-
-  // 3. Sleek Black Venetian Gondola gliding gently on the canal water!
-  function createVeniceGondola3D(variant=0){
-    const g = new THREE.Group();
-    const boat = new THREE.Group();
-    const hullMat = makeToonMat('#161b26');
-    const goldMat = makeToonMat('#facc15');
-    const seatMat = makeToonMat(variant % 2 === 0 ? '#dc2626' : '#1d4ed8');
-    const lanternMat = new THREE.MeshBasicMaterial({ color:'#fef08a' });
-
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 7.2), hullMat);
-    hull.position.y = 0.28;
-    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.8, 4), hullMat);
-    bow.rotation.x = -Math.PI / 2;
-    bow.position.set(0, 0.45, -4.4);
-    const stern = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.6, 4), hullMat);
-    stern.rotation.x = Math.PI / 2;
-    stern.position.set(0, 0.45, 4.3);
-    // Iconic silver-gold prow ornament (ferro) & plush crimson cabin seat
-    const ferro = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.42), goldMat);
-    ferro.position.set(0, 1.15, -5.0);
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 2.2), seatMat);
-    seat.position.set(0, 0.72, 0.2);
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 6), lanternMat);
-    lamp.position.set(0, 1.48, -4.7);
-    boat.add(hull, bow, stern, ferro, seat, lamp);
-    g.add(boat);
-    g.userData = { boat, phase:variant * 1.9 };
-    return g;
-  }
-
-  // 4. Striped Venetian Wooden Mooring Poles (Pali da Casada) standing in the canal!
-  function createVeniceMooring3D(variant=0){
-    const g = new THREE.Group();
-    const colA = variant % 3 === 0 ? '#dc2626' : (variant % 3 === 1 ? '#1d4ed8' : '#d97706');
-    const matA = makeToonMat(colA);
-    const matW = makeToonMat('#f8f4ec');
-    for (let i = 0; i < 4; i++){
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.95, 8), i % 2 === 0 ? matA : matW);
-      seg.position.y = -0.6 + i * 0.95;
-      g.add(seg);
-    }
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), makeToonMat('#facc15'));
-    knob.position.y = 2.85;
-    g.add(knob);
-    return g;
-  }
-
-  // 5. Vintage Venetian Triple-Globe Cast-Iron Canal Streetlamp
-  function createVeniceLamp3D(){
-    const g = new THREE.Group();
-    const ironMat = makeToonMat('#26303d');
-    const glowMat = new THREE.MeshBasicMaterial({ color:'#fff1b0' });
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 4.6, 8), ironMat);
-    post.position.y = 2.3;
-    const cross = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.09), ironMat);
-    cross.position.y = 4.45;
-    g.add(post, cross);
-    for (const [gx, gy] of [[-0.58, 4.72], [0, 4.95], [0.58, 4.72]]){
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), glowMat);
-      orb.position.set(gx, gy, 0);
-      g.add(orb);
-    }
     return g;
   }
 
@@ -14514,31 +13866,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return g;
   }
 
-  // British Silverstone Aviation Hangar for UK F1 GP!
-  function createF1UkHangar3D(){
-    const g = new THREE.Group();
-    const mSteel = makeToonMat('#475569');
-    const mRoof  = makeToonMat('#cbd5e1');
-    const mBlue  = makeToonMat('#1d4ed8');
-    const mRed   = makeToonMat('#dc2626');
-    const archGeo = new THREE.CylinderGeometry(9.5, 9.5, 24, 16, 1, false, 0, Math.PI);
-    archGeo.rotateZ(Math.PI / 2);
-    archGeo.rotateY(Math.PI / 2);
-    const shell = new THREE.Mesh(archGeo, mRoof);
-    shell.scale.set(1.0, 0.72, 1.0);
-    shell.position.y = 0.2;
-    addInkOutline(shell, '#0f172a', 0.50);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, 18.5), mSteel);
-    door.position.set(-9.3, 3.1, 0);
-    const stripeB = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 20.0), mBlue);
-    stripeB.position.set(-9.35, 5.2, 0);
-    const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 20.0), mRed);
-    stripeR.position.set(-9.35, 6.1, 0);
-    g.add(shell, door, stripeB, stripeR);
-    g.userData.mirrorOnLeft = true;
-    return g;
-  }
-
   // =========================================================================
   // UNIVERSAL UPHILL CLIMB VIADUCT & RAMP SUPPORT ARCHITECTURE (ALL COURSES!)
   // =========================================================================
@@ -14627,7 +13954,41 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       };
       return arr;
     };
+    // Same sculpt, three hides and three builds, so neighbours never look like copies
+    const HIDES = {
+      dinoBrachio: [[1, 1, 1], [1.38, 1.16, 0.86], [0.84, 1.02, 1.30]],
+      dinoStego:   [[1, 1, 1], [1.42, 0.98, 0.72], [0.82, 1.14, 1.10]],
+      dinoTricera: [[1, 1, 1], [0.84, 1.16, 0.92], [1.34, 1.14, 0.82]],
+      dinoRaptor:  [[1, 1, 1], [1.45, 1.02, 0.68], [0.88, 1.06, 1.34]]
+    };
+    const makeTintPool = (fn, n, key) => {
+      const arr = makeVariantPool(fn, n, 1), base = arr.build, geo = new Map();
+      arr.build = () => {
+        if (arr.length) return arr;
+        base();
+        arr.forEach((m, i) => {
+          const k = i % 3, t = HIDES[key][k];
+          m.scale.multiplyScalar([1.0, 0.80, 1.12][(i * 2 + (i / 3 | 0)) % 3]);
+          if (!k) return;
+          m.traverse(o => {
+            if (!o.isMesh || o.isInk || !o.geometry.attributes.color) return;
+            const id = o.geometry.uuid + k;
+            if (!geo.has(id)){
+              const g = o.geometry.clone(), c = g.attributes.color;
+              for (let q = 0; q < c.count; q++) c.setXYZ(q, Math.min(1, c.getX(q) * t[0]), Math.min(1, c.getY(q) * t[1]), Math.min(1, c.getZ(q) * t[2]));
+              geo.set(id, g);
+            }
+            o.geometry = geo.get(id);
+          });
+        });
+        return arr;
+      };
+      return arr;
+    };
     propPools = {
+      ...window.FUNRIDE_MINE.makePools(makePool, makeVariantPool),
+      ...window.FUNRIDE_CLOCK.makePools(makePool, makeVariantPool),
+      ...window.FUNRIDE_TRIKE.makePools(makePool, makeVariantPool),
       pine:            makeVariantPool(v => createTree3D('#4c9e30', '#7a4a2c', v), 44, 3),
       cityTree:        makeVariantPool(v => createTree3D('#72b83a', '#7a4a2c', v), 32, 3),
       autumn:          makeVariantPool(v => createTree3D('#f0762a', '#7a4a2c', v), 20, 3),
@@ -14708,15 +14069,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       f1Floodlight:    makePool(() => createF1FloodlightTower3D(), 16, false),
       f1Jumbotron:     makePool(() => createF1Jumbotron3D(), 6, false),
       f1Brake100:      makePool(() => createF1BrakeBoard3D('100'), 10, false),
-      f1UkHangar:      makePool(() => createF1UkHangar3D(), 5, false),
-      savBaobab:       makeVariantPool(idx => window.FUNRIDE_ANIMALS.createBaobabTree3D(THREE, texToonGrad, idx % 2 === 0), 18, 2),
-      savAcacia:       makeVariantPool(idx => window.FUNRIDE_ANIMALS.createAcaciaTree3D(THREE, texToonGrad, idx % 3 === 0), 22, 3),
-      savGiraffe:      makePool(() => window.FUNRIDE_ANIMALS.createGiraffeSpectator3D(THREE, texToonGrad), 10, false),
-      savMeerkat:      makePool(() => window.FUNRIDE_ANIMALS.createMeerkatGroup3D(THREE, texToonGrad), 14, false),
-      savElephant:     makePool(() => window.FUNRIDE_ANIMALS.createElephantSpectator3D(THREE, texToonGrad), 8, false),
-      savRhino:        makePool(() => window.FUNRIDE_ANIMALS.createRhinoSpectator3D(THREE, texToonGrad), 8, false),
-      savZebra:        makePool(() => window.FUNRIDE_ANIMALS.createZebraSpectator3D(THREE, texToonGrad), 12, false),
-      savRock:         makePool(() => window.FUNRIDE_ANIMALS.createSavannaRock3D(THREE, texToonGrad), 16, false),
       underseaArch:    makePool(() => createUnderseaArch3D(), 36, false),
       underseaHub:     makePool(() => createUnderseaBulkhead3D(), 5, false),
       seaCoral:        makeVariantPool(idx => createSeaCoral3D(idx % 4), 32, 4),
@@ -14760,18 +14112,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       spRail:          makePool(() => createSpaceRail3D(), 56, false),
       desTempleGate:   makePool(() => createDesertTempleGate3D(), 8, false),
       desPyramid:      makeVariantPool(idx => createDesertPyramid3D(idx % 2), 10, 2),
+      desSphinx:       makePool(() => createSphinx3D(false), 5, false),
+      desSphinxS:      makePool(() => createSphinx3D(true), 26, false),
+      skyBalloon:      makeVariantPool(idx => createSkyBalloon3D(idx % 4), 28, 4),
       desPalm:         makeVariantPool(v => createDesertPalm3D(v), 36, 3),
       desBrazier:      makePool(() => createDesertBrazier3D(), 20, false),
       desObelisk:      makePool(() => createDesertObelisk3D(), 10, false),
-      skyBalloon:      makeVariantPool(idx => createSkyBalloon3D(idx % 4), 28, 4),
-      skyIslandProp:   makeVariantPool(idx => createFloatingIsland3D(idx % 2), 12, 2),
-      skyArch:         makePool(() => createSkyRibbonArch3D(), 8, false),
-      skyRail:         makePool(() => createSkyBridgeRail3D(), 56, false),
-      venArchBridge:   makePool(() => createVeniceArchBridge3D(), 8, false),
-      venPalazzo:      makeVariantPool(idx => createVenicePalazzo3D(idx % 4), 32, 4),
-      venGondola:      makeVariantPool(idx => createVeniceGondola3D(idx % 2), 12, 2),
-      venMooring:      makeVariantPool(idx => createVeniceMooring3D(idx % 3), 24, 3),
-      venLamp:         makePool(() => createVeniceLamp3D(), 24, false),
       swViaduct:       makePool(() => createSwissViaduct3D(), 6, false),
       swTrain:         makeVariantPool(idx => createSwissTrainCar3D(idx, 6), 6, 6),
       swChalet:        makeVariantPool(idx => createSwissChalet3D(idx % 2), 22, 2),
@@ -14787,29 +14133,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       uphillModern:    makePool(() => createUphillClimbPier3D('modern'), 24, false),
       uphillCandy:     makePool(() => createUphillClimbPier3D('candy'), 24, false),
       dinoGate:        makePool(() => window.FUNRIDE_FLUME.createDinoParkGate3D(THREE, texToonGrad), 4, false),
-      dinoBrachio:     makePool(() => window.FUNRIDE_FLUME.createBrachiosaurus3D(THREE, texToonGrad), 10, false),
-      dinoStego:       makePool(() => window.FUNRIDE_FLUME.createStegosaurus3D(THREE, texToonGrad), 12, false),
-      dinoTricera:     makePool(() => window.FUNRIDE_FLUME.createTriceratops3D(THREE, texToonGrad), 12, false),
+      dinoBrachio:     makeTintPool(() => window.FUNRIDE_FLUME.createBrachiosaurus3D(THREE, texToonGrad), 10, 'dinoBrachio'),
+      dinoStego:       makeTintPool(() => window.FUNRIDE_FLUME.createStegosaurus3D(THREE, texToonGrad), 12, 'dinoStego'),
+      dinoTricera:     makeTintPool(() => window.FUNRIDE_FLUME.createTriceratops3D(THREE, texToonGrad), 12, 'dinoTricera'),
       dinoPtera:       makePool(() => window.FUNRIDE_FLUME.createPteranodon3D(THREE, texToonGrad), 14, false),
-      dinoRaptor:      makePool(() => window.FUNRIDE_FLUME.createRaptorPack3D(THREE, texToonGrad), 12, false),
+      dinoRaptor:      makeTintPool(() => window.FUNRIDE_FLUME.createRaptorPack3D(THREE, texToonGrad), 12, 'dinoRaptor'),
       dinoFern:        makePool(() => window.FUNRIDE_FLUME.createJungleFernTree3D(THREE, texToonGrad), 40, false),
       dinoVolcano:     makePool(() => window.FUNRIDE_FLUME.createVolcanoRock3D(THREE, texToonGrad), 18, false),
       dinoLiftArch:    makePool(() => window.FUNRIDE_FLUME.createFlumeLiftArch3D(THREE, texToonGrad), 22, false),
       dinoTRexGate:    makePool(() => window.FUNRIDE_FLUME.createTRexAmbushGate3D(THREE, texToonGrad), 4, false),
-      derbyGate:       makePool(() => window.FUNRIDE_DERBY.createDerbyStartGate3D(THREE), 2, false),
-      derbyArch:       makePool(() => window.FUNRIDE_DERBY.createDerbyArch3D(THREE), 4, false),
-      derbyStand:      makePool(() => window.FUNRIDE_DERBY.createDerbyGrandstand3D(THREE, texCrowd), 16, false),
-      derbyTote:       makePool(() => window.FUNRIDE_DERBY.createDerbyToteBoard3D(THREE), 6, false),
-      derbyRail:       makePool(() => window.FUNRIDE_DERBY.createDerbyRail3D(THREE), 44, false),
-      derbySteppePost: makePool(() => window.FUNRIDE_DERBY.createSteppeTrailPost3D(THREE), 26, false),
-      derbyGer:        makePool(() => window.FUNRIDE_DERBY.createMongolianGer3D(THREE), 14, false),
-      derbyOvoo:       makePool(() => window.FUNRIDE_DERBY.createMongolianOvoo3D(THREE), 14, false),
-      derbyHerd:       makePool(() => window.FUNRIDE_DERBY.createSteppeHerd3D(THREE), 14, false),
-      derbyTree:       makeVariantPool(v => window.FUNRIDE_TREES.make('broad', { height:6.6 + v * 0.6, tint:v % 2 === 0 ? '#4e8c38' : '#769e3a', bark:'#6b4a2e', seed:131 + v * 29, width:1.10 }), 18, 4),
-      derbyObsHedge:   makePool(() => window.FUNRIDE_DERBY.createObstacleHedge3D(THREE), 4, false),
-      derbyObsLog:     makePool(() => window.FUNRIDE_DERBY.createObstacleLog3D(THREE), 4, false),
-      derbyObsWall:    makePool(() => window.FUNRIDE_DERBY.createObstacleWall3D(THREE), 4, false),
-      derbyObsWater:   makePool(() => window.FUNRIDE_DERBY.createObstacleWater3D(THREE), 4, false)
     };
     ensurePools(['funraRing', 'holoSprint', 'holoKom', 'bridge', 'booth', 'lighthouseRed', 'lighthouseWhite', 'tunnel']);
   }
@@ -14862,58 +14194,64 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const zInfo = activeZoneAt(course, me.d);
     const env = zInfo.env || course.env || 'mountain';
     const sub = zInfo.sub || 0;
+    // Mine and clock tower bring their own walls, track and light
+    const deep = env === 'mine_race' ? window.FUNRIDE_MINE : (env === 'clock_tower' ? window.FUNRIDE_CLOCK : (env === 'trike_race' ? window.FUNRIDE_TRIKE : null));
+    const deepD = me.d;
     const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
     const isVelodrome = env === 'velodrome';
     const isKeirin = env === 'keirin';
     const isIndoorTrack = isVelodrome || isKeirin;
     waterAnimOffset = (waterAnimOffset + dt * 0.14) % 100;
 
-    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail' || env === 'venice_canal' || env === 'swiss_alps');
+    const waterLeft = (env === 'hanriver' || env === 'coast' || env === 'calm_trail' || env === 'swiss_alps');
     const waterRight = (env === 'japan_autumn');
     const riverWaterEnv = (env === 'hanriver');
     const canyonRoadEnv = (env === 'taebaek');
     const rockRight = false;
 
     // Swap dedicated immutable materials when env (or F1 circuit country!) changes
-    const f1KeyNow = (course && course.f1Key) || 'uk';
-    const derbyDirtNow = (env === 'horse_derby' && sub === 2);
-    const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : (derbyDirtNow ? 'horse_derby_dirt' : env);
+    const f1KeyNow = (course && course.f1Key) || 'spain';
+    const roadEnvKey = env === 'f1_circuit' ? ('f1_' + f1KeyNow) : env;
+    const lastRoadEnvChanged = lastRoadEnv !== roadEnvKey;
+    let deepLook = null;
     if (lastRoadEnv !== roadEnvKey){
       lastRoadEnv = roadEnvKey;
+      if (!deep || env !== 'mine_race') window.FUNRIDE_MINE.hide();
+      if (!deep || env !== 'clock_tower') window.FUNRIDE_CLOCK.hide();
+      if (!deep || env !== 'trike_race') window.FUNRIDE_TRIKE.hide();
       if (env === 'swiss_alps') ensurePools(['swTrain']);
       if (env === 'dino_flume') ensurePools(['dinoGate', 'dinoTRexGate']);
-      if (env === 'horse_derby') ensurePools(['derbyGate', 'derbyArch', 'derbyObsHedge', 'derbyObsLog', 'derbyObsWall', 'derbyObsWater']);
       const isCoastRoad = (env === 'coast');
-      const f1RoadMat = f1KeyNow === 'spain' ? matRoadF1Spain : (f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1UK);
-      const f1GrLMat  = f1KeyNow === 'spain' ? matGroundF1SpainL : (f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1UKL);
-      const f1GrRMat  = f1KeyNow === 'spain' ? matGroundF1SpainR : (f1KeyNow === 'belgium' ? matGroundF1BelgiumR : matGroundF1UKR);
+      const f1RoadMat = f1KeyNow === 'belgium' ? matRoadF1Belgium : matRoadF1Spain;
+      const f1GrLMat  = f1KeyNow === 'belgium' ? matGroundF1BelgiumL : matGroundF1SpainL;
+      const f1GrRMat  = f1KeyNow === 'belgium' ? matGroundF1BelgiumR : matGroundF1SpainR;
       const ROAD_MAT_MAP = {
-        keirin: matRoadKeirin, velodrome: matRoadVelodrome, f1_circuit: f1RoadMat, savanna: matRoadSavanna,
+        keirin: matRoadKeirin, velodrome: matRoadVelodrome, f1_circuit: f1RoadMat,
         snow: matRoadSnow, city: matRoadCity,
         japan_autumn: matRoadAutumn, countryside: matRoadCountry, rainbow_pop: matRoadRainbow,
         undersea: matRoadUndersea, night_highway: matRoadNightHwy,
         giant_room: matRoadGiant, secret_garden: matRoadSecretGarden, calm_trail: matRoadCalm,
-        space_station: matRoadSpace, desert_oasis: matRoadDesert, sky_island: matRoadSkyIsland,
-        venice_canal: matRoadVenice, swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
-        taebaek: matRoadCanyon, coast: matRoadCoast, dino_flume: matRoadFlume, horse_derby: (derbyDirtNow ? matRoadDerbyDirt : matRoadDerby)
+        space_station: matRoadSpace, desert_oasis: matRoadDesert,
+        swiss_alps: matRoadSwiss, dessert_bakery: matRoadDessert,
+        taebaek: matRoadCanyon, coast: matRoadCoast, dino_flume: matRoadFlume
       };
       const GROUND_L_MAP = {
-        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: f1GrLMat, savanna: matGroundSavanna,
+        keirin: matGroundInfield, velodrome: matGroundInfield, f1_circuit: f1GrLMat,
         snow: matGroundSnow, japan_autumn: matGroundAutumn, countryside: matGroundCountry, rainbow_pop: matGroundPopL,
         undersea: matGroundSeabed, night_highway: matGroundNightHwy,
         giant_room: matGroundGiant, secret_garden: matGroundSecretGarden, calm_trail: matGroundCalmWater,
-        space_station: matGroundSpace, desert_oasis: matGroundDesert, sky_island: matGroundSkyIsland,
-        venice_canal: matGroundVeniceWater, swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
-        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater, dino_flume: matGroundFlume, horse_derby: matGroundDerby
+        space_station: matGroundSpace, desert_oasis: matGroundDesert,
+        swiss_alps: matGroundSwissLake, dessert_bakery: matGroundDessert,
+        city: matGroundSidewalk, hanriver: matGroundRiver, coast: matGroundWater, dino_flume: matGroundFlume
       };
       const GROUND_R_MAP = {
-        f1_circuit: f1GrRMat, savanna: matGroundSavanna,
+        f1_circuit: f1GrRMat,
         snow: matGroundSnow, japan_autumn: matGroundAutumn, countryside: matGroundCountry,
         rainbow_pop: matGroundPopR, undersea: matGroundSeabed,
         night_highway: matGroundNightHwy, giant_room: matGroundGiant, secret_garden: matGroundSecretGarden,
         calm_trail: matGroundCalmGrass, space_station: matGroundSpace, desert_oasis: matGroundDesert,
-        sky_island: matGroundSkyIsland, venice_canal: matGroundVeniceTerrace, swiss_alps: matGroundSwissMeadow,
-        dessert_bakery: matGroundDessert, city: matGroundSidewalk, dino_flume: matGroundFlume, horse_derby: matGroundDerby
+        swiss_alps: matGroundSwissMeadow,
+        dessert_bakery: matGroundDessert, city: matGroundSidewalk, dino_flume: matGroundFlume
       };
       roadMesh.material = ROAD_MAT_MAP[env] || (canyonRoadEnv ? matRoadCanyon : (isCoastRoad ? matRoadCoast : matRoadAsphalt));
       groundLMesh.material = GROUND_L_MAP[env] || (isIndoorTrack ? matGroundInfield : (riverWaterEnv ? matGroundRiver : (waterLeft ? matGroundWater : matGroundGrass)));
@@ -15091,7 +14429,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = 0.05; gLOutY = 0.15;
       gRInY = 0.05; gROutY = 0.15;
     } else if (env === 'f1_circuit'){
-      const fk = (course && course.f1Key) || 'uk';
+      const fk = (course && course.f1Key) || 'spain';
       if (fk === 'spain'){
         skySpec = ['#1476d8', '#64beff', '#ffe6b3', '#d8a876', true, 'f1_spain', 'sunburst'];
         scene.fog.color.set('#f5e2ba'); scene.fog.density = 0.00062;
@@ -15102,7 +14440,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         curbRMesh.material.color.set('#b45309');
         gLInY = -0.06; gLOutY = 0.35;
         gRInY = -0.06; gROutY = 0.35;
-      } else if (fk === 'belgium'){
+      } else {
         skySpec = ['#1b5490', '#5ca2d6', '#cfe6f6', '#1e4d32', true, 'f1_belgium', 'clear_valley'];
         scene.fog.color.set('#c4ddee'); scene.fog.density = 0.00084;
         sunLight.color.set('#f6fbff');
@@ -15112,16 +14450,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         curbRMesh.material.color.set('#14532d');
         gLInY = -0.06; gLOutY = 10.5;
         gRInY = -0.06; gROutY = 12.5;
-      } else {
-        skySpec = ['#2c5e96', '#7ba8d6', '#dce9f5', '#2d703b', true, 'f1_uk', 'clear_valley'];
-        scene.fog.color.set('#d2e2f0'); scene.fog.density = 0.00072;
-        sunLight.color.set('#f5f9ff');
-        sunLight.intensity = 0.96;
-        hemiLight.intensity = 0.74;
-        curbLMesh.material.color.set('#15803d');
-        curbRMesh.material.color.set('#15803d');
-        gLInY = -0.06; gLOutY = 0.8;
-        gRInY = -0.06; gROutY = 0.8;
       }
       showHeadBeam = false;
       groundLMesh.material.color.set('#ffffff');
@@ -15232,35 +14560,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#b87c38');
       gLInY = -0.15; gLOutY = 2.8;
       gRInY = -0.15; gROutY = 3.6;
-    } else if (env === 'sky_island'){
-      // Sky Island & Hot-Air Balloon Festival: Joyful Pastel Azure Sky + Floating Bridge 11.5m Above Sea of Clouds!
-      skySpec = ['#389ee8', '#8ad2fa', '#e8f5ff', '#b8dcf5', true, 'sky_islands', 'sky_island'];
-      scene.fog.color.set('#dceeff'); scene.fog.density = 0.00068;
-      sunLight.color.set('#fff7de');
-      sunLight.intensity = 0.98;
-      hemiLight.intensity = 0.76;
-      showHeadBeam = false;
-      groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#efe6da');
-      curbRMesh.material.color.set('#efe6da');
-      gLInY = -11.5; gLOutY = -11.5;
-      gRInY = -11.5; gROutY = -11.5;
-    } else if (env === 'venice_canal'){
-      // Italian Venice Grand Canal: Warm Mediterranean Sky + Emerald Lagoon Left + Terracotta Piazza Right!
-      skySpec = ['#2b7cc4', '#72b6e6', '#f2dfc2', '#c88862', true, 'venice_canal', 'venice_canal'];
-      scene.fog.color.set('#e8d8c2'); scene.fog.density = 0.00078;
-      sunLight.color.set('#ffebd0');
-      sunLight.intensity = 0.96;
-      hemiLight.intensity = 0.70;
-      showHeadBeam = false;
-      groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#d8d0c4');
-      curbRMesh.material.color.set('#c88e68');
-      gLInY = -1.25; gLOutY = -1.35;
-      gRInY = 0.0; gROutY = 2.0;
-      lUvScroll = waterAnimOffset * 0.45;
     } else if (env === 'swiss_alps'){
       // Swiss Alps Glacier Express Road: Crisp Alpine Cobalt Sky + Turquoise Glacial Lake Left + Wildflower Mountain Slope Right!
       skySpec = ['#1f6ec2', '#64b2ec', '#d8eefc', '#7492b0', true, 'swiss_alps', 'swiss_alps'];
@@ -15290,30 +14589,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       curbRMesh.material.color.set('#f472b6');
       gLInY = -0.10; gLOutY = 2.4;
       gRInY = -0.10; gROutY = 2.4;
-    } else if (env === 'savanna'){
-      skySpec = ['#2864a0', '#7caac8', '#e6d2ae', '#8c623a', true, 'savanna_horizon', 'desert_oasis'];
-      scene.fog.color.set('#d8c4a0'); scene.fog.density = 0.00070;
-      sunLight.color.set('#ffe2a8');
-      sunLight.intensity = 1.02;
-      hemiLight.intensity = 0.70;
-      showHeadBeam = false;
-      groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#ffffff');
-      curbLMesh.material.color.set('#b47434');
-      curbRMesh.material.color.set('#b47434');
-      gLInY = -0.06; gLOutY = 2.6;
-      gRInY = -0.06; gROutY = 3.2;
-    } else if (env === 'horse_derby'){
-      skySpec = ['#225c9c', '#68a4d4', '#cfe0ea', '#385834', true, 'derby_countryside', 'clear_valley'];
-      scene.fog.color.set('#bfd4e0'); scene.fog.density = 0.00066;
-      sunLight.color.set('#fff3d1'); sunLight.intensity = 1.00; hemiLight.intensity = 0.68;
-      groundLMesh.material.color.set('#ffffff');
-      groundRMesh.material.color.set('#ffffff');
-      const curbCol = (sub === 2) ? '#845834' : '#265928';
-      curbLMesh.material.color.set(curbCol);
-      curbRMesh.material.color.set(curbCol);
-      gLInY = -0.05; gLOutY = 9.0;
-      gRInY = -0.05; gROutY = 10.0;
+    } else if (deep){
+      const L = deep.look(deepD, dt || 0.016, lastRoadEnvChanged);
+      deepLook = L; skySpec = L.sky;
+      scene.fog.color.copy(L.fog); scene.fog.density = L.fogD;
+      sunLight.color.set(L.sun); sunLight.intensity = L.si; hemiLight.intensity = L.hi;
+      if (rimLight) rimLight.intensity = 0.10;
+      gLInY = gLOutY = gRInY = gROutY = -60;
     } else if (env === 'dino_flume'){
       const flumeG = segAt(course, Math.max(0, me.d)).g || 0;
       const inLift = flumeG >= 4.2;
@@ -15361,14 +14643,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
-    if (!isIndoorTrack){
+    if (deep){
+      lastRenderPhase = deepLook.rig === 'clock_sky' ? 'night' : 'day';
+      showHeadBeam = !deepLook.outside;
+      sunLight.position.set(28, 46, 22); sunLight.target.position.set(0, 0, -10); sunLight.target.updateMatrixWorld();
+    } else if (!isIndoorTrack){
       const HOR_STYLE_MAP = {
-        venice_canal:'venice_canal', swiss_alps:'swiss_alps', dessert_bakery:'dessert_bakery',
-        space_station:'space_orbit', desert_oasis:'desert_pyramids', sky_island:'sky_islands',
+        swiss_alps:'swiss_alps', dessert_bakery:'dessert_bakery',
+        space_station:'space_orbit', desert_oasis:'desert_pyramids',
         secret_garden:'secret_garden_horizon', calm_trail:'calm_lake', giant_room:'giant_interior',
-        undersea:'undersea_reef', night_highway:'night_express', f1_circuit:('f1_' + ((course && course.f1Key) || 'uk')), savanna:'savanna_horizon',
+        undersea:'undersea_reef', night_highway:'night_express', f1_circuit:('f1_' + ((course && course.f1Key) || 'spain')),
         city:'anime_neon_city', rainbow_pop:'pop_skyline', countryside:'country_hills',
-        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban', dino_flume:'dino_jungle', horse_derby:'derby_countryside'
+        taebaek:'canyon_spires', japan_autumn:'kyoto_autumn', snow:'alps', coast:'coast', hanriver:'urban', dino_flume:'dino_jungle'
       };
       const horStyle = HOR_STYLE_MAP[env] || 'mountain';
       const isScenicTimeCourse = (env === 'hanriver' || env === 'undersea' || env === 'night_highway' || env === 'space_station' || env === 'giant_room');
@@ -15432,7 +14718,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Universal Smooth Uphill Climb Valley-Floor Drop (visually accentuates climbing onto elevated bridges/ridges!)
-    if (!isIndoorTrack && env !== 'giant_room' && env !== 'space_station' && env !== 'sky_island' && env !== 'undersea' && env !== 'f1_circuit'){
+    if (!deep && !isIndoorTrack && env !== 'giant_room' && env !== 'space_station' && env !== 'undersea' && env !== 'f1_circuit'){
       const curGUp = segAt(course, Math.min(course.len, me.d)).g || 0;
       const targetUpDrop = Math.abs(curGUp) >= 2.2 ? Math.min(2.8, (Math.abs(curGUp) - 1.9) * 0.72) : 0;
       uphillDropSmooth += (targetUpDrop - uphillDropSmooth) * Math.min(1, (dt || 0.016) * 2.0);
@@ -15462,7 +14748,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         });
       }
     }
-    if (horizonRing) horizonRing.visible = !isIndoorTrack;
+    if (horizonRing) horizonRing.visible = !isIndoorTrack && (!deep || !!deepLook.horizon);
 
     // =========================================================================
     // TRUE CLOSED 3D OVAL STADIUM RENDER PATH (Velodrome 250m & Gwangmyeong Keirin 333m)
@@ -15671,6 +14957,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         : (zInfo.phase || (realHour >= 17.5 && realHour < 19.5 ? 'sunset' : (realHour >= 19.5 || realHour < 5.5 ? 'night' : 'day')))));
       const curSeg = segAt(course, Math.max(0, me.d));
       lastRenderPhase = swimPhase;
+      window.FUNRIDE_MINE.hide(); window.FUNRIDE_CLOCK.hide(); window.FUNRIDE_TRIKE.hide(); lastRoadEnv = '';
       window.FUNRIDE_SWIM.updateOceanWorld3D({
         THREE, scene, camera, hemiLight, sunLight, skyDome, horizonRing, cloudGroup,
         S, dt, highQuality, camModeIdx, phase: swimPhase, texToonGrad, updateSkyPalette,
@@ -15753,10 +15040,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
     groundRMesh.visible = !isIndoorTrack;
-    const flatSide = (env === 'city' || env === 'rainbow_pop' || (env === 'f1_circuit' && (course && course.f1Key) !== 'belgium') || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station' || env === 'sky_island' || env === 'venice_canal');
+    const flatSide = (env === 'city' || env === 'rainbow_pop' || (env === 'f1_circuit' && (course && course.f1Key) !== 'belgium') || env === 'night_highway' || env === 'giant_room' || env === 'calm_trail' || env === 'space_station');
     const isAutumnValleyR = (env === 'japan_autumn');
-    const gLInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (-ROAD_HALF_W - CURB_W);
-    const gRInnerX = (env === 'space_station' || env === 'sky_island') ? 0 : (ROAD_HALF_W + CURB_W);
+    const gLInnerX = (env === 'space_station') ? 0 : (-ROAD_HALF_W - CURB_W);
+    const gRInnerX = (env === 'space_station') ? 0 : (ROAD_HALF_W + CURB_W);
     groundLMesh.visible = true;
     updateTerrainRibbon(groundLMesh, -ROAD_HALF_W - CURB_W - TERRAIN_W, gLInnerX, gLOutY, gLInY, waterLeft ? 28 : 26, lUvScroll, !waterLeft && !isIndoorTrack && !flatSide, true, false, env);
     if (groundRMesh.visible){
@@ -15783,8 +15070,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // 4. Center Dashed Lines (hidden on wooden tracks, canyon panels & rainbow pop tracks since lanes are baked in!)
-    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'f1_circuit' || env === 'savanna' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'sky_island' || env === 'venice_canal' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
-    dashMesh.visible = !hideDash && env !== 'dino_flume' && env !== 'horse_derby';
+    const hideDash = isIndoorTrack || canyonRoadEnv || env === 'f1_circuit' || env === 'rainbow_pop' || env === 'undersea' || env === 'night_highway' || env === 'giant_room' || env === 'secret_garden' || env === 'calm_trail' || env === 'space_station' || env === 'desert_oasis' || env === 'swiss_alps' || env === 'dessert_bakery' || env === 'city' || env === 'japan_autumn';
+    dashMesh.visible = !hideDash && env !== 'dino_flume' && !deep;
     if (!hideDash){
       const dummy = new THREE.Object3D();
       const firstDash = Math.floor(spineBaseD / 10) * 10;
@@ -15843,13 +15130,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
     const EXEMPT_POOLS = new Set([
       propPools.guardrail, propPools.wall, propPools.coastFence, propPools.countryFence, propPools.countryFenceR,
-      propPools.autumnFence, propPools.hwyRail, propPools.spRail, propPools.skyRail,
+      propPools.autumnFence, propPools.hwyRail, propPools.spRail,
       propPools.calmFence, propPools.f1FenceL, propPools.f1FenceR, propPools.f1PitWall,
       propPools.cityRail, propPools.ironRail, propPools.tdfBarrier, propPools.underseaArch,
       propPools.sgPorchBeam, propPools.arenaArch, propPools.keirinArch,
       propPools.uphillStone, propPools.uphillTimber, propPools.uphillModern, propPools.uphillCandy,
-      propPools.seaManta, propPools.seaShark, propPools.seaDolphin, propPools.seaJellyfish, propPools.seaSchool,
-      propPools.skyBalloon
+      propPools.seaManta, propPools.seaShark, propPools.seaDolphin, propPools.seaJellyfish, propPools.seaSchool
     ]);
     const _occBox = new THREE.Box3();
     const _occSize = new THREE.Vector3();
@@ -15917,11 +15203,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     };
 
     // Universal Uphill/Downhill Elevated Viaduct Piers on Significant Climbs (|grade| >= 2.3%) for ALL Outdoor Courses!
-    if (!isIndoorTrack && env !== 'giant_room' && env !== 'undersea' && env !== 'f1_circuit'){
+    if (!deep && !isIndoorTrack && env !== 'giant_room' && env !== 'undersea' && env !== 'f1_circuit'){
       const isClimbSlot = dPos => Math.abs((segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0)) >= 2.3;
       const climbPool = (env === 'dessert_bakery') ? propPools.uphillCandy
-        : (env === 'secret_garden' || env === 'countryside' || env === 'savanna' || env === 'coast' || env === 'calm_trail') ? propPools.uphillTimber
-        : (env === 'city' || env === 'night_highway' || env === 'hanriver' || env === 'space_station' || env === 'sky_island' || env === 'rainbow_pop') ? propPools.uphillModern
+        : (env === 'secret_garden' || env === 'countryside' || env === 'coast' || env === 'calm_trail') ? propPools.uphillTimber
+        : (env === 'city' || env === 'night_highway' || env === 'hanriver' || env === 'space_station' || env === 'rainbow_pop') ? propPools.uphillModern
         : propPools.uphillStone;
       placeAlong(climbPool, 16, 0, false, false, 0, isClimbSlot);
     }
@@ -16201,40 +15487,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.pine, 13, s => (s % 2 === 0 ? -14.8 : 15.2), false, true, 4);
         placeAlong(propPools.autumn, 26, s => (s % 2 === 0 ? 22.0 : -22.5), false, true, 10);
         placeAlong(propPools.swChalet, 78, s => (s % 2 === 0 ? -25.5 : 26.0), false, true, 24);
-      } else if (f1Key === 'uk'){
-        placeAlong(propPools.f1UkHangar, 94, s => (s % 2 === 0 ? -26.5 : 27.0), false, false, 22);
-        placeAlong(propPools.cityTree, 22, s => (s % 2 === 0 ? 23.5 : -24.0), false, true, 8);
       } else {
         placeAlong(propPools.palm, 18, s => (s % 2 === 0 ? -13.6 : 13.8), false, false, 6);
         placeAlong(propPools.citySkyA, 74,  30.0, false, false, 18);
         placeAlong(propPools.citySkyB, 74, -31.0, false, false, 48);
-        placeAlong(propPools.venPalazzo, 68, s => (s % 2 === 0 ? 25.0 : -25.5), false, false, 34);
-      }
-    } else if (env === 'savanna'){
-      // Hero-First Zero-Overlap Savanna: Wildlife & Meerkats reserve clear viewing alcoves FIRST, then dense Baobab/Acacia groves & Rocks frame them!
-      placeAlong(propPools.savMeerkat, 28, s => (s % 2 === 0 ?  -6.4 :  6.4), false, false, 6);
-      if (sub === 0){
-        placeAlong(propPools.savGiraffe, 34, s => (s % 2 === 0 ? -9.0 : 9.0), false, false, 16);
-        placeAlong(propPools.savZebra,   30, s => (s % 2 === 0 ?  8.2 : -8.2), false, false, 24);
-        placeAlong(propPools.savRock,    44, s => (s % 2 === 0 ? -20.0 : 20.0), false, true, 10);
-      } else if (sub === 1){
-        placeAlong(propPools.savElephant, 38, s => (s % 2 === 0 ? -10.4 : 10.4), false, false, 10);
-        placeAlong(propPools.savZebra,    30, s => (s % 2 === 0 ?   8.0 :  -8.0), false, false, 18);
-        placeAlong(propPools.savGiraffe,  44, -9.4, false, false, 28);
-      } else if (sub === 2){
-        placeAlong(propPools.savRhino,   38, s => (s % 2 === 0 ? -9.2 : 9.2), false, false, 12);
-        placeAlong(propPools.savGiraffe, 48, 9.4, false, false, 26);
-        placeAlong(propPools.savRock,    32, s => (s % 2 === 0 ? -19.0 : 19.0), false, true, 4);
-      } else {
-        placeAlong(propPools.savElephant, 42, -10.4, false, false, 8);
-        placeAlong(propPools.savGiraffe,  38,   9.0, false, false, 18);
-        placeAlong(propPools.savRhino,    46,  -9.0, false, false, 30);
-        placeAlong(propPools.savZebra,    32,   8.0, false, false, 22);
-      }
-      placeAlong(propPools.savBaobab,  24, s => (s % 2 === 0 ? -14.8 : 14.8), false, true, 0);
-      placeAlong(propPools.savAcacia,  20, s => (s % 2 === 0 ?  16.8 : -16.8), false, true, 11);
-      if (window.FUNRIDE_ANIMALS){
-        window.FUNRIDE_ANIMALS.animateSavannaProps(propPools, performance.now() * 0.001);
+        placeAlong(propPools.countryHouse, 68, s => (s % 2 === 0 ? 25.0 : -25.5), false, false, 34);
       }
     } else if (env === 'undersea'){
       placeAlong(propPools.underseaArch, 14, 0, false, false, 0);
@@ -16510,11 +15767,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (env === 'desert_oasis'){
       placeAlong(propPools.desBrazier, sub === 3 ? 22 : 32, s => (s % 2 === 0 ? -6.1 : 6.1), false, false, 16);
       if (sub === 0){
+        // Avenue of small sphinxes leading to the temple, one colossus at the far end of each stretch
+        placeAlong(propPools.desSphinxS,   20, s => (s % 2 === 0 ? -8.4 : 8.4), false, true, 10);
+        placeAlong(propPools.desSphinx,   460, 19.0, false, true, 300);
         placeAlong(propPools.desTempleGate, 74, 0, false, false, 28);
         placeAlong(propPools.desObelisk,    58, s => (s % 2 === 0 ? 14.5 : -14.5), false, false, 20);
         placeAlong(propPools.desPyramid,   120, s => (s % 2 === 0 ? -36.0 : 36.0), false, false, 40);
       } else if (sub === 1){
-        // Great Pyramid & Obelisk Dunes
+        // Great Pyramid & Sphinx Dunes: the colossus sits in front of the pyramids
+        placeAlong(propPools.desSphinx,   190, s => (s % 2 === 0 ? 18.5 : -18.5), false, true, 90);
         placeAlong(propPools.desPyramid,    84, s => (s % 2 === 0 ? -30.0 : 30.0), false, false, 16);
         placeAlong(propPools.desObelisk,    52, s => (s % 2 === 0 ? 14.2 : -14.2), false, false, 26);
         placeAlong(propPools.desTempleGate, 112, 0, false, false, 52);
@@ -16528,7 +15789,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         // Torchlit Sunset Temple Finale
         placeAlong(propPools.desTempleGate, 82, 0, false, false, 32);
         placeAlong(propPools.desObelisk,    62, s => (s % 2 === 0 ? 14.8 : -14.8), false, false, 22);
-        placeAlong(propPools.desPalm,       24, s => (s % 2 === 0 ? -9.0 : 9.0), false, true, 8);
+        placeAlong(propPools.desSphinx,   240, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 130);
+        placeAlong(propPools.desSphinxS,   30, s => (s % 2 === 0 ? 8.6 : -8.6), false, true, 15);
         placeAlong(propPools.desPyramid,   104, s => (s % 2 === 0 ? -33.0 : 33.0), false, false, 24);
       }
       const desNow = performance.now() * 0.001;
@@ -16537,66 +15799,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           const fl = 1.0 + Math.sin(desNow * 8.5 + i * 2.1) * 0.16;
           m.userData.flame.scale.set(1, fl, 1);
         }
-      });
-    } else if (env === 'sky_island'){
-      placeAlong(propPools.skyRail, 14, s => (s % 2 === 0 ? -5.15 : 5.15), false, false, 0);
-      if (sub === 1){
-        // Hot-Air Balloon Festival Peak: dense colorful balloons filling both sides!
-        placeAlong(propPools.skyBalloon,    24, s => (s % 2 === 0 ? -14.5 : 14.5) + ((s % 3) - 1) * 4.2, false, false, 6);
-        placeAlong(propPools.skyArch,       84, 0, false, false, 30);
-        placeAlong(propPools.skyIslandProp, 78, s => (s % 2 === 0 ? 26.0 : -26.0), false, false, 24);
-      } else if (sub === 2){
-        // Floating Windmill Island Archipelago!
-        placeAlong(propPools.skyIslandProp, 46, s => (s % 2 === 0 ? 22.0 : -22.0), false, false, 14);
-        placeAlong(propPools.skyBalloon,    42, s => (s % 2 === 0 ? -17.5 : 17.5), false, false, 12);
-        placeAlong(propPools.skyArch,      112, 0, false, false, 44);
-      } else {
-        placeAlong(propPools.skyArch,       sub === 3 ? 76 : 96, 0, false, false, 34);
-        placeAlong(propPools.skyBalloon,    34, s => (s % 2 === 0 ? -15.5 : 15.5) + ((s % 3) - 1) * 4.5, false, false, 8);
-        placeAlong(propPools.skyIslandProp, 64, s => (s % 2 === 0 ? 25.0 : -25.0), false, false, 22);
-      }
-      const skyNow = performance.now() * 0.001;
-      propPools.skyBalloon.forEach((m, i) => {
-        if (!m.visible) return;
-        m.position.y += Math.sin(skyNow * 1.15 + (m.userData.bobPhase || 0) + i) * 0.95;
-      });
-      propPools.skyIslandProp.forEach((m, i) => {
-        if (!m.visible) return;
-        m.position.y += Math.sin(skyNow * 0.75 + i * 1.3) * 0.45;
-        if (m.userData.bladeGroup) m.userData.bladeGroup.rotation.z = skyNow * 1.6 + i;
-      });
-    } else if (env === 'venice_canal'){
-      placeAlong(propPools.venMooring, 18, -6.9, false, false, 6);
-      placeAlong(propPools.venLamp,    sub === 3 ? 20 : 26, s => (s % 2 === 0 ? -5.35 : 5.65), false, false, 10);
-      if (sub === 0){
-        // Grand Canal Dense Palazzo Quarter
-        placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
-        placeAlong(propPools.venArchBridge, 96, 0, false, false, 36);
-        placeAlong(propPools.venGondola,    42, s => -12.5 - (s % 3) * 4.2, false, false, 12);
-      } else if (sub === 1){
-        // San Marco Marble Arch Corridor: frequent grand stone bridges + open lagoon view!
-        placeAlong(propPools.venArchBridge, 64, 0, false, false, 24);
-        placeAlong(propPools.venPalazzo,    26, 11.4, false, false, 8);
-        placeAlong(propPools.venGondola,    32, s => -11.8 - (s % 3) * 4.0, false, false, 10);
-      } else if (sub === 2){
-        // Burano Canal Garden Promenade: palazzos mixed with blooming trees & park benches!
-        placeAlong(propPools.venPalazzo,    28, 11.8, false, false, 6);
-        placeAlong(propPools.cherry,        24,  8.4, false, false, 14);
-        placeAlong(propPools.parkBench,     36,  6.2, false, false, 18);
-        placeAlong(propPools.venGondola,    34, s => -12.2 - (s % 3) * 4.4, false, false, 8);
-        placeAlong(propPools.venArchBridge, 108, 0, false, false, 42);
-      } else {
-        // Rialto Golden Sunset Grand Canal: glowing lamps + grand arches + palazzos!
-        placeAlong(propPools.venArchBridge, 78, 0, false, false, 28);
-        placeAlong(propPools.venPalazzo,    18, 10.6, false, false, 4);
-        placeAlong(propPools.venGondola,    36, s => -12.0 - (s % 3) * 4.2, false, false, 12);
-      }
-      const venNow = performance.now() * 0.001;
-      propPools.venGondola.forEach((m, i) => {
-        if (!m.visible) return;
-        const bob = Math.sin(venNow * 1.8 + (m.userData.bobPhase || 0) + i);
-        m.position.y += bob * 0.08;
-        m.rotation.z = bob * 0.045;
       });
     } else if (env === 'swiss_alps'){
       if (sub === 0){
@@ -16675,76 +15877,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         placeAlong(propPools.desCake,        24, s => (s % 2 === 0 ? 11.2 : -11.2), false, true, 18);
         placeAlong(propPools.desLollipop,    16, s => (s % 2 === 0 ? -8.2 : 8.2), false, false, 6);
       }
-    } else if (env === 'horse_derby'){
-      // 1. LetsRun Park Starting Gate at d = course.gateDist (Doors fly open on GO!)
-      const gd = course.gateDist || 14;
-      if (gd >= spineBaseD && gd <= maxVisibleD && propPools.derbyGate && propPools.derbyGate[0]){
-        const gm = propPools.derbyGate[0];
-        const sp = sampleSpinePosition(gd);
-        gm.visible = true;
-        gm.position.set(sp.x, sp.y, sp.z);
-        gm.rotation.set(0, -sp.yaw, 0);
-      }
-
-      // 2. Boundary Archways marking Exit to Mongolian Steppe (2km) & Return to LetsRun Park (28km)!
-      const stadiumEnd = Math.min(2000, course.len * 0.20);
-      const finishZoneStart = Math.max(stadiumEnd + 400, course.len - 2000);
-      const archPositions = [stadiumEnd, finishZoneStart];
-      let aUsed = 0;
-      for (const ad of archPositions){
-        if (ad >= spineBaseD && ad <= maxVisibleD && propPools.derbyArch && propPools.derbyArch[aUsed]){
-          const am = propPools.derbyArch[aUsed++];
-          const sp = sampleSpinePosition(ad);
-          am.visible = true;
-          am.position.set(sp.x, sp.y, sp.z);
-          am.rotation.set(0, -sp.yaw, 0);
-        }
-      }
-
-      // 3. Place All 20 Steeplechase Obstacles directly across track!
-      if (Array.isArray(course.obstacles)){
-        const usedMap = { hedge:0, log:0, wall:0, water:0 };
-        const poolMap = {
-          hedge: propPools.derbyObsHedge,
-          log:   propPools.derbyObsLog,
-          wall:  propPools.derbyObsWall,
-          water: propPools.derbyObsWater
-        };
-        for (const ob of course.obstacles){
-          if (ob.d >= spineBaseD - 6 && ob.d <= maxVisibleD){
-            const pool = poolMap[ob.kind] || propPools.derbyObsHedge;
-            const idx = usedMap[ob.kind] || 0;
-            if (pool && pool[idx]){
-              usedMap[ob.kind] = idx + 1;
-              const om = pool[idx];
-              const sp = sampleSpinePosition(Math.max(spineBaseD, Math.min(maxVisibleD, ob.d)));
-              om.visible = true;
-              om.position.set(sp.x, sp.y, sp.z);
-              om.rotation.set(0, -sp.yaw, 0);
-            }
-          }
-        }
-      }
-
-      // 4. GWACHEON LETSRUN PARK STADIUM (START 0~2km & FINISH 28~30km ONLY!)
-      const isStadiumSlot = dPos => (dPos <= stadiumEnd || dPos >= finishZoneStart);
-      const isSteppeSlot  = dPos => (dPos > stadiumEnd && dPos < finishZoneStart);
-
-      placeAlong(propPools.derbyRail,  12, 0, false, false, 0, isStadiumSlot);
-      placeAlong(propPools.derbyStand, 36, s => (s % 2 === 0 ? -13.8 : 13.8), false, true, 16, isStadiumSlot);
-      placeAlong(propPools.derbyTote,  110, s => (s % 2 === 0 ?  13.2 : -13.2), false, true, 54, isStadiumSlot);
-
-      // 5. BOUNDLESS MONGOLIAN STEPPE (MIDDLE 2km ~ 28km — NO GRANDSTANDS! GERS, OVOO FLAGS & HERDS!)
-      placeAlong(propPools.derbySteppePost, 22, 0, false, false, 0, isSteppeSlot);
-      placeAlong(propPools.derbyGer,        72, s => (s % 2 === 0 ? -18.5 : 18.5), false, true, 24, isSteppeSlot);
-      placeAlong(propPools.derbyOvoo,       56, s => (s % 2 === 0 ?  10.8 : -10.8), false, true, 12, isSteppeSlot);
-      placeAlong(propPools.derbyHerd,       64, s => (s % 2 === 0 ? -14.2 : 14.2), false, true, 36, isSteppeSlot);
-      placeAlong(propPools.derbyTree,       52, s => (s % 2 === 0 ? -36.0 : 36.0), false, true, 18, isSteppeSlot);
-
-      if (window.FUNRIDE_DERBY){
-        const gateOpenAmt = (S && S.state === 'race') ? Math.min(1, S.t * 3.8) : 0;
-        window.FUNRIDE_DERBY.animateDerbyProps(propPools, gateOpenAmt, performance.now() * 0.001);
-      }
+    } else if (deep){
+      deep.update({ scene, pools:propPools, sample:sampleSpinePosition, meD:deepD, dt, v:me.v || 0, race:S, now:performance.now() * 0.001, highQuality, camera });
     } else if (env === 'dino_flume'){
       // 1. Monumental Timber Dino River Park Entrance Gate right ahead at Start (d=75m) & Zone Gates!
       const gatePositions = [75, 8100, 16600];
@@ -16780,9 +15914,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       // 4. Hero-First Prehistoric Dinosaurs lining BOTH Riverbanks right from the start (Zero Overlap!)
       const notOnLift = dPos => (segAt(course, Math.max(0, Math.min(course.len, dPos))).g || 0) < 4.0;
       if (sub === 0){
-        placeAlong(propPools.dinoBrachio, 42, s => (s % 2 === 0 ? -11.4 :  11.4), false, true, 24, notOnLift);
-        placeAlong(propPools.dinoStego,   34, s => (s % 2 === 0 ?   9.2 :  -9.2), false, true, 12, notOnLift);
-        placeAlong(propPools.dinoTricera, 54, s => (s % 2 === 0 ? -10.2 :  10.2), false, true, 40, notOnLift);
+        placeAlong(propPools.dinoBrachio, 62, s => (s % 2 === 0 ? -17.5 :  19.0) + (s % 3) * 2.2 * (s % 2 === 0 ? -1 : 1), false, true, 24, notOnLift);
+        placeAlong(propPools.dinoStego,   52, s => (s % 2 === 0 ?  10.6 : -11.4), false, true, 12, notOnLift);
+        placeAlong(propPools.dinoTricera, 74, s => (s % 2 === 0 ? -12.0 :  12.6), false, true, 40, notOnLift);
+        placeAlong(propPools.dinoRaptor, 118, s => (s % 2 === 0 ?   9.6 :  -9.6), false, true, 70, notOnLift);
         placeAlong(propPools.dinoPtera,   38, s => (s % 2 === 0 ?  -8.5 :   8.5), false, false, 14);
       } else if (sub === 1){
         placeAlong(propPools.dinoTricera, 36, s => (s % 2 === 0 ?  -9.8 :   9.8), false, true, 10, notOnLift);
@@ -16866,6 +16001,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       for (const seg of course.segments){
         const pool = seg.kind === 'kom' ? propPools.holoKom : propPools.holoSprint;
         for (const gateD of [seg.start, seg.end]){
+          if (course.noGateAt && course.noGateAt.includes(gateD)) continue;
           if (gateD >= spineBaseD && gateD <= maxVisibleD && gateD < course.len - 15){
             const idx = seg.kind === 'kom' ? kmUsed++ : spUsed++;
             const m = pool[idx];
@@ -16895,7 +16031,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
 
     // Grand Championship Finish Arena (Checkered Carpet, Illuminated Truss Gantry, Searchlights, Flags, Tape Snap & 3D Confetti!)
-    if (course.len + 70 >= spineBaseD && course.len - 20 <= maxVisibleD){
+    if (!course.isTrikeRace && course.len + 70 >= spineBaseD && course.len - 20 <= maxVisibleD){
       const sp = sampleSpinePosition(course.len);
       finishArchMesh.visible = true;
       finishArchMesh.position.set(sp.x, sp.y, sp.z);
@@ -16977,26 +16113,26 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         latX = bp.x; latY = bp.y;
       }
       mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
+      if (!r.me && !isIndoorTrack){
+        const wideR = !!wideVehicleOf(course), cz = mObj.root.position.z - camera.position.z, cx = mObj.root.position.x - camera.position.x;
+        if (camModeIdx !== 2 && cz > (wideR ? -2.3 : -0.85) && Math.abs(cx) < (wideR ? 2.1 : 0.72)) mObj.root.visible = false;
+      }
       const rGrade = segAt(course, Math.max(0, r.d)).g;
       const targetPitch = Math.atan(rGrade / 100);
       mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
       mObj.root.rotation.order = 'YXZ';
       mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
-      if (mObj.isHorse && window.FUNRIDE_DERBY){
-        const duel = S && S.arcade && S.arcade.duel;
-        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
-        const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
-        window.FUNRIDE_DERBY.animateHorse3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive);
+      if (mObj.isTrike){
+        const duel = S.arcade && S.arcade.duel;
+        window.FUNRIDE_TRIKE.animateRide3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, !!(!r.me && duel && S.riders[duel.rivalIdx] === r), !!(r.me && S.arcade && S.arcade.feverT > 0));
+      } else if (mObj.isMineCart){
+        const duel = S.arcade && S.arcade.duel;
+        window.FUNRIDE_MINE.animateMineCart3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, !!(!r.me && duel && S.riders[duel.rivalIdx] === r), !!(r.me && S.arcade && S.arcade.feverT > 0));
       } else if (mObj.isDuckBoat && window.FUNRIDE_FLUME){
         const duel = S && S.arcade && S.arcade.duel;
         const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
         const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
         window.FUNRIDE_FLUME.animateDuckBoat3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive, THREE);
-      } else if (mObj.isAnimal && window.FUNRIDE_ANIMALS){
-        const duel = S && S.arcade && S.arcade.duel;
-        const isDuelTarget = !!(!r.me && duel && S.riders[duel.rivalIdx] === r);
-        const feverActive = !!r.me && S && S.arcade && S.arcade.feverT > 0;
-        window.FUNRIDE_ANIMALS.animateAnimal3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive);
       } else {
         animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam, Math.abs(r.d - me.d));
       }
@@ -17031,12 +16167,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 7. Comfort-Stabilized Camera Positioning (with Dynamic Low Action FOV Boost in Animal Run!)
-    const isAnimalMode = !!course.isAnimalRun;
-    const baseFov = camModeIdx === 0 ? (isAnimalMode ? 57 : 54) : (camModeIdx === 1 ? (isAnimalMode ? 59 : 56) : 62);
-    const animFovExtra = isAnimalMode ? Math.min(8.0, Math.max(0, ((me.rpm || 0) - 72) * 0.22) + (S.arcade && S.arcade.feverT > 0 ? 3.0 : 0)) : Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
-    const targetFov = baseFov + animFovExtra;
-    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * (isAnimalMode ? 4.2 : 2.5));
+    // 7. Comfort-Stabilized Camera Positioning (wide, low toy lens in the tricycle race)
+    const isTrikeMode = !!(course && course.isTrikeRace);
+    const baseFov = camModeIdx === 0 ? (isTrikeMode ? 60 : 54) : (camModeIdx === 1 ? (isTrikeMode ? 60 : 56) : 62);
+    // the faster the little wheels spin, the wider the lens: a toy at full speed should feel ridiculous
+    const fovExtra = isTrikeMode ? Math.min(9, Math.max(0, ((me.rpm || 0) - 74) * 0.24) + (S.arcade && S.arcade.feverT > 0 ? 3 : 0)) : Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
+    camera.fov += (baseFov + fovExtra - camera.fov) * Math.min(1, dt * (isTrikeMode ? 4 : 2.5));
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
@@ -17053,21 +16189,24 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const hillDy = camHillSmooth;
 
     const isFlumeMode = !!(course && course.isDinoFlume);
-    const isDerbyMode = !!(course && course.isHorseDerby);
-    const isFalconPlayer = !!(course.isAnimalRun && me.animalId === 'falcon');
-    const horseJumpLift = (isDerbyMode && me.jumpT > 0 && me.jumpT < 1) ? (Math.sin(me.jumpT * Math.PI) * (me.jumpPeak || 1.9) * 0.45) : 0;
-    const camFlyLift = isFalconPlayer ? 1.15 : (isFlumeMode ? 0.46 : (isDerbyMode ? (0.92 + horseJumpLift) : 0));
-    const animSprintPull = (isAnimalMode && !isFalconPlayer) ? Math.min(0.24, Math.max(0, ((me.rpm || 0) - 75) * 0.006)) : 0;
-    const animLowOff = (isAnimalMode && !isFalconPlayer) ? -0.14 - animSprintPull * 0.55 : 0;
+    const isMineMode = !!(course && course.isMineRace);
+    const big = isFlumeMode || isMineMode;
+    // tricycle race: as the cadence climbs the camera leans out towards the road centre, so the front wheel can be seen melting into a blur
+    let trikeX = 0;
+    if (isTrikeMode){
+      const u = camera.userData, lane = me.lane || 0; u.tkSide = u.tkSide || 1; if (lane > 0.9) u.tkSide = -1; else if (lane < -0.9) u.tkSide = 1;
+      const want = u.tkSide * (camModeIdx === 1 ? 1.75 : 0.55 + Math.max(0, Math.min(1, ((me.rpm || 0) - 74) / 24)) * 1.35);
+      u.tkX = u.tkX === undefined ? want : u.tkX + (want - u.tkX) * Math.min(1, dt * 1.5); trikeX = u.tkX;
+    }
     if (camModeIdx === 0){
-      camera.position.set(camRefX, camRefY + (isAnimalMode || isFlumeMode || isDerbyMode ? 1.50 : 1.86) + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 4.85 : (isFlumeMode ? 4.15 : (isFalconPlayer ? 3.55 : (3.15 + animSprintPull * 1.4)))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.75 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.55 : (isAnimalMode ? 1.95 : 2.75)))), lookRefZ);
+      camera.position.set(camRefX + trikeX, camRefY + (isFlumeMode ? 1.96 : (isMineMode ? 2.34 : (isTrikeMode ? 1.72 : 1.86))), pSp.z + (big ? 4.15 : (isTrikeMode ? 4.05 - Math.abs(trikeX) * 0.68 : 3.15)));
+      camera.lookAt(lookRefX - trikeX * 3.5, camRefY + hillDy - (isFlumeMode ? 1.25 : (isMineMode ? 0.90 : (isTrikeMode ? 0.05 : 2.75))), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + (isFlumeMode || isDerbyMode ? 0.85 : 0.42), camRefY + (isAnimalMode || isFlumeMode || isDerbyMode ? 1.28 : 1.74) + camFlyLift + animLowOff, pSp.z + (isDerbyMode ? 3.15 : (isFlumeMode ? 2.85 : (isFalconPlayer ? 2.65 : (2.35 + animSprintPull)))));
-      camera.lookAt(lookRefX, camRefY + hillDy - (isDerbyMode ? 0.85 : (isFlumeMode ? 1.25 : (isFalconPlayer ? 0.70 : (isAnimalMode ? 2.15 : 2.30)))), lookRefZ);
+      camera.position.set(camRefX + (isTrikeMode ? trikeX : (big ? 0.85 : 0.42)), camRefY + (isFlumeMode ? 1.74 : (isMineMode ? 2.12 : (isTrikeMode ? 1.42 : 1.74))), pSp.z + (big ? 2.85 : (isTrikeMode ? 2.50 : 2.35)));
+      camera.lookAt(lookRefX - trikeX * 3.5, camRefY + hillDy - (big ? 1.25 : (isTrikeMode ? 0.30 : 2.30)), lookRefZ);
     } else {
-      camera.position.set(camRefX, camRefY + (isDerbyMode ? 2.05 + horseJumpLift : (isFlumeMode ? 1.28 : 1.48)) + (isFalconPlayer ? 1.15 : 0) + (isAnimalMode && !isFalconPlayer ? -0.25 : 0), pSp.z - (isFlumeMode ? 0.55 : 0.35));
-      camera.lookAt(lookRefX, camRefY + hillDy + (isDerbyMode ? 1.65 : (isFlumeMode ? 0.85 : 1.15)) + (isFalconPlayer ? 0.69 : 0), lookRefZ);
+      camera.position.set(camRefX, camRefY + (isFlumeMode ? 1.28 : (isMineMode ? 1.52 : (isTrikeMode ? 1.18 : 1.48))), pSp.z - (big || isTrikeMode ? 0.55 : 0.35));
+      camera.lookAt(lookRefX, camRefY + hillDy + (isFlumeMode ? 0.85 : 1.15), lookRefZ);
     }
 
     // Keep camera horizon strictly level for zero-dizziness comfort
@@ -17094,8 +16233,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     window.FUNRIDE_WATER.updateRiver(scene, { env, spineX, spineY, spineZ, spineYaw, baseD:spineBaseD, levelL:gLInY, levelR:gRInY });
     if (waterLeft) groundLMesh.visible = false;
     if (env === 'dino_flume') roadMesh.visible = false;
+    if (deep) roadMesh.visible = curbLMesh.visible = curbRMesh.visible = groundLMesh.visible = groundRMesh.visible = false;
 
-    presentFrame(env, dt);
+    presentFrame(deepLook ? deepLook.rig : env, dt);
     updateRivalTags();
     drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
   }
@@ -17148,6 +16288,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       return a.dz - b.dz;
     });
     let shown = 0;
+    const placedTags = [];
     for (const c of candidates){
       const isTarget = c.item.idx === duelIdx;
       if (shown >= 5 && !isTarget){
@@ -17155,16 +16296,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         continue;
       }
       projVec.copy(c.mObj.root.position);
-      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isAnimal ? (c.mObj.locomotion === 'fly' ? 3.05 : 2.05) : 2.22));
+      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isTrike ? 1.75 : 2.22));
       projVec.project(camera);
       if (projVec.z > 1){ c.item.el.hidden = true; continue; }
       const sx = (projVec.x * 0.5 + 0.5) * W;
       const sy = (-projVec.y * 0.5 + 0.5) * H;
       if (sx < -40 || sx > W + 40 || sy < 0 || sy > H){ c.item.el.hidden = true; continue; }
+      let ty = sy;
+      for (let pass = 0; pass < 3; pass++) for (const q of placedTags) if (Math.abs(q.x - sx) < (q.w + (isTarget ? 168 : 124)) * 0.5 && Math.abs(q.y - ty) < 36) ty = q.y - 37;
+      if (ty < 150 && ty < sy){ c.item.el.hidden = true; continue; }
+      placedTags.push({ x:sx, y:ty, w:isTarget ? 168 : 124 });
       c.item.el.hidden = false;
       c.item.el.classList.toggle('duel-target', isTarget);
       c.item.el.style.left = `${sx.toFixed(1)}px`;
-      c.item.el.style.top = `${sy.toFixed(1)}px`;
+      c.item.el.style.top = `${ty.toFixed(1)}px`;
       const rwkg = ((c.item.r.P || 0) / 72).toFixed(1);
       const gm = Math.round(c.gapM !== undefined ? c.gapM : c.dz);
       const prefix = isTarget ? (activeDuel.kind === 'defend' ? '🛡️ 추격! ' : '⚔️ TARGET · ') : '';
@@ -17656,51 +16801,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function renderAnimalChoices(selectedAnimal){
-    const wrap = $('animalChoices');
-    if (!wrap || !window.FUNRIDE_ANIMALS) return;
+  function renderTrikeChoices(selected){
+    const wrap = $('trikeChoices'), T = window.FUNRIDE_TRIKE;
+    if (!wrap || !T) return;
     wrap.textContent = '';
-    const roster = window.FUNRIDE_ANIMALS.ANIMAL_ROSTER;
-    const valid = window.FUNRIDE_ANIMALS.ANIMAL_MAP[selectedAnimal] ? selectedAnimal : 'cheetah';
-    roster.forEach(a => {
-      const lab = document.createElement('label');
-      lab.className = 'animal-card';
-      lab.innerHTML = `
-        <input type="radio" name="animal" value="${a.id}" ${a.id === valid ? 'checked' : ''}>
-        <div class="animal-icon" style="border-color:${a.color}">${a.icon}</div>
-        <div class="animal-info">
-          <span class="animal-name">${a.name}</span>
-          <span class="animal-trait">${a.trait}</span>
-          <span class="animal-sub">${a.sub}</span>
-        </div>
-      `;
-      wrap.appendChild(lab);
-    });
-  }
-
-  function renderHorseChoices(selectedHorseId){
-    const wrap = $('horseChoices');
-    if (!wrap || !window.FUNRIDE_DERBY) return;
-    wrap.textContent = '';
-    const valid = window.FUNRIDE_DERBY.HORSE_MAP[selectedHorseId] ? selectedHorseId : 'royal_bay';
-    window.FUNRIDE_DERBY.HORSE_ROSTER.forEach(h => {
+    const valid = T.getTrikeKit(selected).id;
+    T.TRIKE_KIT_LIST.forEach(k => {
       const lbl = document.createElement('label');
       lbl.className = 'animal-card';
-      const inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = 'horse'; inp.value = h.id;
-      if (h.id === valid) inp.checked = true;
-      inp.addEventListener('change', () => { cfg = readCfg(); newRace(cfg); });
-      const ic = document.createElement('span');
-      ic.className = 'animal-icon';
-      ic.style.borderColor = h.silk;
-      ic.style.background = `linear-gradient(135deg, ${h.coat}44, ${h.silk}33)`;
-      ic.textContent = h.icon;
-      const info = document.createElement('span');
-      info.className = 'animal-info';
-      const nm = document.createElement('span'); nm.className = 'animal-name'; nm.textContent = `${h.name} (${h.tactic})`;
-      const sb = document.createElement('span'); sb.className = 'animal-sub'; sb.textContent = h.sub;
-      info.append(nm, sb);
-      lbl.append(inp, ic, info);
+      lbl.innerHTML = `
+        <input type="radio" name="trikeKit" value="${k.id}" ${k.id === valid ? 'checked' : ''}>
+        <span class="animal-icon" style="border-color:${k.body};background:linear-gradient(135deg,${k.body}66,${k.trim}55)">${k.icon}</span>
+        <span class="animal-info"><span class="animal-name">${k.name}</span><span class="animal-sub">${k.sub}</span></span>`;
       wrap.appendChild(lbl);
     });
   }
@@ -17764,18 +16876,33 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function syncAnimalModeSetupUI(courseId){
+  function renderCartChoices(selected){
+    const wrap = $('cartChoices'), M = window.FUNRIDE_MINE;
+    if (!wrap || !M) return;
+    wrap.textContent = '';
+    const valid = M.getCartKit(selected).id;
+    M.CART_KIT_LIST.forEach(k => {
+      const lbl = document.createElement('label');
+      lbl.className = 'animal-card';
+      lbl.innerHTML = `
+        <input type="radio" name="cartKit" value="${k.id}" ${k.id === valid ? 'checked' : ''}>
+        <span class="animal-icon" style="border-color:${k.hull};background:linear-gradient(135deg,${k.hull}55,${k.band}44)">${k.icon}</span>
+        <span class="animal-info"><span class="animal-name">${k.name}</span><span class="animal-sub">${k.sub}</span></span>`;
+      wrap.appendChild(lbl);
+    });
+  }
+
+  function syncEventSetupUI(courseId){
     const c = COURSES[courseId];
-    const isAnimal = !!(c && c.isAnimalRun);
+    const isTrike = !!(c && c.isTrikeRace);
+    if ($('trikeFieldset')) $('trikeFieldset').hidden = !isTrike;
     const isSwim = !!(c && c.isOceanSwim);
     const isFlume = !!(c && c.isDinoFlume);
-    const isDerby = !!(c && c.isHorseDerby);
-    if ($('kitFieldset')) $('kitFieldset').hidden = isAnimal || isSwim || isFlume || isDerby;
-    if ($('skinFieldset')) $('skinFieldset').hidden = isAnimal;
-    if ($('animalFieldset')) $('animalFieldset').hidden = !isAnimal;
+    const isMine = !!(c && c.isMineRace);
+    if ($('cartFieldset')) $('cartFieldset').hidden = !isMine;
+    if ($('kitFieldset')) $('kitFieldset').hidden = isTrike || isSwim || isFlume || isMine;
     if ($('swimFieldset')) $('swimFieldset').hidden = !isSwim;
     if ($('boatFieldset')) $('boatFieldset').hidden = !isFlume;
-    if ($('horseFieldset')) $('horseFieldset').hidden = !isDerby;
   }
 
   function renderSkinChoices(selectedSkin){
@@ -17840,7 +16967,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseCard(courseId){
     const card = $('courseCard');
     if (!card) return;
-    const c = COURSES[courseId] || COURSES.venice_canal70 || Object.values(COURSES)[0];
+    const c = COURSES[courseId] || COURSES[DEFAULT_COURSE] || Object.values(COURSES)[0];
     if (!c) return;
     const em = ENV_META[c.env] || ENV_META.mountain;
     const badgeLabel = c.custom ? ('GPX · ' + em.label) : (c.longBadge || em.label);
@@ -17922,7 +17049,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   }
 
   function openCourseModal(){
-    const cur = $('fCourse')?.value || 'venice_canal70';
+    const cur = $('fCourse')?.value || DEFAULT_COURSE;
     renderCourseChoices(cur);
     $('courseModal').hidden = false;
     $('coursePickerBtn').setAttribute('aria-expanded', 'true');
@@ -17949,7 +17076,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function renderCourseChoices(selectedId){
     const sel = $('fCourse');
     const listWrap = $('courseModalList');
-    const valid = COURSES[selectedId] ? selectedId : (COURSES.venice_canal70 ? 'venice_canal70' : Object.keys(COURSES)[0]);
+    const valid = COURSES[selectedId] ? selectedId : (COURSES[DEFAULT_COURSE] ? DEFAULT_COURSE : Object.keys(COURSES)[0]);
     sel.value = valid;
 
     const curC = COURSES[valid];
@@ -18017,7 +17144,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const leg = $('courseLegend');
     if (leg) leg.textContent = `3D 코스 선택 (기본 ${builtinCount}종${customCount ? ` + 내 GPX ${customCount}종` : ' + 내 동네 GPX'})`;
     $('gpxCountText').textContent = `저장된 내 코스 ${customCount}개`;
-    syncAnimalModeSetupUI(valid);
+    syncEventSetupUI(valid);
     renderCourseCard(valid);
   }
 
@@ -18033,7 +17160,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const d of ['easy','normal','hard','pro']) store.remove(`pr3d-best-${courseId}-${d}`);
     store.remove(resumeKey(courseId));
     loadAllCourses();
-    renderCourseChoices('venice_canal70');
+    renderCourseChoices(DEFAULT_COURSE);
     const c = readCfg(); store.set('pr3d-setup', c); showPB(); newRace(c);
   }
 
@@ -18084,19 +17211,19 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const cVal = $('fCourse')?.value;
     const kEl = document.querySelector('input[name=kit]:checked');
     const sEl = document.querySelector('input[name=skin]:checked');
-    const aEl = document.querySelector('input[name=animal]:checked');
+    const tkEl = document.querySelector('input[name=trikeKit]:checked');
     const swEl = document.querySelector('input[name=swimKit]:checked');
     const bkEl = document.querySelector('input[name=boatKit]:checked');
-    const hrEl = document.querySelector('input[name=horse]:checked');
+    const ctEl = document.querySelector('input[name=cartKit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
-      animal: (aEl && window.FUNRIDE_ANIMALS && window.FUNRIDE_ANIMALS.ANIMAL_MAP[aEl.value]) ? aEl.value : 'cheetah',
+      trikeKit: tkEl ? window.FUNRIDE_TRIKE.getTrikeKit(tkEl.value).id : 'cherry_red',
       swimKit: (swEl && window.FUNRIDE_SWIM && window.FUNRIDE_SWIM.SWIM_KITS[swEl.value]) ? swEl.value : 'neon_orange',
       boatKit: (bkEl && window.FUNRIDE_FLUME && window.FUNRIDE_FLUME.BOAT_KITS[bkEl.value]) ? bkEl.value : 'yellow_duck',
-      horse: (hrEl && window.FUNRIDE_DERBY && window.FUNRIDE_DERBY.HORSE_MAP[hrEl.value]) ? hrEl.value : 'royal_bay',
-      course: (cVal && COURSES[cVal]) ? cVal : 'venice_canal70',
+      cartKit: ctEl ? window.FUNRIDE_MINE.getCartKit(ctEl.value).id : 'gold_rush',
+      course: (cVal && COURSES[cVal]) ? cVal : DEFAULT_COURSE,
       diff: document.querySelector('input[name=diff]:checked')?.value || 'normal',
       mode: document.querySelector('input[name=mode]:checked')?.value || 'console',
       max,
@@ -18120,19 +17247,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   /* =========================================================================
      10. RACE STATE, SIMULATION & EARLY EXIT WORKOUT SUMMARY
      ========================================================================= */
+  const DEFAULT_COURSE = 'mine_race25';
   let S = null, cfg = null, wakeLock = null;
 
   function initSetup(){
     loadAllCourses();
     const saved = store.get('pr3d-setup');
-    if (saved && !COURSES[saved.course]) saved.course = 'venice_canal70';
+    if (saved && !COURSES[saved.course]) saved.course = DEFAULT_COURSE;
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
-    renderAnimalChoices(saved?.animal || 'cheetah');
+    renderTrikeChoices(saved?.trikeKit || 'cherry_red');
     renderSwimChoices(saved?.swimKit || 'neon_orange');
     renderBoatChoices(saved?.boatKit || 'yellow_duck');
-    renderHorseChoices(saved?.horse || 'royal_bay');
-    renderCourseChoices(saved?.course || 'venice_canal70');
+    renderCartChoices(saved?.cartKit || 'gold_rush');
+    renderCourseChoices(saved?.course || DEFAULT_COURSE);
     if (saved){
       if (saved.name) $('fName').value = saved.name;
       if (saved.max) $('fMax').value = saved.max;
@@ -18176,41 +17304,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     clearTimeout(finishModalTimer);
     finishConfetti = [];
     cfg = c;
-    const course = COURSES[c.course] || COURSES.venice_canal70 || Object.values(COURSES)[0];
+    const course = COURSES[c.course] || COURSES[DEFAULT_COURSE] || Object.values(COURSES)[0];
     const base = DIFF[c.diff] || 195;
     const kit = KITS[c.kit] || KITS.sunburst;
     const startD = resumeData ? Math.max(0, Math.min(course.len - 50, Number(resumeData.d) || 0)) : 0;
     const isKeirinCourse = !!course.isKeirin || course.env === 'keirin';
-    const isAnimalRun = !!course.isAnimalRun && !!window.FUNRIDE_ANIMALS;
-    const isHorseDerby = !!course.isHorseDerby && !!window.FUNRIDE_DERBY;
     const isOvalCourse = isKeirinCourse || course.env === 'velodrome';
-    const playerAnimal = isAnimalRun ? window.FUNRIDE_ANIMALS.getAnimalById(c.animal) : null;
-    const playerHorse = isHorseDerby ? window.FUNRIDE_DERBY.getHorseById(c.horse) : null;
-    const targetPeloton = isAnimalRun ? 10 : (isHorseDerby ? 8 : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10)));
-    const derbySkins = ['fair', 'ivory', 'tan', 'amber', 'brown', 'ebony', 'ivory'];
-    const rivalPool = isAnimalRun
-      ? window.FUNRIDE_ANIMALS.ANIMAL_ROSTER.filter(a => a.id !== playerAnimal.id).map((a, idx) => ({
-          name: `${a.icon} ${a.name}`,
-          animalId: a.id,
-          style: a.style || 'steady',
-          color: a.color,
-          accent: a.accent,
-          lane: [-2.6, -1.7, -0.8, 0.8, 1.7, 2.6, -2.1, 1.2, 2.2][idx % 9]
-        }))
-      : (isHorseDerby
-          ? window.FUNRIDE_DERBY.HORSE_ROSTER.filter(h => h.id !== playerHorse.id).map((h, idx) => ({
-              name: `${h.icon} ${h.name}`,
-              horseId: h.id,
-              tactic: h.tactic,
-              style: h.style || 'steady',
-              color: h.silk,
-              accent: h.silk2,
-              skin: derbySkins[idx % derbySkins.length],
-              lane: [-3.1, -2.1, -1.1, 1.1, 2.1, 3.1, -1.6][idx % 7]
-            }))
-          : (isKeirinCourse
+    const targetPeloton = course.isTrikeRace ? Math.max(12, DIFF_PELOTON[c.diff] || 12) : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10));
+    const rivalPool = course.isTrikeRace
+      ? window.FUNRIDE_TRIKE.pickRivals(pickMultinationalRivals(targetPeloton - 1))
+      : (isKeirinCourse
               ? KEIRIN_RIVALS
-              : pickMultinationalRivals(Math.max(1, targetPeloton - 1))));
+              : pickMultinationalRivals(Math.max(1, targetPeloton - 1)));
 
     // Raised & balanced ability slots (1.08 down to 0.88) shuffled every race so all 4 tiers feel genuinely competitive!
     const rCount = rivalPool.length;
@@ -18224,20 +17329,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const shuffledSlots = shuffleArr(rawSlots);
     const gridOrder = shuffleArr(rivalPool.map((_, idx) => idx));
     // 4-wide peloton grid for 15~20 rider packs, 3-wide for 10-rider packs, 2-wide for 7-rider Keirin!
-    const gridCols = isKeirinCourse ? 2 : (rCount >= 12 ? 4 : 3);
-    const gridLanes4 = isOvalCourse ? [-2.15, -0.75, 0.75, 2.15] : [-3.05, -1.05, 1.05, 3.05];
+    const wideStart = wideVehicleOf(course);
+    const gridCols = isKeirinCourse ? 2 : (wideStart || rCount >= 12 ? 4 : 3);
+    const gridLanes4 = wideStart ? wideStart.slots.filter(s => s !== 0) : isOvalCourse ? [-2.15, -0.75, 0.75, 2.15] : [-3.05, -1.05, 1.05, 3.05];
     const gridLanes3 = isOvalCourse ? [-1.95, 0.0, 1.95] : [-2.65, 0.0, 2.65];
 
     const riders = [
       {
-        name: isAnimalRun ? `${playerAnimal.icon} ${c.name}(${playerAnimal.name})` : (isHorseDerby ? `${playerHorse.icon} ${c.name}(${playerHorse.name})` : c.name),
-        animalId: isAnimalRun ? playerAnimal.id : null,
-        horseId: isHorseDerby ? playerHorse.id : null,
+        name: c.name,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
         swimKit: c.swimKit || 'neon_orange',
         boatKit: c.boatKit || 'yellow_duck',
-        color: isAnimalRun ? playerAnimal.color : (isHorseDerby ? playerHorse.silk : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey))),
-        jumpT: 0, jumpDur: 0.72, jumpPeak: 1.9, jumpBoostT: 0, jumpSlowT: 0, obsIdx: 0,
+        cartKit: c.cartKit || 'gold_rush',
+        trikeKit: c.trikeKit || 'cherry_red',
+        color: course.isTrikeRace ? window.FUNRIDE_TRIKE.getTrikeKit(c.trikeKit).body : course.isMineRace ? window.FUNRIDE_MINE.getCartKit(c.cartKit).hull : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey)),
         skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
@@ -18250,18 +17355,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const startOffset = isKeirinCourse
           ? (2.2 + row * 2.3)
           : (gridCols === 4
-              ? (1.6 + row * 2.55 + (col % 2) * 0.55)
+              ? ((wideStart ? 3.0 : 1.6) + row * (wideStart ? wideStart.l + 0.55 : 2.55) + (col % 2) * (wideStart ? 0 : 0.55))
               : (1.2 + row * 2.65 + (col % 2) * 0.55));
         const initLane = isKeirinCourse
           ? r.lane
           : (gridCols === 4 ? gridLanes4[col] : (col === 1 ? (r.lane >= 0 ? 1.05 : -1.05) : gridLanes3[col]));
-        const maxBaseLane = isOvalCourse ? 2.35 : 3.25;
+        const maxBaseLane = isOvalCourse ? 2.35 : (wideStart ? 3.4 : 3.25);
         const clampedLane = Math.max(-maxBaseLane, Math.min(maxBaseLane, initLane));
         return {
           ...r, lane:clampedLane, baseLane:clampedLane, targetLane:clampedLane, laneT:3.0 + Math.random() * 5,
           me:false,
-          d:isHorseDerby && startD === 0 ? Math.min(course.len - 20, 1.5 + (i % 2) * 0.8) : Math.min(course.len - 20, startD + startOffset),
-          jumpT: 0, jumpDur: 0.72, jumpPeak: 1.9, jumpBoostT: 0, jumpSlowT: 0, obsIdx: 0,
+          d:Math.min(course.len - 20, startD + startOffset),
           v:0, phase:i * 0.9, fin:null,
           slot:effSlot,
           base:base * effSlot,
@@ -18719,7 +17823,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
   $('timeBadge').onclick = () => cycleTimeMode();
-  $('rideOnBtn').onclick = () => popRideOn('👍 펀라 화이팅! 힘내서 달려요!');
+  $('rideOnBtn').onclick = () => popRideOn(honkTrike());
   $('gfxBtn').onclick = () => {
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
@@ -18763,7 +17867,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (e.key === 't' || e.key === 'T'){ cycleTimeMode(); return; }
     if (e.key === 'a' || e.key === 'A'){ setAutoRes(!S.autoRes); return; }
     if (e.key === 's' || e.key === 'S'){ syncRecRes(); return; }
-    if (e.key === 'r' || e.key === 'R'){ popRideOn('👍 펀라 화이팅! 힘내서 달려요!'); return; }
+    if (e.key === 'r' || e.key === 'R'){ popRideOn(honkTrike()); return; }
     if (e.key === 'd' || e.key === 'D'){ startRivalDuel(true); return; }
     if (e.key === 'm' || e.key === 'M'){ toggleCourseMapExpand(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep(), true); e.preventDefault(); }
@@ -18778,13 +17882,21 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function recRes(g){
     const step = cfg.max / 10;
     const diffOff = (DIFF_RES_OFF[cfg.diff] || 0) * cfg.max;
+    // Courses with a declared top grade spread the whole dial over it, so every stage of the climb feels heavier than the last
+    const full = S && S.course && S.course.fullResGrade;
+    if (full && g > 0){
+      const flat = Math.min(cfg.max, cfg.base + diffOff);
+      return Math.max(1, Math.min(cfg.max, Math.round(flat + (cfg.max - flat) * Math.pow(Math.min(1, g / full), 0.85))));
+    }
     return Math.max(1, Math.min(cfg.max, Math.round(cfg.base + diffOff + (g > 0 ? g * 0.5 : g * 0.3) * step)));
   }
   function recRpmZone(g){
     const env = S?.course?.env || '';
     const duelBonus = (S && S.arcade && S.arcade.duel) ? 10 : 0;
     let z;
-    if (env === 'velodrome' || env === 'keirin') z = { target:94, min:78, max:130 };
+    const plan = S && S.course && S.course.rpmPlan, row = plan && plan.find(p => S.riders[0].d < p.to);
+    if (row) z = { target:row.target, min:row.min, max:row.max };
+    else if (env === 'velodrome' || env === 'keirin') z = { target:94, min:78, max:130 };
     else if (g >= 8.0)  z = { target:74, min:58, max:96 };
     else if (g >= 5.5)  z = { target:78, min:64, max:102 };
     else if (g >= 3.0)  z = { target:82, min:68, max:108 };
@@ -18851,6 +17963,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return POWER_ZONES[5];
   }
 
+  function honkTrike(){ if (S && S.course && S.course.isTrikeRace){ SoundFX.hornSqueak(1); window.FUNRIDE_TRIKE.honk(riderMeshes[0]); return '📯 삑삑! 비켜 주세요!'; } return '👍 펀라 화이팅! 힘내서 달려요!'; }
   function popRideOn(label='👍 Ride On! 화이팅!'){
     const layer = $('rideOnLayer');
     if (!layer) return;
@@ -18937,6 +18050,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function finalFreeDist(){
     if (!S) return FINAL_FREE_DIST;
+    if (S.course && S.course.finalFree) return S.course.finalFree;
     return S.len >= 4000 ? FINAL_FREE_DIST : Math.max(300, Math.round((S.len * 0.3) / 50) * 50);
   }
 
@@ -19163,6 +18277,47 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return false;
   }
 
+  /* Boats and mine carts are 1.5-1.7 m wide and 3 m long, so they race in five real lanes:
+     the centre lane belongs to the player, overtakers go round the outside, nobody drives through anybody. */
+  const WIDE_VEHICLES = {
+    trike: { w:1.12, l:2.15, slots:[-3.45, -1.75, 0, 1.75, 3.45] },
+    flume: { w:1.66, l:3.25, slots:[-3.40, -1.70, 0, 1.70, 3.40] },
+    mine:  { w:1.40, l:2.60, slots:[-3.20, -1.60, 0, 1.60, 3.20] }
+  };
+  function wideVehicleOf(course){
+    return !course ? null : (course.isDinoFlume ? WIDE_VEHICLES.flume : (course.isMineRace ? WIDE_VEHICLES.mine : (course.isTrikeRace ? WIDE_VEHICLES.trike : null)));
+  }
+  function driveWideLane(r, dt, V){
+    const me = S.riders[0], rel = r.d - me.d;
+    const taken = (lat, pad) => S.riders.some(o => o !== r && o.fin === null && Math.abs(o.d - r.d) < V.l + pad
+      && (Math.abs(o.lane - lat) < V.w || Math.abs((o.me ? 0 : o.targetLane) - lat) < V.w));
+    // keep the player's lane clear, and keep the space between camera and player clear
+    const closed = lat => (Math.abs(lat) < V.w * 0.9 && Math.abs(rel) < 11) || (rel < -0.4 && rel > -8.5 && Math.abs(lat) < V.w * 1.5);
+    r.laneT -= dt;
+    if (r.laneT <= 0 || closed(r.targetLane) || taken(r.targetLane, 0.35)){
+      let best = null, bestC = 1e9;
+      for (const s of V.slots){
+        if (closed(s) || taken(s, 0.9)) continue;
+        const c = Math.abs(s - r.lane) + (r.laneT <= 0 ? Math.random() * 2.4 : 0);
+        if (c < bestC){ bestC = c; best = s; }
+      }
+      if (best !== null){ r.targetLane = best; r.baseLane = best; }
+      if (r.laneT <= 0) r.laneT = 5 + Math.random() * 7;
+    }
+    const want = (r.targetLane - r.lane) * Math.min(1, dt * 2.4), cap = 2.1 * dt;
+    r.lane += Math.max(-cap, Math.min(cap, want));
+    // no free lane: sit behind the vehicle in front instead of driving into it
+    for (const o of S.riders){
+      if (o === r || o.fin !== null || Math.abs(o.lane - r.lane) >= V.w * 0.97) continue;
+      const gap = o.d - r.d;
+      if (gap > 0 || (gap === 0 && o.me)){
+        if (gap < V.l + 1.4) r.v = Math.min(r.v, o.v + Math.max(0, gap - V.l) * 0.9);
+        if (gap < V.l) r.d -= (V.l - gap) * Math.min(1, dt * 3.2);
+      } else if (o.me && -gap < V.l) r.d += (V.l + gap) * Math.min(1, dt * 3.2);
+    }
+    if (rel < -5 && rel > -7.4 && Math.abs(r.lane) < V.w * 1.5) r.v = Math.min(r.v, me.v * 0.985);
+  }
+
   function step(dt, bleRpm){
     S.t += dt;
     const me = S.riders[0];
@@ -19206,39 +18361,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (r.me) S.draft = draft;
       const g = segAt(S.course, Math.max(0, r.d)).g;
       let vt = targetSpeed(P2, g, draft, r.me ? 0.70 : 0.86);
-      if (S.course.isAnimalRun && r.animalId && window.FUNRIDE_ANIMALS){
-        const aBonus = window.FUNRIDE_ANIMALS.getTerrainBonus(r.animalId, {
-          grade: g,
-          draft,
-          rpm: r.rpm || 0,
-          isFinal: (S.len - r.d) < 3500,
-          isDuel: !!(S.arcade && S.arcade.duel),
-          inSprint: !!(S.activeSeg && S.activeSeg.kind === 'sprint')
-        });
-        vt *= aBonus.spdMult;
-      }
-      if (S.course.isHorseDerby && window.FUNRIDE_DERBY){
-        const hSpec = window.FUNRIDE_DERBY.getHorseById(r.horseId);
-        // Dirt hill bonus in Zone 2 (15~22.5km) & Jump Boost / Stumble speed effects!
-        if (r.d >= 15000 && r.d < 22500 && g > 0.5) vt *= (hSpec.dirtBonus || 1.0);
-        if (r.jumpBoostT > 0){ r.jumpBoostT = Math.max(0, r.jumpBoostT - dt); vt *= 1.11; }
-        if (r.jumpSlowT > 0){ r.jumpSlowT = Math.max(0, r.jumpSlowT - dt); vt *= 0.87; }
-        if (r.jumpT > 0 && r.jumpT < 1){
-          r.jumpT += dt / Math.max(0.45, r.jumpDur || 0.72);
-          if (r.jumpT >= 1){
-            r.jumpT = 0;
-            // Landing dust / water splash burst!
-            const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
-            const rIdx = S.riders.indexOf(r);
-            const rm = riderMeshes[rIdx];
-            if (FX && rm && rm.root && rm.root.visible){
-              if (r.jumpKind === 'water') FX.burst(rm.root, 110, 2.8, 0.95);
-              else FX.dust(rm.root, 0, 0.3, 18, r.d >= 15000 && r.d < 22500 ? '#c8925a' : '#7ea858', 1.25);
-            }
-          }
-        }
-      }
       if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.025;
+      if (!r.me && S.course.isTrikeRace) vt *= window.FUNRIDE_TRIKE.rivalPace(r, S, rpm, (cfg && cfg.diff) || 'normal', dt);
       // Keirin Pacer slipstream bonus behind derny
       if (S.pacer && !S.pacer.pulledOff && S.pacer.d - r.d > 1.5 && S.pacer.d - r.d < 16){
         vt = Math.max(vt, targetSpeed(P2, g, true) * 1.04);
@@ -19248,7 +18372,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const prev = r.d;
       r.d += r.v * dt;
       r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
-      if (!r.me){
+      const wideV = r.me ? null : wideVehicleOf(S.course);
+      if (wideV) driveWideLane(r, dt, wideV);
+      else if (!r.me){
         const isOvalTrack = (S.course.env === 'velodrome' || S.course.env === 'keirin');
         const maxLane = isOvalTrack ? 2.45 : 3.30;
         r.laneT -= dt;
@@ -19275,62 +18401,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
         r.lane += (r.targetLane - r.lane) * Math.min(1, dt * 1.9);
       }
-      if (S.course && S.course.isHorseDerby && Array.isArray(S.course.obstacles)){
-        for (let oi = 0; oi < S.course.obstacles.length; oi++){
-          const ob = S.course.obstacles[oi];
-          if (r.me){
-            const wKey = 'obsWarn_' + oi;
-            if (prev < ob.d - 28 && r.d >= ob.d - 28 && !S.msgs.has(wKey)){
-              S.msgs.add(wKey);
-              const kIcon = ob.kind === 'water' ? '💧' : (ob.kind === 'wall' ? '🧱' : (ob.kind === 'log' ? '🪵' : '🌿'));
-              toast(`${kIcon} 전방 28m [${ob.name}]! 페달 리듬 유지로 완벽 도약!`, 2.0);
-            }
-          }
-          const takeoffD = ob.d - (ob.kind === 'water' ? 4.2 : 3.2);
-          if (prev < takeoffD && r.d >= takeoffD){
-            const hSpec = window.FUNRIDE_DERBY ? window.FUNRIDE_DERBY.getHorseById(r.horseId) : { jumpBonus: 1.0 };
-            r.jumpKind = ob.kind;
-            r.jumpDur = ob.kind === 'water' ? 0.86 : 0.70;
-            r.jumpT = 0.001;
-            if (r.me){
-              const isPerfect = (zoneState !== 'slip') && (rpm >= 80 || zoneState === 'ok' || zoneState === 'free');
-              const isStumble = (rpm < 42 || zoneState === 'slip');
-              if (isPerfect){
-                r.jumpPeak = (ob.kind === 'water' ? 2.25 : 2.10) * (hSpec.jumpBonus || 1.0);
-                r.jumpBoostT = 2.6;
-                if (S.arcade){
-                  S.arcade.combo = (S.arcade.combo || 0) + 1;
-                  S.arcade.sessionPts = (S.arcade.sessionPts || 0) + 120;
-                  S.arcade.fever = Math.min(100, (S.arcade.fever || 0) + 11);
-                }
-                if (SoundFX.horseJump) SoundFX.horseJump(true, ob.kind === 'water');
-                toast(`✨ PERFECT JUMP! [${ob.name}] 완벽 도약! 스피드 부스트 +120P`, 2.2);
-                const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
-                if (FX && riderMeshes[0] && riderMeshes[0].root){
-                  FX.sparks(riderMeshes[0].root, 0, 1.4, 0, 22, ['#fde047', '#4ade80', '#38bdf8']);
-                }
-              } else if (isStumble){
-                r.jumpPeak = 1.25;
-                r.jumpSlowT = 1.1;
-                if (SoundFX.beep) SoundFX.beep(240, 0.14, 0.10, 'sawtooth');
-                toast(`💥 살짝 걸림! [${ob.name}] 페달을 조금 더 힘차게 밟아주세요!`, 2.1);
-              } else {
-                r.jumpPeak = ob.kind === 'water' ? 1.95 : 1.78;
-                if (S.arcade){
-                  S.arcade.sessionPts = (S.arcade.sessionPts || 0) + 50;
-                  S.arcade.fever = Math.min(100, (S.arcade.fever || 0) + 5);
-                }
-                if (SoundFX.horseJump) SoundFX.horseJump(false, ob.kind === 'water');
-                toast(`💨 GOOD JUMP! [${ob.name}] 깔끔하게 통과 +50P`, 1.8);
-              }
-            } else {
-              // Rivals leap gracefully over every steeplechase obstacle too!
-              r.jumpPeak = (ob.kind === 'water' ? 2.05 : 1.88) * (0.94 + Math.random() * 0.14);
-              if (Math.random() < 0.45) r.jumpBoostT = 1.5;
-            }
-          }
-        }
-      }
       if (S.course && S.course.isDinoFlume && Array.isArray(S.course.splashPoints) && window.FUNRIDE_FLUME){
         for (const sd of S.course.splashPoints){
           if (prev < sd && r.d >= sd){
@@ -19338,6 +18408,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             if (riderMeshes[rIdx]) window.FUNRIDE_FLUME.triggerBoatSplash(riderMeshes[rIdx]);
           }
         }
+      }
+      if (r.me && S.course.isTrikeRace) window.FUNRIDE_TRIKE.play(S, r, prev, dt, { toast, popRideOn, SoundFX, root: riderMeshes[0] && riderMeshes[0].root, meshes: riderMeshes });
+      if (r.me && S.course.env === 'clock_tower' && window.FUNRIDE_CLOCK){
+        const CK = window.FUNRIDE_CLOCK;
+        CK.sound(r.d, prev, SoundFX);
+        if (prev < CK.DIAL && r.d >= CK.DIAL){ CK.burst(riderMeshes[0] && riderMeshes[0].root); window.FUNRIDE_FX.triggerCutIn('🌕 시계판 돌파!', '밤하늘로 뛰쳐나왔습니다 · 저항 해제, 마지막 1km 스프린트!', '#ffd76b'); }
       }
       if (prev < S.len && r.d >= S.len){
         r.fin = S.t - (r.d - S.len) / Math.max(r.v, 0.1);
@@ -19350,7 +18426,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumV += me.v * dt;
     if (S.course && S.course.isOceanSwim && SoundFX.updateOcean) SoundFX.updateOcean(me.v * 3.6, rpm, true);
     else if (S.course && S.course.isDinoFlume && SoundFX.updateFlume) SoundFX.updateFlume(me.v * 3.6, rpm, true);
-    else if (S.course && S.course.isHorseDerby && SoundFX.updateHooves) SoundFX.updateHooves(me.v * 3.6, rpm, true, me.d >= 15000 && me.d < 22500);
+    else if (S.course && S.course.isTrikeRace && SoundFX.updateTrike) SoundFX.updateTrike(me.v * 3.6, rpm, window.FUNRIDE_TRIKE.zoneOf(me.d));
+    else if (S.course && S.course.env === 'mine_race' && SoundFX.updateMine) SoundFX.updateMine(me.v * 3.6, me.d, window.FUNRIDE_MINE.zoneOf(me.d));
+    else if (S.course && S.course.env === 'clock_tower' && SoundFX.updateBoiler) SoundFX.updateBoiler(me.v * 3.6, window.FUNRIDE_CLOCK.zoneOf(me.d));
     else SoundFX.updateWind(me.v * 3.6, true);
 
     // --- KEIRIN DERNY PACER & BELL LAP SIMULATION ---
@@ -19426,8 +18504,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const curM = FUNRA_MISSIONS[yf.missIdx % FUNRA_MISSIONS.length];
       if (curM.check(me)){
         yf.missProg += dt;
-        const _fMult = (S.course.isAnimalRun && me.animalId === 'rabbit') ? 1.25 : 1.0;
-        yf.fever = Math.min(100, yf.fever + dt * 2.8 * _fMult);
+        yf.fever = Math.min(100, yf.fever + dt * 2.8);
         if (yf.missProg >= curM.target){
           yf.missProg = 0;
           yf.missIdx++;
@@ -20518,7 +19595,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     const isSwimHud = !!(S.course && S.course.isOceanSwim);
     const isFlumeHud = !!(S.course && S.course.isDinoFlume);
-    const isDerbyHud = !!(S.course && S.course.isHorseDerby);
     const ge = $('hGrade');
     if (isSwimHud){
       ge.textContent = g > 0.3 ? `▲역류` : (g < -0.3 ? `▼순류` : '잔잔');
@@ -20526,16 +19602,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     } else if (isFlumeHud){
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
       if ($('hGradeLbl')) $('hGradeLbl').textContent = g >= 4.2 ? '🚨리프트' : (g <= -5.0 ? '🌊급강하' : '수로경사');
-    } else if (isDerbyHud){
-      ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
-      if ($('hGradeLbl')) $('hGradeLbl').textContent = (me.d >= 15000 && me.d < 22500) ? '🏜️더트마장' : '🌿잔디마장';
     } else {
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
-      if ($('hGradeLbl')) $('hGradeLbl').textContent = '경사';
+      if ($('hGradeLbl')) $('hGradeLbl').textContent = S.course.isTrikeRace ? (g >= 5 ? '🛝미끄럼틀' : '경사') : S.course.isMineRace ? (g >= 4 ? '🌋다리오르막' : '선로경사') : (g >= 11 ? '⚠️태엽 램프' : '경사');
     }
     const gc = $('hGradeCell');
     if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
-    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : (isDerbyHud ? '🏇 마군 드래프팅 −30%' : '💨 드래프팅 −30%');
+    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
     $('draft').hidden = !S.draft;
     // Keirin Pacer Banner
     const pb = $('pacerBanner');
@@ -20692,17 +19765,17 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           if (S.course && S.course.isF1) SoundFX.f1LightBeep(cur <= 0);
           else if (S.course && S.course.isOceanSwim && cur <= 0 && SoundFX.swimHorn) SoundFX.swimHorn();
           else if (S.course && S.course.isDinoFlume && cur <= 0 && SoundFX.duckQuack) SoundFX.duckQuack();
-          else if (S.course && S.course.isHorseDerby && cur <= 0){ if (SoundFX.gateClang) SoundFX.gateClang(); if (SoundFX.derbyFanfare) SoundFX.derbyFanfare(); }
+          else if (S.course && S.course.env === 'clock_tower' && cur <= 0) SoundFX.steamHiss();
+          else if (S.course && S.course.isMineRace && cur <= 0) SoundFX.towerBell(1, 2.1);
+          else if (S.course && S.course.isTrikeRace && cur <= 0) SoundFX.hornSqueak(2);
           else SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
           if (cur <= 0 && window.FUNRIDE_FX){
             if (S.course && S.course.isF1) window.FUNRIDE_FX.triggerCutIn('LIGHTS OUT & AWAY WE GO!', S.course.name, '#ef4444');
             else if (S.course && S.course.isOceanSwim) window.FUNRIDE_FX.triggerCutIn('IRONMAN BEACH DIVE START!', '스타트 데크 질주 후 바다로 다이빙 입수!', '#38bdf8');
+            else if (S.course && S.course.isMineRace) window.FUNRIDE_FX.triggerCutIn('⛏️ GOLD MINE RACE 25KM!', '페달 광차로 갱도 · 수정 동굴 · 용암 다리 대결 출발!', '#ff9a3c');
+            else if (S.course && S.course.env === 'clock_tower') window.FUNRIDE_FX.triggerCutIn('🕰️ CLOCK TOWER CLIMB 10KM!', '보일러실에서 시계판 꼭대기까지 662m 업힐 도전!', '#ffc24a');
             else if (S.course && S.course.isDinoFlume) window.FUNRIDE_FX.triggerCutIn('🦆 JURASSIC DINO FLUME 26KM!', '오리배로 공룡 정글 · 티라노 급강하 대결 출발!', '#facc15');
-            else if (S.course && S.course.isHorseDerby) window.FUNRIDE_FX.triggerCutIn('🏇 ROYAL GRAND DERBY 30KM!', '철컥! 게이트 오픈 · 20개 장애물 대질주 출발!', '#facc15');
-            else if (S.course && S.course.isAnimalRun){
-              SoundFX.animalCall(S.riders[0].animalId);
-              window.FUNRIDE_FX.triggerCutIn('WILD SAVANNA RUN!', `${S.riders[0].name} 출발!`, '#facc15');
-            }
+            else if (S.course && S.course.isTrikeRace) window.FUNRIDE_FX.triggerCutIn('🚲 세발자전거 그랑프리!', '진지하게 밟을수록 웃겨집니다 · 삑삑! 출발!', '#ff6fa8');
           }
         }
         if (cur <= 0){ S.state = 'race'; S.goHide = 0.7; }
@@ -20758,7 +19831,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : (S.course.env === 'venice_canal' ? `이탈리아 베네치아 운하 ${S.course.km}킬로 출발! 에메랄드빛 운하와 석조 아치 다리를 따라 기분 좋게 달려볼까요?` : (S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : (S.course.isOceanSwim ? `철인 바다 수영 20킬로 출발! 10킬로 외해 반환점을 돌아 해변 피니시까지 시원하게 물살을 갈라볼까요?` : (S.course.isAnimalRun ? `아프리카 초원 60킬로 애니멀 런 출발! 바오밥나무 원숭이와 기린, 코끼리, 코뿔소, 미어캣들의 응원을 받으며 야생의 질주를 시작해 볼까요?` : (S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))))))))));
+          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : S.course.isTrikeRace ? '세발자전거 레이스 출발! 거실 매트를 지나 놀이터로 갑니다. 작은 바퀴를 프로펠러처럼 돌려 볼까요?' : S.course.env === 'mine_race' ? '광산 레이스 출발! 랜턴 불빛을 따라 갱도로 들어갑니다. 수정 동굴까지는 가볍게 몸을 풀어 볼까요?' : S.course.env === 'clock_tower' ? '시계탑 서킷 출발! 보일러실에서 꼭대기 시계판까지 십 킬로 업힐입니다. 처음 이 킬로는 팔십에서 팔십오 알피엠으로 워밍업하세요!' : ((S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : (S.course.isOceanSwim ? `철인 바다 수영 20킬로 출발! 10킬로 외해 반환점을 돌아 해변 피니시까지 시원하게 물살을 갈라볼까요?` : ((S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);

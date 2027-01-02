@@ -274,6 +274,165 @@
     };
   }
 
+  /* Seat, tiller, crankset and the pedalling pilot: shared by the duck boats and the mine carts */
+  function buildSeatedPilot(kit, skinHex, THREE, texToonGrad, boatGroup){
+    const mTrim   = mkToon(THREE, kit.trim   || '#d95826', texToonGrad, { roughness:0.26, metalness:0.04 });
+    const mSeat   = mkToon(THREE, kit.seat   || '#145a8a', texToonGrad, { roughness:0.44, metalness:0.02 });
+    const mDark   = mkToon(THREE, '#1b222e', texToonGrad, { roughness:0.48, metalness:0.12 });
+    const mMetal  = mkToon(THREE, '#cfd6de', texToonGrad, { roughness:0.18, metalness:0.90 });
+
+    // 1C. Open Cockpit Cushioned Seat + Steering Handlebar Column + Front Pedal Crankset
+    const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, 0.48), mSeat);
+    seatBase.position.set(0, 0.32, 0.24);
+    const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.10), mSeat);
+    seatBack.position.set(0, 0.52, 0.48);
+    seatBack.rotation.x = -0.24;
+    addOutline(THREE, seatBack, 1.04, 1.05, 1.12);
+    boatGroup.add(seatBase, seatBack);
+
+    // Steering Column & Handlebar Tiller in front of rider
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.58, 8), mDark);
+    stem.position.set(0, 0.56, -0.44);
+    stem.rotation.x = -0.24;
+    const hBar = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.52, 8), mDark);
+    hBar.rotation.z = Math.PI / 2;
+    hBar.position.set(0, 0.84, -0.36);
+    for (const s of [-1, 1]){
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.12, 8), mTrim);
+      grip.rotation.z = Math.PI / 2;
+      grip.position.set(s * 0.22, 0.84, -0.36);
+      boatGroup.add(grip);
+    }
+    boatGroup.add(stem, hBar);
+
+    // Front Recumbent Crankset inside cockpit (at y = 0.40, z = -0.48!)
+    const crankPivot = new THREE.Group();
+    crankPivot.position.set(0, 0.40, -0.48);
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.28, 8), mMetal);
+    axle.rotation.z = Math.PI / 2;
+    const cArmL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.032), mDark);
+    cArmL.position.set(-0.12, 0.08, 0);
+    const cArmR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.032), mDark);
+    cArmR.position.set(0.12, -0.08, 0);
+    crankPivot.add(axle, cArmL, cArmR);
+    boatGroup.add(crankPivot);
+
+    const pedalL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.11), mDark);
+    const pedalR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.11), mDark);
+    boatGroup.add(pedalL, pedalR);
+
+    // 1E. SEATED CARTOON SPORTS RIDER INSIDE THE DUCK BOAT (2-Bone IK Recumbent Pedaling!)
+    const riderGroup = new THREE.Group();
+    boatGroup.add(riderGroup);
+
+    const jTex = getBoatRiderJerseyTex(THREE, kit);
+    const mJersey = mkToon(THREE, '#ffffff', texToonGrad, { map:jTex });
+    const mSleeve = mkToon(THREE, kit.accent || '#ff542e', texToonGrad);
+    const mShorts = mkToon(THREE, '#0e172a', texToonGrad);
+    const mSkin   = mkToon(THREE, skinHex || '#f5bc92', texToonGrad);
+    const mHelm   = mkToon(THREE, kit.helmet || '#ffd426', texToonGrad);
+    const mVisor  = new THREE.MeshPhongMaterial({ color:'#0088ee', shininess:180, specular:'#d8f6ff' });
+    const mShoe   = mkToon(THREE, '#141b2d', texToonGrad);
+    const mSock   = mkToon(THREE, '#fffef8', texToonGrad);
+    const mGrip   = mkToon(THREE, kit.stripe2 || '#facc15', texToonGrad);
+
+    const pelvis = makeSphere(THREE, 0.155, 11, mShorts, true);
+    pelvis.scale.set(1.14, 0.72, 1.02);
+    pelvis.position.set(0, 0.44, 0.24);
+    riderGroup.add(pelvis);
+
+    const torsoPivot = new THREE.Group();
+    torsoPivot.position.set(0, 0.46, 0.26);
+    torsoPivot.rotation.x = -0.14; // Comfortable upright-slightly-reclined duck boat seat posture!
+    riderGroup.add(torsoPivot);
+
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.26, 12), mJersey);
+    waist.scale.set(1.08, 1, 0.76);
+    waist.position.set(0, 0.15, 0);
+    addOutline(THREE, waist, 1.06, 1.01, 1.08);
+
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.180, 0.152, 0.28, 12), mJersey);
+    chest.scale.set(1.10, 1, 0.76);
+    chest.position.set(0, 0.39, 0);
+    addOutline(THREE, chest, 1.06, 1.01, 1.08);
+
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.05, 10), mSleeve);
+    collar.position.set(0, 0.54, 0);
+    torsoPivot.add(waist, chest, collar);
+
+    for (const s of [-1, 1]){
+      const sh = makeSphere(THREE, 0.075, 10, mSleeve, true);
+      sh.position.set(s * 0.195, 0.49, 0.0);
+      torsoPivot.add(sh);
+    }
+
+    // Rider Head + Sporty Adventure Cap/Helmet + Mirror Sunglasses
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.62, -0.01);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 8), mSkin);
+    neck.position.set(0, -0.03, 0);
+    const head = makeSphere(THREE, 0.112, 12, mSkin, true);
+    head.scale.set(0.94, 1.02, 1.02);
+    head.position.set(0, 0.055, 0);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), mHelm);
+    cap.scale.set(0.98, 0.92, 1.16);
+    cap.position.set(0, 0.075, 0);
+    addOutline(THREE, cap, 1.07, 1.07, 1.06);
+    const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.020, 0.11), mSleeve);
+    capBrim.position.set(0, 0.088, -0.14);
+    const shades = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.046, 0.062), mVisor);
+    shades.position.set(0, 0.052, -0.095);
+    headPivot.add(neck, head, cap, capBrim, shades);
+    torsoPivot.add(headPivot);
+
+    // 2-Bone IK Seated Arms gripping steering handlebar
+    function makeArm(side){
+      const upper = new THREE.Group();
+      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.054, 0.52, 8), mSleeve);
+      sl.position.y = -0.24; addOutline(THREE, sl, 1.12, 1.01, 1.12);
+      const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.44, 8), mSkin);
+      sk.position.y = 0.26; addOutline(THREE, sk, 1.12, 1.01, 1.12);
+      upper.add(sl, sk);
+      const elbow = makeSphere(THREE, 0.038, 8, mSkin, true);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.038, 1.0, 8), mSkin);
+      addOutline(THREE, forearm, 1.12, 1.01, 1.12);
+      const hand = makeSphere(THREE, 0.040, 8, mDark, false);
+      riderGroup.add(upper, elbow, forearm, hand);
+      return { upper, elbow, forearm, hand, side };
+    }
+    const armL = makeArm(-1);
+    const armR = makeArm(1);
+
+    // 2-Bone IK Muscular Recumbent Pedaling Legs (clearly pumping up & down inside open cockpit!)
+    function makeLeg(side){
+      const thigh = new THREE.Group();
+      const tShort = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.076, 0.68, 10), mShorts);
+      tShort.position.y = -0.16; addOutline(THREE, tShort, 1.08, 1.01, 1.08);
+      const tGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.061, 0.063, 0.09, 10), mGrip);
+      tGrip.position.y = 0.21;
+      const tSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.060, 0.26, 10), mSkin);
+      tSkin.position.y = 0.37; addOutline(THREE, tSkin, 1.09, 1.01, 1.09);
+      thigh.add(tShort, tGrip, tSkin);
+
+      const knee = makeSphere(THREE, 0.054, 9, mSkin, true);
+      const calf = new THREE.Group();
+      const cSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.052, 0.66, 9), mSkin);
+      cSkin.position.y = -0.17; addOutline(THREE, cSkin, 1.10, 1.01, 1.10);
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.34, 9), mSock);
+      sock.position.y = 0.33; addOutline(THREE, sock, 1.10, 1.01, 1.10);
+      calf.add(cSkin, sock);
+
+      const shoe = makeSphere(THREE, 0.058, 9, mShoe, true);
+      shoe.scale.set(0.85, 0.65, 1.85);
+      riderGroup.add(thigh, knee, calf, shoe);
+      return { thigh, knee, calf, shoe, side };
+    }
+    const legL = makeLeg(-1);
+    const legR = makeLeg(1);
+
+    return { riderGroup, torsoPivot, headPivot, armL, armR, legL, legR, crankPivot, pedalL, pedalR };
+  }
+
   /* =========================================================================
      1. BUILD OPEN-TOP CUTE DUCK / ANIMAL PEDAL BOAT + SEATED IK CYCLIST!
      ========================================================================= */
@@ -429,46 +588,6 @@
       bowHead.add(neck, hd, bill);
     }
 
-    // 1C. Open Cockpit Cushioned Seat + Steering Handlebar Column + Front Pedal Crankset
-    const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, 0.48), mSeat);
-    seatBase.position.set(0, 0.32, 0.24);
-    const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.10), mSeat);
-    seatBack.position.set(0, 0.52, 0.48);
-    seatBack.rotation.x = -0.24;
-    addOutline(THREE, seatBack, 1.04, 1.05, 1.12);
-    boatGroup.add(seatBase, seatBack);
-
-    // Steering Column & Handlebar Tiller in front of rider
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.58, 8), mDark);
-    stem.position.set(0, 0.56, -0.44);
-    stem.rotation.x = -0.24;
-    const hBar = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.52, 8), mDark);
-    hBar.rotation.z = Math.PI / 2;
-    hBar.position.set(0, 0.84, -0.36);
-    for (const s of [-1, 1]){
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.12, 8), mTrim);
-      grip.rotation.z = Math.PI / 2;
-      grip.position.set(s * 0.22, 0.84, -0.36);
-      boatGroup.add(grip);
-    }
-    boatGroup.add(stem, hBar);
-
-    // Front Recumbent Crankset inside cockpit (at y = 0.40, z = -0.48!)
-    const crankPivot = new THREE.Group();
-    crankPivot.position.set(0, 0.40, -0.48);
-    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.28, 8), mMetal);
-    axle.rotation.z = Math.PI / 2;
-    const cArmL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.032), mDark);
-    cArmL.position.set(-0.12, 0.08, 0);
-    const cArmR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.032), mDark);
-    cArmR.position.set(0.12, -0.08, 0);
-    crankPivot.add(axle, cArmL, cArmR);
-    boatGroup.add(crankPivot);
-
-    const pedalL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.11), mDark);
-    const pedalR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.11), mDark);
-    boatGroup.add(pedalL, pedalR);
-
     // 1D. Spinning Rear Water-Paddle Wheel (물레방아 수차!)
     const paddleWheel = new THREE.Group();
     paddleWheel.position.set(0, 0.34, 1.18);
@@ -491,114 +610,7 @@
     }
     boatGroup.add(paddleWheel);
 
-    // 1E. SEATED CARTOON SPORTS RIDER INSIDE THE DUCK BOAT (2-Bone IK Recumbent Pedaling!)
-    const riderGroup = new THREE.Group();
-    boatGroup.add(riderGroup);
-
-    const jTex = getBoatRiderJerseyTex(THREE, kit);
-    const mJersey = mkToon(THREE, '#ffffff', texToonGrad, { map:jTex });
-    const mSleeve = mkToon(THREE, kit.accent || '#ff542e', texToonGrad);
-    const mShorts = mkToon(THREE, '#0e172a', texToonGrad);
-    const mSkin   = mkToon(THREE, skinHex || '#f5bc92', texToonGrad);
-    const mHelm   = mkToon(THREE, kit.helmet || '#ffd426', texToonGrad);
-    const mVisor  = new THREE.MeshPhongMaterial({ color:'#0088ee', shininess:180, specular:'#d8f6ff' });
-    const mShoe   = mkToon(THREE, '#141b2d', texToonGrad);
-    const mSock   = mkToon(THREE, '#fffef8', texToonGrad);
-    const mGrip   = mkToon(THREE, kit.stripe2 || '#facc15', texToonGrad);
-
-    const pelvis = makeSphere(THREE, 0.155, 11, mShorts, true);
-    pelvis.scale.set(1.14, 0.72, 1.02);
-    pelvis.position.set(0, 0.44, 0.24);
-    riderGroup.add(pelvis);
-
-    const torsoPivot = new THREE.Group();
-    torsoPivot.position.set(0, 0.46, 0.26);
-    torsoPivot.rotation.x = -0.14; // Comfortable upright-slightly-reclined duck boat seat posture!
-    riderGroup.add(torsoPivot);
-
-    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.26, 12), mJersey);
-    waist.scale.set(1.08, 1, 0.76);
-    waist.position.set(0, 0.15, 0);
-    addOutline(THREE, waist, 1.06, 1.01, 1.08);
-
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.180, 0.152, 0.28, 12), mJersey);
-    chest.scale.set(1.10, 1, 0.76);
-    chest.position.set(0, 0.39, 0);
-    addOutline(THREE, chest, 1.06, 1.01, 1.08);
-
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.05, 10), mSleeve);
-    collar.position.set(0, 0.54, 0);
-    torsoPivot.add(waist, chest, collar);
-
-    for (const s of [-1, 1]){
-      const sh = makeSphere(THREE, 0.075, 10, mSleeve, true);
-      sh.position.set(s * 0.195, 0.49, 0.0);
-      torsoPivot.add(sh);
-    }
-
-    // Rider Head + Sporty Adventure Cap/Helmet + Mirror Sunglasses
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.62, -0.01);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 8), mSkin);
-    neck.position.set(0, -0.03, 0);
-    const head = makeSphere(THREE, 0.112, 12, mSkin, true);
-    head.scale.set(0.94, 1.02, 1.02);
-    head.position.set(0, 0.055, 0);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), mHelm);
-    cap.scale.set(0.98, 0.92, 1.16);
-    cap.position.set(0, 0.075, 0);
-    addOutline(THREE, cap, 1.07, 1.07, 1.06);
-    const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.020, 0.11), mSleeve);
-    capBrim.position.set(0, 0.088, -0.14);
-    const shades = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.046, 0.062), mVisor);
-    shades.position.set(0, 0.052, -0.095);
-    headPivot.add(neck, head, cap, capBrim, shades);
-    torsoPivot.add(headPivot);
-
-    // 2-Bone IK Seated Arms gripping steering handlebar
-    function makeArm(side){
-      const upper = new THREE.Group();
-      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.054, 0.52, 8), mSleeve);
-      sl.position.y = -0.24; addOutline(THREE, sl, 1.12, 1.01, 1.12);
-      const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.44, 8), mSkin);
-      sk.position.y = 0.26; addOutline(THREE, sk, 1.12, 1.01, 1.12);
-      upper.add(sl, sk);
-      const elbow = makeSphere(THREE, 0.038, 8, mSkin, true);
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.038, 1.0, 8), mSkin);
-      addOutline(THREE, forearm, 1.12, 1.01, 1.12);
-      const hand = makeSphere(THREE, 0.040, 8, mDark, false);
-      riderGroup.add(upper, elbow, forearm, hand);
-      return { upper, elbow, forearm, hand, side };
-    }
-    const armL = makeArm(-1);
-    const armR = makeArm(1);
-
-    // 2-Bone IK Muscular Recumbent Pedaling Legs (clearly pumping up & down inside open cockpit!)
-    function makeLeg(side){
-      const thigh = new THREE.Group();
-      const tShort = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.076, 0.68, 10), mShorts);
-      tShort.position.y = -0.16; addOutline(THREE, tShort, 1.08, 1.01, 1.08);
-      const tGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.061, 0.063, 0.09, 10), mGrip);
-      tGrip.position.y = 0.21;
-      const tSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.060, 0.26, 10), mSkin);
-      tSkin.position.y = 0.37; addOutline(THREE, tSkin, 1.09, 1.01, 1.09);
-      thigh.add(tShort, tGrip, tSkin);
-
-      const knee = makeSphere(THREE, 0.054, 9, mSkin, true);
-      const calf = new THREE.Group();
-      const cSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.052, 0.66, 9), mSkin);
-      cSkin.position.y = -0.17; addOutline(THREE, cSkin, 1.10, 1.01, 1.10);
-      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.34, 9), mSock);
-      sock.position.y = 0.33; addOutline(THREE, sock, 1.10, 1.01, 1.10);
-      calf.add(cSkin, sock);
-
-      const shoe = makeSphere(THREE, 0.058, 9, mShoe, true);
-      shoe.scale.set(0.85, 0.65, 1.85);
-      riderGroup.add(thigh, knee, calf, shoe);
-      return { thigh, knee, calf, shoe, side };
-    }
-    const legL = makeLeg(-1);
-    const legR = makeLeg(1);
+    const pilot = buildSeatedPilot(kit, skinHex, THREE, texToonGrad, boatGroup);
 
     // 1F. V-Wake Foam + Rear Paddle Splash Drops + Fever Turbo Water-Jets + Giant Drop Splashdown Plume!
     const wakePlane = new THREE.Mesh(
@@ -666,8 +678,7 @@
     root.add(auraRing);
 
     return {
-      root, boatGroup, riderGroup, torsoPivot, headPivot,
-      armL, armR, legL, legR, crankPivot, pedalL, pedalR,
+      root, boatGroup, ...pilot,
       paddleWheel, wakePlane, wheelSpray, turboJets,
       splashRing, splashDrops, auraRing,
       isDuckBoat: true, pitchSmooth: 0, splashT: 0, bobPhase: Math.random() * 6.28
@@ -690,24 +701,7 @@
     if (mObj) mObj.splashT = 0.001;
   }
 
-  function animateDuckBoat3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive, THREE){
-    const rpm = r.rpm || 0;
-    const spd = r.v || 0;
-    const moving = Math.min(1, spd / 2.6);
-    const ph = r.phase || 0;
-    const isDrop = (grade <= -4.5);
-
-    // 1. Buoyant Boat Bobbing, Curve Roll & Drop Pitch!
-    const bob = Math.sin(nowS * (2.6 + moving * 2.2) + mObj.bobPhase) * (0.045 + (isDrop ? 0.035 : 0));
-    const rollT = Math.max(-0.24, Math.min(0.24, -curveVal * 0.55)) + Math.sin(nowS * 2.1 + mObj.bobPhase) * 0.025;
-    mObj.boatGroup.position.y = bob;
-    mObj.boatGroup.rotation.z += (rollT - mObj.boatGroup.rotation.z) * Math.min(1, dt * 8);
-    mObj.boatGroup.rotation.x = isDrop ? -0.06 : Math.sin(nowS * 3.1 + mObj.bobPhase) * 0.024;
-
-    // 2. Spin Crankset & Rear Paddle Wheel strictly proportional to RPM!
-    mObj.crankPivot.rotation.x = -ph;
-    mObj.paddleWheel.rotation.x = -ph * 1.15;
-
+  function drivePilot(mObj, ph, moving, curveVal, isDrop, grade, THREE){
     // 3. Drive Seated Rider Torso Sway, Head Look & 2-Bone IK Recumbent Pedaling Legs!
     const hipY = 0.45, hipZ = 0.24;
     const crY = 0.40, crZ = -0.48, crR = 0.155;
@@ -748,6 +742,27 @@
     };
     driveBoatArm(mObj.armL);
     driveBoatArm(mObj.armR);
+  }
+
+  function animateDuckBoat3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive, THREE){
+    const rpm = r.rpm || 0;
+    const spd = r.v || 0;
+    const moving = Math.min(1, spd / 2.6);
+    const ph = r.phase || 0;
+    const isDrop = (grade <= -4.5);
+
+    // 1. Buoyant Boat Bobbing, Curve Roll & Drop Pitch!
+    const bob = Math.sin(nowS * (2.6 + moving * 2.2) + mObj.bobPhase) * (0.045 + (isDrop ? 0.035 : 0));
+    const rollT = Math.max(-0.24, Math.min(0.24, -curveVal * 0.55)) + Math.sin(nowS * 2.1 + mObj.bobPhase) * 0.025;
+    mObj.boatGroup.position.y = bob;
+    mObj.boatGroup.rotation.z += (rollT - mObj.boatGroup.rotation.z) * Math.min(1, dt * 8);
+    mObj.boatGroup.rotation.x = isDrop ? -0.06 : Math.sin(nowS * 3.1 + mObj.bobPhase) * 0.024;
+
+    // 2. Spin Crankset & Rear Paddle Wheel strictly proportional to RPM!
+    mObj.crankPivot.rotation.x = -ph;
+    mObj.paddleWheel.rotation.x = -ph * 1.15;
+
+    drivePilot(mObj, ph, moving, curveVal, isDrop, grade, THREE);
 
     // 4. V-Wake Foam & Rear Paddle Wheel Spray Drops
     if (mObj.wakePlane){
@@ -1051,7 +1066,10 @@
     skull.scale.set(0.92, 0.82, 1.38);
     skull.position.set(0, -0.05, -0.78);
     for (const s of [-1, 1]){
-      headPivot.add(makeCurvedTube(THREE, [[s*0.52,0.42,-0.52], [s*0.64,0.68,-1.35], [s*0.58,0.88,-2.05]], 0.12, 8, 7, mHorn, true));
+      // brow horn: thick at the skull, pointed at the tip
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.19, 1.75, 9), mHorn);
+      horn.position.set(s * 0.60, 0.72, -1.22); horn.rotation.set(-1.18, 0, -s * 0.10);
+      headPivot.add(horn);
     }
     const noseHorn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.62, 7), mHorn);
     noseHorn.position.set(0, 0.42, -1.58);
@@ -1451,6 +1469,9 @@
     createDuckBoatRider3D,
     animateDuckBoat3D,
     triggerBoatSplash,
+    buildSeatedPilot,
+    drivePilot,
+    mkToon,
     createDinoParkGate3D,
     createBrachiosaurus3D: fused(createBrachiosaurus3D, { pattern:'scales', h:0.21, k:0.75, sigma:0.40, aoScale:7, minR:0.2 }),
     createStegosaurus3D: fused(createStegosaurus3D, { pattern:'scales', h:0.13, k:0.45, sigma:0.25, aoScale:5, minR:0.14 }),
