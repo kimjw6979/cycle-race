@@ -50,49 +50,6 @@
       windFilter.frequency.setTargetAtTime(250 + ratio * 1150, AC.currentTime, 0.12);
     }
 
-    let lastSplashMs = 0;
-    function updateOcean(speedKmh, rpm, active){
-      if (!AC || !windGain || !windFilter) return;
-      if (muted || !active){
-        windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16);
-        return;
-      }
-      const surf = 0.034 + Math.min(0.058, (speedKmh / 50) * 0.058);
-      const waveMod = 0.78 + Math.sin(performance.now() * 0.0018) * 0.22;
-      windGain.gain.setTargetAtTime(surf * waveMod, AC.currentTime, 0.14);
-      windFilter.frequency.setTargetAtTime(340 + Math.min(480, rpm * 3.8), AC.currentTime, 0.14);
-      if (rpm > 18){
-        const intervalMs = Math.max(240, Math.min(820, 48000 / Math.max(30, rpm)));
-        const nowMs = performance.now();
-        if (nowMs - lastSplashMs >= intervalMs){
-          lastSplashMs = nowMs;
-          const t0 = AC.currentTime;
-          const o = AC.createOscillator(), g = AC.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(210 + Math.random() * 80, t0);
-          o.frequency.exponentialRampToValueAtTime(95, t0 + 0.09);
-          g.gain.setValueAtTime(0.038, t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
-          o.connect(g).connect(AC.destination);
-          o.start(t0); o.stop(t0 + 0.11);
-        }
-      }
-    }
-
-    function swimHorn(){
-      if (muted || !ensure()) return;
-      const now = AC.currentTime;
-      for (const f of [220, 277.18, 329.63]){
-        const o = AC.createOscillator(), g = AC.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(0.07, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-        o.connect(g).connect(AC.destination);
-        o.start(now); o.stop(now + 0.60);
-      }
-    }
-
     function swimSplash(){
       if (muted || !ensure()) return;
       const now = AC.currentTime;
@@ -250,11 +207,36 @@
       windFilter.frequency.setTargetAtTime(f + Math.min(200, kmh * 4), AC.currentTime, 0.2);
     }
 
-    function turnBuoyChime(){
+    /* ---- delivery rider ---- */
+    function bikeBell(){
       if (muted || !ensure()) return;
-      beep(587.33, 0.14, 0.14, 'triangle');
-      setTimeout(() => beep(880, 0.18, 0.14, 'triangle'), 110);
-      setTimeout(() => beep(1174.66, 0.30, 0.15, 'sine'), 230);
+      for (let i = 0; i < 7; i++) for (const [f, v] of [[2093, 0.050], [3520, 0.030], [5274, 0.014]]){
+        const t = AC.currentTime + i * 0.055 + (i > 3 ? 0.10 : 0), o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.34); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.36);
+      }
+    }
+    function doorbell(){
+      if (muted || !ensure()) return;
+      for (const [f, off, d] of [[784, 0, 0.9], [622.25, 0.34, 1.2]]) for (const [r, v] of [[1, 0.16], [2, 0.045], [3, 0.018]]){
+        const t = AC.currentTime + off, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * r; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0006, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+      }
+    }
+    function orderChime(){
+      if (muted || !ensure()) return;
+      [[587.33, 0], [739.99, 90], [880, 180], [1174.66, 300]].forEach(([f, ms]) => setTimeout(() => beep(f, 0.16, 0.10, 'triangle'), ms));
+    }
+    function cashRegister(){
+      if (muted || !ensure()) return;
+      noiseHit('bandpass', 2600, 1800, 5, 0.10, 0.07); setTimeout(() => { noiseHit('highpass', 5200, 7400, 1.2, 0.07, 0.30); beep(1567.98, 0.30, 0.09, 'sine'); beep(2093, 0.42, 0.08, 'sine'); }, 110);
+    }
+    let lastPawl = 0;
+    // street hum, river breeze, night-market bustle; the freewheel ticks while coasting
+    function updateDelivery(kmh, rpm, zone){
+      if (!AC || !windGain || !windFilter) return;
+      if (muted){ windGain.gain.setTargetAtTime(0, AC.currentTime, 0.1); return; }
+      const k = Math.min(1, kmh / 50), b = { market:0.034, hill:0.012, park:0.016, river:0.030, night:0.042 }[zone] || 0.02, f = { market:420, hill:300, park:620, river:760, night:380 }[zone] || 400;
+      windGain.gain.setTargetAtTime(b + k * k * 0.10, AC.currentTime, 0.15); windFilter.frequency.setTargetAtTime(f + k * 760, AC.currentTime, 0.2);
+      const now = performance.now(); if (rpm < 6 && kmh > 6 && now - lastPawl > Math.max(34, 1500 / kmh)){ lastPawl = now; noiseHit('bandpass', 3900, 3100, 9, 0.045, 0.014); }
     }
 
     function beep(freq=660, dur=0.12, vol=0.14, type='square'){
@@ -367,7 +349,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, bikeBell, doorbell, orderChime, cashRegister, updateDelivery, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler
     };
   })();
 
@@ -429,7 +411,7 @@
     lastOverlayMs = now;
 
     // 1. Subtle Optical Camera Lens Water Droplets on Water Courses (peripheral only)
-    const isWaterCourse = (opts.env === 'ocean_swim' || opts.env === 'dino_flume');
+    const isWaterCourse = (opts.env === 'dino_flume');
     if (isWaterCourse && opts.setupHidden && opts.highQuality){
       const spdK = opts.speedKmh || 0;
       const spawnRate = Math.min(1, Math.max(0, (spdK - 18) / 28));

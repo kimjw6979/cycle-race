@@ -33,7 +33,7 @@
     if (env === 'dino_flume') return grade >= 4.2 ? 'ember' : (phase === 'night' ? 'firefly' : 'mist');
     if (phase === 'night' && ['secret_garden', 'calm_trail', 'countryside', 'hanriver', 'mountain', 'swiss_alps', 'coast'].includes(env)) return 'firefly';
     if (env === 'namsan' || env === 'city') return 'petals';
-    if (env === 'coast' || env === 'ocean_swim') return 'salt';
+    if (env === 'coast') return 'salt';
     if (['secret_garden', 'countryside', 'mountain', 'swiss_alps', 'taebaek', 'hanriver', 'calm_trail', 'f1_circuit', 'rainbow_pop'].includes(env)) return 'pollen';
     return null;
   }
@@ -249,14 +249,14 @@
       const o = m.root, near = Math.abs(o.position.z - ctx.camera.position.z); if (near > 48) return;
       const q = near < 16 ? 1 : 0.42, n = rate => { const f = rate * dt * q; return (f | 0) + (R() < f - (f | 0) ? 1 : 0); };
       const fever = r.me && S.arcade && S.arcade.feverT > 0;
-      if (m.isSwimmer || m.isDuckBoat){ /* water hooks handled by swim.js & dino_flume.js */ }
+      if (m.isDuckBoat){ /* water hooks handled by dino_flume.js */ }
       else if (g){
         const back = 0.72, sp = Math.min(1.7, r.v / 9), w = 0.05;
         if (g[0] === 'dust') FX.dust(o, rs(w), back, n(14 * sp), g[1], 0.92);
         else if (g[0] === 'snow') FX.kick(o, rs(w), back, n(24 * sp), 4, ['#ffffff', '#eaf4ff'], 0.03);
         else FX.kick(o, rs(w + 0.1), back, n(5 * sp), 1, ['#cc5818', '#b8321c', '#d99824'], 0.13);
       }
-      if (fever) FX.sparks(o, rs(0.25), m.isDuckBoat ? 0.5 : 0.45, m.isSwimmer ? 1.3 : 0.75, n(44), ['#ff5fb0', '#ffd23f', '#6be4ff']);
+      if (fever) FX.sparks(o, rs(0.25), m.isDuckBoat ? 0.5 : 0.45, 0.75, n(44), ['#ff5fb0', '#ffd23f', '#6be4ff']);
       else if (r.me && r.rpm >= 95) FX.sparks(o, rs(0.2), 0.35, 0.7, n(12), ['#6be4ff', '#bff4ff']);
     });
     const done = S.state === 'done'; if (done && !donePrev) for (let k = 0; k < 3; k++) FX.confetti(0, 3.2, -7 - k * 5, 130); donePrev = done;

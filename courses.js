@@ -3,6 +3,7 @@
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
    - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v32: added bicycle delivery rider 24km; removed Taebaek Mediofondo, Seoul Vivid City Tour and Ocean Swim
    - v31: high-angle camera replaces the close-up; seated riders' arm/leg skin fixed
    - v30: carts switch tracks to overtake; the player can switch too
    - v29: removed animal run; added tricycle race 5km
@@ -21,7 +22,7 @@
     mine_race:     { label:'광산 레이스 25km', tagClass:'minerace' },
     clock_tower:   { label:'시계탑 업힐 10km', tagClass:'clocktower' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
-    ocean_swim:    { label:'바다 수영 20km',  tagClass:'oceanswim' },
+    delivery:      { label:'배달 라이더 24km', tagClass:'delivery' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
     snow:          { label:'겨울 눈길',       tagClass:'snow' },
     city:          { label:'네온 도심',       tagClass:'city' },
@@ -152,21 +153,7 @@
     [110,  0.0,  0.26]  // Bus Stop Chicane (T18-T19 Overtake Zone)
   ]; // Sum = 1450m (50 Laps = 72.5 km, smooth ±2~3 dial swing)
 
-  // Ironman Open-Water Out-and-Back U-Turn 2D Minimap Path (0km Beach -> 10km Buoy U-Turn -> 20km Beach Finish!)
-  const SWIM_UTURN_MAP = [
-    [0.08,0.28], [0.18,0.28], [0.30,0.27], [0.42,0.27], [0.54,0.26],
-    [0.66,0.26], [0.78,0.27], [0.87,0.31], [0.92,0.40], [0.93,0.50],
-    [0.92,0.60], [0.87,0.69], [0.78,0.73], [0.66,0.74], [0.54,0.74],
-    [0.42,0.73], [0.30,0.73], [0.18,0.72], [0.08,0.72]
-  ];
-
   const SUB_DISTRICTS = {
-    ocean_swim: [
-      { name:'에메랄드 해변 출발 · 외해 부표 라인', phase:'day' },
-      { name:'깊은 푸른 외해 · 돌고래 & 반환점 접근', phase:'day' },
-      { name:'10km 반환점 U턴 · 순조류 복귀 구간', phase:'day' },
-      { name:'황금 노을 해변 귀환 · 철인 피니시', phase:'sunset' }
-    ],
     mine_race: [
       { name:'⛏️ 1구간 · 협곡 입구 → 나무 갱도 진입로', phase:'day' },
       { name:'💎 2구간 · 수정 동굴 크리스탈 다운힐', phase:'day' },
@@ -192,6 +179,12 @@
       { name:'🛝 2구간 · 놀이터 모래밭 & 미끄럼틀 언덕', phase:'day', to:0.50 },
       { name:'🫧 3구간 · 비눗방울 공원 산책로', phase:'day', to:0.80 },
       { name:'🛴 4구간 · 동네 횡단보도 추월 스프린트', phase:'day', to:1.01 }
+    ],
+    delivery: [
+      { name:'🍢 1구간 · 전통시장 골목 (주문 1~2)', phase:'day', to:0.25 },
+      { name:'🏘️ 2구간 · 하늘마을 언덕길 (주문 3~4)', phase:'sunset', to:0.50 },
+      { name:'🍁 3구간 · 단풍 공원 내리막 → 강변길 (주문 5~6)', phase:'sunset', to:0.75 },
+      { name:'🏮 4구간 · 달빛 야시장 (주문 7~8)', phase:'night', to:1.01 }
     ],
     f1_circuit: [
       { name:'오프닝 스틴트 · F1 그린 라이트', phase:'day' },
@@ -310,6 +303,41 @@
   };
 
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: BICYCLE DELIVERY RIDER (24KM, 8 ORDERS) ===== */
+    delivery24: {
+      name:'🚴 이벤트 · 자전거 배달 라이더 (주문 8건 24km)', env:'delivery', group:'event',
+      isDelivery:true,
+      longBadge:'🚴 배달 라이더 24km', badgeClass:'delivery',
+      desc:'떡볶이 1인분부터 치킨 10마리까지, 주문 8건을 식기 전에 배달하세요! 전통시장 골목 → 노을 지는 언덕 마을 → 단풍 공원 내리막과 강변길 → 불 켜진 야시장 24km. 늦어도 괜찮아요, 별점과 팁만 깎입니다!',
+      segments:[
+        { name:'시장 골목 SPRINT',     kind:'sprint', start:4000,  end:4800 },
+        { name:'하늘아파트 언덕 KOM',  kind:'kom',    start:9500,  end:11800 },
+        { name:'강변길 SPRINT',        kind:'sprint', start:16100, end:17100 },
+        { name:'별빛아파트 언덕 KOM',  kind:'kom',    start:19400, end:20800 },
+        { name:'야시장 피니시 SPRINT', kind:'sprint', start:22600, end:24000 }
+      ],
+      tdfMarks:[
+        { d:6060,  text:'🏘️ 언덕 마을 진입! 무거운 음식은 오르막에서 더 힘들어요. 리듬을 지켜 주세요!' },
+        { d:12200, text:'🍁 단풍 내리막! 페달을 쉬어도 굴러가요. 숨 고르고 물 한 모금!' },
+        { d:14450, text:'🌇 강변길 도착! 노을 속에서 시원하게 달려 보세요!' },
+        { d:18200, text:'🏮 야시장 불이 켜졌어요! 이제 마지막 주문 두 건입니다!' }
+      ],
+      segs:[
+        // 1. Market street: orders 1-2 (0..6km)
+        [700,  0.0,  0.03], [900,  0.4, -0.06], [800, -0.4,  0.07], [600,  0.6, -0.04],
+        [800,  0.8,  0.06], [800,  1.6, -0.08], [800, -1.0,  0.07], [600,  0.4, -0.03],
+        // 2. Hillside village: orders 3-4 (6..12km)
+        [700,  1.5,  0.06], [900,  3.2, -0.09], [800,  4.0,  0.08], [600,  2.4, -0.05],
+        [700,  3.0,  0.07], [900,  4.6, -0.09], [800,  5.8,  0.08], [600,  6.5, -0.03],
+        // 3. Park descent and riverside: orders 5-6 (12..18km)
+        [900, -4.5,  0.07], [900, -3.6, -0.08], [600, -1.5,  0.05], [600,  0.0, -0.04],
+        [900,  0.2,  0.05], [900, -0.3, -0.06], [700,  0.3,  0.05], [500,  0.0, -0.02],
+        // 4. Night market: orders 7-8 (18..24km)
+        [800,  0.5,  0.05], [700,  2.5, -0.07], [800,  4.8,  0.07], [700,  6.0, -0.05],
+        [800, -4.8,  0.06], [700, -3.0, -0.07], [700,  0.0,  0.05], [800,  0.0,  0.00]
+      ]
+    },
+
     /* ===== EVENT GAME: TRICYCLE RACE (5KM, SPEED & RHYTHM) ===== */
     trike_race5: {
       name:'🚲 이벤트 · 세발자전거 레이스 (5km)', env:'trike_race', group:'event',
@@ -475,47 +503,6 @@
         [1000,  0.0,  0.01]  // 25.0~26.0km Final Duck Boat Sprint to Finish!
       ]
     },
-
-    /* ===== EVENT GAME: IRONMAN OPEN-WATER OCEAN SWIM (20KM OUT-AND-BACK U-TURN) ===== */
-    ocean_swim20: {
-      name:'🏊 이벤트 · 철인 바다 수영 (반환점 20km)', env:'ocean_swim', group:'event',
-      isOceanSwim:true, turnDist:10000,
-      swimMapRaw:SWIM_UTURN_MAP,
-      longBadge:'🌊 바다수영 20km', badgeClass:'oceanswim',
-      desc:'철인 3종 오픈워터 바다 수영! 해변에서 출발해 10km 외해 대형 반환점 부표에서 U턴 후 해변 피니시까지 돌아오는 총 20km 역동적 해상 레이스!',
-      segments:[
-        { name:'외해 부표 1차 SPRINT',    kind:'sprint', start:4000,  end:5000 },
-        { name:'10km 반환점 U턴 어택',    kind:'sprint', start:9500,  end:10500 },
-        { name:'맞파도 역조류 돌파 POWER', kind:'kom',    start:13000, end:15000 },
-        { name:'해변 피니시 SPRINT',      kind:'sprint', start:18500, end:20000 }
-      ],
-      tdfMarks:[
-        { d:5000,  text:'🐬 5km 외해 통과! 돌고래 떼와 안전 카약이 옆에서 함께합니다!' },
-        { d:9700,  text:'🔴 300m 앞 10km 대형 반환점 부표! 크게 U턴 준비하세요!' },
-        { d:10000, text:'🔄 10.0km 반환점 U턴 완료! 이제 순조류를 타고 해변 피니시로 복귀!' },
-        { d:15000, text:'🌅 15km 통과! 붉은 석양 너머로 피니시 해변이 보이기 시작합니다!' },
-        { d:18500, text:'🔥 해변 피니시 마지막 1.5km! 하이 케이던스 킥으로 전력 스퍼트!' }
-      ],
-      // Smooth ocean current & swell resistance (+ = headwind/current swell, - = following surf glide; sweeping U-turn at 9.75~10.25km!)
-      segs:[
-        [1500,  0.4,  0.02], // 0.0~1.5km Beach surf entry
-        [1500,  1.6, -0.04], // 1.5~3.0km Light chop
-        [1000, -0.8,  0.03], // 3.0~4.0km Smooth glide
-        [1000,  0.2,  0.01], // 4.0~5.0km 1st Buoy Sprint
-        [1500,  2.4, -0.05], // 5.0~6.5km Open sea head current
-        [1500, -1.6,  0.04], // 6.5~8.0km Following swell
-        [1750,  1.8, -0.03], // 8.0~9.75km Approach 10km Turnaround Buoy
-        [ 500,  0.6, -0.34], // 9.75~10.25km Dramatic Sweeping 10km U-Turn around Giant Arch Buoy!
-        [1750, -2.2,  0.03], // 10.25~12.0km Post-turn tailwind surf glide!
-        [1000,  1.0, -0.04], // 12.0~13.0km Mid-sea chop
-        [1000,  3.2,  0.05], // 13.0~14.0km Strong Cross-Current Power Zone
-        [1000,  3.8, -0.05], // 14.0~15.0km Peak Head-Current Power Zone
-        [1500, -2.6,  0.04], // 15.0~16.5km Sunset surf glide!
-        [2000,  0.8, -0.03], // 16.5~18.5km Coastal approach
-        [1500, -0.4,  0.01]  // 18.5~20.0km Beach Finish Sprint!
-      ]
-    },
-
 
     /* ===== TRACK & F1 GRAND PRIX CIRCUITS (KEIRIN + VELODROME + 2 F1 CIRCUITS) ===== */
     f1_spain30: {
@@ -731,59 +718,6 @@
         [4000, -2.2,  0.07], [4000, -0.3,  0.04]
       ]
     },
-    taebaek72: {
-      name:'2026 어라운드 태백 메디오폰도', env:'taebaek', group:'granfondo',
-      longBadge:'메디오폰도 72km', badgeClass:'taebaek',
-      desc:'태백 종합운동장→구문소→만항재→삼수령(피재) 고원 산악 순환',
-      segments:[
-        { name:'구문소 강변 SPRINT', kind:'sprint', start:12000, end:13000 },
-        { name:'만항재 업힐 KOM',    kind:'kom',    start:28000, end:33000 },
-        { name:'삼수령(피재) KOM',   kind:'kom',    start:52000, end:56000 },
-        { name:'태백 피니시 SPRINT', kind:'sprint', start:70000, end:72000 }
-      ],
-      booths:[
-        { d:22000, name:'22km 제1보급소(구문소)' },
-        { d:48000, name:'48km 제2보급소(태백 고원)' }
-      ],
-      tdfMarks:[
-        { d:33000, text:'⛰️ 만항재 정상(해발 1,330m) 정복! 시원한 다운힐!' },
-        { d:56000, text:'⛰️ 삼수령(피재) 정상 통과! 마지막 16km 질주!' },
-        { d:67000, text:'🔥 태백 메디오폰도 마지막 5km! 피니시 스퍼트!' }
-      ],
-      segs:[
-        [3000,  0.6,  0.06], [2500,  1.8, -0.10], [2500, -1.8,  0.08], [3000,  1.0, -0.08], [3000,  0.4,  0.05],
-        [4000,  1.4, -0.10], [4000, -1.8,  0.10], [3000,  2.4, -0.14], [3000,  4.0,  0.18], [2500,  6.4, -0.22], [2500,  9.8,  0.25],
-        [4000, -6.8, -0.20], [3500, -6.2,  0.15], [4000,  1.2, -0.09], [3500, -2.4,  0.08],
-        [4000,  2.8, -0.14], [2000,  5.8,  0.20], [2000,  7.6, -0.24], [3000, -7.2,  0.18], [3000, -6.0, -0.14],
-        [3500,  1.6,  0.10], [3500, -2.6, -0.08], [3000, -0.8,  0.04]
-      ]
-    },
-    city50: {
-      name:'서울 비비드 시티 투어 50km', env:'city', group:'granfondo',
-      longBadge:'애니 도심 50km', badgeClass:'city',
-      desc:'광화문→테헤란로→강남→여의도 · 애니 네온 빌딩 숲 · 전망 타워 · 가로수 50km',
-      segments:[
-        { name:'테헤란로 시티 SPRINT', kind:'sprint', start:11000, end:12000 },
-        { name:'강남 언덕 KOM',        kind:'kom',    start:25000, end:27000 },
-        { name:'여의도 대로 SPRINT',   kind:'sprint', start:37000, end:38000 },
-        { name:'광화문 피니시 SPRINT', kind:'sprint', start:48000, end:50000 }
-      ],
-      tdfMarks:[
-        { d:12000, text:'🏙️ 테헤란로 애니풍 빌딩 숲 돌파! 상쾌한 도심 크루징!' },
-        { d:27000, text:'⛰️ 강남 언덕 KOM 정복! 시원한 도심 다운힐 진입!' },
-        { d:38000, text:'☀️ 여의도 대로 38km 통과! 광화문 피니시까지 질주!' }
-      ],
-      segs:[
-        [2500,  0.4,  0.05], [2000,  2.2, -0.12], [2000, -1.8,  0.10], [2500,  0.6, -0.06], [2000, -0.8,  0.08],
-        [1000,  0.2,  0.02],
-        [2500,  0.5, -0.08], [1500,  2.8,  0.14], [2000, -2.2, -0.11], [2500,  0.4,  0.07], [2000,  2.4, -0.12], [2000, -2.0,  0.09],
-        [1000,  3.4, -0.14], [1000,  4.5,  0.16],
-        [1500, -3.2, -0.12], [1500, -2.0,  0.09], [2500,  0.3, -0.06], [2000,  2.2,  0.11], [2500, -1.8, -0.08],
-        [1000,  0.0,  0.03],
-        [2500,  0.6, -0.08], [1500,  3.0,  0.13], [2000, -2.4, -0.10], [2000,  1.6,  0.08], [2000, -1.4, -0.06],
-        [1000,  0.3,  0.04], [1000,  0.0,  0.02]
-      ]
-    },
 
     /* ===== WORLD THEME & CIRCUIT COURSES ===== */
     swiss_alps70: {
@@ -965,11 +899,11 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km · 바다 수영', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 자전거 배달 라이더 24km · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
-    { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (50~100km)', test:c => !c.custom && c.group === 'granfondo' },
+    { key:'granfondo', label:'🏔️ 국내 그란폰도 · 장거리 (100km)', test:c => !c.custom && c.group === 'granfondo' },
     { key:'world',     label:'🌏 세계 테마 · 서킷 코스 (알프스 · 베이커리)', test:c => !c.custom && !['event','track','multitour','special','granfondo'].includes(c.group) && c.env !== 'keirin' && c.env !== 'velodrome' && c.env !== 'f1_circuit' },
     { key:'custom',    label:'📍 내 동네 GPX 코스', test:c => !!c.custom }
   ];

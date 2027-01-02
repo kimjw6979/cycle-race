@@ -8,20 +8,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=31cel"></script>
-<script src="./batch.js?v=31cel"></script>
-<script src="./trees.js?v=31cel"></script>
-<script src="./water.js?v=31cel"></script>
-<script src="./particles.js?v=31cel"></script>
-<script src="./actor.js?v=31cel"></script>
-<script src="./human.js?v=31cel"></script>
-<script src="./courses.js?v=31cel"></script>
-<script src="./effects.js?v=31cel"></script>
-<script src="./swim.js?v=31cel"></script>
-<script src="./dino_flume.js?v=31cel"></script>
-<script src="./mine_race.js?v=31cel"></script>
-<script src="./clock_tower.js?v=31cel"></script>
-<script src="./trike_race.js?v=31cel"></script>
+<script src="./gfx.js?v=32dlv"></script>
+<script src="./batch.js?v=32dlv"></script>
+<script src="./trees.js?v=32dlv"></script>
+<script src="./water.js?v=32dlv"></script>
+<script src="./particles.js?v=32dlv"></script>
+<script src="./actor.js?v=32dlv"></script>
+<script src="./human.js?v=32dlv"></script>
+<script src="./courses.js?v=32dlv"></script>
+<script src="./effects.js?v=32dlv"></script>
+<script src="./dino_flume.js?v=32dlv"></script>
+<script src="./mine_race.js?v=32dlv"></script>
+<script src="./clock_tower.js?v=32dlv"></script>
+<script src="./trike_race.js?v=32dlv"></script>
+<script src="./delivery.js?v=32dlv"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -1270,12 +1270,55 @@ body{
   border-color:rgba(250,204,21,.95);
   box-shadow:0 0 14px rgba(34,197,94,.42);
 }
-.tag.oceanswim{
-  background:linear-gradient(135deg,rgba(2,132,199,.48),rgba(20,184,166,.40));
-  color:#e0f7ff;
-  border-color:rgba(56,189,248,.95);
-  box-shadow:0 0 14px rgba(14,165,233,.45);
+.tag.delivery{
+  background:linear-gradient(135deg,rgba(20,184,166,.50),rgba(244,63,94,.42));
+  color:#f0fffb;
+  border-color:rgba(94,234,212,.95);
+  box-shadow:0 0 14px rgba(20,184,166,.42);
 }
+/* Delivery rider: live order card + pay slip */
+.dlv-card{
+  width:100%;
+  background:linear-gradient(155deg,rgba(9,58,62,.90),rgba(12,20,38,.92));
+  border:1.5px solid rgba(94,234,212,.80);
+  border-radius:12px;
+  padding:6px 11px 7px;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  display:grid;
+  gap:4px;
+  color:#fff;
+  font-weight:700;
+  box-shadow:0 8px 24px rgba(13,148,136,.26), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.dlv-card[hidden]{display:none}
+.dlv-card.wait{border-color:rgba(253,224,71,.85)}
+.dlv-card.hurry{background:linear-gradient(155deg,rgba(84,48,10,.90),rgba(14,20,38,.92));border-color:rgba(251,191,36,.95)}
+.dlv-card.late{background:linear-gradient(155deg,rgba(80,14,34,.90),rgba(14,20,38,.92));border-color:rgba(251,113,133,.95)}
+.dlv-top,.dlv-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.dlv-top{font-size:12.5px}
+.dlv-ic{font-size:18px;line-height:1;flex-shrink:0}
+.dlv-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlv-time{font-family:var(--display);font-weight:900;font-size:21px;line-height:1;color:#5eead4;font-variant-numeric:tabular-nums;flex-shrink:0}
+.dlv-card.wait .dlv-time{color:#fde047}
+.dlv-card.hurry .dlv-time{color:#fbbf24}
+.dlv-card.late .dlv-time{color:#fda4af}
+.dlv-bar{height:6px;border-radius:999px;background:rgba(15,23,42,.62);overflow:hidden;border:1px solid rgba(255,255,255,.10)}
+.dlv-bar>i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#14b8a6,#5eead4,#fde047)}
+.dlv-sub{font-size:11px;color:#d5f5ef;font-variant-numeric:tabular-nums}
+.dlv-sub span{white-space:nowrap}
+.dlv-stars{color:#fde047}
+.dlv-no{opacity:.75}
+.dlv-slip{margin:2px 0 12px;border:1.5px solid rgba(94,234,212,.55);border-radius:12px;padding:10px 12px;background:rgba(13,80,78,.28)}
+.dlv-slip[hidden]{display:none}
+.dlv-sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dlv-sum b{font-family:var(--display);font-size:28px;font-weight:900;color:#5eead4;line-height:1.1}
+.dlv-sum span{font-size:13px;font-weight:700}
+.dlv-list{display:grid;gap:3px;margin-top:8px}
+.dlv-row{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(64px,.8fr) minmax(58px,.7fr);gap:8px;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums}
+.dlv-row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlv-row span:nth-child(3),.dlv-row b{text-align:right}
+.dlv-st{color:#fde047;letter-spacing:-.5px}
 /* Event vehicle selector grid */
 .animal-grid{
   display:grid;
@@ -2671,7 +2714,12 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   .yf-top{font-size:9.5px}
   .yf-mission{font-size:9.5px;padding-top:3px}
   .coach-bubble{font-size:10px;padding:3px 10px;max-width:min(52vw,340px)}
-  .duel-card{padding:4px 8px;gap:3px;border-radius:9px}
+  .duel-card,.dlv-card{padding:4px 8px;gap:3px;border-radius:9px}
+  .dlv-top{font-size:10.5px;gap:6px}
+  .dlv-ic{font-size:14px}
+  .dlv-time{font-size:16px}
+  .dlv-sub{font-size:9.5px;gap:5px}
+  .dlv-no{display:none}
   .duel-top{font-size:10px}
   .duel-timer{font-size:15px}
   .duel-meta{font-size:9.5px}
@@ -2713,7 +2761,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     top:calc(124px + env(safe-area-inset-top,0px));
     width:calc(100% - 20px);
     max-width:340px;
+    left:0;right:0;margin:0 auto;transform:none;
   }
+  /* upright phones: the order card sits just above the controls, clear of the side panels */
+  .dlv-card{position:fixed;left:10px;right:10px;width:auto;bottom:calc(146px + env(safe-area-inset-bottom,0px))}
   .hud-left{width:46%}
   .hud-right-wrap{width:47%}
   .course-map-card.expanded{width:min(340px, calc(100vw - 24px))}
@@ -2749,7 +2800,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v31</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v32</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -2796,6 +2847,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         </div>
         <div class="route-bar"><div class="route-bar-fill" id="rProgFill"></div></div>
         <div class="route-meta"><span id="rProgDist">0.00 / 42.0 km</span><span id="rProgPct">0%</span><span class="rzone-pill" id="rZoneName" hidden>📍 구역 1</span></div>
+      </div>
+      <div class="dlv-card" id="dlvCard" aria-label="배달 주문" hidden>
+        <div class="dlv-top"><span class="dlv-ic" data-k="icon">🍢</span><span class="dlv-title" data-k="title"></span><span class="dlv-time" data-k="time"></span></div>
+        <div class="dlv-bar"><i data-k="fill"></i></div>
+        <div class="dlv-sub"><span class="dlv-no" data-k="no">1/8</span><span class="dlv-stars" data-k="stars"></span><span data-k="left"></span><span data-k="money"></span></div>
       </div>
       <div class="duel-card" id="duelCard" hidden>
         <div class="duel-top">
@@ -2920,7 +2976,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" class="history-open-btn" id="setupHistBtn">📊 내 운동 기록장 <span class="hcnt" id="setupHistCount">0</span></button>
     </div>
     <div class="setup-summary-bar" id="setupSummaryBar" hidden></div>
-    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🚲 NEW <b>[세발자전거 레이스 5km]</b>, ⛏️ <b>[광산 레이스 25km]</b>, 🕰️ <b>[스팀펑크 시계탑 업힐 10km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏊 <b>[바다 수영 20km]</b>, 🏎️ F1 그랑프리 2종과 멀티-테마 투어까지 달려보세요.</p>
+    <p class="lede">나만의 3D 카툰 스포츠 실내자전거 앱 펀라(FUN-RIDE)! 🚴 NEW <b>[자전거 배달 라이더 24km]</b>, 🚲 <b>[세발자전거 레이스 5km]</b>, ⛏️ <b>[광산 레이스 25km]</b>, 🕰️ <b>[스팀펑크 시계탑 업힐 10km]</b>, 🦆 <b>[공룡 후룸라이드 26km]</b>, 🏎️ F1 그랑프리 2종과 멀티-테마 투어까지 달려보세요.</p>
 
     <!-- Cartoon Sports Team Cycling Kits + Diverse Skin Tones -->
     <fieldset id="kitFieldset">
@@ -2939,6 +2995,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="animal-grid" id="trikeChoices"></div>
     </fieldset>
 
+    <!-- Event Game: Delivery Rider box selector -->
+    <fieldset id="boxFieldset" hidden>
+      <legend>🚴 자전거 배달 라이더 · 내 배달통 6종 선택 (주문 8건 · 시장 → 언덕 마을 → 강변 → 야시장 24km!)</legend>
+      <div class="animal-grid" id="boxChoices"></div>
+    </fieldset>
     <!-- Event Game: Mine Race cart selector -->
     <fieldset id="cartFieldset" hidden>
       <legend>⛏️ 광산 레이스 · 내 페달 광차 6종 선택 (나무 갱도 · 수정 동굴 · 용암 흔들다리 25km!)</legend>
@@ -2951,11 +3012,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="animal-grid" id="boatChoices"></div>
     </fieldset>
 
-    <!-- Event Game: Ironman Ocean Swim Wetsuit & Cap Selector (Auto-shown when Ocean Swim course is selected!) -->
-    <fieldset id="swimFieldset" hidden>
-      <legend>🏊 바다 수영 · 내 트라이슈트 6종 선택 (카툰 스포츠 철인 3종 · 육지 스타트 &amp; 다이빙 20km!)</legend>
-      <div class="kit-grid" id="swimChoices"></div>
-    </fieldset>
 
 
     <!-- 3D Long-Distance Special Courses + Granfondo + Track + Custom GPX -->
@@ -3112,6 +3168,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <div class="auto-saved-note" id="rSavedNote" hidden>✅ 운동 기록장에 자동 저장되었습니다</div>
       <p class="lede" id="rLine"></p>
     </div>
+
+    <div class="dlv-slip" id="rDlv" hidden></div>
 
     <table class="res-table"><tbody id="rTable"></tbody></table>
 
@@ -3443,23 +3501,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function buildCourseMapPath(c){
     const raw = [];
     const isOval = (c.env === 'velodrome' || c.env === 'keirin');
-    if (c.isOceanSwim && Array.isArray(c.swimMapRaw) && c.swimMapRaw.length >= 4){
-      const srcPts = c.swimMapRaw;
-      const cumLens = [0];
-      let tot = 0;
-      for (let i = 1; i < srcPts.length; i++){
-        tot += Math.hypot(srcPts[i][0] - srcPts[i - 1][0], srcPts[i][1] - srcPts[i - 1][1]);
-        cumLens.push(tot);
-      }
-      c.mapPts = srcPts.map((p, i) => [
-        (cumLens[i] / Math.max(0.0001, tot)) * c.len,
-        p[0],
-        p[1]
-      ]);
-      c.mapLap = 0;
-      c.mapAspect = 2.35;
-      return;
-    }
     if (c.isF1 && Array.isArray(c.f1MapRaw) && c.f1MapRaw.length >= 4){
       const lap = c.lapLen || 1400;
       const srcPts = c.f1MapRaw;
@@ -8713,7 +8754,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     for (const m of riderMeshes){
       if (m && m.root){ scene.remove(m.root); window.FUNRIDE_ACTOR.release(m.root); }
     }
-    const isSwimMode = !!(S && S.course && S.course.isOceanSwim && window.FUNRIDE_SWIM);
     const isFlumeMode = !!(S && S.course && S.course.isDinoFlume && window.FUNRIDE_FLUME);
     riderMeshes = riders.map((r, rIdx) => {
       if (S.course.isTrikeRace && window.FUNRIDE_TRIKE){
@@ -8737,15 +8777,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         scene.add(obj.root);
         return obj;
       }
-      if (isSwimMode){
-        const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
-        const sKit = r.me
-          ? window.FUNRIDE_SWIM.getSwimKit(r.swimKit || (cfg && cfg.swimKit))
-          : window.FUNRIDE_SWIM.SWIM_KIT_LIST[(rIdx + 1) % window.FUNRIDE_SWIM.SWIM_KIT_LIST.length];
-        const obj = window.FUNRIDE_SWIM.createSwimmerMesh3D(sKit, skinObj.hex, THREE, texToonGrad, r.me ? 1 : (rIdx + 1));
-        scene.add(obj.root);
-        return obj;
-      }
       const skinObj = SKIN_TONES[r.skin] || SKIN_TONES.ivory;
       const k = r.me ? { ...playerKit, skinHex:skinObj.hex } : {
         jersey: r.color,
@@ -8759,6 +8790,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         skinHex: skinObj.hex
       };
       const obj = createHumanCyclist3D(k);
+      if (S.course.isDelivery) window.FUNRIDE_DELIVERY.attachBox(obj, r.me ? window.FUNRIDE_DELIVERY.getBoxKit(cfg && cfg.boxKit) : window.FUNRIDE_DELIVERY.rivalBox(rIdx));
       scene.add(obj.root);
       return obj;
     });
@@ -14019,6 +14051,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       ...window.FUNRIDE_MINE.makePools(makePool, makeVariantPool),
       ...window.FUNRIDE_CLOCK.makePools(makePool, makeVariantPool),
       ...window.FUNRIDE_TRIKE.makePools(makePool, makeVariantPool),
+      ...window.FUNRIDE_DELIVERY.makePools(makePool, makeVariantPool),
       pine:            makeVariantPool(v => createTree3D('#4c9e30', '#7a4a2c', v), 44, 3),
       cityTree:        makeVariantPool(v => createTree3D('#72b83a', '#7a4a2c', v), 32, 3),
       autumn:          makeVariantPool(v => createTree3D('#f0762a', '#7a4a2c', v), 20, 3),
@@ -14225,7 +14258,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const env = zInfo.env || course.env || 'mountain';
     const sub = zInfo.sub || 0;
     // Mine and clock tower bring their own walls, track and light
-    const deep = env === 'mine_race' ? window.FUNRIDE_MINE : (env === 'clock_tower' ? window.FUNRIDE_CLOCK : (env === 'trike_race' ? window.FUNRIDE_TRIKE : null));
+    const deep = env === 'mine_race' ? window.FUNRIDE_MINE : (env === 'clock_tower' ? window.FUNRIDE_CLOCK : (env === 'trike_race' ? window.FUNRIDE_TRIKE : (env === 'delivery' ? window.FUNRIDE_DELIVERY : null)));
     const deepD = me.d;
     const progress = Math.min(1, Math.max(0, me.d / Math.max(1, S.len)));
     const isVelodrome = env === 'velodrome';
@@ -14249,6 +14282,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (!deep || env !== 'mine_race') window.FUNRIDE_MINE.hide();
       if (!deep || env !== 'clock_tower') window.FUNRIDE_CLOCK.hide();
       if (!deep || env !== 'trike_race') window.FUNRIDE_TRIKE.hide();
+      if (!deep || env !== 'delivery') window.FUNRIDE_DELIVERY.hide();
       if (env === 'swiss_alps') ensurePools(['swTrain']);
       if (env === 'dino_flume') ensurePools(['dinoGate', 'dinoTRexGate']);
       const isCoastRoad = (env === 'coast');
@@ -14620,7 +14654,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       gLInY = -0.10; gLOutY = 2.4;
       gRInY = -0.10; gROutY = 2.4;
     } else if (deep){
-      const L = deep.look(deepD, dt || 0.016, lastRoadEnvChanged);
+      const L = deep.look(deepD, dt || 0.016, lastRoadEnvChanged, timeMode);
       deepLook = L; skySpec = L.sky;
       scene.fog.color.copy(L.fog); scene.fog.density = L.fogD;
       sunLight.color.set(L.sun); sunLight.intensity = L.si; hemiLight.intensity = L.hi;
@@ -14674,7 +14708,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     // Outdoor 24-Hour Time-of-Day Lighting Override (Vibrant Cartoon Sunset / Night)
     if (deep){
-      lastRenderPhase = deepLook.rig === 'clock_sky' ? 'night' : 'day';
+      lastRenderPhase = deepLook.phase || (deepLook.rig === 'clock_sky' ? 'night' : 'day');
       showHeadBeam = !deepLook.outside;
       sunLight.position.set(28, 46, 22); sunLight.target.position.set(0, 0, -10); sunLight.target.updateMatrixWorld();
     } else if (!isIndoorTrack){
@@ -14785,7 +14819,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     // Rigid 360° stadium + rock-solid level horizon camera = ZERO bumpiness & ZERO dizziness!
     // =========================================================================
     if (isIndoorTrack){
-      if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
       if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
       for (const m of [roadMesh, curbLMesh, curbRMesh, seawallLMesh, groundLMesh, groundRMesh, dashMesh,
                        arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
@@ -14924,87 +14957,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (indoorStadiumGroup) indoorStadiumGroup.visible = false;
     camSmoothPos = null; camSmoothLook = null;
 
-    // 1.8 DEDICATED OPEN-WATER OCEAN SWIM 3D WORLD (GLSL FBM Waves + Fresnel + God-Rays + Instanced Buoys + Turnaround + Dolphins!)
-    if (course.isOceanSwim && window.FUNRIDE_SWIM){
-      if (window.FUNRIDE_WORLD) window.FUNRIDE_WORLD.hideAllCourseBackground();
-      if (sunLight) sunLight.castShadow = false;
-      roadMesh.visible = false; curbLMesh.visible = false; curbRMesh.visible = false;
-      seawallLMesh.visible = false; swissRailMesh.visible = false; swissRailWallMesh.visible = false;
-      groundLMesh.visible = false; groundRMesh.visible = false; dashMesh.visible = false;
-      for (const m of [arenaWallMesh, arenaGlassMesh, arenaLedMesh, arenaStandMesh, arenaInRailMesh, arenaRoofMesh]){
-        if (m) m.visible = false;
-      }
-      hideAllProps();
-      finishArchMesh.visible = false;
-      for (const fm of finishMarkers) fm.mesh.visible = false;
-      namsanTowerMesh.visible = false; namhanGateMesh.visible = false;
-      arcDeTriompheMesh.visible = false; eiffelTowerMesh.visible = false; flammeRougeMesh.visible = false;
-      if (cityTowerMesh) cityTowerMesh.visible = false;
-      if (pacerMesh) pacerMesh.visible = false;
-      if (landmarkGroup) landmarkGroup.visible = false;
-
-      // Build floating-origin ocean swim spine (flat Y=0, authentic sweeping curve around 10km U-Turn!)
-      spineBaseD = me.d - WIN_BACK;
-      const playerIdx = Math.round(WIN_BACK / WIN_STEP);
-      spineX[playerIdx] = 0; spineY[playerIdx] = 0; spineZ[playerIdx] = 0; spineYaw[playerIdx] = 0; spineBank[playerIdx] = 0;
-      for (let i = playerIdx + 1; i < WIN_SLICES; i++){
-        const dPrev = spineBaseD + (i - 1) * WIN_STEP;
-        const cv = curveAt(course, dPrev + WIN_STEP * 0.5);
-        const yawMid = spineYaw[i - 1] + cv * (WIN_STEP / 100) * 0.5;
-        spineYaw[i] = spineYaw[i - 1] + cv * (WIN_STEP / 100);
-        spineX[i] = spineX[i - 1] + Math.sin(yawMid) * WIN_STEP;
-        spineZ[i] = spineZ[i - 1] - Math.cos(yawMid) * WIN_STEP;
-        spineY[i] = 0; spineBank[i] = 0;
-      }
-      for (let i = playerIdx - 1; i >= 0; i--){
-        const dHere = spineBaseD + i * WIN_STEP;
-        const cv = curveAt(course, dHere + WIN_STEP * 0.5);
-        const yawMid = spineYaw[i + 1] - cv * (WIN_STEP / 100) * 0.5;
-        spineYaw[i] = spineYaw[i + 1] - cv * (WIN_STEP / 100);
-        spineX[i] = spineX[i + 1] - Math.sin(yawMid) * WIN_STEP;
-        spineZ[i] = spineZ[i + 1] + Math.cos(yawMid) * WIN_STEP;
-        spineY[i] = 0; spineBank[i] = 0;
-      }
-
-      // Place next upcoming Fun-Ride Neon Energy Ring floating cleanly over the ocean waves!
-      if (propPools.funraRing && propPools.funraRing[0]){
-        const nextRingD = (Math.floor(me.d / 250) + 1) * 250;
-        if (nextRingD < course.len - 40 && nextRingD - me.d < 180 && Math.abs(nextRingD - 10000) > 25){
-          const rm = propPools.funraRing[0];
-          const rp = sampleSpinePosition(nextRingD);
-          rm.visible = true;
-          rm.position.set(rp.x, 0.35, rp.z);
-          rm.rotation.set(0, -rp.yaw, 0);
-        }
-      }
-
-      const timeMode = TIME_MODES[timeModeIdx] || 'auto';
-      const nowDate = new Date();
-      const realHour = nowDate.getHours() + nowDate.getMinutes() / 60;
-      const swimPhase = timeMode === 'day' ? 'day'
-        : (timeMode === 'sunset' ? 'sunset'
-        : (timeMode === 'night' ? 'night'
-        : (zInfo.phase || (realHour >= 17.5 && realHour < 19.5 ? 'sunset' : (realHour >= 19.5 || realHour < 5.5 ? 'night' : 'day')))));
-      const curSeg = segAt(course, Math.max(0, me.d));
-      lastRenderPhase = swimPhase;
-      window.FUNRIDE_MINE.hide(); window.FUNRIDE_CLOCK.hide(); window.FUNRIDE_TRIKE.hide(); lastRoadEnv = '';
-      window.FUNRIDE_SWIM.updateOceanWorld3D({
-        THREE, scene, camera, hemiLight, sunLight, skyDome, horizonRing, cloudGroup,
-        S, dt, highQuality, camModeIdx, phase: swimPhase, texToonGrad, updateSkyPalette,
-        riderMeshes, sampleSpinePosition, curCurve: curveAt(course, me.d), grade: curSeg.g,
-        onDiveSplash: () => {
-          if (SoundFX.swimSplash) SoundFX.swimSplash();
-          toast('🌊 풍덩! 완벽한 다이빙 입수 · 자유형 스타트!', 2.8);
-          Coach.say('풍덩! 완벽한 다이빙 입수! 이제 힘차게 자유형으로 치고 나가세요!', true);
-        }
-      });
-      window.FUNRIDE_WATER.hideRiver();
-      presentFrame(env, dt);
-      updateRivalTags();
-      drawFx2DOverlay(me.rpm || 0, me.v * 3.6);
-      return;
-    }
-    if (window.FUNRIDE_SWIM) window.FUNRIDE_SWIM.hideOceanWorld();
     if (sunLight) sunLight.castShadow = highQuality;
     if (landmarkGroup) landmarkGroup.visible = true;
     if (cloudGroup) cloudGroup.visible = true;
@@ -16145,7 +16097,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
       if (!r.me && !isIndoorTrack){
         const wideR = !!wideVehicleOf(course), cz = mObj.root.position.z - camera.position.z, cx = mObj.root.position.x - camera.position.x;
-        if (camModeIdx === 0 && cz > (wideR ? -2.3 : -0.85) && Math.abs(cx) < (wideR ? 1.35 : 0.72)) mObj.root.visible = false;
+        if (camModeIdx === 0 && cz > (wideR ? -2.3 : mObj.dlvBox ? -1.75 : -0.85) && Math.abs(cx) < (wideR ? 1.35 : mObj.dlvBox ? 2.2 : 0.72)) mObj.root.visible = false;   // a delivery box sticks out behind the saddle
       }
       const rGrade = segAt(course, Math.max(0, r.d)).g;
       const targetPitch = Math.atan(rGrade / 100);
@@ -16165,6 +16117,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         window.FUNRIDE_FLUME.animateDuckBoat3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, isDuelTarget, feverActive, THREE);
       } else {
         animateCyclist3D(mObj, r, dt, rGrade, curCurve, bRad, showHeadBeam, Math.abs(r.d - me.d));
+        if (mObj.dlvBox) window.FUNRIDE_DELIVERY.animateBox(mObj, r, S, performance.now() * 0.001);
       }
     });
 
@@ -16328,7 +16281,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         continue;
       }
       projVec.copy(c.mObj.root.position);
-      projVec.y += (c.mObj.isSwimmer ? 0.92 : (c.mObj.isTrike ? 1.75 : 2.22));
+      projVec.y += (c.mObj.isTrike ? 1.75 : 2.22);
       projVec.project(camera);
       if (projVec.z > 1){ c.item.el.hidden = true; continue; }
       const sx = (projVec.x * 0.5 + 0.5) * W;
@@ -16833,6 +16786,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
+  function renderBoxChoices(selected){
+    const wrap = $('boxChoices'), D = window.FUNRIDE_DELIVERY;
+    if (!wrap || !D) return;
+    wrap.textContent = '';
+    const valid = D.getBoxKit(selected).id;
+    D.BOX_KIT_LIST.forEach(k => {
+      const lbl = document.createElement('label');
+      lbl.className = 'animal-card';
+      lbl.innerHTML = `
+        <input type="radio" name="boxKit" value="${k.id}" ${k.id === valid ? 'checked' : ''}>
+        <span class="animal-icon" style="border-color:${k.body};background:linear-gradient(135deg,${k.body}66,${k.trim}55)">${k.icon}</span>
+        <span class="animal-info"><span class="animal-name">${k.name}</span><span class="animal-sub">${k.sub}</span></span>`;
+      wrap.appendChild(lbl);
+    });
+  }
+
   function renderTrikeChoices(selected){
     const wrap = $('trikeChoices'), T = window.FUNRIDE_TRIKE;
     if (!wrap || !T) return;
@@ -16876,38 +16845,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     });
   }
 
-  function renderSwimChoices(selectedSwimKit){
-    const wrap = $('swimChoices');
-    if (!wrap || !window.FUNRIDE_SWIM) return;
-    wrap.textContent = '';
-    const valid = window.FUNRIDE_SWIM.SWIM_KITS[selectedSwimKit] ? selectedSwimKit : 'neon_orange';
-    window.FUNRIDE_SWIM.SWIM_KIT_LIST.forEach(sk => {
-      const lbl = document.createElement('label');
-      lbl.className = 'kit-card';
-      const inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = 'swimKit'; inp.value = sk.id;
-      if (sk.id === valid) inp.checked = true;
-      inp.addEventListener('change', () => { cfg = readCfg(); newRace(cfg); });
-      const sw = document.createElement('span');
-      sw.className = 'kit-swatch';
-      sw.style.background = sk.suit;
-      const st1 = document.createElement('span');
-      st1.className = 'kstripe';
-      st1.style.background = sk.stripe;
-      const st2 = document.createElement('span');
-      st2.className = 'kstripe2';
-      st2.style.background = sk.stripe2 || sk.cap;
-      sw.append(st1, st2);
-      const info = document.createElement('span');
-      info.className = 'kit-info';
-      const nm = document.createElement('span'); nm.className = 'kit-name'; nm.textContent = sk.name;
-      const sb = document.createElement('span'); sb.className = 'kit-sub'; sb.textContent = sk.sub;
-      info.append(nm, sb);
-      lbl.append(inp, sw, info);
-      wrap.appendChild(lbl);
-    });
-  }
-
   function renderCartChoices(selected){
     const wrap = $('cartChoices'), M = window.FUNRIDE_MINE;
     if (!wrap || !M) return;
@@ -16928,12 +16865,11 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const c = COURSES[courseId];
     const isTrike = !!(c && c.isTrikeRace);
     if ($('trikeFieldset')) $('trikeFieldset').hidden = !isTrike;
-    const isSwim = !!(c && c.isOceanSwim);
+    if ($('boxFieldset')) $('boxFieldset').hidden = !(c && c.isDelivery);
     const isFlume = !!(c && c.isDinoFlume);
     const isMine = !!(c && c.isMineRace);
     if ($('cartFieldset')) $('cartFieldset').hidden = !isMine;
-    if ($('kitFieldset')) $('kitFieldset').hidden = isTrike || isSwim || isFlume || isMine;
-    if ($('swimFieldset')) $('swimFieldset').hidden = !isSwim;
+    if ($('kitFieldset')) $('kitFieldset').hidden = isTrike || isFlume || isMine;
     if ($('boatFieldset')) $('boatFieldset').hidden = !isFlume;
   }
 
@@ -17244,15 +17180,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const kEl = document.querySelector('input[name=kit]:checked');
     const sEl = document.querySelector('input[name=skin]:checked');
     const tkEl = document.querySelector('input[name=trikeKit]:checked');
-    const swEl = document.querySelector('input[name=swimKit]:checked');
     const bkEl = document.querySelector('input[name=boatKit]:checked');
+    const bxEl = document.querySelector('input[name=boxKit]:checked');
     const ctEl = document.querySelector('input[name=cartKit]:checked');
     return {
       name: ($('fName').value.trim() || '나').slice(0, 10),
       kit: (kEl && KITS[kEl.value]) ? kEl.value : 'sunburst',
       skin: (sEl && SKIN_TONES[sEl.value]) ? sEl.value : 'ivory',
       trikeKit: tkEl ? window.FUNRIDE_TRIKE.getTrikeKit(tkEl.value).id : 'cherry_red',
-      swimKit: (swEl && window.FUNRIDE_SWIM && window.FUNRIDE_SWIM.SWIM_KITS[swEl.value]) ? swEl.value : 'neon_orange',
+      boxKit: bxEl ? window.FUNRIDE_DELIVERY.getBoxKit(bxEl.value).id : 'mint',
       boatKit: (bkEl && window.FUNRIDE_FLUME && window.FUNRIDE_FLUME.BOAT_KITS[bkEl.value]) ? bkEl.value : 'yellow_duck',
       cartKit: ctEl ? window.FUNRIDE_MINE.getCartKit(ctEl.value).id : 'gold_rush',
       course: (cVal && COURSES[cVal]) ? cVal : DEFAULT_COURSE,
@@ -17289,7 +17225,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     renderKitChoices(saved?.kit || 'sunburst');
     renderSkinChoices(saved?.skin || 'ivory');
     renderTrikeChoices(saved?.trikeKit || 'cherry_red');
-    renderSwimChoices(saved?.swimKit || 'neon_orange');
+    renderBoxChoices(saved?.boxKit || 'mint');
     renderBoatChoices(saved?.boatKit || 'yellow_duck');
     renderCartChoices(saved?.cartKit || 'gold_rush');
     renderCourseChoices(saved?.course || DEFAULT_COURSE);
@@ -17345,6 +17281,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const targetPeloton = course.isTrikeRace ? Math.max(12, DIFF_PELOTON[c.diff] || 12) : (isKeirinCourse ? 7 : (DIFF_PELOTON[c.diff] || 10));
     const rivalPool = course.isTrikeRace
       ? window.FUNRIDE_TRIKE.pickRivals(pickMultinationalRivals(targetPeloton - 1))
+      : course.isDelivery
+      ? window.FUNRIDE_DELIVERY.pickRivals(pickMultinationalRivals(targetPeloton - 1))
       : (isKeirinCourse
               ? KEIRIN_RIVALS
               : pickMultinationalRivals(Math.max(1, targetPeloton - 1)));
@@ -17370,11 +17308,10 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       {
         name: c.name,
         num:isKeirinCourse ? 1 : null, numBg:'#f8fafc', numFg:'#0f172a',
-        swimKit: c.swimKit || 'neon_orange',
         boatKit: c.boatKit || 'yellow_duck',
         cartKit: c.cartKit || 'gold_rush',
         trikeKit: c.trikeKit || 'cherry_red',
-        color: course.isTrikeRace ? window.FUNRIDE_TRIKE.getTrikeKit(c.trikeKit).body : course.isMineRace ? window.FUNRIDE_MINE.getCartKit(c.cartKit).hull : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey)),
+        color: course.isTrikeRace ? window.FUNRIDE_TRIKE.getTrikeKit(c.trikeKit).body : course.isMineRace ? window.FUNRIDE_MINE.getCartKit(c.cartKit).hull : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : kit.jersey),
         skin:c.skin || 'ivory', lane:0, targetLane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
@@ -17447,6 +17384,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       pacer: isKeirinCourse ? { d:startD + 14, v:10.0, lane:-0.85, pulledOff:startD >= (course.bellDist || 1498), bellRung:startD >= (course.bellDist || 1498) } : null,
       arcade: { fever:0, feverT:0, combo:0, sessionPts:0, missIdx:0, missProg:0, lastRingIdx:Math.floor(startD / 250), lowPaceT:0, nextCoachT:14, duel:null, duelCd:16, duelWins:0 }
     };
+
+    if (course.isDelivery) S.dlv = window.FUNRIDE_DELIVERY.newState(S, resumeData);
 
     rebuildRiderMeshes(riders, kit);
     rebuildRivalTags();
@@ -17686,6 +17625,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
   function showEarlyExitSummary(){
     const me = S.riders[0];
+    window.FUNRIDE_DELIVERY.fillResult(S, $('rDlv'));
     const riddenM = Math.max(0, Math.min(S.len, me.d));
     const riddenKm = riddenM / 1000;
     const pct = Math.min(100, Math.round((riddenM / Math.max(1, S.len)) * 100));
@@ -17769,6 +17709,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sumRpm: S.sumRpm,
       sumV: S.sumV,
       res: S.res,
+      dlv: S.dlv ? window.FUNRIDE_DELIVERY.snapshot(S) : undefined,
       savedAt: Date.now()
     });
     const btn = $('saveResumeBtn');
@@ -17865,7 +17806,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   $('quitBtn').onclick = () => requestEarlyExit();
   $('camBtn').onclick = () => cycleCamera();
   $('timeBadge').onclick = () => cycleTimeMode();
-  $('rideOnBtn').onclick = () => popRideOn(honkTrike());
+  $('rideOnBtn').onclick = () => popRideOn(honkTrike(), !!(S && S.dlv));
   $('gfxBtn').onclick = () => {
     highQuality = !highQuality;
     $('gfxBtn').textContent = highQuality ? '✨ 고화질' : '⚡ 경량모드';
@@ -17909,7 +17850,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (e.key === 't' || e.key === 'T'){ cycleTimeMode(); return; }
     if (e.key === 'a' || e.key === 'A'){ setAutoRes(!S.autoRes); return; }
     if (e.key === 's' || e.key === 'S'){ syncRecRes(); return; }
-    if (e.key === 'r' || e.key === 'R'){ popRideOn(honkTrike()); return; }
+    if (e.key === 'r' || e.key === 'R'){ popRideOn(honkTrike(), !!(S && S.dlv)); return; }
     if (e.key === 'd' || e.key === 'D'){ startRivalDuel(true); return; }
     if (e.key === 'm' || e.key === 'M'){ toggleCourseMapExpand(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep(), true); e.preventDefault(); }
@@ -18006,8 +17947,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return POWER_ZONES[5];
   }
 
-  function honkTrike(){ if (S && S.course && S.course.isTrikeRace){ SoundFX.hornSqueak(1); window.FUNRIDE_TRIKE.honk(riderMeshes[0]); return '📯 삑삑! 비켜 주세요!'; } return '👍 펀라 화이팅! 힘내서 달려요!'; }
-  function popRideOn(label='👍 Ride On! 화이팅!'){
+  function honkTrike(){ if (S && S.dlv){ SoundFX.bikeBell(); return '🔔 따르릉! 배달 지나갑니다~'; } if (S && S.course && S.course.isTrikeRace){ SoundFX.hornSqueak(1); window.FUNRIDE_TRIKE.honk(riderMeshes[0]); return '📯 삑삑! 비켜 주세요!'; } return '👍 펀라 화이팅! 힘내서 달려요!'; }
+  function popRideOn(label='👍 Ride On! 화이팅!', quiet=false){
     const layer = $('rideOnLayer');
     if (!layer) return;
     layer.textContent = '';
@@ -18015,7 +17956,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     el.className = 'rideon-pop';
     el.textContent = label;
     layer.appendChild(el);
-    if (S && S.course && S.course.isDinoFlume && SoundFX.duckQuack) SoundFX.duckQuack();
+    if (quiet){ /* the caller plays its own sound */ }
+    else if (S && S.course && S.course.isDinoFlume && SoundFX.duckQuack) SoundFX.duckQuack();
     else SoundFX.rideOnChime();
     setTimeout(() => { if (el.parentNode) el.remove(); }, 1500);
   }
@@ -18480,6 +18422,14 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     $('trackAuto').classList.toggle('on', S.autoTrack !== false);
   }
 
+  // Delivery rider: the promised time is worked out from the recommended dial, cadence and real gradient
+  const deliveryApi = {
+    SoundFX, toast: (t, s) => toast(t, s), say: t => Coach.say(t, true), ring: t => popRideOn(t, true),
+    gradeAt: d => segAt(S.course, Math.max(0, Math.min(S.len, d))).g,
+    paceAt: g => targetSpeed(recTarget(g).w * (g < -1.2 ? 0.12 : 1), g, false),   // descents are timed for coasting
+    get diff(){ return (cfg && cfg.diff) || 'normal'; }
+  };
+
   function step(dt, bleRpm){
     S.t += dt;
     const me = S.riders[0];
@@ -18524,6 +18474,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const g = segAt(S.course, Math.max(0, r.d)).g;
       let vt = targetSpeed(P2, g, draft, r.me ? 0.70 : 0.86);
       if (r.me && S.arcade && S.arcade.feverT > 0) vt *= 1.025;
+      if (r.me && S.dlv) vt *= window.FUNRIDE_DELIVERY.drag(S, g);
       if (!r.me && S.course.isTrikeRace) vt *= window.FUNRIDE_TRIKE.rivalPace(r, S, rpm, (cfg && cfg.diff) || 'normal', dt);
       // Keirin Pacer slipstream bonus behind derny
       if (S.pacer && !S.pacer.pulledOff && S.pacer.d - r.d > 1.5 && S.pacer.d - r.d < 16){
@@ -18573,6 +18524,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         }
       }
       if (r.me && S.course.isTrikeRace) window.FUNRIDE_TRIKE.play(S, r, prev, dt, { toast, popRideOn, SoundFX, root: riderMeshes[0] && riderMeshes[0].root, meshes: riderMeshes });
+      if (r.me && S.dlv) window.FUNRIDE_DELIVERY.play(S, r, prev, dt, deliveryApi);
       if (r.me && S.course.env === 'clock_tower' && window.FUNRIDE_CLOCK){
         const CK = window.FUNRIDE_CLOCK;
         CK.sound(r.d, prev, SoundFX);
@@ -18587,9 +18539,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     S.sumW += P * dt;
     S.sumRpm += rpm * dt;
     S.sumV += me.v * dt;
-    if (S.course && S.course.isOceanSwim && SoundFX.updateOcean) SoundFX.updateOcean(me.v * 3.6, rpm, true);
-    else if (S.course && S.course.isDinoFlume && SoundFX.updateFlume) SoundFX.updateFlume(me.v * 3.6, rpm, true);
+    if (S.course && S.course.isDinoFlume && SoundFX.updateFlume) SoundFX.updateFlume(me.v * 3.6, rpm, true);
     else if (S.course && S.course.isTrikeRace && SoundFX.updateTrike) SoundFX.updateTrike(me.v * 3.6, rpm, window.FUNRIDE_TRIKE.zoneOf(me.d));
+    else if (S.dlv) SoundFX.updateDelivery(me.v * 3.6, rpm, window.FUNRIDE_DELIVERY.zoneOf(me.d));
     else if (S.course && S.course.env === 'mine_race' && SoundFX.updateMine) SoundFX.updateMine(me.v * 3.6, me.d, window.FUNRIDE_MINE.zoneOf(me.d));
     else if (S.course && S.course.env === 'clock_tower' && SoundFX.updateBoiler) SoundFX.updateBoiler(me.v * 3.6, window.FUNRIDE_CLOCK.zoneOf(me.d));
     else SoundFX.updateWind(me.v * 3.6, true);
@@ -18752,7 +18704,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
             Coach.say('완벽한 선두 방어! 누구도 따라올 수 없는 페이스예요!', true);
           }
         }
-      } else if (S.t > 12 && (me.rpm || 0) >= 15 && S.len - me.d > 260){
+      } else if (!S.dlv && S.t > 12 && (me.rpm || 0) >= 15 && S.len - me.d > 260){
         yf.duelCd = (yf.duelCd !== undefined ? yf.duelCd : 16) - dt;
         if (yf.duelCd <= 0){
           if (!startRivalDuel(false)) yf.duelCd = 10;
@@ -18761,7 +18713,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
       // 4. Periodic Encouraging AI Coach Lines
       yf.nextCoachT -= dt;
-      if (rpm < 45 && S.t > 5) yf.lowPaceT += dt;
+      if (rpm < 45 && S.t > 5 && !(S.dlv && segAt(S.course, me.d).g < -1.2)) yf.lowPaceT += dt;   // coasting downhill is fine on a delivery
       else yf.lowPaceT = 0;
 
       if (yf.lowPaceT > 6){
@@ -18920,10 +18872,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
           SoundFX.splitChime();
           if (tm.text.includes('플람 루즈')){
             Coach.say('플람 루즈 통과! 결승선까지 단 1킬로미터, 전력 스퍼트하세요!', true);
-          } else if (S.course && S.course.isOceanSwim && tm.d === 10000){
-            if (SoundFX.turnBuoyChime) SoundFX.turnBuoyChime();
-            if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('10KM TURNAROUND U-TURN!', '반환점 통과 · 해변 피니시로 복귀!', '#22d3ee');
-            Coach.say('10킬로 반환점 유턴 완료! 이제 순조류를 타고 해변 피니시까지 힘차게 돌아가 볼까요?', true);
           } else if (S.course && S.course.isDinoFlume && Array.isArray(S.course.dropCrests) && S.course.dropCrests.includes(tm.d)){
             if (SoundFX.dinoRoar) SoundFX.dinoRoar();
             if (window.FUNRIDE_FX) window.FUNRIDE_FX.triggerCutIn('🦖 T-REX WATER SLIDE DROP!', '티라노 포효! 급경사 워터 슬라이드 급강하!!', '#ef4444');
@@ -18993,6 +18941,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   function finish(){
     S.state = 'done';
     const me = S.riders[0];
+    let dlvBest = '';
+    if (S.dlv && !S.resumed){
+      const dk = `pr3d-dlv-best-${cfg.diff}`, old = Number(store.get(dk)) || 0;
+      if (S.dlv.money > old){ store.set(dk, S.dlv.money); dlvBest = old ? `✨ 최고 수입 경신 (이전 ${window.FUNRIDE_DELIVERY.won(old)})` : '✨ 첫 수입 기록'; }
+      else dlvBest = `최고 수입 ${window.FUNRIDE_DELIVERY.won(old)}`;
+    }
+    window.FUNRIDE_DELIVERY.fillResult(S, $('rDlv'), dlvBest);
     store.remove(resumeKey(S.course.id));
     $('saveResumeBtn').hidden = true;
     $('saveLogBtn').hidden = true;
@@ -19565,23 +19520,6 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 4.5 Ironman Ocean Swim 10km Giant Turnaround Buoy Pin!
-    if (c.isOceanSwim && c.turnDist){
-      const tPt = courseMapPointAt(c, c.turnDist);
-      const tx = sx(tPt[0]), ty = sy(tPt[1]);
-      mctx.fillStyle = '#ff5500';
-      mctx.strokeStyle = '#fde047';
-      mctx.lineWidth = mapExpanded ? 2.4 : 1.6;
-      mctx.beginPath(); mctx.arc(tx, ty, mapExpanded ? 6.2 : 4.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
-      if (mapExpanded){
-        mctx.font = '800 9.5px "IBM Plex Sans KR", sans-serif';
-        mctx.fillStyle = '#fde047';
-        mctx.textAlign = 'right';
-        mctx.fillText('🔄 10km 반환', tx - 10, ty);
-        mctx.textAlign = 'left';
-      }
-    }
-
     // 5. Start (in expanded point-to-point) & Finish checkered marker dot
     if (mapExpanded && c.mapLap === 0){
       const stPt = pts[0];
@@ -19634,6 +19572,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   let hudT = 0;
   function hud(){
     updateClockHud();
+    if (S.dlv) window.FUNRIDE_DELIVERY.hud(S, $('dlvCard')); else $('dlvCard').hidden = true;
     const me = S.riders[0], g = segAt(S.course, Math.max(0, me.d)).g;
     const watt = Math.round(me.P || 0);
     const wkg = (me.P || 0) / Math.max(35, cfg.weight || 72);
@@ -19756,13 +19695,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       sb.hidden = true;
     }
 
-    const isSwimHud = !!(S.course && S.course.isOceanSwim);
     const isFlumeHud = !!(S.course && S.course.isDinoFlume);
     const ge = $('hGrade');
-    if (isSwimHud){
-      ge.textContent = g > 0.3 ? `▲역류` : (g < -0.3 ? `▼순류` : '잔잔');
-      if ($('hGradeLbl')) $('hGradeLbl').textContent = `해류 ${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
-    } else if (isFlumeHud){
+    if (isFlumeHud){
       ge.textContent = `${g > 0 ? '▲' : g < 0 ? '▼' : ''}${g.toFixed(1)}%`;
       if ($('hGradeLbl')) $('hGradeLbl').textContent = g >= 4.2 ? '🚨리프트' : (g <= -5.0 ? '🌊급강하' : '수로경사');
     } else {
@@ -19771,7 +19706,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     }
     const gc = $('hGradeCell');
     if (gc) gc.className = 'tcell grade-cell' + (g > 0 ? ' up' : g < 0 ? ' down' : '');
-    $('draft').textContent = (isSwimHud || isFlumeHud) ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
+    $('draft').textContent = isFlumeHud ? '🌊 물살 타기 −30%' : '💨 드래프팅 −30%';
     $('draft').hidden = !S.draft;
     // Keirin Pacer Banner
     const pb = $('pacerBanner');
@@ -19926,18 +19861,18 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         const el = $('count'); el.hidden = false; el.textContent = cur > 0 ? cur : 'GO';
         if (cur !== prev){
           if (S.course && S.course.isF1) SoundFX.f1LightBeep(cur <= 0);
-          else if (S.course && S.course.isOceanSwim && cur <= 0 && SoundFX.swimHorn) SoundFX.swimHorn();
           else if (S.course && S.course.isDinoFlume && cur <= 0 && SoundFX.duckQuack) SoundFX.duckQuack();
           else if (S.course && S.course.env === 'clock_tower' && cur <= 0) SoundFX.steamHiss();
           else if (S.course && S.course.isMineRace && cur <= 0) SoundFX.towerBell(1, 2.1);
           else if (S.course && S.course.isTrikeRace && cur <= 0) SoundFX.hornSqueak(2);
+          else if (S.dlv && cur <= 0) SoundFX.bikeBell();
           else SoundFX.beep(cur > 0 ? 520 : 1040, cur > 0 ? 0.12 : 0.3, 0.12);
           if (cur <= 0 && window.FUNRIDE_FX){
             if (S.course && S.course.isF1) window.FUNRIDE_FX.triggerCutIn('LIGHTS OUT & AWAY WE GO!', S.course.name, '#ef4444');
-            else if (S.course && S.course.isOceanSwim) window.FUNRIDE_FX.triggerCutIn('IRONMAN BEACH DIVE START!', '스타트 데크 질주 후 바다로 다이빙 입수!', '#38bdf8');
             else if (S.course && S.course.isMineRace) window.FUNRIDE_FX.triggerCutIn('⛏️ GOLD MINE RACE 25KM!', '페달 광차로 갱도 · 수정 동굴 · 용암 다리 대결 출발!', '#ff9a3c');
             else if (S.course && S.course.env === 'clock_tower') window.FUNRIDE_FX.triggerCutIn('🕰️ CLOCK TOWER CLIMB 10KM!', '보일러실에서 시계판 꼭대기까지 662m 업힐 도전!', '#ffc24a');
             else if (S.course && S.course.isDinoFlume) window.FUNRIDE_FX.triggerCutIn('🦆 JURASSIC DINO FLUME 26KM!', '오리배로 공룡 정글 · 티라노 급강하 대결 출발!', '#facc15');
+            else if (S.dlv) window.FUNRIDE_FX.triggerCutIn('🚴 배달 라이더 출동!', '주문 8건 · 식기 전에 도착하면 별 다섯 개!', '#2dd4bf');
             else if (S.course && S.course.isTrikeRace) window.FUNRIDE_FX.triggerCutIn('🚲 세발자전거 그랑프리!', '진지하게 밟을수록 웃겨집니다 · 삑삑! 출발!', '#ff6fa8');
           }
         }
@@ -19994,7 +19929,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       if (S && S.state === 'race'){
         const greet = S.pacer
           ? (S.len >= 5000 ? `경륜 그랑프리 ${S.course.km}킬로 출발! 유도원 뒤에서 ${S.course.totalLaps}랩 페이스 조절하며 달려볼까요?` : '경륜 레이스 출발! 유도원 뒤에서 리듬을 타며 타종을 기다리세요!')
-          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : S.course.isTrikeRace ? '세발자전거 레이스 출발! 거실 매트를 지나 놀이터로 갑니다. 작은 바퀴를 프로펠러처럼 돌려 볼까요?' : S.course.env === 'mine_race' ? '광산 레이스 출발! 랜턴 불빛을 따라 갱도로 들어갑니다. 수정 동굴까지는 가볍게 몸을 풀어 볼까요?' : S.course.env === 'clock_tower' ? '시계탑 서킷 출발! 보일러실에서 꼭대기 시계판까지 십 킬로 업힐입니다. 처음 이 킬로는 팔십에서 팔십오 알피엠으로 워밍업하세요!' : ((S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : (S.course.isOceanSwim ? `철인 바다 수영 20킬로 출발! 10킬로 외해 반환점을 돌아 해변 피니시까지 시원하게 물살을 갈라볼까요?` : ((S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?')))))))))))))))))))));
+          : (S.course.group === 'multitour' ? `${S.course.name} 출발! 터널을 통과할 때마다 완전히 새로운 풍경과 건물이 펼쳐집니다! 힘차게 달려볼까요?` : S.course.isDelivery ? '배달 출발! 오늘 주문은 여덟 건이에요. 첫 가게는 바로 앞 분식집입니다. 식기 전에 배달해 볼까요?' : S.course.isTrikeRace ? '세발자전거 레이스 출발! 거실 매트를 지나 놀이터로 갑니다. 작은 바퀴를 프로펠러처럼 돌려 볼까요?' : S.course.env === 'mine_race' ? '광산 레이스 출발! 랜턴 불빛을 따라 갱도로 들어갑니다. 수정 동굴까지는 가볍게 몸을 풀어 볼까요?' : S.course.env === 'clock_tower' ? '시계탑 서킷 출발! 보일러실에서 꼭대기 시계판까지 십 킬로 업힐입니다. 처음 이 킬로는 팔십에서 팔십오 알피엠으로 워밍업하세요!' : ((S.course.env === 'swiss_alps' ? `스위스 알프스 빙하 열차 로드 ${S.course.km}킬로 출발! 만년설과 빨간 산악열차를 옆에 두고 시원하게 달려볼까요?` : (S.course.env === 'dessert_bakery' ? `디저트 베이커리 타운 서킷 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 도넛 아치와 크림빵 마을을 달리며 달콤하게 칼로리를 태워볼까요?` : (S.course.env === 'space_station' ? `우주 정거장 은하수 스카이웨이 ${S.course.km}킬로 출발! 푸른 지구와 은하수를 보며 우주 궤도를 달려볼까요?` : (S.course.env === 'desert_oasis' ? `고대 사막 피라미드 오아시스 ${S.course.km}킬로 출발! 황금빛 사암 도로와 거대 피라미드 속으로 힘차게 나아가 볼까요?` : (S.course.env === 'sky_island' ? `구름 위 하늘섬 열기구 축제 ${S.course.km}킬로 출발! 형형색색 열기구와 구름 바다 위를 기분 좋게 달려볼까요?` : (S.course.env === 'velodrome' ? `실내 벨로드롬 ${S.course.km}킬로, ${S.course.totalLaps}랩 출발! 부드러운 케이던스로 뱅크 코너를 타볼까요?` : (S.course.env === 'secret_garden' ? `비밀정원 ${S.course.km}킬로 출발! 거대한 나무 마루판과 햇살 쏟아지는 비밀정원 속을 기분 좋게 달려볼까요?` : (S.course.env === 'calm_trail' ? `고요한 수변 힐링 로드 ${S.course.km}킬로 출발! 최대 경사 3퍼센트, 누적 상승 200미터의 편안한 코스니 호흡 고르며 여유롭게 타볼까요?` : (S.course.env === 'giant_room' ? `거인의 방 미니어처 ${S.course.km}킬로 출발! 소인국이 되어 거대한 나무 자와 연필 아치 속으로 달려볼까요?` : (S.course.env === 'undersea' ? `심해 해저 유리터널 ${S.course.km}킬로 출발! 투명 아쿠아 돔과 산호초 속으로 시원하게 달려볼까요?` : (S.course.env === 'night_highway' ? `야간 고속도로 익스프레스 ${S.course.km}킬로 출발! 가로등 불빛과 도시 야경 속을 힘차게 질주해 볼까요?` : (S.course.isF1 ? `${S.course.name} 라이츠 아웃! ${S.course.totalLaps}랩 그랑프리 결승 출발합니다! 코너 탈출 가속에 집중하세요!` : ((S.course.env === 'taebaek' ? `2026 어라운드 태백 ${S.course.km}킬로 출발! 초반 페이스 아끼면서 만항재까지 리듬 타볼까요?` : (S.course.env === 'snow' ? '대관령 겨울 눈길 30킬로 출발! 흩날리는 눈발 속에서 다이얼 존을 지키며 달려볼까요?' : (S.course.env === 'city' ? '애니 네온 시티 출발! 화려한 네온 간판과 벚꽃 가로수 사이를 고속으로 질주해 볼까요?' : (S.course.env === 'countryside' ? '무지개 시골 언덕길 42킬로 출발! 파스텔 무지개와 햇살 숲길을 따라 여유롭게 달려볼까요?' : (S.course.env === 'rainbow_pop' ? '레인보우 스카이웨이 45킬로 출발! 블루 핑크 팝 트랙과 쌍무지개 아래 신나게 달려볼까요?' : '펀라 레이스 출발! 가볍게 80 RPM으로 리듬을 맞춰볼까요?'))))))))))))))))))));
         Coach.say(greet, true);
       }
     }, 3400);

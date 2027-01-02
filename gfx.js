@@ -657,6 +657,9 @@
     secret_garden: { az: -48, el: 40, rays: 0.50, fog: 1.30, gain: [1.02, 1.01, 0.97], ao: 0.56, wet: 0.14 },
     trike_room:    { az: -40, el: 52, key: 3.9, amb: 0.95, hemi: 0.80, exp: 0.64, fog: 1, rays: 0.15, sunGlow: 0, bloom: 0.42, sat: 1.10, con: 1.06, vig: 0.16, gain: [1.04, 1.00, 0.95], wet: 0.0 },
     trike_out:     { az: -50, el: 44, key: 4.5, amb: 0.95, hemi: 0.74, exp: 0.62, fog: 1, rays: 0.40, sunGlow: 0.55, bloom: 0.48, sat: 1.12, con: 1.07, vig: 0.16, gain: [1.02, 1.01, 0.97], wet: 0.0 },
+    delivery_day:    { az: -48, el: 44, key: 4.5, amb: 1.00, hemi: 0.76, exp: 0.62, fog: 1, rays: 0.35, sunGlow: 0.55, bloom: 0.46, sat: 1.10, con: 1.07, vig: 0.16, gain: [1.02, 1.01, 0.97], wet: 0.0 },
+    delivery_sunset: { az: -40, el: 24, key: 4.6, amb: 0.98, hemi: 0.74, exp: 0.66, fog: 1, rays: 0.60, sunGlow: 0.85, bloom: 0.60, sat: 1.10, con: 1.07, vig: 0.20, gain: [1.05, 0.99, 0.93], wet: 0.0 },
+    delivery_night:  { az: 30,  el: 42, key: 2.9, amb: 1.20, hemi: 0.95, exp: 0.92, fog: 1, rays: 0.05, sunGlow: 0.12, bloom: 1.05, sat: 1.12, con: 1.06, vig: 0.22, gain: [1.00, 0.99, 1.06], wet: 0.0 },
     desert_oasis:  { az: -52, el: 30, key: 4.7, gain: [1.05, 1.00, 0.93], sunGlow: 0.60, fog: 1.65, sat: 1.00, ao: 0.56, wet: 0.0 },
     japan_autumn:  { az: -44, el: 28, key: 4.3, gain: [1.06, 0.99, 0.92], rays: 0.95, sat: 1.07, ao: 0.56, wet: 0.22 },
     snow:          { key: 4.1, amb: 0.92, hemi: 0.80, exp: 0.66, sat: 0.94, rays: 0.30, gain: [0.97, 1.00, 1.05], ao: 0.54, wet: 0.10 },
@@ -675,7 +678,6 @@
     clock_spring:  { az: -32, el: 56, key: 3.4, amb: 0.62, hemi: 0.60, exp: 0.66, fog: 1, rays: 0, sunGlow: 0, bloom: 1.10, sat: 1.10, con: 1.12, vig: 0.36, gain: [1.08, 0.96, 0.90], wet: 0.0 },
     clock_sky:     { az: 20, el: 34, key: 3.4, amb: 0.90, hemi: 0.72, exp: 0.78, fog: 1, rays: 0.05, sunGlow: 0.10, bloom: 1.20, sat: 1.10, con: 1.08, vig: 0.22, gain: [0.99, 1.00, 1.07], wet: 0.0 },
     dino_flume:    { az: -46, el: 42, key: 4.45, amb: 1.00, hemi: 0.78, exp: 0.72, rays: 0.50, gain: [1.01, 1.02, 0.97], fog: 1.80, sat: 1.12, con: 1.10, bloom: 0.52, ao: 0.64, wet: 0.58 },
-    ocean_swim:    { az: -28, el: 28, key: 4.60, amb: 0.78, fog: 1.90, sunGlow: 0.95, rays: 0.56, gain: [0.99, 1.02, 1.03], sat: 1.07, con: 1.08, bloom: 0.60, ao: 0.46, wet: 0.78 },
     coast:         { key: 4.45, gain: [1.02, 1.01, 0.99], ao: 0.52, wet: 0.30 },
     hanriver:      { key: 4.25, gain: [1.01, 1.01, 1.00], ao: 0.52, wet: 0.22 },
     city:          { az: -38, el: 54, amb: 1.12, hemi: 0.86, exp: 0.66, gain: [1.00, 1.00, 1.03], ao: 0.56, wet: 0.08 },
@@ -686,7 +688,7 @@
   let rigKey = '';
   function updateRig(env, phase, dt){
     const base = RIG[phase] || RIG.day, w = WORLD[env] || {};
-    const fixed = /^(mine|clock|trike)_/.test(env) || env === 'undersea' || env === 'space_station' || env === 'night_highway' || env === 'giant_room' || env === 'velodrome' || env === 'keirin';
+    const fixed = /^(mine|clock|trike|delivery)_/.test(env) || env === 'undersea' || env === 'space_station' || env === 'night_highway' || env === 'giant_room' || env === 'velodrome' || env === 'keirin';
     const use = (phase === 'day' || fixed) ? Object.assign({}, base, w) : Object.assign({}, base, {
       rays: Math.max(base.rays, (w.rays || 0) * 0.8),
       fog: Math.max(base.fog, (w.fog || 0) * 0.8),
@@ -1044,9 +1046,9 @@
     if (envDirty) bakeEnvironment(scene);
     if (envInt !== cur.amb){ envInt = cur.amb; ENV_INT.value = envInt; }
 
-    if (ctx.horizonRing){ const own = /^(mine|clock|trike)_/.test(ctx.env) || ['space_station', 'night_highway', 'undersea', 'giant_room', 'hanriver'].includes(ctx.env), c = ctx.horizonRing.material.color; if (own || ctx.phase === 'day') c.setRGB(1, 1, 1); else if (ctx.phase === 'sunset') c.setRGB(1.0, 0.66, 0.52); else c.setRGB(0.14, 0.20, 0.38); }
+    if (ctx.horizonRing){ const own = /^(mine|clock|trike|delivery)_/.test(ctx.env) || ['space_station', 'night_highway', 'undersea', 'giant_room', 'hanriver'].includes(ctx.env), c = ctx.horizonRing.material.color; if (own || ctx.phase === 'day') c.setRGB(1, 1, 1); else if (ctx.phase === 'sunset') c.setRGB(1.0, 0.66, 0.52); else c.setRGB(0.14, 0.20, 0.38); }
     if (!spot){ spot = new THREE.SpotLight('#eef5ff', 0, 52, 0.44, 0.78, 1.35); scene.add(spot, spot.target); }
-    const me0 = ctx.riders && ctx.riders[0], lit = me0 && me0.root && ctx.phase === 'night' && ctx.env !== 'undersea' && ctx.env !== 'ocean_swim';
+    const me0 = ctx.riders && ctx.riders[0], lit = me0 && me0.root && ctx.phase === 'night' && ctx.env !== 'undersea';
     spot.intensity = lit ? 5.6 : 0;
     if (lit){ const o = me0.root.position; spot.position.set(o.x, o.y + 1.15, o.z - 0.7); spot.target.position.set(o.x, o.y - 0.9, o.z - 14); }
 

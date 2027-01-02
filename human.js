@@ -1,6 +1,6 @@
 /* =========================================================================
    FUN-RIDE 3D (펀라) — FunRide Original Toy-Film Riders (human.js v26-TOON)
-   One seamless body (cyclist, swimmer, duck-boat pilot) grown around the
+   One seamless body (cyclist, duck-boat pilot) grown around the
    game's IK joints, dressed by a per-pixel kit shader: jersey bands, side
    panels, cuffs, socks, skin with subsurface scattering, cloth folds.
    ========================================================================= */
@@ -193,7 +193,6 @@
     add.group = group;
     const hair = std('#4a2a16', 0.46, 0, K.hair), dark = std('#171b26', 0.42, 0.04), lens = std('#1478db', 0.05, 0.62, K.lens);
     face(add, hair);
-    if (style === 'swim') return;
     const shell = std('#ffffff', 0.20, 0.0, K.helmet), accent = std('#ff542e', 0.22, 0.0, K.accent), trim = std('#0095e8', 0.24, 0.0, K.stripe), white = std('#f6f3ec', 0.30);
     // hair: nape, side locks and a swept fringe peeking out under the shell
     const tuft = (x, y, z, rx, ry, rz, ax, ay, az) => { const t = add(new THREE.SphereGeometry(1, 11, 8), hair, x, y, z, ax, ay, az); t.scale.set(rx, ry, rz); };
@@ -236,43 +235,8 @@
     gl(R * 1.075, gA - 0.45, gA + 0.02, mid - 0.66, mid + 0.66, white); gl(R * 1.095, gA - 0.39, gA - 0.04, mid - 0.58, mid + 0.58, lens);
   }
 
-  // Silicone cap + goggles (group: y = crown, -z = face)
-  function swimGear(group){
-    const cap = std('#ffffff', 0.22, 0.02, K.helmet), line = std('#ffffff', 0.22, 0.02, K.accent), dark = std('#12151c', 0.36, 0.06), lens = std('#1478db', 0.04, 0.88, K.lens);
-    const add = (g, m, x, y, z) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); group.add(q); return q; };
-    const fa = (g, m, x, y, z, rx, ry, rz) => { const q = add(g, m, x || 0, y || 0, z || 0); if (rx || ry || rz) q.rotation.set(rx || 0, ry || 0, rz || 0); return q; }; fa.group = group; face(fa, std('#4a2a16', 0.46, 0, K.hair));
-    const c = add(new THREE.SphereGeometry(0.1125, 30, 18, 0, Math.PI * 2, 0, Math.PI * 0.53), cap, 0, 0.018, 0.006); c.rotation.x = 0.34; c.scale.set(1.0, 0.97, 1.0);
-    const l = add(new THREE.TorusGeometry(0.1125, 0.0045, 6, 40, Math.PI), line, 0, 0.018, 0.006); l.rotation.set(0.34, Math.PI / 2, 0, 'YXZ'); l.scale.set(1.0, 0.98, 3.6);
-    const st = add(new THREE.TorusGeometry(0.106, 0.0045, 6, 40), dark, 0, 0.004, 0.004); st.rotation.x = Math.PI / 2 - 0.12; st.scale.set(1.05, 1.03, 1);
-    for (const q of [-1, 1]){ const e = add(new THREE.SphereGeometry(0.027, 16, 12), lens, q * 0.040, 0.002, -0.096); e.scale.set(1.25, 1.10, 0.72); e.rotation.y = -q * 0.30; const r = add(new THREE.TorusGeometry(0.027, 0.005, 6, 20), dark, q * 0.040, 0.002, -0.098); r.scale.set(1.25, 1.10, 1); r.rotation.y = -q * 0.30; }
-  }
-
-  /* =====================================================================
-     SWIMMER  — nodes come from swim.js; pose() lays the body out for binding
-     ===================================================================== */
   // Old puff / droplet meshes are replaced by GPU particles
   function dropMeshes(parts, keys){ for (const k of keys){ (parts[k] || []).forEach(m => m.parent && m.parent.remove(m)); parts[k] = []; } }
-  function dressSwimmer(parts, pose){
-    dropMeshes(parts, ['handSplashes', 'wakePuffs', 'diveSplashDrops']);
-    const root = parts.root, body = parts.bodyRollGroup, node = p => { const g = new THREE.Group(); p.add(g); return g; };
-    A.hollow(body, parts);
-    pose(parts);
-    const hg = node(parts.headPivot); hg.position.set(0, 0.045, -0.250); hg.rotation.x = -Math.PI / 2 + 0.42; hg.scale.setScalar(1.80); swimGear(hg);
-    root.updateMatrixWorld(true);
-    const s = 1.22 * 1.10, hip = pt(body, 0, 0.0, 0.285), neck = pt(body, 0, 0.020, -0.395), up = neck.clone().sub(hip), len = up.length(); up.normalize();
-    const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize(), H = frame(hg);
-    A.fuse(root, parts, { pattern:'human_swim', rigid: () => true, extra: ({ boneIdx: bi, chunks }) => {
-      const B = { pelvis: bi(body), torso: bi(body), head: bi(parts.headPivot) };
-      const arms = [parts.armL, parts.armR].map(a => { const el = pt(a.upper, 0, 0.5, 0), sh = pt(a.upper, 0, -0.5, 0), wr = pt(a.forearm, 0, 0.5, 0), d = wr.clone().sub(el).normalize();
-        return { side: a.side, sh, el, wr: wr.clone().addScaledVector(d, -0.03), hand: d, handSide: new V3().crossVectors(d, v3(0, 1, 0)).normalize(), curl: 0.15, glove: 0, bones: [bi(a.upper), bi(a.forearm), bi(a.hand)] }; });
-      const legs = [parts.legL, parts.legR].map(l => ({ side: l.side, hip: pt(l.hip, 0, 0, 0), kn: pt(l.knee, 0, 0, 0), an: pt(l.ankle, 0, 0, 0), toe: v3(0, -0.30, 1).normalize(), down: v3(0, 1, 0.30).normalize(), shod: 0, bones: [bi(l.hip), bi(l.knee), bi(l.ankle)] }));
-      const J = { hip, up, back, right, neck, len, head: H, headScale: 1.80 / s, arms, legs, kneeFwd: v3(0, -1, 0) };
-      registerPattern('human_swim', J, s, { cuff: ['0.46', '0.56'], hem: ['0.60', '0.70'], glove: '0.0', shod: '0.0' });
-      chunks.push(sculptBody(J, B, s, 64, 0.0165));
-    } });
-    return BATCH.compact(root);
-  }
-
   /* =====================================================================
      DUCK-BOAT PILOT — recumbent rider sculpted into the sculpted boat
      ===================================================================== */
@@ -442,5 +406,5 @@
     return A.instance('cyclist_ngr', () => cyclistProto(texShadow, pose), kitColors(kit));
   }
 
-  window.FUNRIDE_HUMAN = { limbGLSL, HEAD, HEAD_Y, HEAD_Z, K, kitColors, sculptBody, headGear, helmet, frame, pt, registerPattern, createCyclist, dressSwimmer, dressPilot, std, tubeBetween, pipe };
+  window.FUNRIDE_HUMAN = { limbGLSL, HEAD, HEAD_Y, HEAD_Z, K, kitColors, sculptBody, headGear, helmet, frame, pt, registerPattern, createCyclist, dressPilot, std, tubeBetween, pipe };
 })();
