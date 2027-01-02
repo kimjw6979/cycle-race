@@ -734,7 +734,7 @@
       const sx = s * 0.195 + mObj.torsoPivot.rotation.z * 0.35;
       const sy = 0.94, sz = 0.19 + mObj.torsoPivot.rotation.x * 0.28;
       const gx = s * 0.22, gy = 0.84, gz = -0.36;
-      const ik = solve2BoneIK(sx, sy, sz, gx, gy, gz, 0.30, 0.30, s * 0.55, -0.78, 0.30);
+      const ik = solve2BoneIK(sx, sy, sz, gx, gy, gz, 0.30, 0.30, s * 0.92, -0.58, 0.24);   // elbows clear of the rising knees
       alignLimb(THREE, arm.upper, sx, sy, sz, ik.ex, ik.ey, ik.ez);
       arm.elbow.position.set(ik.ex, ik.ey, ik.ez);
       alignLimb(THREE, arm.forearm, ik.ex, ik.ey, ik.ez, ik.hx, ik.hy, ik.hz);
@@ -742,6 +742,25 @@
     };
     driveBoatArm(mObj.armL);
     driveBoatArm(mObj.armR);
+  }
+
+  /* Rest pose the skinned body is sculpted in: both legs reach forward and both elbows flare out.
+     (In a pedalling pose the raised right knee sits so close to the elbow that the two limbs melt into one skin.) */
+  function restPilot(mObj, THREE){
+    for (const leg of [mObj.legL, mObj.legR]){
+      const hx = leg.side * 0.125, ik = solve2BoneIK(hx, 0.45, 0.24, leg.side * 0.145, 0.38, -0.50, 0.42, 0.40, leg.side * 0.12, 1.0, -0.18);
+      alignLimb(THREE, leg.thigh, hx, 0.45, 0.24, ik.ex, ik.ey, ik.ez);
+      leg.knee.position.set(ik.ex, ik.ey, ik.ez);
+      alignLimb(THREE, leg.calf, ik.ex, ik.ey, ik.ez, ik.hx, ik.hy, ik.hz);
+      leg.shoe.position.set(ik.hx, ik.hy, ik.hz - 0.04);
+    }
+    for (const arm of [mObj.armL, mObj.armR]){
+      const s = arm.side, ik = solve2BoneIK(s * 0.195, 0.94, 0.19 + mObj.torsoPivot.rotation.x * 0.28, s * 0.24, 0.86, -0.34, 0.30, 0.30, s, 0.10, 0.10);
+      alignLimb(THREE, arm.upper, s * 0.195, 0.94, 0.19 + mObj.torsoPivot.rotation.x * 0.28, ik.ex, ik.ey, ik.ez);
+      arm.elbow.position.set(ik.ex, ik.ey, ik.ez);
+      alignLimb(THREE, arm.forearm, ik.ex, ik.ey, ik.ez, ik.hx, ik.hy, ik.hz);
+      arm.hand.position.set(ik.hx, ik.hy, ik.hz);
+    }
   }
 
   function animateDuckBoat3D(mObj, r, dt, grade, curveVal, nowS, isDuelTarget, feverActive, THREE){
@@ -1470,6 +1489,7 @@
     animateDuckBoat3D,
     triggerBoatSplash,
     buildSeatedPilot,
+    restPilot,
     drivePilot,
     mkToon,
     createDinoParkGate3D,

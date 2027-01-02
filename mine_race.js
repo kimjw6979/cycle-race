@@ -116,6 +116,8 @@
     return _k;
   }
   const zoneOf = d => d < PORTAL ? 'out' : d < 6250 ? 'wood' : d < 12500 ? 'crystal' : d < 18730 ? 'lava' : d < EXIT ? 'coal' : 'exit';
+  // roof height over the cart, looking a little ahead and behind
+  const ceil = d => d < PORTAL - 24 || d > EXIT + 14 ? 99 : Math.min(keyAt(d - 12)[1], keyAt(d)[1], keyAt(d + 22)[1]);
   const lampLat = d => { const k = keyAt(d); return k[4] > 0.25 && k[4] < 2.75 ? lerp(k[0] - 0.55, 5.35, Math.min(1, Math.min(k[4], 3 - k[4]) * 2.2)) : k[0] - 0.55; };
   const lampH = 2.75;
 
@@ -275,6 +277,28 @@
       lava: new Strip(2, [[0, 1]], lavaMat), rope: new Strip(8, [[0, 1], [2, 3], [4, 5], [6, 7]], ropeMat)
     };
     for (const k in S) scene.add(S[k].mesh);
+  }
+  /* ---- crossover rails: an S-curve laid from one track to the next wherever a cart changes track ---- */
+  const XN = 18, XV = 8; let cross = null;
+  function buildCross(scene){
+    cross = []; const idx = []; for (let i = 0; i < XN; i++) for (const b of [0, 4]) for (let k = 0; k < 3; k++){ const a = i * XV + b + k, c = a + XV; idx.push(a, a + 1, c, a + 1, c + 1, c); }
+    for (let n = 0; n < 12; n++){
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((XN + 1) * XV * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((XN + 1) * XV * 3), 3)); g.setIndex(idx);
+      const q = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#d5dbe4', emissive: '#ffae3a', emissiveIntensity: 0.2, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide })); q.frustumCulled = false; q.visible = false; q.userData.noShadow = true; scene.add(q); cross.push(q);
+    }
+  }
+  function drawCross(ctx){
+    if (!cross) buildCross(ctx.scene); let u = 0; const R = ctx.race && ctx.race.riders;
+    if (R) for (const r of R) for (const w of [r.swap, r.swapped]){
+      if (!w || u >= cross.length || w.d1 < ctx.meD - 9 || w.d0 > ctx.meD + 110) continue;
+      const q = cross[u++], P = q.geometry.attributes.position; q.visible = true;
+      for (let i = 0; i <= XN; i++){
+        const k = i / XN, d = w.d0 + (w.d1 - w.d0) * k, lat = w.from + (w.to - w.from) * k * k * (3 - 2 * k), sp = ctx.sample(d), c = Math.cos(sp.yaw), s = Math.sin(sp.yaw);
+        [-0.40, 0.40].forEach((o, b) => { const e = [[-0.060, 0.02], [-0.042, 0.116], [0.042, 0.116], [0.060, 0.02]]; for (let v = 0; v < 4; v++){ const x = lat + o + e[v][0]; P.setXYZ(i * XV + b * 4 + v, sp.x + c * x, sp.y + e[v][1], sp.z - s * x); } });
+      }
+      P.needsUpdate = true; q.geometry.computeVertexNormals(); q.material.emissiveIntensity = r.me ? 1.5 : 0.45;
+    }
+    for (; u < cross.length; u++) cross[u].visible = false;
   }
   const canL = canyonProfile(-1), canR = canyonProfile(1);
   const trackProf = (d, o, info) => { o[0] = -5.05; o[1] = -0.16; o[2] = -4.85; o[3] = 0; o[4] = 4.85; o[5] = 0; o[6] = 5.05; o[7] = -0.16; lampInfo(d, info); };
@@ -534,7 +558,7 @@
     S.tunnel.update(sample, meD, PORTAL, EXIT, tunnelProfile, true);
     const first = meD < 12000;
     S.canL.update(sample, meD, first ? -24 : EXIT, first ? PORTAL : 25400, canL); S.canR.update(sample, meD, first ? -24 : EXIT, first ? PORTAL : 25400, canR);
-    S.track.update(sample, meD, -24, 25400, trackProf); S.rails.update(sample, meD, -24, 25400, railsP);
+    drawCross(ctx); S.track.update(sample, meD, -24, 25400, trackProf); S.rails.update(sample, meD, -24, 25400, railsP);
     S.lava.update(sample, meD, 12470, 18760, lavaProf); S.rope.update(sample, meD, 12600, 18640, ropeProf);
     S.side.update(sample, meD, 18860, EXIT, sideP); S.sideBed.update(sample, meD, 18860, EXIT, sideBedProf);
 
@@ -597,7 +621,7 @@
       }
     }
   }
-  function hide(){ lastEnv = false; if (S) for (const k in S) S[k].hide(); }
+  function hide(){ lastEnv = false; if (S) for (const k in S) S[k].hide(); if (cross) for (const q of cross) q.visible = false; }
 
   /* =====================================================================
      5. Pedal mine carts
@@ -650,11 +674,12 @@
     const joint = ((r.d || 0) % 8) / 8, knock = Math.exp(-joint * 14) * moving;
     B.position.y = LIFT + 0.115 + knock * 0.035 + Math.sin(now * 31 + m.rattle) * 0.005 * moving;
     B.rotation.x = -knock * 0.018; B.rotation.z += (Math.max(-0.16, Math.min(0.16, -curve * 0.40)) + Math.sin(now * 23 + m.rattle) * 0.006 * moving - B.rotation.z) * Math.min(1, dt * 8);
+    if (r.laneYaw) B.rotation.z -= r.laneYaw * 0.5 * Math.min(1, dt * 8);
     m.wheelF.rotation.x -= v / 0.225 * dt; m.wheelR.rotation.x -= v / 0.225 * dt;
     if (m.beam) m.beam.material.opacity = 0.42 + 0.06 * Math.sin(now * 19 + m.rattle);
     const FX = window.FUNRIDE_PARTICLES && window.FUNRIDE_PARTICLES.FX;
     if (FX && dt > 0 && m.root.visible && m.root.position.z > -30 && m.root.position.z < 5 && moving > 0.3){
-      const rate = (Math.abs(curve) > 0.05 ? 12 : 3) + (rpm > 95 ? 12 : 0) + (fever ? 22 : 0) + (grade < -3 ? 14 : 0);
+      const rate = (Math.abs(curve) > 0.05 ? 12 : 3) + (rpm > 95 ? 12 : 0) + (r.laneYaw ? 34 : 0) + (fever ? 22 : 0) + (grade < -3 ? 14 : 0);
       if (Math.random() < rate * dt) FX.sparks(m.root, (Math.random() < 0.5 ? -1 : 1) * 0.42, 0.02, 0.75, 3, ['#ffcf5c', '#ff8a2a', '#fff2b8']);
     }
     if (m.auraRing){
@@ -663,5 +688,5 @@
     }
   }
 
-  window.FUNRIDE_MINE = { CART_KITS, CART_KIT_LIST, getCartKit, createMineCart3D, animateMineCart3D, makePools, look, update, hide, zoneOf, gearMesh, mat, lit, box, cyl, halo, haloTex, glowMat, grid, ensure };
+  window.FUNRIDE_MINE = { CART_KITS, CART_KIT_LIST, getCartKit, createMineCart3D, animateMineCart3D, makePools, look, update, hide, zoneOf, ceil, gearMesh, mat, lit, box, cyl, halo, haloTex, glowMat, grid, ensure };
 })();

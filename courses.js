@@ -3,6 +3,8 @@
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
    - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v31: high-angle camera replaces the close-up; seated riders' arm/leg skin fixed
+   - v30: carts switch tracks to overtake; the player can switch too
    - v29: removed animal run; added tricycle race 5km
    - v28: removed horse derby / Venice / sky island / F1 UK; added mine race 25km & steampunk clock tower 10km
    - Added: Event Game 'Tricycle Race' 5km (replaces Animal Run)
@@ -359,6 +361,7 @@
         { name:'출구의 빛 피니시 SPRINT',   kind:'sprint', start:23000, end:25000 }
       ],
       tdfMarks:[
+        { d:140,  text:'🛤️ 앞 광차가 느리면 ◀ ▶ (키보드 ← →)로 선로를 갈아타세요! 자동 전환도 됩니다' },
         { d:640,   text:'🏮 갱도 입구 통과! 랜턴 불빛을 따라 나무 터널로 들어갑니다!' },
         { d:6300,  text:'💎 수정 동굴 진입! 내리막 가속, 빠른 케이던스를 유지하세요!' },
         { d:12560, text:'🌋 용암 협곡 흔들다리! 경사가 올라갑니다. 다이얼을 조이고 묵직하게 밟으세요!' },

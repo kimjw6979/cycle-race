@@ -282,19 +282,22 @@
     const root = parts.root, T = parts.torsoPivot;
     A.hollow(parts.riderGroup, parts);
     pose(parts);
+    if (window.FUNRIDE_FLUME && window.FUNRIDE_FLUME.restPilot) window.FUNRIDE_FLUME.restPilot(parts, THREE);
     const hg = new THREE.Group(); parts.headPivot.add(hg); hg.position.set(0, HEAD_Y + 0.010, HEAD_Z + 0.02); hg.scale.setScalar(HEAD); headGear(hg, 'boat');
     root.updateMatrixWorld(true);
     const hip = pt(T, 0, -0.02, 0), neck = pt(T, 0, 0.545, 0), up = neck.clone().sub(hip), len = up.length(); up.normalize();
     const right = v3(1, 0, 0), back = new V3().crossVectors(right, up).normalize(), H = frame(hg);
-    A.fuse(root, parts, { pattern:'human_boat', h: 0.044, k: 0.12, sigma: 0.05, minR: 0.07, sss: 0.10, pat0: -10, aoScale: 1.4, extra: ({ boneIdx: bi, chunks }) => {
+    // kit stripes are painted in rest-pose space: a mine cart sits higher than a boat, so each seat height needs its own pattern
+    const pat = 'human_boat_' + Math.round(hip.y * 100) + '_' + Math.round(-hip.z * 100);
+    A.fuse(root, parts, { pattern:pat, h: 0.044, k: 0.12, sigma: 0.05, minR: 0.07, sss: 0.10, pat0: -10, aoScale: 1.4, extra: ({ boneIdx: bi, chunks }) => {
       const B = { pelvis: bi(parts.riderGroup), torso: bi(T), head: bi(parts.headPivot) };
       const arms = [parts.armL, parts.armR].map(a => { const el = pt(a.upper, 0, 0.5, 0), sh = pt(a.upper, 0, -0.5, 0), wr = pt(a.forearm, 0, 0.5, 0), d = wr.clone().sub(el).normalize();
         return { side: a.side, sh, el, wr: wr.clone().addScaledVector(d, -0.05), hand: v3(-a.side * 0.35, 0.05, -1).normalize(), handSide: v3(1, 0, 0), curl: 1, bones: [bi(a.upper), bi(a.forearm), bi(a.hand)] }; });
       const legs = [parts.legL, parts.legR].map(l => ({ side: l.side, hip: pt(l.thigh, 0, -0.5, 0), kn: pt(l.thigh, 0, 0.5, 0), an: pt(l.calf, 0, 0.5, 0), toe: v3(0, 0.80, -0.60), down: v3(0, -0.60, -0.80), bones: [bi(l.thigh), bi(l.calf), bi(l.shoe)] }));
       const J = { hip, up, back, right, neck, len, head: H, headScale: HEAD, arms, legs, kneeFwd: v3(0, 1, 0) };
-      registerPattern('human_boat', J, 1, { cuff: ['0.60', '0.69'], hem: ['0.66', '0.745'], glove: '1.0', shod: '1.0' });
+      registerPattern(pat, J, 1, { cuff: ['0.60', '0.69'], hem: ['0.66', '0.745'], glove: '1.0', shod: '1.0' });
       // All six boats share the same pilot body
-      const sig = Object.values(B).concat(...arms.map(a => a.bones), ...legs.map(l => l.bones)).join();
+      const sig = pat + Object.values(B).concat(...arms.map(a => a.bones), ...legs.map(l => l.bones)).join();
       if (!pilotCache || pilotCache.sig !== sig) pilotCache = { sig, c: [sculptBody(J, B, 1, 64, 0.0165), helmet(H, HEAD, B.head, 64)] };
       chunks.push(...pilotCache.c);
     } });

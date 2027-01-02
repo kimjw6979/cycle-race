@@ -407,5 +407,6 @@
   }
   function hide(){ alive = false; if (S){ for (const k in S) S[k].hide(); if (moon) moon.visible = false; } }
 
-  window.FUNRIDE_CLOCK = { makePools, look, update, hide, zoneOf, sound, burst, DIAL };
+  const ceil = d => d > DIAL + 14 ? 99 : Math.min(keyAt(d - 12)[1], keyAt(d)[1], keyAt(d + 22)[1]);
+  window.FUNRIDE_CLOCK = { makePools, ceil, look, update, hide, zoneOf, sound, burst, DIAL };
 })();

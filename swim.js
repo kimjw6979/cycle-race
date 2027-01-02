@@ -1665,7 +1665,7 @@
     });
 
     const sprintBoost = Math.min(7.5, Math.max(0, ((me.rpm || 0) - 74) * 0.20) + (S.arcade && S.arcade.feverT > 0 ? 3.2 : 0));
-    const baseFov = camModeIdx === 0 ? 55 : (camModeIdx === 1 ? 56 : 64);
+    const baseFov = camModeIdx === 0 ? 55 : (camModeIdx === 1 ? 50 : 64);
     camera.fov += (baseFov + sprintBoost - camera.fov) * Math.min(1, dt * 3.8);
     camera.updateProjectionMatrix();
 
@@ -1684,8 +1684,9 @@
       camera.position.set(pSp.x, 1.85 + meWaveY + camYSmooth, pSp.z + 3.65 + extraZ);
       camera.lookAt(lookSp.x, -0.50 + camYSmooth * 0.45, lookSp.z);
     } else if (camModeIdx === 1){
-      camera.position.set(pSp.x + 1.45, 1.24 + meWaveY + camYSmooth, pSp.z + 2.30);
-      camera.lookAt(pSp.x - 0.12, 0.06 + camYSmooth * 0.72, pSp.z - 2.4);
+      // high angle: crane shot over the whole pack
+      camera.position.set(pSp.x, 7.8 + meWaveY + camYSmooth * 0.5, pSp.z + 8.6);
+      camera.lookAt(pSp.x + (lookSp.x - pSp.x) * 0.25, 0.1 + camYSmooth * 0.5, pSp.z - 6);
     } else {
       const fpvY = me.d < DIVE_TAKEOFF_D ? (START_DECK_Y + 1.48) : (me.d < DIVE_ENTRY_D ? (meHeightY + 0.55) : (0.58 + meWaveY * 1.2));
       camera.position.set(pSp.x, fpvY, pSp.z - 0.65);

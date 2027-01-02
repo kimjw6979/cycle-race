@@ -229,6 +229,12 @@
       }
     }
     let lastJoint = 0;
+    // points lever, then two wheel knocks over the crossover
+    function railSwitch(){
+      if (muted || !ensure()) return;
+      noiseHit('bandpass', 2400, 1500, 7, 0.06, 0.16); beep(310, 0.07, 0.07, 'square');
+      setTimeout(() => noiseHit('bandpass', 760, 420, 5, 0.09, 0.16), 170); setTimeout(() => noiseHit('bandpass', 900, 480, 5, 0.09, 0.13), 300);
+    }
     function updateMine(kmh, d, zone){
       if (!AC || !windGain || !windFilter) return;
       if (muted || kmh < 3){ windGain.gain.setTargetAtTime(0, AC.currentTime, 0.16); return; }
@@ -361,7 +367,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, steamHiss, clockTick, towerBell, updateMine, updateBoiler, turnBuoyChime
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, updateOcean, swimHorn, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler, turnBuoyChime
     };
   })();
 

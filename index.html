@@ -8,20 +8,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <!-- Three.js r128 CDN (with automatic fallback) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
-<script src="./gfx.js?v=29cel"></script>
-<script src="./batch.js?v=29cel"></script>
-<script src="./trees.js?v=29cel"></script>
-<script src="./water.js?v=29cel"></script>
-<script src="./particles.js?v=29cel"></script>
-<script src="./actor.js?v=29cel"></script>
-<script src="./human.js?v=29cel"></script>
-<script src="./courses.js?v=29cel"></script>
-<script src="./effects.js?v=29cel"></script>
-<script src="./swim.js?v=29cel"></script>
-<script src="./dino_flume.js?v=29cel"></script>
-<script src="./mine_race.js?v=29cel"></script>
-<script src="./clock_tower.js?v=29cel"></script>
-<script src="./trike_race.js?v=29cel"></script>
+<script src="./gfx.js?v=31cel"></script>
+<script src="./batch.js?v=31cel"></script>
+<script src="./trees.js?v=31cel"></script>
+<script src="./water.js?v=31cel"></script>
+<script src="./particles.js?v=31cel"></script>
+<script src="./actor.js?v=31cel"></script>
+<script src="./human.js?v=31cel"></script>
+<script src="./courses.js?v=31cel"></script>
+<script src="./effects.js?v=31cel"></script>
+<script src="./swim.js?v=31cel"></script>
+<script src="./dino_flume.js?v=31cel"></script>
+<script src="./mine_race.js?v=31cel"></script>
+<script src="./clock_tower.js?v=31cel"></script>
+<script src="./trike_race.js?v=31cel"></script>
 <style>
 /* =========================================================================
    FUN-RIDE 3D (펀라) — Electric Blue + Neon Cyan Arcade Coach Cycling UI
@@ -988,6 +988,31 @@ body{
   box-shadow:0 10px 30px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.14);
   z-index:6;
 }
+.track-btn{
+  position:absolute;
+  bottom:calc(58px + env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;
+  border-radius:50%;
+  border:2px solid rgba(255,207,92,.85);
+  background:rgba(24,16,10,.62);
+  color:#ffd76a;
+  font-size:22px;line-height:1;
+  display:grid;place-items:center;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:6;
+}
+.track-btn[hidden],.track-auto[hidden]{display:none}
+.track-btn.left{left:max(14px,env(safe-area-inset-left,0px))}
+.track-btn.right{right:max(14px,env(safe-area-inset-right,0px))}
+.track-btn:active{transform:scale(.92);background:rgba(120,72,16,.8)}
+.track-btn:disabled{opacity:.28}
+.track-auto{white-space:nowrap}
+.track-auto.on{color:#ffd76a;border-color:rgba(255,207,92,.75)}
+.tk-dots{display:flex;gap:3px;justify-content:center;margin-bottom:3px}
+.tk-dots i{width:3px;height:9px;border-radius:2px;background:rgba(203,213,225,.38)}
+.tk-dots i.on{background:#ffc233;box-shadow:0 0 6px #ffb020}
+#draft.track-shift{left:84px}
 .ctl{
   display:flex;
   align-items:center;
@@ -2700,6 +2725,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     justify-content:center;
   }
   .ctl button{width:36px}
+  .track-btn{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   #draft,#tapHint,.rideon-pop{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
   #toast,.coach-bubble,.hud-status-row{max-width:92vw}
 }
@@ -2723,7 +2749,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <!-- TOP-LEFT: Unified Compact Fun-Ride Telemetry (Power + W/kg + Zone + Speed + RPM + Grade + Graph) -->
     <div class="hud-left">
       <div class="tele-card" id="pwrCard">
-        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v29</span></div>
+        <div class="tele-brand"><span>FUN-RIDE 3D</span><span style="color:#4ade80;font-size:9.5px;letter-spacing:.04em">CARTOON v31</span></div>
         <div class="pwr-row">
           <div class="pwr-left">
             <div class="pwr-main"><span class="v" id="hWatt">0</span><span class="u">W</span></div>
@@ -2848,6 +2874,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     <div id="tapHint" hidden>페달 한 바퀴마다 화면 탭 (또는 스페이스)</div>
 
     <!-- BOTTOM FLOATING GLASS CONTROL DOCK -->
+    <button type="button" class="track-btn left" id="trackL" aria-label="왼쪽 선로로 바꾸기" title="왼쪽 선로 (←)" hidden>◀</button>
+    <button type="button" class="track-btn right" id="trackR" aria-label="오른쪽 선로로 바꾸기" title="오른쪽 선로 (→)" hidden>▶</button>
     <div class="controls" id="controlsDock">
       <div class="ctl" aria-label="저항">
         <button type="button" id="resDn" aria-label="저항 낮추기">−</button>
@@ -2873,6 +2901,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       <button type="button" id="tapBtn" hidden>페달 탭</button>
 
       <div class="action-pair">
+        <button type="button" class="ghost track-auto" id="trackAuto" title="선로 자동 전환 켜기/끄기" hidden></button>
         <button type="button" id="rideOnBtn" title="펀라 응원 보내기 (R)">👍 화이팅</button>
         <button type="button" class="ghost" id="pauseBtn">일시정지</button>
         <button type="button" class="quit-btn" id="quitBtn">종료</button>
@@ -4275,7 +4304,8 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   /* =========================================================================
      8. THREE.JS 3D ENGINE — FUN-RIDE MODERN VISUALS, TEXTURES, SKY DOME & VELODROME
      ========================================================================= */
-  const CAM_MODES = ['3인칭', '근접', '1인칭'];
+  const CAM_MODES = ['3인칭', '하이앵글', '1인칭'];
+  let highCam = 0;   // smoothed crane height, kept under tunnel roofs
   let camModeIdx = 0;
   let highQuality = true;
 
@@ -14844,13 +14874,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         tLookY = meP.y - 1.95;
         tLookZ = lookP.z;
       } else if (camModeIdx === 1){
-        // 근접: Dynamic low aero close-up
-        tCamX = meP.x - meP.tx * 2.40 + meP.nx * 0.38;
-        tCamY = meP.y + 1.30;
-        tCamZ = meP.z - meP.tz * 2.40 + meP.nz * 0.38;
-        tLookX = lookP.x;
-        tLookY = meP.y - 2.15;
-        tLookZ = lookP.z;
+        // 하이앵글: crane shot over the whole pack
+        tCamX = meP.x - meP.tx * 7.6;
+        tCamY = meP.y + 7.2;
+        tCamZ = meP.z - meP.tz * 7.6;
+        tLookX = meP.x + (lookP.x - meP.x) * 0.4;
+        tLookY = meP.y + 0.2;
+        tLookZ = meP.z + (lookP.z - meP.z) * 0.4;
       } else {
         // 1인칭: Cockpit view looking down the banked track
         tCamX = meP.x + meP.tx * 0.35;
@@ -16115,13 +16145,13 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       mObj.root.position.set(sp.x + cosY * latX, sp.y + latY, sp.z - sinY * latX);
       if (!r.me && !isIndoorTrack){
         const wideR = !!wideVehicleOf(course), cz = mObj.root.position.z - camera.position.z, cx = mObj.root.position.x - camera.position.x;
-        if (camModeIdx !== 2 && cz > (wideR ? -2.3 : -0.85) && Math.abs(cx) < (wideR ? 2.1 : 0.72)) mObj.root.visible = false;
+        if (camModeIdx === 0 && cz > (wideR ? -2.3 : -0.85) && Math.abs(cx) < (wideR ? 1.35 : 0.72)) mObj.root.visible = false;
       }
       const rGrade = segAt(course, Math.max(0, r.d)).g;
       const targetPitch = Math.atan(rGrade / 100);
       mObj.pitchSmooth = (mObj.pitchSmooth || 0) + (targetPitch - (mObj.pitchSmooth || 0)) * Math.min(1, dt * 10);
       mObj.root.rotation.order = 'YXZ';
-      mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw, 0);
+      mObj.root.rotation.set(mObj.pitchSmooth, -sp.yaw - (r.laneYaw || 0), 0);
       if (mObj.isTrike){
         const duel = S.arcade && S.arcade.duel;
         window.FUNRIDE_TRIKE.animateRide3D(mObj, r, dt, rGrade, curCurve, performance.now() * 0.001, !!(!r.me && duel && S.riders[duel.rivalIdx] === r), !!(r.me && S.arcade && S.arcade.feverT > 0));
@@ -16167,21 +16197,22 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       }
     }
 
-    // 7. Comfort-Stabilized Camera Positioning (wide, low toy lens in the tricycle race)
+    // 7. Comfort-Stabilized Camera Positioning: always centred behind the player
     const isTrikeMode = !!(course && course.isTrikeRace);
-    const baseFov = camModeIdx === 0 ? (isTrikeMode ? 60 : 54) : (camModeIdx === 1 ? (isTrikeMode ? 60 : 56) : 62);
-    // the faster the little wheels spin, the wider the lens: a toy at full speed should feel ridiculous
-    const fovExtra = isTrikeMode ? Math.min(9, Math.max(0, ((me.rpm || 0) - 74) * 0.24) + (S.arcade && S.arcade.feverT > 0 ? 3 : 0)) : Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
-    camera.fov += (baseFov + fovExtra - camera.fov) * Math.min(1, dt * (isTrikeMode ? 4 : 2.5));
+    const baseFov = camModeIdx === 0 ? 54 : (camModeIdx === 1 ? 50 : 62);
+    const fovExtra = camModeIdx === 1 ? 0 : Math.min(4.0, Math.max(0, ((me.rpm || 0) - 92) * 0.16));
+    camera.fov += (baseFov + fovExtra - camera.fov) * Math.min(1, dt * 2.5);
     camera.updateProjectionMatrix();
 
     const pSp = sampleSpinePosition(me.d);
     const lookSp = sampleSpinePosition(me.d + 22);
     const meBank = isIndoorTrack ? trackBankOffset(me.lane, pSp.bank) : { x:0, y:0 };
     const lookBank = isIndoorTrack ? trackBankOffset(me.lane, lookSp.bank) : { x:0, y:0 };
-    const camRefX = pSp.x + meBank.x;
+    const ccl = camera.userData, laneNow = railCourse() ? me.lane : 0;
+    ccl.lane = ccl.laneS !== S ? laneNow : ccl.lane + (laneNow - ccl.lane) * Math.min(1, dt * 5); ccl.laneS = S;
+    const camRefX = pSp.x + meBank.x + Math.cos(pSp.yaw) * ccl.lane;
     const camRefY = pSp.y + meBank.y;
-    const lookRefX = lookSp.x + Math.cos(lookSp.yaw) * lookBank.x;
+    const lookRefX = lookSp.x + Math.cos(lookSp.yaw) * (lookBank.x + ccl.lane * 0.72);
     const lookRefZ = lookSp.z - Math.sin(lookSp.yaw) * lookBank.x;
     // Smoothly damped hill look offset so climbs/descents transition calmly without vertical bobbing
     const rawHillDy = Math.max(-2.0, Math.min(2.8, (lookSp.y + lookBank.y) - camRefY));
@@ -16191,19 +16222,20 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     const isFlumeMode = !!(course && course.isDinoFlume);
     const isMineMode = !!(course && course.isMineRace);
     const big = isFlumeMode || isMineMode;
-    // tricycle race: as the cadence climbs the camera leans out towards the road centre, so the front wheel can be seen melting into a blur
-    let trikeX = 0;
-    if (isTrikeMode){
-      const u = camera.userData, lane = me.lane || 0; u.tkSide = u.tkSide || 1; if (lane > 0.9) u.tkSide = -1; else if (lane < -0.9) u.tkSide = 1;
-      const want = u.tkSide * (camModeIdx === 1 ? 1.75 : 0.55 + Math.max(0, Math.min(1, ((me.rpm || 0) - 74) / 24)) * 1.35);
-      u.tkX = u.tkX === undefined ? want : u.tkX + (want - u.tkX) * Math.min(1, dt * 1.5); trikeX = u.tkX;
-    }
     if (camModeIdx === 0){
-      camera.position.set(camRefX + trikeX, camRefY + (isFlumeMode ? 1.96 : (isMineMode ? 2.34 : (isTrikeMode ? 1.72 : 1.86))), pSp.z + (big ? 4.15 : (isTrikeMode ? 4.05 - Math.abs(trikeX) * 0.68 : 3.15)));
-      camera.lookAt(lookRefX - trikeX * 3.5, camRefY + hillDy - (isFlumeMode ? 1.25 : (isMineMode ? 0.90 : (isTrikeMode ? 0.05 : 2.75))), lookRefZ);
+      camera.position.set(camRefX, camRefY + (isFlumeMode ? 1.96 : (isMineMode ? 2.34 : (isTrikeMode ? 1.96 : 1.86))), pSp.z + (big ? 4.15 : (isTrikeMode ? 3.75 : 3.15)));
+      camera.lookAt(lookRefX, camRefY + hillDy - (isFlumeMode ? 1.25 : (isMineMode ? 0.90 : (isTrikeMode ? 1.00 : 2.75))), lookRefZ);
     } else if (camModeIdx === 1){
-      camera.position.set(camRefX + (isTrikeMode ? trikeX : (big ? 0.85 : 0.42)), camRefY + (isFlumeMode ? 1.74 : (isMineMode ? 2.12 : (isTrikeMode ? 1.42 : 1.74))), pSp.z + (big ? 2.85 : (isTrikeMode ? 2.50 : 2.35)));
-      camera.lookAt(lookRefX - trikeX * 3.5, camRefY + hillDy - (big ? 1.25 : (isTrikeMode ? 0.30 : 2.30)), lookRefZ);
+      // 하이앵글: crane shot over the whole pack, lowered in time for roofs and tunnels
+      let want = isTrikeMode ? 6.0 : 7.5;
+      if (env === 'undersea') want = 4.1;   // stay inside the glass tunnel
+      if (deep && deep.ceil) want = Math.min(want, deep.ceil(me.d) * 0.72);
+      if (Array.isArray(course.zones)) for (let zi = 1; zi < course.zones.length; zi++) if (Math.abs(course.zones[zi].start - me.d) < 48) want = Math.min(want, 5.0);
+      if (Array.isArray(course.bridges)) for (const br of course.bridges) if (br.d - me.d < 30 && br.d - me.d > -14) want = Math.min(want, 5.0);
+      highCam = ccl.highS !== S ? want : highCam + (want - highCam) * Math.min(1, dt * 1.6); ccl.highS = S;
+      const back = 2.4 + highCam * 0.80, aim = sampleSpinePosition(me.d + 6);
+      camera.position.set(camRefX, camRefY + highCam, pSp.z + back);
+      camera.lookAt(camRefX + (aim.x - pSp.x) * 0.8, camRefY + 0.3 + hillDy * 0.25, pSp.z - 6);
     } else {
       camera.position.set(camRefX, camRefY + (isFlumeMode ? 1.28 : (isMineMode ? 1.52 : (isTrikeMode ? 1.18 : 1.48))), pSp.z - (big || isTrikeMode ? 0.55 : 0.35));
       camera.lookAt(lookRefX, camRefY + hillDy + (isFlumeMode ? 0.85 : 1.15), lookRefZ);
@@ -17343,7 +17375,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
         cartKit: c.cartKit || 'gold_rush',
         trikeKit: c.trikeKit || 'cherry_red',
         color: course.isTrikeRace ? window.FUNRIDE_TRIKE.getTrikeKit(c.trikeKit).body : course.isMineRace ? window.FUNRIDE_MINE.getCartKit(c.cartKit).hull : ((course.isDinoFlume && window.FUNRIDE_FLUME) ? window.FUNRIDE_FLUME.getBoatKit(c.boatKit).hull : ((course.isOceanSwim && window.FUNRIDE_SWIM) ? window.FUNRIDE_SWIM.getSwimKit(c.swimKit).cap : kit.jersey)),
-        skin:c.skin || 'ivory', lane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
+        skin:c.skin || 'ivory', lane:0, targetLane:0, me:true, d:startD, v:0, phase:0, fin:null, rpm:0, P:0
       },
       ...rivalPool.map((r, i) => {
         const slot = shuffledSlots[i] !== undefined ? shuffledSlots[i] : (0.90 + Math.random() * 0.16);
@@ -17421,6 +17453,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
 
     $('tapBtn').hidden = c.mode !== 'tap';
     $('rpmCtl').hidden = c.mode !== 'console';
+    S.autoTrack = autoTrackPref; syncTrackHud();
     $('bleCtl').hidden = c.mode !== 'ble';
     const hint = $('tapHint');
     if (c.mode === 'tap'){ hint.hidden = false; hint.textContent = '페달 한 바퀴마다 화면 탭 (또는 스페이스)'; }
@@ -17812,6 +17845,15 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
   };
   $('rpmUp').onclick = () => setRpm(S.rpm + 5);
   $('rpmDn').onclick = () => setRpm(S.rpm - 5);
+  $('trackL').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); switchTrack(-1, false); });
+  $('trackR').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); switchTrack(1, false); });
+  $('trackAuto').onclick = () => {
+    if (!S) return;
+    autoTrackPref = S.autoTrack = S.autoTrack === false;
+    try { localStorage.setItem('pr3d-autotrack', autoTrackPref ? '1' : '0'); } catch(e){}
+    S.trackHold = 0; syncTrackHud();
+    toast(autoTrackPref ? '🛤️ 선로 자동 · 앞이 막히면 알아서 빈 선로로 갈아탑니다' : '🛤️ 선로 수동 · ◀ ▶ 로 직접 갈아타세요', 2.4);
+  };
   $('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
   $('controlsDock').addEventListener('pointerdown', e => e.stopPropagation());
   $('topStatusDock').addEventListener('pointerdown', e => e.stopPropagation());
@@ -17872,6 +17914,7 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     if (e.key === 'm' || e.key === 'M'){ toggleCourseMapExpand(); return; }
     if (e.key === 'ArrowUp'){ setRes(S.res + resStep(), true); e.preventDefault(); }
     else if (e.key === 'ArrowDown'){ setRes(S.res - resStep(), true); e.preventDefault(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && railCourse() && !e.shiftKey){ if (!e.repeat) switchTrack(e.key === 'ArrowRight' ? 1 : -1, false); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && cfg.mode === 'console'){ setRpm(S.rpm + 5); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && cfg.mode === 'console'){ setRpm(S.rpm - 5); e.preventDefault(); }
     else if (e.key === ' ' || e.key === 'Enter'){ if (!e.repeat) tap(); e.preventDefault(); }
@@ -18277,45 +18320,164 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
     return false;
   }
 
-  /* Boats and mine carts are 1.5-1.7 m wide and 3 m long, so they race in five real lanes:
-     the centre lane belongs to the player, overtakers go round the outside, nobody drives through anybody. */
+  /* Boats, mine carts and ride-on toys are 1.1-1.7 m wide, so they race in five real lanes and nobody drives through anybody.
+     A faster vehicle that catches a slower one looks for the emptiest lane it can reach and goes round it, the player included. */
   const WIDE_VEHICLES = {
     trike: { w:1.12, l:2.15, slots:[-3.45, -1.75, 0, 1.75, 3.45] },
     flume: { w:1.66, l:3.25, slots:[-3.40, -1.70, 0, 1.70, 3.40] },
-    mine:  { w:1.40, l:2.60, slots:[-3.20, -1.60, 0, 1.60, 3.20] }
+    mine:  { w:1.40, l:2.60, slots:[-3.20, -1.60, 0, 1.60, 3.20], rail:true }
   };
   function wideVehicleOf(course){
     return !course ? null : (course.isDinoFlume ? WIDE_VEHICLES.flume : (course.isMineRace ? WIDE_VEHICLES.mine : (course.isTrikeRace ? WIDE_VEHICLES.trike : null)));
   }
-  function driveWideLane(r, dt, V){
-    const me = S.riders[0], rel = r.d - me.d;
-    const taken = (lat, pad) => S.riders.some(o => o !== r && o.fin === null && Math.abs(o.d - r.d) < V.l + pad
-      && (Math.abs(o.lane - lat) < V.w || Math.abs((o.me ? 0 : o.targetLane) - lat) < V.w));
-    // keep the player's lane clear, and keep the space between camera and player clear
-    const closed = lat => (Math.abs(lat) < V.w * 0.9 && Math.abs(rel) < 11) || (rel < -0.4 && rel > -8.5 && Math.abs(lat) < V.w * 1.5);
-    r.laneT -= dt;
-    if (r.laneT <= 0 || closed(r.targetLane) || taken(r.targetLane, 0.35)){
-      let best = null, bestC = 1e9;
-      for (const s of V.slots){
-        if (closed(s) || taken(s, 0.9)) continue;
-        const c = Math.abs(s - r.lane) + (r.laneT <= 0 ? Math.random() * 2.4 : 0);
-        if (c < bestC){ bestC = c; best = s; }
+  let autoTrackPref = true;
+  try { autoTrackPref = localStorage.getItem('pr3d-autotrack') !== '0'; } catch(e){}
+  const laneGoal = o => o.targetLane === undefined ? o.lane : o.targetLane;
+  const inLane = (o, lat, V) => Math.abs(o.lane - lat) < V.w || Math.abs(laneGoal(o) - lat) < V.w;
+  // is there somebody beside us in that lane, or about to be?
+  function laneBusy(r, lat, V, pad){
+    return S.riders.some(o => {
+      if (o === r || o.fin !== null || !inLane(o, lat, V)) return false;
+      const gap = o.d - r.d;
+      return gap >= 0 ? gap < V.l + pad + Math.max(0, r.v - o.v) * 0.9 : -gap < V.l + pad + Math.max(0, o.v - r.v) * 0.9;
+    });
+  }
+  function leaderIn(r, lat, V, reach){
+    let best = null, g = reach;
+    for (const o of S.riders){
+      if (o === r || o.fin !== null || !inLane(o, lat, V)) continue;
+      const gap = o.d - r.d;
+      if (gap > 0 && gap < g){ g = gap; best = o; }
+    }
+    return { o:best, gap:g };
+  }
+  function slotOf(V, lat){ let b = 0; V.slots.forEach((s, i) => { if (Math.abs(s - lat) < Math.abs(V.slots[b] - lat)) b = i; }); return b; }
+  // free track ahead, worth more when the vehicle at the end of it is fast
+  function laneScore(r, lat, V, vWant){
+    const q = leaderIn(r, lat, V, 34);
+    return q.o ? q.gap + Math.max(-12, Math.min(0, (q.o.v - vWant) * 9)) : 34;
+  }
+  // best neighbouring lane, looking further along in each direction; null = stay
+  function pickLane(r, V, vWant, closed, minGain){
+    const cur = slotOf(V, laneGoal(r)), here = closed(V.slots[cur]) ? -99 : laneScore(r, V.slots[cur], V, vWant);
+    let best = null, top = here + minGain;
+    for (const dir of [-1, 1]){
+      for (let k = cur + dir, n = 1; k >= 0 && k < V.slots.length; k += dir, n++){
+        if (laneBusy(r, V.slots[k], V, 0.25)) break;
+        if (closed(V.slots[k])){ if (n === 1 && here > -99) break; else continue; }
+        // having got past, a cart likes to cut in on the player's track: that is what the switch is for
+        const me = S.riders[0], cutIn = V.rail && !r.me && r.d - me.d > 9 && r.d - me.d < 45 && Math.abs(V.slots[k] - laneGoal(me)) < 0.5 ? 12 : 0;
+        const sc = laneScore(r, V.slots[k], V, vWant) - n * 2.5 + Math.random() * 1.5 + cutIn;
+        if (sc > top){ top = sc; best = V.slots[cur + dir]; }
       }
-      if (best !== null){ r.targetLane = best; r.baseLane = best; }
-      if (r.laneT <= 0) r.laneT = 5 + Math.random() * 7;
+    }
+    return best;
+  }
+  function goLane(r, lat, V){
+    r.targetLane = r.baseLane = lat;
+    // carts follow a crossover rail: the move is tied to distance, so the wheels stay on the steel
+    if (V.rail){ const lead = r.me ? Math.max(1.2, r.v * 0.18) : 0.8; r.swap = { d0:r.d + lead, d1:r.d + lead + Math.max(6.5, r.v * 1.15), from:r.lane, to:lat }; }
+  }
+  function moveLane(r, dt, V){
+    if (V.rail){
+      r.laneYaw = 0;
+      if (!r.swap) return;
+      const w = r.swap, L = w.d1 - w.d0, k = Math.max(0, Math.min(1, (r.d - w.d0) / L));
+      r.lane = w.from + (w.to - w.from) * k * k * (3 - 2 * k);
+      r.laneYaw = Math.atan((w.to - w.from) * 6 * k * (1 - k) / L);
+      if (k >= 1){ r.lane = w.to; r.laneYaw = 0; r.swapped = w; r.swap = null; }
+      return;
     }
     const want = (r.targetLane - r.lane) * Math.min(1, dt * 2.4), cap = 2.1 * dt;
     r.lane += Math.max(-cap, Math.min(cap, want));
+  }
+  const laneMoving = r => !!r.swap || Math.abs(laneGoal(r) - r.lane) > 0.25;
+
+  function driveWideLane(r, dt, V, vWant){
+    const me = S.riders[0], rel = r.d - me.d, myLane = laneGoal(me), faster = vWant > me.v + 0.12;
+    // the player's own lane is kept clear; the lanes next to it are open to anyone who is really overtaking
+    const closed = lat => (Math.abs(lat - myLane) < V.w * 0.9 && rel < (V.rail ? 6.5 : 11) && rel > -11)
+      || (!faster && rel < -0.4 && rel > -8.5 && Math.abs(lat - myLane) < V.w * 1.5);
+    r.laneT -= dt;
+    if (!laneMoving(r)){
+      const shut = closed(r.targetLane), q = leaderIn(r, r.targetLane, V, V.l + 8);
+      const held = !!q.o && q.o.v < vWant - 0.10;
+      r.heldT = held && q.gap < V.l + 3 ? (r.heldT || 0) + dt : 0;
+      // somebody faster has been waiting behind: pull over and let them by
+      const waiting = !held && S.riders.some(o => !o.me && o !== r && o.fin === null && (o.heldT || 0) > 1.0 && r.d - o.d > 0 && r.d - o.d < V.l + 3 && Math.abs(o.lane - r.lane) < V.w);
+      if (waiting && !shut){
+        const k = slotOf(V, r.targetLane), free = [k - 1, k + 1].filter(i => V.slots[i] !== undefined && !closed(V.slots[i]) && !laneBusy(r, V.slots[i], V, 0.25));
+        if (free.length){ goLane(r, V.slots[free[Math.floor(Math.random() * free.length)]], V); r.laneT = 2.5; }
+      }
+      if (!laneMoving(r) && (shut || r.laneT <= 0)){
+        const to = pickLane(r, V, vWant, closed, shut ? 0 : held ? 1.5 : 7);
+        if (to !== null) goLane(r, to, V);
+        r.laneT = shut ? 0.15 : held ? 0.4 : 1.2 + Math.random() * 1.6;
+      } else if (held && r.laneT > 0.4) r.laneT = 0.4;
+      // boxed in on both sides: ease off for a moment so a gap opens next door
+      if (held && r.heldT % 9 > 2.2 && r.heldT % 9 < 6.5) r.v = Math.min(r.v, q.o.v * 0.92);
+    } else r.heldT = 0;
+    moveLane(r, dt, V);
     // no free lane: sit behind the vehicle in front instead of driving into it
+    let front = false;
     for (const o of S.riders){
       if (o === r || o.fin !== null || Math.abs(o.lane - r.lane) >= V.w * 0.97) continue;
       const gap = o.d - r.d;
       if (gap > 0 || (gap === 0 && o.me)){
-        if (gap < V.l + 1.4) r.v = Math.min(r.v, o.v + Math.max(0, gap - V.l) * 0.9);
+        if (gap < V.l + 1.4){ r.v = Math.min(r.v, o.v + Math.max(0, gap - V.l) * 0.9); front = true; }
         if (gap < V.l) r.d -= (V.l - gap) * Math.min(1, dt * 3.2);
       } else if (o.me && -gap < V.l) r.d += (V.l + gap) * Math.min(1, dt * 3.2);
     }
-    if (rel < -5 && rel > -7.4 && Math.abs(r.lane) < V.w * 1.5) r.v = Math.min(r.v, me.v * 0.985);
+    // commit to the pass: alongside the player an overtaker pulls through briskly rather than hanging at the camera
+    const beside = Math.abs(r.lane - me.lane) >= V.w * 0.97;
+    if (rel < -9 || rel > 4.5) r.passing = false;
+    else if (!front && beside && vWant > me.v + 0.25 && rel < 0) r.passing = true;
+    if (r.passing && !front && beside && me.v > 2){ const go = me.v + 1.5; if (r.v < go) r.v += (go - r.v) * Math.min(1, dt * 1.8); }
+    else if (!faster && rel < -5 && rel > -7.4 && Math.abs(r.lane - me.lane) < V.w * 1.5) r.v = Math.min(r.v, me.v * 0.985);
+  }
+
+  /* ---- the player changes track too: ◀ ▶ buttons or arrow keys, or automatically when a slower cart is in the way ---- */
+  function railCourse(){ const V = S && wideVehicleOf(S.course); return V && V.rail ? V : null; }
+  function switchTrack(dir, auto){
+    const V = railCourse(), me = S && S.riders[0];
+    if (!V || !me || me.fin !== null || S.state !== 'race') return false;
+    if (!auto) S.trackHold = S.t + 7;
+    if (me.swap){ if (!auto) S.trackQ = dir; return false; }
+    const k = slotOf(V, me.lane) + dir;
+    if (k < 0 || k >= V.slots.length){ if (!auto) SoundFX.beep(240, 0.08, 0.06, 'square'); return false; }
+    if (me.v < 0.8){ if (!auto) toast('🛤️ 페달을 밟아 움직이면 선로를 바꿀 수 있어요', 1.8); return false; }
+    if (laneBusy(me, V.slots[k], V, 0.2)){
+      if (!auto){ S.trackQ = dir; S.trackQT = S.t + 2.5; toast('🛤️ 옆 선로에 광차가 있어요 · 비는 순간 바꿉니다', 1.6); }
+      return false;
+    }
+    S.trackQ = 0;
+    goLane(me, V.slots[k], V);
+    SoundFX.railSwitch && SoundFX.railSwitch();
+    syncTrackHud();
+    return true;
+  }
+  function drivePlayerTrack(me, dt, vWant){
+    const V = railCourse();
+    if (!V) return;
+    moveLane(me, dt, V);
+    if (me.swap) return;
+    if (S.trackQ){ const q = S.trackQ; if (S.trackQT && S.t > S.trackQT){ S.trackQ = 0; S.trackQT = 0; } else if (!laneBusy(me, V.slots[Math.max(0, Math.min(4, slotOf(V, me.lane) + q))], V, 0.2)){ S.trackQ = 0; S.trackQT = 0; switchTrack(q, false); } return; }
+    if (S.autoTrack === false || S.t < (S.trackHold || 0) || S.t < (S.autoTrackT || 0)) return;
+    const q = leaderIn(me, me.lane, V, V.l + 9);
+    if (!q.o || q.o.v > vWant - 0.10) return;
+    S.autoTrackT = S.t + 0.5;
+    const to = pickLane(me, V, vWant, () => false, 2.5);
+    if (to !== null && switchTrack(Math.sign(to - me.lane), true)) S.autoTrackT = S.t + 3;
+  }
+  function syncTrackHud(){
+    const V = railCourse(), on = !!V;
+    for (const id of ['trackL', 'trackR', 'trackAuto']) $(id).hidden = !on;
+    $('draft').classList.toggle('track-shift', on);
+    if (!on) return;
+    const k = slotOf(V, laneGoal(S.riders[0]));
+    $('trackL').disabled = k === 0; $('trackR').disabled = k === V.slots.length - 1;
+    $('trackAuto').innerHTML = `<span class="tk-dots">${V.slots.map((_, i) => `<i${i === k ? ' class="on"' : ''}></i>`).join('')}</span>${S.autoTrack === false ? '선로 수동' : '선로 자동'}`;
+    $('trackAuto').classList.toggle('on', S.autoTrack !== false);
   }
 
   function step(dt, bleRpm){
@@ -18372,8 +18534,9 @@ legend{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue-hi);
       const prev = r.d;
       r.d += r.v * dt;
       r.phase += (r.rpm || 0) / 60 * Math.PI * 2 * dt;
+      if (r.me) drivePlayerTrack(r, dt, vt);
       const wideV = r.me ? null : wideVehicleOf(S.course);
-      if (wideV) driveWideLane(r, dt, wideV);
+      if (wideV) driveWideLane(r, dt, wideV, vt);
       else if (!r.me){
         const isOvalTrack = (S.course.env === 'velodrome' || S.course.env === 'keirin');
         const maxLane = isOvalTrack ? 2.45 : 3.30;
