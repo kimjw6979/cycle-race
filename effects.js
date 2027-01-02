@@ -229,6 +229,25 @@
       if (muted || !ensure()) return;
       noiseHit('bandpass', 2600, 1800, 5, 0.10, 0.07); setTimeout(() => { noiseHit('highpass', 5200, 7400, 1.2, 0.07, 0.30); beep(1567.98, 0.30, 0.09, 'sine'); beep(2093, 0.42, 0.08, 'sine'); }, 110);
     }
+    /* ---- haunted mansion: silly rather than scary, and never loud ---- */
+    function theremin(notes, vol, dur){
+      if (muted || !ensure()) return; const t = AC.currentTime, o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter(), vb = AC.createOscillator(), vg = AC.createGain(); o.type = 'sine'; o2.type = 'triangle'; lp.type = 'lowpass'; lp.frequency.value = 1500; vb.frequency.value = 5.6; vg.gain.value = 13; vb.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+      notes.forEach(([f, at], i) => { for (const q of [o, o2]) i ? q.frequency.exponentialRampToValueAtTime(f, t + at) : q.frequency.setValueAtTime(f, t); }); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.18); g.gain.setValueAtTime(vol, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); const m = AC.createGain(); m.gain.value = 0.35; o.connect(g); o2.connect(m).connect(g); g.connect(lp).connect(AC.destination); for (const q of [o, o2, vb]){ q.start(t); q.stop(t + dur + 0.05); }
+    }
+    function ghostWail(k){ theremin([[330, 0], [622, 0.55], [466, 1.1], [392, 1.7]], 0.085 * (k || 1), 1.9); }
+    function booLaugh(k){ const v = k || 1; if (muted || !ensure()) return; if (v >= 1){ noiseHit('lowpass', 420, 130, 1.2, 0.16, 0.22); beep(196, 0.20, 0.10, 'sawtooth'); } [659, 587, 659, 587, 523, 440].forEach((f, i) => setTimeout(() => beep(f, 0.085, 0.07 * v, 'triangle'), (v >= 1 ? 340 : 0) + i * 105)); }
+    function heartBeat(k){ if (muted || !ensure()) return; const v = 0.05 + Math.max(0, k) * 0.13, b = (at, f) => { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.18); }; b(0, 92); b(0.15, 76); }
+    function lanternFlash(){ if (muted || !ensure()) return; noiseHit('highpass', 3600, 7800, 1.1, 0.07, 0.5); [783.99, 1174.66, 1567.98, 2093].forEach((f, i) => setTimeout(() => beep(f, 0.22, 0.07, 'sine'), i * 60)); setTimeout(() => theremin([[700, 0], [300, 0.5], [420, 0.8], [220, 1.2]], 0.05, 1.3), 260); }
+    function doorSlam(){ if (muted || !ensure()) return; noiseHit('lowpass', 300, 60, 1, 0.26, 0.30); noiseHit('bandpass', 900, 300, 2, 0.08, 0.12); }
+    function keyJingle(){ if (muted || !ensure()) return; for (let i = 0; i < 5; i++) noiseHit('bandpass', 5200 + i * 500, 6800, 14, 0.07, 0.07, i * 0.07); [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => setTimeout(() => beep(f, 0.18, 0.09, 'triangle'), 320 + i * 110)); }
+    function candyPick(n, gold){ if (muted || !ensure()) return; const f = (gold ? 880 : 660) * Math.pow(2, [0, 2, 4, 7, 9][n % 5] / 12); beep(f, 0.07, 0.055, 'sine'); if (gold) setTimeout(() => beep(f * 1.5, 0.12, 0.06, 'sine'), 55); }
+    let lastCreak = 0;
+    function updateGhost(kmh, zone, danger){
+      if (!AC || !windGain || !windFilter) return; if (muted){ windGain.gain.setTargetAtTime(0, AC.currentTime, 0.1); return; }
+      const k = Math.min(1, kmh / 50), b = { hall:0.016, library:0.012, banquet:0.016, garden:0.034, toys:0.012, cellar:0.022, roof:0.044 }[zone] || 0.016, f = { garden:520, roof:600, cellar:150 }[zone] || 240;
+      windGain.gain.setTargetAtTime(b + k * k * 0.07 + danger * 0.03, AC.currentTime, 0.2); windFilter.frequency.setTargetAtTime(f + k * 480 + Math.sin(performance.now() * 0.0007) * 90, AC.currentTime, 0.3);
+      const now = performance.now(); if (kmh > 6 && now - lastCreak > 2600 + Math.random() * 5200){ lastCreak = now; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), p = AC.createBiquadFilter(); o.type = 'sawtooth'; p.type = 'bandpass'; p.Q.value = 9; p.frequency.value = 760; o.frequency.setValueAtTime(74, t); o.frequency.linearRampToValueAtTime(118, t + 0.34); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.4); o.connect(p).connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.42); }
+    }
     /* ---- kick scooter ---- */
     function kickTap(odd){ if (muted || !ensure()) return; noiseHit('bandpass', odd ? 620 : 540, 260, 1.6, 0.13, 0.07); noiseHit('bandpass', 1900, 900, 2.2, 0.045, 0.11, 0.02); }
     // a cheerful two-note yodel: "ya-ho~"
@@ -372,7 +391,7 @@
     return {
       ensure, toggleMute, isMuted, updateWind, beep, f1LightBeep,
       shiftClick, overdrive, stampChime, splitChime, fanfare, earlyExitChime,
-      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, kickTap, yahoo, jumpWhoosh, landThump, turboKick, updateKick, bikeBell, doorbell, orderChime, cashRegister, updateDelivery, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler
+      bellChime, keirinBell, ringChime, feverFanfare, rideOnChime, swimSplash, duckQuack, dinoRoar, updateFlume, hornSqueak, bubblePop, updateTrike, ghostWail, booLaugh, heartBeat, lanternFlash, doorSlam, keyJingle, candyPick, updateGhost, kickTap, yahoo, jumpWhoosh, landThump, turboKick, updateKick, bikeBell, doorbell, orderChime, cashRegister, updateDelivery, steamHiss, clockTick, towerBell, railSwitch, updateMine, updateBoiler
     };
   })();
 

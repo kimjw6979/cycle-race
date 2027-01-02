@@ -657,6 +657,9 @@
     secret_garden: { az: -48, el: 40, rays: 0.50, fog: 1.30, gain: [1.02, 1.01, 0.97], ao: 0.56, wet: 0.14 },
     trike_room:    { az: -40, el: 52, key: 3.9, amb: 0.95, hemi: 0.80, exp: 0.64, fog: 1, rays: 0.15, sunGlow: 0, bloom: 0.42, sat: 1.10, con: 1.06, vig: 0.16, gain: [1.04, 1.00, 0.95], wet: 0.0 },
     trike_out:     { az: -50, el: 44, key: 4.5, amb: 0.95, hemi: 0.74, exp: 0.62, fog: 1, rays: 0.40, sunGlow: 0.55, bloom: 0.48, sat: 1.12, con: 1.07, vig: 0.16, gain: [1.02, 1.01, 0.97], wet: 0.0 },
+    ghost_in:        { az: -28, el: 62, key: 3.0, amb: 1.10, hemi: 1.05, exp: 0.92, fog: 1, rays: 0, sunGlow: 0.05, bloom: 1.00, sat: 1.12, con: 1.08, vig: 0.26, gain: [1.01, 0.99, 1.04], wet: 0.0 },
+    ghost_out:       { az: -30, el: 46, key: 3.0, amb: 1.20, hemi: 0.98, exp: 0.92, fog: 1, rays: 0.05, sunGlow: 0.10, bloom: 1.00, sat: 1.12, con: 1.07, vig: 0.24, gain: [0.98, 1.00, 1.08], wet: 0.0 },
+    ghost_dawn:      { az: -20, el: 22, key: 4.5, amb: 1.00, hemi: 0.78, exp: 0.66, fog: 1, rays: 0.60, sunGlow: 0.90, bloom: 0.60, sat: 1.08, con: 1.05, vig: 0.14, gain: [1.04, 1.00, 0.95], wet: 0.0 },
     delivery_day:    { az: -48, el: 44, key: 4.5, amb: 1.00, hemi: 0.76, exp: 0.62, fog: 1, rays: 0.35, sunGlow: 0.55, bloom: 0.46, sat: 1.10, con: 1.07, vig: 0.16, gain: [1.02, 1.01, 0.97], wet: 0.0 },
     delivery_sunset: { az: -40, el: 24, key: 4.6, amb: 0.98, hemi: 0.74, exp: 0.66, fog: 1, rays: 0.60, sunGlow: 0.85, bloom: 0.60, sat: 1.10, con: 1.07, vig: 0.20, gain: [1.05, 0.99, 0.93], wet: 0.0 },
     delivery_night:  { az: 30,  el: 42, key: 2.9, amb: 1.20, hemi: 0.95, exp: 0.92, fog: 1, rays: 0.05, sunGlow: 0.12, bloom: 1.05, sat: 1.12, con: 1.06, vig: 0.22, gain: [1.00, 0.99, 1.06], wet: 0.0 },
@@ -688,7 +691,7 @@
   let rigKey = '';
   function updateRig(env, phase, dt){
     const base = RIG[phase] || RIG.day, w = WORLD[env] || {};
-    const fixed = /^(mine|clock|trike|delivery)_/.test(env) || env === 'undersea' || env === 'space_station' || env === 'night_highway' || env === 'giant_room' || env === 'velodrome' || env === 'keirin';
+    const fixed = /^(mine|clock|trike|delivery|ghost)_/.test(env) || env === 'undersea' || env === 'space_station' || env === 'night_highway' || env === 'giant_room' || env === 'velodrome' || env === 'keirin';
     const use = (phase === 'day' || fixed) ? Object.assign({}, base, w) : Object.assign({}, base, {
       rays: Math.max(base.rays, (w.rays || 0) * 0.8),
       fog: Math.max(base.fog, (w.fog || 0) * 0.8),

@@ -3,6 +3,7 @@
    - Removed: cyber_neon80, osaka_sakura40 (and replaced inside Multi-Theme Tours)
    - Preserved: Gwangmyeong Keirin (60 Laps) & Indoor Velodrome (80 Laps)
    - F1 Grand Prix Circuits: Spain Madring 30L, Belgium Spa 50L
+   - v35: added haunted mansion escape 21km (7 interval rooms)
    - v34: one rider roster for every course (no course-specific nicknames)
    - v33: added kick scooter race 22km
    - v32: added bicycle delivery rider 24km; removed Taebaek Mediofondo, Seoul Vivid City Tour and Ocean Swim
@@ -24,6 +25,7 @@
     mine_race:     { label:'광산 레이스 25km', tagClass:'minerace' },
     clock_tower:   { label:'시계탑 업힐 10km', tagClass:'clocktower' },
     dino_flume:    { label:'공룡 후룸라이드 26km', tagClass:'dinoflume' },
+    ghost_house:   { label:'유령 저택 21km', tagClass:'ghosthouse' },
     kick_race:     { label:'킥보드 레이스 22km', tagClass:'kickrace' },
     delivery:      { label:'배달 라이더 24km', tagClass:'delivery' },
     taebaek:       { label:'태백 고원',       tagClass:'taebaek' },
@@ -183,6 +185,15 @@
       { name:'🫧 3구간 · 비눗방울 공원 산책로', phase:'day', to:0.80 },
       { name:'🛴 4구간 · 동네 횡단보도 추월 스프린트', phase:'day', to:1.01 }
     ],
+    ghost_house: [
+      { name:'🚪 1번 방 · 현관 홀', phase:'night', to:0.14285 },
+      { name:'📚 2번 방 · 마법 서재', phase:'night', to:0.28571 },
+      { name:'🍽️ 3번 방 · 유령 식당', phase:'night', to:0.42857 },
+      { name:'🌙 4번 방 · 달빛 정원', phase:'night', to:0.57142 },
+      { name:'🧸 5번 방 · 인형의 방', phase:'night', to:0.71428 },
+      { name:'🕸️ 6번 방 · 지하 창고', phase:'night', to:0.85714 },
+      { name:'🌅 7번 방 · 지붕 위 해돋이', phase:'night', to:1.01 }
+    ],
     kick_race: [
       { name:'🌸 1구간 · 벚꽃 등굣길', phase:'day', to:0.25 },
       { name:'🛹 2구간 · 야호 스케이트파크', phase:'day', to:0.50 },
@@ -311,7 +322,42 @@
     ]
   };
 
+  // Haunted mansion: every 3 km room is the same interval set (gather, chase, rest, sprint chase, door); only the rest asks for less
+  const GHOST_RPM = (() => {
+    const out = [], up = [0, 6, 0, 2, 2, 0, 9], up2 = [0, 8, 1, 4, 5, 6, 0];          // climbs turn a little slower
+    for (let i = 0; i < 7; i++){ const o = i * 3000, r = (to, t, lo, hi) => out.push({ to:o + to, target:t, min:t - lo, max:t + hi }); r(700, 76, 22, 38); r(1900, 88 - up[i], 18, 34); r(2300, 68, 22, 40); r(2900, 94 - up2[i], 18, 34); r(3000, 78, 24, 42); }
+    out[out.length - 1].to = 21001; return out;
+  })();
+
   const BUILTIN_COURSES = {
+    /* ===== EVENT GAME: HAUNTED MANSION ESCAPE (21KM, 7 ROOMS) ===== */
+    ghost_house21: {
+      name:'👻 이벤트 · 유령 저택 탈출 (방 7개 21km)', env:'ghost_house', group:'event',
+      isGhost:true, rpmPlan:GHOST_RPM,
+      longBadge:'👻 유령 저택 21km', badgeClass:'ghosthouse',
+      desc:'호박 마차를 타고 유령 저택을 탈출하세요! 사탕을 모으다가 대왕 유령이 쫓아오면 목표 RPM으로 도망! 추격과 숨 고르기를 반복하는 7세트 인터벌. 잡혀도 사탕만 조금 뺏겨요. 지붕 위에서 해가 뜨면 탈출 성공!',
+      tdfMarks:[
+        { d:40,    text:'🍬 사탕을 모으며 몸을 푸세요. 700m 뒤에 누가 기다려요…' },
+        { d:9100,  text:'🌙 달빛 정원이에요! 묘비들은 낮잠 중이니 살금살금…' },
+        { d:18100, text:'🏰 지붕 위로 올라왔어요! 마지막 방입니다. 해가 뜰 때까지 버티세요!' },
+        { d:20000, text:'🌅 저 멀리 하늘이 밝아지고 있어요! 조금만 더!' }
+      ],
+      segs:[
+        [700,  0.0,  0.03], [1200,  0.6, -0.05], [400, -0.6,  0.05], [700,  0.4, -0.03],   // 1 hall
+        [700,  1.0,  0.05], [1200,  2.8, -0.05], [400,  0.6,  0.05], [700,  3.4, -0.03],   // 2 library
+        [700, -1.2,  0.05], [1200,  0.5, -0.06], [400, -0.8,  0.05], [700,  0.8, -0.03],   // 3 banquet
+        [700, -2.6,  0.07], [1200,  1.5, -0.08], [400, -1.6,  0.07], [700,  2.2, -0.04],   // 4 garden
+        [700,  0.3, -0.05], [1200,  2.0,  0.06], [400, -0.6, -0.05], [700,  2.5,  0.03],   // 5 doll room
+        [700, -4.0,  0.06], [1200, -0.6, -0.07], [400,  0.4,  0.07], [700,  3.0, -0.04],   // 6 cellar
+        [700,  2.0,  0.04], [1200,  4.4, -0.05], [400, -2.2,  0.05], [700, -0.5,  0.00]    // 7 rooftop
+      ],
+      segments:[
+        { name:'서재 계단 KOM',       kind:'kom',    start:3700,  end:4900 },
+        { name:'지붕 오르기 KOM',     kind:'kom',    start:18700, end:19900 },
+        { name:'해돋이 탈출 SPRINT',  kind:'sprint', start:20300, end:21000 }
+      ]
+    },
+
     /* ===== EVENT GAME: KICK SCOOTER RACE (22KM, 7 DESCENTS) ===== */
     kick_race22: {
       name:'🛴 이벤트 · 킥보드 레이스 (야호 내리막 7개 22km)', env:'kick_race', group:'event',
@@ -943,7 +989,7 @@
   };
 
   const COURSE_GROUPS = [
-    { key:'event',     label:'🏆 NEW 이벤트 게임 · 킥보드 레이스 22km · 자전거 배달 라이더 24km · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km', test:c => !c.custom && c.group === 'event' },
+    { key:'event',     label:'🏆 NEW 이벤트 게임 · 유령 저택 탈출 21km · 킥보드 레이스 22km · 자전거 배달 라이더 24km · 세발자전거 레이스 5km · 광산 레이스 25km · 스팀펑크 시계탑 10km · 공룡 후룸라이드 26km', test:c => !c.custom && c.group === 'event' },
     { key:'track',     label:'🏎️ 경륜 · 벨로드롬 · F1 그랑프리 서킷 (30~80랩)', test:c => !c.custom && (c.group === 'track' || c.env === 'keirin' || c.env === 'velodrome' || c.env === 'f1_circuit') },
     { key:'multitour', label:'🌍 멀티-테마 투어 (터널 통과마다 풍경·건물·계절 변화 60~80km)', test:c => !c.custom && c.group === 'multitour' },
     { key:'special',   label:'🏜️ 사막 · 비밀정원 · 거인의 방 · 무지개 (42~80km)', test:c => !c.custom && c.group === 'special' },
